@@ -6,7 +6,7 @@ chọn đúng chiêu gây nhiều sát thương nhất để copy là kỹ năng
 | Ô | Tên | Hiệu ứng |
 |---|---|---|
 | Passive | Afterimage | Sau khi Mirri tung một chiêu, đòn đánh thường kế tiếp của Mirri gây thêm sát thương bằng 30% sát thương chiêu đó vừa gây ra (tính cả chiêu copy bằng R). Chiêu mới đè chiêu cũ; hiệu ứng giữ tới khi Mirri đánh |
-| Q | Glass Claw | Gây sát thương lên 1 tướng địch |
+| Q | Pounce | Vồ lấy 1 tướng địch, gây sát thương |
 | E | Mirror Feast | Gây sát thương theo % máu lên tướng đối diện, hút máu |
 | R | Copycat | Copy chiêu R của tướng đối diện và thi hành ngay, luôn ở tốc độ Quick dù chiêu gốc có là Quick hay không |
 
