@@ -1,0 +1,2621 @@
+{
+  "generated": "2026-11-29T15:44:15.468Z",
+  "heroes": [
+    {
+      "id": "mirri",
+      "title": "Mirri, the Looking-Glass Witch",
+      "role": "mage",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 340,
+        "ad": 62,
+        "ap": 0,
+        "armor": 30,
+        "mr": 34
+      },
+      "passive": {
+        "name": "Afterimage",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi chiêu Mirri tung (cả chiêu copy) **nạp tổng sát thương nó gây ra** (cộng mọi mục tiêu) vào Gương. Lá **Q hoặc E kế tiếp** xả **{p1} Gương**: gây thêm {p1} × lượng trong Gương lên mục tiêu của nó (phép), rồi Gương về 0. Lượng xả thêm không nạp lại vào Gương; sát thương gốc của Q/E đó thì có. Gương mất khi Mirri chết"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "mirri.q",
+          "name": "Hex Palm",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Hex Palm",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "**1 địch bất kỳ**",
+            "effect": "Cấu rỉa: sát thương phép {q1 + q2 × Phép}"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "mirri.e",
+          "name": "Mirror Feast",
+          "speed": "normal",
+          "cost": 30,
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Mirror Feast",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "**kẻ đối diện**",
+            "effect": "Đánh như đấu sĩ: sát thương phép {e1 + e2 × Phép} + **{e3} × Máu tối đa** mục tiêu, Mirri hồi **{e4}** sát thương gây ra"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "mirri.r",
+          "name": "Copycat",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Copycat",
+            "speed": "**Quick** (thầy chốt)",
+            "mana": "**giá R bị copy + {r0}** (thầy chốt)",
+            "target": "kẻ đối diện",
+            "effect": "Copy chiêu R của kẻ đối diện và thi hành ngay như của Mirri"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 340,
+          "ad": 62,
+          "ap": 0,
+          "armor": 30,
+          "mr": 34
+        },
+        "p1": 0.25,
+        "q0": 15,
+        "q1": 70,
+        "q2": 0.5,
+        "e0": 30,
+        "e1": 70,
+        "e2": 0.6,
+        "e3": 0.08,
+        "e4": 0.4,
+        "r0": 20
+      },
+      "paramMeanings": {
+        "p1": "Phần Gương mà lá Q hoặc E kế tiếp xả ra (25%)",
+        "q0": "Mana của Q",
+        "q1": "Sát thương cơ bản của Q",
+        "q2": "Tỉ lệ Phép của Q (50%)",
+        "e0": "Mana của E",
+        "e1": "Sát thương cơ bản của E",
+        "e2": "Tỉ lệ Phép của E (60%)",
+        "e3": "Sát thương thêm theo Máu tối đa mục tiêu (8%)",
+        "e4": "Phần sát thương E gây ra mà Mirri hồi (40%)",
+        "r0": "Mana cộng thêm vào giá R bị copy"
+      },
+      "art": {
+        "card": "art/mirri/final/card.jpg",
+        "passive": "art/mirri/final/passive-mirror.png",
+        "Q": [
+          "art/mirri/final/q-hex-palm.png"
+        ],
+        "E": [
+          "art/mirri/final/e-mirror-feast.png"
+        ],
+        "R": [
+          "art/mirri/final/r-copycat.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "lirien",
+      "title": "Lirien, the Crystal Queen",
+      "role": "mage",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 330,
+        "ad": 60,
+        "ap": 0,
+        "armor": 29,
+        "mr": 36
+      },
+      "passive": {
+        "name": "Prism Shatter",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "**Mỗi lần** chiêu của Lirien gây sát thương lên một tướng địch (mỗi mảnh, mỗi tia là một lần): lần đó gây thêm **{p1} Máu tối đa mỗi Lăng Kính** kẻ đó đang mang (sát thương phép), rồi kẻ đó nhận **1 Lăng Kính**. **Không có trần** (luật chung: game không có trần tích lũy). Kẻ mang chết thì mất hết"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "lirien.q",
+          "name": "Shard Bolt",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Shard Bolt",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch bất kỳ",
+            "effect": "Bắn **{q1} mảnh** pha lê vào mục tiêu, mỗi mảnh {q2 + q3 × Phép} sát thương phép. Mỗi mảnh là 1 lần trúng, 1 Lăng Kính"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "lirien.e",
+          "name": "Crystal Ward",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Crystal Ward",
+            "speed": "**Quick khi địch tung chiêu chọn đúng 1 tướng phe Lirien** (Lirien hoặc bất kỳ đồng minh nào)",
+            "mana": "**{e0}**",
+            "target": "theo chiêu bị phản",
+            "effect": "**Cứu và phản:** chiêu gốc vẫn trúng nhưng **chỉ còn {e1} sát thương**; sau đó Lirien **phản {e2}** sát thương chiêu gốc (tính trước khi giảm) vào **chính tướng địch đã tung**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "lirien.r",
+          "name": "Shardfall",
+          "speed": "normal",
+          "cost": 60,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Shardfall",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch",
+            "effect": "Mưa pha lê: {r1 + r2 × Phép} + **{r3} mỗi Lăng Kính** sát thương phép lên từng địch (mỗi địch là 1 lần trúng: cộng thêm % Máu theo Lăng Kính, rồi +1 Lăng Kính)"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 330,
+          "ad": 60,
+          "ap": 0,
+          "armor": 29,
+          "mr": 36
+        },
+        "p1": 0.005,
+        "q0": 15,
+        "q1": 3,
+        "q2": 20,
+        "q3": 0.15,
+        "e0": 80,
+        "e1": 0.7,
+        "e2": 0.6,
+        "r0": 60,
+        "r1": 80,
+        "r2": 0.6,
+        "r3": 15
+      },
+      "paramMeanings": {
+        "p1": "Sát thương thêm mỗi Lăng Kính mỗi lần trúng, tính theo Máu tối đa của kẻ mang (0,5%)",
+        "q0": "Mana của Q",
+        "q1": "Số mảnh Q bắn (X,Y)",
+        "q2": "Sát thương gốc mỗi mảnh",
+        "q3": "Tỉ lệ Phép mỗi mảnh",
+        "e0": "Mana của E",
+        "e1": "Phần sát thương chiêu gốc còn gây (giảm 30%)",
+        "e2": "Phần sát thương chiêu gốc Lirien phản về kẻ tung (60%)",
+        "r0": "Mana của R",
+        "r1": "Sát thương gốc lên mỗi địch",
+        "r2": "Tỉ lệ Phép",
+        "r3": "Sát thương thêm mỗi Lăng Kính kẻ đó mang"
+      },
+      "art": {
+        "card": "art/lirien/final/card.jpg",
+        "passive": "art/lirien/final/p-prism-shatter.png",
+        "Q": [
+          "art/lirien/final/q-shard-bolt.png"
+        ],
+        "E": [
+          "art/lirien/final/e-crystal-ward.png"
+        ],
+        "R": [
+          "art/lirien/final/r-shardfall.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "valbrand",
+      "title": "Valbrand, the Iron Vanguard",
+      "role": "fighter",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 491,
+        "ad": 75,
+        "ap": 0,
+        "armor": 36,
+        "mr": 30
+      },
+      "passive": null,
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "valbrand.q",
+          "name": "Silencing Strike",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": null
+        },
+        {
+          "slot": "E",
+          "id": "valbrand.e",
+          "name": "Iron Whirl",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": null
+        },
+        {
+          "slot": "R",
+          "id": "valbrand.r",
+          "name": "Vanguard's Verdict",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": null
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 450,
+          "ad": 75,
+          "ap": 0,
+          "armor": 36,
+          "mr": 30
+        },
+        "p1": 0.03,
+        "p2": 0.02,
+        "p3": 3,
+        "p4": 0.03,
+        "q0": 0,
+        "q1": 20,
+        "q2": 0.9,
+        "q3": 1,
+        "q4": 2,
+        "e0": 0,
+        "e1": 25,
+        "e2": 0.95,
+        "e3": 0.4,
+        "e4": 2,
+        "e5": 0.3,
+        "e6": 1,
+        "r0": 0,
+        "r1": 60,
+        "r2": 0.12,
+        "r3": 2,
+        "r4": 1
+      },
+      "paramMeanings": {
+        "p1": "Máu tối đa cộng thêm của Steadfast",
+        "p2": "Máu tối đa cộng thêm cho mỗi ô đồ trống",
+        "p3": "Số ô đồ (chưa có đồ, nên mọi ô đều trống)",
+        "p4": "Sát thương Q, E cộng thêm cho mỗi đường địch không có tướng còn sống",
+        "q0": "Mana của Q, trừ vào kho mana chung",
+        "q1": "Sát thương gốc của Q",
+        "q2": "Hệ số Công của Q",
+        "q3": "Số lượt Câm Lặng",
+        "q4": "Số lần Q tối đa mỗi lượt",
+        "e0": "Mana của E, trừ vào kho mana chung",
+        "e1": "Sát thương gốc của E (từ 15: E phải mạnh hơn Q)",
+        "e2": "Hệ số Công của E (từ 0,8)",
+        "e3": "Tỉ lệ hồi máu theo tổng sát thương E gây ra",
+        "e4": "Số địch khác tối đa bị E chém thêm (chọn ngẫu nhiên)",
+        "e5": "Tỉ lệ sát thương E lên các địch khác",
+        "e6": "Số lần E tối đa mỗi lượt",
+        "r0": "Mana của R, trừ vào kho mana chung",
+        "r1": "Sát thương chuẩn gốc của R",
+        "r2": "Hệ số Máu tối đa mục tiêu",
+        "r3": "Hệ số nhân khi mục tiêu là kẻ đối diện",
+        "r4": "Số lần R tối đa mỗi lượt"
+      },
+      "art": {
+        "card": "art/valbrand/final/card.jpg",
+        "passive": "art/valbrand/final/p-steadfast.png",
+        "Q": [
+          "art/valbrand/final/q-silencing-strike.png"
+        ],
+        "E": [
+          "art/valbrand/final/e-iron-whirl.png"
+        ],
+        "R": [
+          "art/valbrand/final/r-vanguards-verdict.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "cinderclaw",
+      "title": "Cinderclaw, the Scrap Hermit",
+      "role": "mage",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 330,
+        "ad": 60,
+        "ap": 0,
+        "armor": 30,
+        "mr": 32
+      },
+      "passive": {
+        "name": "Scrap Shell",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "**Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn {p1} mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ)"
+      },
+      "actions": [
+        {
+          "id": "pickShell",
+          "name": "Nhặt Vỏ"
+        }
+      ],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "cinderclaw.q",
+          "name": "Flame Pipe",
+          "speed": "normal",
+          "cost": 15,
+          "target": "upToEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Flame Pipe",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "tối đa {q1} địch",
+            "effect": "Ống đồng phun lửa: tối đa {q1} địch, mỗi địch {q2 + q3 × Phép} + **{q4} mỗi Phế Liệu**, sát thương phép"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "cinderclaw.e",
+          "name": "Magma Shell",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Magma Shell",
+            "speed": "Quick khi Cinderclaw bị nhắm",
+            "mana": "{e0}",
+            "target": "bản thân",
+            "effect": "Rụt vào vỏ dung nham tới hết lượt đối thủ: Khiên {e1 + e2 × Phép} + **{e3} mỗi Phế Liệu**. Kẻ nào đánh vỡ Khiên bị bỏng {e4}: chịu {e4} lượng Khiên nó phá, sát thương phép"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "cinderclaw.r",
+          "name": "Eruption",
+          "speed": "normal",
+          "cost": 60,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Eruption",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch",
+            "effect": "Trước tiên quăng **{r1} lá chiêu từ bộ bài** phe mình xuống mộ (mỗi lá +1 Phế Liệu): chọn ngẫu nhiên trong các lá chiêu **chưa có trong mộ** (chiêu khác tên với mọi lá đang nằm trong mộ); không đủ thì lấy ngẫu nhiên các lá chiêu còn lại; bộ hết lá chiêu thì quăng bao nhiêu có bấy nhiêu. Rồi ống khói phun dung nham: mỗi địch {r2 + r3 × Phép} + **{r4} mỗi Phế Liệu**"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 330,
+          "ad": 60,
+          "ap": 0,
+          "armor": 30,
+          "mr": 32
+        },
+        "p1": 15,
+        "q0": 15,
+        "q1": 3,
+        "q2": 20,
+        "q3": 0.25,
+        "q4": 1,
+        "e0": 30,
+        "e1": 60,
+        "e2": 0.6,
+        "e3": 4,
+        "e4": 0.3,
+        "r0": 60,
+        "r1": 3,
+        "r2": 80,
+        "r3": 0.6,
+        "r4": 4
+      },
+      "paramMeanings": {
+        "p1": "Vỏ rẻ hơn bấy nhiêu mana (sàn 0)",
+        "q0": "Mana của Q",
+        "q1": "Số địch tối đa của Q (X,Y)",
+        "q2": "Sát thương gốc của Q mỗi địch",
+        "q3": "Tỉ lệ Phép của Q (25%)",
+        "q4": "Sát thương Q cộng thêm mỗi Phế Liệu",
+        "e0": "Mana của E",
+        "e1": "Khiên gốc của E",
+        "e2": "Tỉ lệ Phép của Khiên (60%)",
+        "e3": "Khiên cộng thêm mỗi Phế Liệu",
+        "e4": "Kẻ phá Khiên chịu bấy nhiêu phần lượng Khiên nó phá (30%)",
+        "r0": "Mana của R",
+        "r1": "Số lá chiêu R quăng từ bộ xuống mộ (X,Y)",
+        "r2": "Sát thương gốc của R mỗi địch",
+        "r3": "Tỉ lệ Phép của R (60%)",
+        "r4": "Sát thương R cộng thêm mỗi Phế Liệu"
+      },
+      "art": {
+        "card": "art/crab/final/card.jpg",
+        "passive": "art/crab/final/p-scrap-shell.png",
+        "Q": [
+          "art/crab/final/q-flame-pipe.png"
+        ],
+        "E": [
+          "art/crab/final/e-magma-shell.png"
+        ],
+        "R": [
+          "art/crab/final/r-eruption.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "mordrek",
+      "title": "Mordrek, the Gravedigger",
+      "role": "fighter",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 450,
+        "ad": 70,
+        "ap": 0,
+        "armor": 34,
+        "mr": 30
+      },
+      "passive": {
+        "name": "Grave Toll",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "**Mọi đòn và chiêu của Mordrek chỉ nhắm kẻ đối diện.** Mỗi lần trúng (đòn đánh hay chiêu): đốt **{p1} lá trên cùng bộ đối thủ** xuống mộ của họ, nhận **{p2} Hồn** (lá đốt là lá chiêu: **{p3} Hồn**). Mỗi Hồn: **+{p4} Công, +{p5} Máu tối đa** vĩnh viễn. Không trần; Mordrek bị hạ mất **{p6}** số Hồn đang có"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "mordrek.q",
+          "name": "Shovel Strike",
+          "speed": "normal",
+          "cost": 15,
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Shovel Strike",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "kẻ đối diện",
+            "effect": "Bổ xẻng: {q2 + q3 × Công} vật lý, **đốt {q1} lá**; Mordrek hồi **{q4} Máu mỗi Hồn** nhận được từ chiêu này"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "mordrek.e",
+          "name": "Bury",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Bury",
+            "speed": "**Quick khi Mordrek bị nhắm**",
+            "mana": "{e0}",
+            "target": "kẻ đối diện",
+            "effect": "Bổ xẻng đáp trả: {e2 + e3 × Công} vật lý, **Rã Giáp** {e4} lượt, **đốt {e1} lá**, Mordrek nhận Khiên {e5} + **{e6} mỗi Hồn**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "mordrek.r",
+          "name": "Last Rites",
+          "speed": "normal",
+          "cost": 60,
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Last Rites",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "kẻ đối diện",
+            "effect": "**Đốt {r1} lá** bộ đối thủ, rồi chém: {r2 + r3 × Công} vật lý + **{r4} sát thương chuẩn mỗi Hồn**. Mỗi khi tổng Hồn vượt một mốc **{r5}** (bội số của {r5}, không trần), Mordrek nhận thêm **1 lá R** lên tay"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 450,
+          "ad": 70,
+          "ap": 0,
+          "armor": 34,
+          "mr": 30
+        },
+        "p1": 1,
+        "p2": 1,
+        "p3": 2,
+        "p4": 1,
+        "p5": 5,
+        "p6": 0.5,
+        "q0": 15,
+        "q1": 3,
+        "q2": 30,
+        "q3": 0.8,
+        "q4": 10,
+        "e0": 30,
+        "e1": 3.5,
+        "e2": 40,
+        "e3": 1,
+        "e4": 2,
+        "e5": 40,
+        "e6": 3,
+        "r0": 60,
+        "r1": 5,
+        "r2": 80,
+        "r3": 1,
+        "r4": 3,
+        "r5": 25
+      },
+      "paramMeanings": {
+        "p1": "Số lá đốt mỗi lần trúng (X,Y); cũng là số lá của đòn đánh thường",
+        "p2": "Hồn nhận mỗi lá đốt",
+        "p3": "Hồn nhận khi lá đốt là lá chiêu",
+        "p4": "Công mỗi Hồn",
+        "p5": "Máu tối đa mỗi Hồn",
+        "p6": "Phần Hồn mất khi bị hạ (một nửa)",
+        "q0": "Mana của Q",
+        "q1": "Số lá Q đốt (X,Y)",
+        "q2": "Sát thương gốc của Q",
+        "q3": "Hệ số Công của Q",
+        "q4": "Máu Q hồi mỗi Hồn nhận được",
+        "e0": "Mana của E",
+        "e1": "Số lá E đốt (X,Y)",
+        "e2": "Sát thương gốc của E",
+        "e3": "Hệ số Công của E",
+        "e4": "Số lượt Rã Giáp",
+        "e5": "Khiên gốc",
+        "e6": "Khiên thêm mỗi Hồn",
+        "r0": "Mana của R",
+        "r1": "Số lá R đốt (X,Y)",
+        "r2": "Sát thương gốc của R",
+        "r3": "Hệ số Công của R",
+        "r4": "Sát thương chuẩn mỗi Hồn",
+        "r5": "Mốc Hồn để nhận thêm 1 lá R"
+      },
+      "art": {
+        "card": "art/mordrek/final/card.jpg",
+        "passive": "art/mordrek/final/p-grave-toll.png",
+        "Q": [
+          "art/mordrek/final/q-shovel-strike.png"
+        ],
+        "E": [
+          "art/mordrek/final/e-bury.png"
+        ],
+        "R": [
+          "art/mordrek/final/r-last-rites.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "pyrra",
+      "title": "Pyrra, the Mad Gunner",
+      "role": "marksman",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 340,
+        "ad": 85,
+        "ap": 0,
+        "armor": 28,
+        "mr": 30,
+        "attackSpeed": 1.6
+      },
+      "passive": {
+        "name": "Frenzy · Gun Swap",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "**Điên:** mỗi lần Pyrra gây sát thương (đòn hay chiêu, mỗi phát, mỗi vụ nổ) lên địch dưới {p6} Máu: +{p5} Điên; hạ gục: +{p7} Điên. **Mỗi Điên: mọi đòn và chiêu +{p2} sát thương.** Không trần; bị hạ mất {p8} số Điên. **Chọn súng ở Standby** (đầu lượt mình, trước lá hay đòn đầu tiên): **Súng Ráp** +{p1} Tốc Đánh; **Pháo Trống** đòn đánh nổ lan {p3} địch khác {p4} sát thương. Ra sân lần đầu cầm Súng Ráp"
+      },
+      "actions": [
+        {
+          "id": "chooseGun",
+          "name": "Chọn súng"
+        }
+      ],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "pyrra.q",
+          "name": "Loose Cannon",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": [
+            {
+              "key": "pyrra.q.rattler",
+              "name": "Rattle Burst"
+            },
+            {
+              "key": "pyrra.q.cannon",
+              "name": "Drum Shell"
+            }
+          ],
+          "sheet": {
+            "name": "**Rattle Burst** / **Drum Shell** (đổi theo súng)",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "{q1 + q2 × Công} vật lý. Cầm Súng Ráp: **Rattle Burst**, chia {q3} viên (mỗi viên một lần tích Điên). Cầm Pháo Trống: **Drum Shell**, 1 quả nổ lan {q4} địch khác {q5}. Hai dạng có tên và icon riêng"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "pyrra.e",
+          "name": "Double Barrel",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Double Barrel",
+            "speed": "**Quick khi Pyrra bị bắn** (đòn đánh hay chiêu nhắm Pyrra)",
+            "mana": "{e0}",
+            "target": "kẻ đang bắn",
+            "effect": "Đòn đó chỉ còn **{e1}** sát thương, và Pyrra **bắn trả {e2}** sát thương của cả đòn (trước khi giảm) vào kẻ bắn. Phát bắn trả là một đòn của Pyrra: được cộng Điên, trúng kẻ yếu máu thì tích Điên"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "pyrra.r",
+          "name": "Grand Finale",
+          "speed": "normal",
+          "cost": 60,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Grand Finale",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "1 địch bất kỳ",
+            "effect": "Tên lửa lớn: {r1 + r2 × Công} +{r3} Máu đã mất của mục tiêu. Cầm Súng Ráp: phần Máu đã mất thành {r4} (kết liễu một người). Cầm Pháo Trống: nổ lan mọi địch khác {r5} (dọn bàn)"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 340,
+          "ad": 85,
+          "ap": 0,
+          "armor": 28,
+          "mr": 30
+        },
+        "p1": 0.6,
+        "p2": 0.02,
+        "p3": 2,
+        "p4": 0.5,
+        "p5": 1,
+        "p6": 0.5,
+        "p7": 3,
+        "p8": 0.5,
+        "q0": 15,
+        "q1": 40,
+        "q2": 0.6,
+        "q3": 3,
+        "q4": 2,
+        "q5": 0.5,
+        "e0": 30,
+        "e1": 0.6,
+        "e2": 0.5,
+        "r0": 60,
+        "r1": 100,
+        "r2": 0.8,
+        "r3": 0.2,
+        "r4": 0.4,
+        "r5": 0.5
+      },
+      "paramMeanings": {
+        "p1": "Súng Ráp: Tốc Đánh cộng thêm",
+        "p2": "Mỗi Điên: mọi đòn và chiêu đau thêm (cả hai súng)",
+        "p3": "Pháo Trống: số địch khác bị nổ lan (X,Y)",
+        "p4": "Pháo Trống: sát thương nổ lan, theo sát thương đòn đánh",
+        "p5": "Điên mỗi lần trúng địch yếu máu (X,Y)",
+        "p6": "Vạch yếu máu: Máu hiện tại dưới mức này tính là yếu",
+        "p7": "Điên mỗi lần hạ gục (X,Y)",
+        "p8": "Phần Điên mất khi Pyrra bị hạ",
+        "q0": "Mana của Q",
+        "q1": "Q: sát thương gốc",
+        "q2": "Q: hệ số Công",
+        "q3": "Q Súng Ráp: số viên (X,Y)",
+        "q4": "Q Pháo Trống: số địch khác bị nổ lan (X,Y)",
+        "q5": "Q Pháo Trống: sát thương nổ lan",
+        "e0": "Mana của E",
+        "e1": "E: phần sát thương đòn bị bắn còn lại (giảm 40%)",
+        "e2": "E: phần sát thương cả đòn Pyrra bắn trả",
+        "r0": "Mana của R",
+        "r1": "R: sát thương gốc",
+        "r2": "R: hệ số Công",
+        "r3": "R: phần Máu đã mất của mục tiêu cộng vào",
+        "r4": "R Súng Ráp: phần Máu đã mất thay cho r3",
+        "r5": "R Pháo Trống: sát thương nổ lan lên mọi địch khác"
+      },
+      "art": {
+        "card": "art/pyrra/final/card.jpg",
+        "passive": "art/pyrra/final/p-frenzy.png",
+        "Q": [
+          "art/pyrra/final/q-drum-shell.png",
+          "art/pyrra/final/q-rattle-burst.png"
+        ],
+        "E": [
+          "art/pyrra/final/e-double-barrel.png"
+        ],
+        "R": [
+          "art/pyrra/final/r-grand-finale.png"
+        ],
+        "other": [
+          "art/pyrra/final/gun-cannon.png",
+          "art/pyrra/final/gun-rattler.png"
+        ]
+      }
+    },
+    {
+      "id": "aurelle",
+      "title": "Aurelle, the Light Scholar",
+      "role": "mage",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 320,
+        "ad": 60,
+        "ap": 0,
+        "armor": 28,
+        "mr": 34
+      },
+      "passive": {
+        "name": "Lumen Study",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi **{p1} mana** phe mình tiêu, Aurelle học **1 Ánh Sáng**. Mỗi Ánh Sáng: mọi chiêu của Aurelle **+{p2} sát thương**. Không trần; bị hạ mất **{p3}** số Ánh Sáng"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "aurelle.q",
+          "name": "Light Bind",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Light Bind",
+            "speed": "**Quick khi Aurelle bị nhắm**",
+            "mana": "{q0}",
+            "target": "kẻ đang nhắm",
+            "effect": "Dải sáng quấn kẻ đang nhắm Aurelle: {q1 + q2 × Phép} sát thương phép (+ Ánh Sáng), Aurelle nhận Khiên {q3 + q4 × Phép}"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "aurelle.e",
+          "name": "Lucent Orb",
+          "speed": "normal",
+          "cost": 30,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Lucent Orb",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "1 địch",
+            "effect": "Quả cầu sáng vỡ chói: {e1 + e2 × Phép} sát thương phép (+ Ánh Sáng). Từ **{e3} Ánh Sáng** trở lên: **Choáng {e4} lượt**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "aurelle.r",
+          "name": "Sunbeam",
+          "speed": "normal",
+          "cost": 0,
+          "target": "oneEnemy",
+          "spend": {
+            "min": 40,
+            "max": 120,
+            "step": 10
+          },
+          "forms": null,
+          "sheet": {
+            "name": "Sunbeam",
+            "speed": "thường",
+            "mana": "**chọn {r0} đến {r1}** (bước {r5})",
+            "target": "1 địch",
+            "effect": "Aurelle chọn chi bao nhiêu mana: cột nắng {r2 + r3 × Phép} + **{r4} mỗi mana đã chi** (+ Ánh Sáng). Mana chi cho R cũng thành Ánh Sáng"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 320,
+          "ad": 60,
+          "ap": 0,
+          "armor": 28,
+          "mr": 34
+        },
+        "p1": 5,
+        "p2": 1,
+        "p3": 0.5,
+        "q0": 15,
+        "q1": 40,
+        "q2": 0.5,
+        "q3": 50,
+        "q4": 0.4,
+        "e0": 30,
+        "e1": 80,
+        "e2": 0.6,
+        "e3": 40,
+        "e4": 1,
+        "r0": 40,
+        "r1": 120,
+        "r2": 70,
+        "r3": 0.7,
+        "r4": 1.6,
+        "r5": 10
+      },
+      "paramMeanings": {
+        "p1": "Số mana phe tiêu để học 1 Ánh Sáng",
+        "p2": "Sát thương mỗi Ánh Sáng cộng vào mọi chiêu",
+        "p3": "Phần Ánh Sáng mất khi bị hạ",
+        "q0": "Mana của Q",
+        "e0": "Mana của E",
+        "e3": "E: số Ánh Sáng để Choáng",
+        "e4": "E: số lượt Choáng",
+        "r4": "R: sát thương mỗi mana đã chi"
+      },
+      "art": {
+        "card": "art/aurelle/final/card.jpg",
+        "passive": "art/aurelle/final/p-lumen-study.png",
+        "Q": [
+          "art/aurelle/final/q-light-bind.png"
+        ],
+        "E": [
+          "art/aurelle/final/e-lucent-orb.png"
+        ],
+        "R": [
+          "art/aurelle/final/r-sunbeam.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "velothur",
+      "title": "Velothur, the Abyss Gazer",
+      "role": "mage",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 330,
+        "ad": 60,
+        "ap": 0,
+        "armor": 28,
+        "mr": 30
+      },
+      "passive": {
+        "name": "Unravel",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi **tia** chiêu của Velothur trúng một địch: kẻ đó nhận **1 Phân Rã**. Đủ **{p1} Phân Rã** thì tiêu {p1} tầng và **nổ** {p2 + p3 × Phép} + **{p4} × Máu tối đa** của kẻ đó, sát thương **chuẩn**. Mỗi lần nổ, **{p5} Phân Rã lây** sang địch khác ngẫu nhiên (đủ {p1} thì nổ tiếp). Không trần; kẻ mang bị hạ mất **{p6}** số Phân Rã"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "velothur.q",
+          "name": "Splitting Ray",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Splitting Ray",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch, rồi ngẫu nhiên",
+            "effect": "Tia chạm nhẹ mục tiêu: {q1 + q2 × Phép} sát thương phép. Rồi **tách thành {q3} tia** sang các địch **khác** ngẫu nhiên (không trùng), mỗi tia {q4 + q5 × Phép} sát thương phép. Mỗi tia 1 Phân Rã"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "velothur.e",
+          "name": "Abyss Rift",
+          "speed": "normal",
+          "cost": 30,
+          "target": "upToEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Abyss Rift",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "tối đa {e1} địch",
+            "effect": "Khe vực xé các mục tiêu đã chọn: mỗi kẻ {e2 + e3 × Phép} sát thương phép (tia 1). Rồi khe trồi lên: ai còn đứng nhận thêm **{e4} × Máu đã mất** (tính sau tia 1) sát thương phép (tia 2). Mỗi mục tiêu 2 tia, 2 Phân Rã"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "velothur.r",
+          "name": "Gaze of the Deep",
+          "speed": "normal",
+          "cost": 60,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Gaze of the Deep",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch (ngẫu nhiên từng tia)",
+            "effect": "Bắn **{r1} tia**; mỗi tia chọn ngẫu nhiên 1 địch còn đứng (được trùng), {r2 + r3 × Phép} sát thương phép. Mỗi tia 1 Phân Rã"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 330,
+          "ad": 60,
+          "ap": 0,
+          "armor": 28,
+          "mr": 30
+        },
+        "p1": 3,
+        "p2": 40,
+        "p3": 0.3,
+        "p4": 0.05,
+        "p5": 1,
+        "p6": 1,
+        "q0": 15,
+        "q1": 30,
+        "q2": 0.4,
+        "q3": 2,
+        "q4": 60,
+        "q5": 0.5,
+        "e0": 30,
+        "e1": 3,
+        "e2": 70,
+        "e3": 0.6,
+        "e4": 0.25,
+        "r0": 60,
+        "r1": 10,
+        "r2": 25,
+        "r3": 0.2
+      },
+      "paramMeanings": {
+        "p1": "Số Phân Rã để nổ",
+        "p4": "Nổ: phần Máu tối đa của kẻ nổ (5%)",
+        "p5": "Số Phân Rã lây mỗi lần nổ (X,Y); luôn nhỏ hơn p1",
+        "p6": "Phần Phân Rã kẻ mang mất khi bị hạ",
+        "q0": "Mana của Q",
+        "q3": "Q: số tia tách (X,Y)",
+        "e0": "Mana của E",
+        "e1": "E: số địch chọn tối đa",
+        "e4": "E tia 2: phần Máu đã mất của mục tiêu (25%)",
+        "r0": "Mana của R",
+        "r1": "R: số tia (X,Y)"
+      },
+      "art": {
+        "card": "art/velothur/final/card.jpg",
+        "passive": "art/velothur/final/p-unravel.png",
+        "Q": [
+          "art/velothur/final/q-splitting-ray.png"
+        ],
+        "E": [
+          "art/velothur/final/e-abyss-rift.png"
+        ],
+        "R": [
+          "art/velothur/final/r-gaze-of-the-deep.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "krillmaw",
+      "title": "Krillmaw, the Bubble Gunner",
+      "role": "marksman",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 340,
+        "ad": 77,
+        "ap": 0,
+        "armor": 28,
+        "mr": 28
+      },
+      "passive": {
+        "name": "Endless Appetite",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi đầu lượt phe mình khi Krillmaw trên sân: **+{p1} Đói**. Mỗi khi một tướng khác (phe nào cũng được) chết lúc Krillmaw trên sân: **+{p2} Đói**. **Mỗi Đói: mỗi phát đòn đánh trúng gây thêm {p3} Máu tối đa mục tiêu + {p4}** sát thương vật lý. Krillmaw **không chí mạng**: mọi lượng Đói nhận được nhân **(1 + {p5} × Chí mạng)** (X,Y). Không trần. Bị hạ: **không mất Đói, nhận thêm {p6} Đói**"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "krillmaw.q",
+          "name": "Corroding Bubble",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Corroding Bubble",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Bong bóng nước ăn mòn: {q1 + q2 × Công} vật lý, **Rã Giáp {q3} lượt**"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "krillmaw.e",
+          "name": "Torrent Barrage",
+          "speed": "normal",
+          "cost": 30,
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Torrent Barrage",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "bản thân",
+            "effect": "Trong **{e1} lượt của phe Krillmaw** (lượt tung là lượt thứ nhất): mỗi đòn đánh thường xả nước trúng **mọi địch** (`allEnemies`). Người bị chọn nhận đủ đòn; mỗi địch khác nhận **{e3}** sát thương đòn đó. Mỗi phát trúng, trên mỗi địch, gây thêm **{e2} Máu tối đa** của địch đó và cộng đủ phần Đói"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "krillmaw.r",
+          "name": "Depth Charge",
+          "speed": "normal",
+          "cost": 60,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Depth Charge",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "1 địch bất kỳ",
+            "effect": "Cột nước dội từ trên cao: {r1 + r2 × Công} + **({r3} + {r4} mỗi Đói) Máu tối đa mục tiêu**, vật lý. Hạ gục: **+{r5} Đói**"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 340,
+          "ad": 77,
+          "ap": 0,
+          "armor": 28,
+          "mr": 28
+        },
+        "p1": 1,
+        "p2": 1,
+        "p3": 0.005,
+        "p4": 2,
+        "p5": 2,
+        "p6": 3,
+        "q0": 15,
+        "q1": 40,
+        "q2": 0.6,
+        "q3": 2,
+        "e0": 30,
+        "e1": 2,
+        "e2": 0.04,
+        "e3": 0.4,
+        "r0": 60,
+        "r1": 80,
+        "r2": 0.8,
+        "r3": 0.1,
+        "r4": 0.005,
+        "r5": 3
+      },
+      "paramMeanings": {
+        "p1": "Đói mỗi đầu lượt phe mình trên sân (X,Y)",
+        "p2": "Đói mỗi khi một tướng khác chết (X,Y)",
+        "p3": "Mỗi Đói: phần Máu tối đa mục tiêu cộng vào mỗi phát đòn đánh",
+        "p4": "Mỗi Đói: sát thương cố định cộng vào mỗi phát đòn đánh",
+        "p5": "Hệ số Chí mạng nhân lượng Đói nhận",
+        "p6": "Đói nhận khi Krillmaw bị hạ (X,Y)",
+        "q0": "Mana của Q",
+        "q3": "Q: số lượt Rã Giáp",
+        "e0": "Mana của E",
+        "e1": "E: số lượt của phe Krillmaw",
+        "e2": "E: phần Máu tối đa mỗi phát trúng gây thêm",
+        "e3": "E: phần sát thương đòn đánh mỗi địch khác nhận",
+        "r0": "Mana của R",
+        "r3": "R: phần Máu tối đa mục tiêu gốc",
+        "r4": "R: phần Máu tối đa mục tiêu thêm mỗi Đói",
+        "r5": "R: Đói nhận khi hạ gục (X,Y)"
+      },
+      "art": {
+        "card": "art/krillmaw/final/card.jpg",
+        "passive": "art/krillmaw/final/p-endless-appetite.png",
+        "Q": [
+          "art/krillmaw/final/q-corroding-bubble.png"
+        ],
+        "E": [
+          "art/krillmaw/final/e-torrent-barrage.png"
+        ],
+        "R": [
+          "art/krillmaw/final/r-depth-charge.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "rinka",
+      "title": "Rinka, the Spirit Fox",
+      "role": "mage",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 340,
+        "ad": 70,
+        "ap": 0,
+        "armor": 28,
+        "mr": 30,
+        "attackSpeed": 1
+      },
+      "passive": {
+        "name": "Essence",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi lá Đánh thường, mỗi chiêu Rinka tung và mỗi lần Rinka đổi đường (E, Tốc Biến, chiêu đồng đội đổi chỗ nàng): **+{p1} Tinh Hoa**. Mỗi Tinh Hoa: Q, E, R **+{p2} sát thương**; mỗi phát đánh thường **+{p3} sát thương phép**; **+{p4} Tốc Đánh**. Không trần; bị hạ mất **{p5}** số Tinh Hoa"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "rinka.q",
+          "name": "Fan Gust",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Fan Gust",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Luồng gió hồn: {q1 + q2 × Phép} sát thương phép (+ Tinh Hoa), rồi thêm **{q3} Máu đã mất** của mục tiêu thành sát thương chuẩn"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "rinka.e",
+          "name": "Spirit Swap",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "oneAlly",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Spirit Swap",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "1 đồng minh khác",
+            "effect": "Rinka đổi chỗ với đồng minh đó, rồi **kẻ đối diện chỗ mới** chịu {e1 + e2 × Phép} sát thương phép (+ Tinh Hoa). Đối diện trống thì chỉ đổi chỗ. Một lần E cho 2 Tinh Hoa (chiêu + đổi đường)"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "rinka.r",
+          "name": "Enthrall",
+          "speed": "normal",
+          "cost": 60,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Enthrall",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "1 địch",
+            "effect": "Lửa mê hoặc: {r1 + r2 × Phép} sát thương phép (+ Tinh Hoa), rồi gắn **Say Mê** (người gắn là người tung)"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 340,
+          "ad": 70,
+          "ap": 0,
+          "armor": 28,
+          "mr": 30
+        },
+        "p1": 1,
+        "p2": 2,
+        "p3": 1,
+        "p4": 0.03,
+        "p5": 0.5,
+        "q0": 15,
+        "q1": 45,
+        "q2": 0.5,
+        "q3": 0.05,
+        "e0": 30,
+        "e1": 80,
+        "e2": 0.6,
+        "r0": 60,
+        "r1": 180,
+        "r2": 0.7,
+        "r3": 0.4,
+        "r4": 0.2
+      },
+      "paramMeanings": {
+        "p1": "Tinh Hoa mỗi lá Đánh thường, mỗi chiêu, mỗi lần đổi đường (X,Y)",
+        "p2": "Mỗi Tinh Hoa: sát thương cộng vào Q, E, R",
+        "p3": "Mỗi Tinh Hoa: sát thương phép cộng vào mỗi phát đánh thường",
+        "p4": "Mỗi Tinh Hoa: Tốc Đánh cộng thêm",
+        "p5": "Phần Tinh Hoa mất khi bị hạ",
+        "q0": "Mana của Q",
+        "q3": "Q: phần Máu đã mất của mục tiêu thành sát thương chuẩn",
+        "e0": "Mana của E",
+        "r0": "Mana của R",
+        "r3": "Say Mê: phần sát thương kẻ Say Mê gây lên người gắn bị giảm",
+        "r4": "Say Mê: phần sát thương người gắn gây lên kẻ Say Mê được hồi lại"
+      },
+      "art": {
+        "card": "art/rinka/final/card.jpg",
+        "passive": "art/rinka/final/p-essence.png",
+        "Q": [
+          "art/rinka/final/q-fan-gust.png"
+        ],
+        "E": [
+          "art/rinka/final/e-spirit-swap.png"
+        ],
+        "R": [
+          "art/rinka/final/r-enthrall.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "kaszhra",
+      "title": "Kaszhra, the Leaf Reaper",
+      "role": "assassin",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 320,
+        "ad": 80,
+        "ap": 0,
+        "armor": 28,
+        "mr": 28
+      },
+      "passive": {
+        "name": "Isolated Prey",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Đầu mỗi lượt của phe Kaszhra, kẻ đối diện có **{p1}** bị **Cô Lập {p6} lượt**; thêm **{p2}** nếu nó không có Khiên hay buff nào, thêm **{p3}** nếu nó đang dính hiệu ứng xấu. Kẻ đối diện đang Tàng Hình thì bị lộ (mất Tàng Hình) và chắc chắn bị Cô Lập. Đòn đánh thường của Kaszhra lên kẻ Cô Lập: **+{p4 + p5 × Công}** vật lý"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "kaszhra.q",
+          "name": "Leaf Reap",
+          "speed": "normal",
+          "cost": 15,
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Leaf Reap",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "kẻ đối diện",
+            "effect": "Chém lá liềm: {q1 + q2 × Công} vật lý. Mục tiêu đang Cô Lập (ai gắn cũng được): thêm **{q3 + q4 × Công}**"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "kaszhra.e",
+          "name": "Pounce",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Pounce",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "1 địch",
+            "effect": "Vồ mồi, **không đổi đường**: gắn **Cô Lập {e3} lượt** rồi chém {e1 + e2 × Công} vật lý. Tối đa **{e4} lần mỗi lượt**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "kaszhra.r",
+          "name": "Leaf Veil",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Leaf Veil",
+            "speed": "**Quick khi Kaszhra bị nhắm**",
+            "mana": "{r0}",
+            "target": "bản thân",
+            "effect": "Kaszhra **né** mắt xích đang nhắm nàng (nàng bị bỏ khỏi mục tiêu của nó), **Tàng Hình {r1} lượt**, gắn **Cô Lập {r2} lượt** lên kẻ đối diện (không có thì 1 địch ngẫu nhiên), và nhận **1 lá Leaf Reap tạm** giá **{r3}** mana. Lá R này không vào mộ: 1 lá R mới được xáo vào **{r4} lá trên cùng** bộ bài"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 320,
+          "ad": 80,
+          "ap": 0,
+          "armor": 28,
+          "mr": 28
+        },
+        "p1": 0.25,
+        "p2": 0.3,
+        "p3": 0.3,
+        "p4": 15,
+        "p5": 0.2,
+        "p6": 1,
+        "q0": 15,
+        "q1": 40,
+        "q2": 0.6,
+        "q3": 30,
+        "q4": 0.4,
+        "e0": 30,
+        "e1": 80,
+        "e2": 1,
+        "e3": 1,
+        "e4": 1,
+        "r0": 50,
+        "r1": 1,
+        "r2": 1,
+        "r3": 0,
+        "r4": 5
+      },
+      "paramMeanings": {
+        "p1": "Tỉ lệ Cô Lập gốc lên kẻ đối diện đầu lượt",
+        "p2": "Thêm khi nó không có Khiên hay buff",
+        "p3": "Thêm khi nó đang dính hiệu ứng xấu",
+        "p6": "Số lượt Cô Lập của nội tại",
+        "q0": "Mana của Q",
+        "e0": "Mana của E",
+        "e3": "E: số lượt Cô Lập",
+        "e4": "E: số lần tối đa mỗi lượt",
+        "r0": "Mana của R",
+        "r1": "R: số lượt Tàng Hình",
+        "r2": "R: số lượt Cô Lập lên kẻ đối diện",
+        "r3": "R: giá mana của lá Leaf Reap tạm",
+        "r4": "R: lá R mới xáo vào trong số này lá trên cùng bộ bài"
+      },
+      "art": {
+        "card": "art/kaszhra/final/card.jpg",
+        "passive": "art/kaszhra/final/p-isolated-prey.png",
+        "Q": [
+          "art/kaszhra/final/q-leaf-reap.png"
+        ],
+        "E": [
+          "art/kaszhra/final/e-pounce.png"
+        ],
+        "R": [
+          "art/kaszhra/final/r-leaf-veil.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "seluna",
+      "title": "Seluna, the Starhealer",
+      "role": "support",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 375,
+        "ad": 66,
+        "ap": 0,
+        "armor": 28,
+        "mr": 30
+      },
+      "passive": {
+        "name": "Starlight Grace",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi **{p1} Máu** Seluna hồi cho phe mình: **1 Thánh Quang**. Mỗi Thánh Quang: mọi lần hồi Seluna trao cho phe mình **+{p2}**. Đòn đánh thường của tướng mình, sau đòn mà người đánh còn nhiều Máu hơn mục tiêu: mục tiêu chịu thêm **{p3 + p4 × Phép}** sát thương. Không trần; bị hạ mất **{p5}** số Thánh Quang"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "seluna.q",
+          "name": "Falling Star",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Falling Star",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Sao rơi: {q1 + q2 × Phép} sát thương phép. Trúng (gây được sát thương) thì người dùng hồi {q3 + q4 × Phép} Máu (+ Thánh Quang)"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "seluna.e",
+          "name": "Life Exchange",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "oneAlly",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Life Exchange",
+            "speed": "**Quick khi đồng minh khác bị nhắm**",
+            "mana": "{e0}",
+            "target": "đồng minh đang bị nhắm",
+            "effect": "Chỉ khi địch nhắm **đúng một** tướng mình khác người dùng (đòn đánh hoặc chiêu 1 mục tiêu). Người dùng mất **{e1} Máu** (không xuống dưới 1), đồng minh đó hồi **{e2 + e3 × Phép}** (+ Thánh Quang). Hồi xong rồi đòn của địch mới rơi xuống"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "seluna.r",
+          "name": "Constellation Wish",
+          "speed": "normal",
+          "cost": 60,
+          "target": "allAllies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Constellation Wish",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi đồng minh",
+            "effect": "Mọi tướng mình hồi {r1 + r2 × Phép} (+ Thánh Quang). Tướng đang dưới **{r3} Máu tối đa** hồi **gấp {r4}**"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 375,
+          "ad": 66,
+          "ap": 0,
+          "armor": 28,
+          "mr": 30
+        },
+        "p1": 150,
+        "p2": 0.03,
+        "p3": 12,
+        "p4": 0.12,
+        "p5": 0.5,
+        "q0": 15,
+        "q1": 45,
+        "q2": 0.5,
+        "q3": 30,
+        "q4": 0.3,
+        "e0": 20,
+        "e1": 40,
+        "e2": 100,
+        "e3": 0.7,
+        "r0": 60,
+        "r1": 70,
+        "r2": 0.7,
+        "r3": 0.4,
+        "r4": 2
+      },
+      "paramMeanings": {
+        "p1": "Máu phe được Seluna hồi để có 1 Thánh Quang (phần lẻ giữ lại)",
+        "p2": "Mỗi Thánh Quang: hồi máu Seluna trao tăng thêm",
+        "p5": "Phần Thánh Quang mất khi bị hạ",
+        "q0": "Mana của Q",
+        "e0": "Mana của E",
+        "e1": "E: Máu người dùng mất",
+        "r0": "Mana của R",
+        "r3": "R: ngưỡng Máu để hồi gấp",
+        "r4": "R: hệ số hồi dưới ngưỡng"
+      },
+      "art": {
+        "card": "art/seluna/final/card.jpg",
+        "passive": "art/seluna/final/p-starlight-grace.png",
+        "Q": [
+          "art/seluna/final/q-falling-star.png"
+        ],
+        "E": [
+          "art/seluna/final/e-life-exchange.png"
+        ],
+        "R": [
+          "art/seluna/final/r-constellation-wish.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "solenne",
+      "title": "Solenne, the Dawn Shield",
+      "role": "tank",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 500,
+        "ad": 64,
+        "ap": 0,
+        "armor": 43.75,
+        "mr": 33
+      },
+      "passive": {
+        "name": "Dawnplate",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Solenne có thêm **{p1}** Giáp gốc của mình. Mọi chiêu của nàng tính theo **Giáp** (kể cả Giáp tạm của E)"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "solenne.q",
+          "name": "Sunrise Bash",
+          "speed": "normal",
+          "cost": 20,
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Sunrise Bash",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "kẻ đối diện",
+            "effect": "Đập khiên: {q1 + q2 × Giáp} sát thương vật lý, **Choáng {q3 + q4 × Giáp} lượt**"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "solenne.e",
+          "name": "Dawn Riposte",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Dawn Riposte",
+            "speed": "**Quick khi Solenne bị nhắm**",
+            "mana": "{e0}",
+            "target": "kẻ đang nhắm",
+            "effect": "Đâm kiếm vào kẻ đang đánh hoặc dùng chiêu nhắm Solenne: {e1 + e2 × Giáp} sát thương phép, **Choáng {e3 + e4 × Giáp} lượt** (nên đòn của nó **hụt**). Solenne nhận **{e5 + e6 × Giáp} Giáp** trong **{e7} lượt**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "solenne.r",
+          "name": "Daybreak",
+          "speed": "normal",
+          "cost": 60,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Daybreak",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch",
+            "effect": "Cột nắng bình minh: mọi địch nhận {r1 + r2 × Giáp} sát thương phép. **Chỉ kẻ đối diện** bị **Choáng {r3 + r4 × Giáp} lượt**"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 500,
+          "ad": 64,
+          "ap": 0,
+          "armor": 35,
+          "mr": 33
+        },
+        "p1": 0.25,
+        "q0": 20,
+        "q1": 20,
+        "q2": 0.8,
+        "q3": 1,
+        "q4": 0.004,
+        "e0": 25,
+        "e1": 35,
+        "e2": 0.6,
+        "e3": 1,
+        "e4": 0.003,
+        "e5": 10,
+        "e6": 0.4,
+        "e7": 2,
+        "r0": 60,
+        "r1": 70,
+        "r2": 0.9,
+        "r3": 2,
+        "r4": 0.005
+      },
+      "paramMeanings": {
+        "p1": "Dawnplate: Giáp gốc thêm (35 → 43,75)",
+        "q0": "Mana của Q",
+        "e0": "Mana của E",
+        "e7": "E: số lượt giữ Giáp tạm",
+        "r0": "Mana của R"
+      },
+      "art": {
+        "card": "art/solenne/final/card.jpg",
+        "passive": "art/solenne/final/p-dawnplate.png",
+        "Q": [
+          "art/solenne/final/q-sunrise-bash.png"
+        ],
+        "E": [
+          "art/solenne/final/e-dawn-riposte.png"
+        ],
+        "R": [
+          "art/solenne/final/r-daybreak.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "zephyra",
+      "title": "Zephyra, the Gale Sylph",
+      "role": "support",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 350,
+        "ad": 67,
+        "ap": 0,
+        "armor": 28,
+        "mr": 29
+      },
+      "passive": {
+        "name": "Tailwind",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi **{p1} Khiên** các tướng phe Zephyra nhận (từ bất kỳ nguồn nào, tính cả phần Gió Thuận cộng thêm): **+1 Gió Thuận**. Mỗi Gió Thuận: Khiên mới của tướng mình **+{p2}**; tướng mình còn Khiên **+{p3} Tốc Đánh**. Không trần; Zephyra bị hạ mất **{p4}** số Gió Thuận"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "zephyra.q",
+          "name": "Gale Burst",
+          "speed": "normal",
+          "cost": 25,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Gale Burst",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "{q1 + q2 × Phép} + **{q3} tổng Khiên** đang có của phe mình thành sát thương phép, rồi **Choáng {q4 + q5 × Phép} đơn vị** (X,Y). **Không tiêu Khiên**"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "zephyra.e",
+          "name": "Eye of the Storm",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "oneAlly",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Eye of the Storm",
+            "speed": "**Quick khi đồng minh bị nhắm**",
+            "mana": "{e0}",
+            "target": "đồng minh đang bị nhắm",
+            "effect": "Khi đòn đánh hoặc chiêu của địch nhắm một tướng mình (kể cả Zephyra): tướng đó nhận {e1 + e2 × Phép} Khiên và **Mắt Bão**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "zephyra.r",
+          "name": "Sky Embrace",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "allAllies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Sky Embrace",
+            "speed": "**Quick khi đồng minh bị nhắm**",
+            "mana": "{r0}",
+            "target": "cả đội",
+            "effect": "Khi đòn đánh hoặc chiêu của địch nhắm ít nhất một tướng mình: mọi tướng mình nhận {r1 + r2 × Phép} Khiên, rồi hồi Máu bằng **{r3}** lượng Khiên đó"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 350,
+          "ad": 67,
+          "ap": 0,
+          "armor": 28,
+          "mr": 29
+        },
+        "p1": 150,
+        "p2": 0.06,
+        "p3": 0.08,
+        "p4": 0.5,
+        "q0": 25,
+        "q1": 40,
+        "q2": 0.4,
+        "q3": 0.25,
+        "q4": 0.6,
+        "q5": 0.002,
+        "e0": 25,
+        "e1": 70,
+        "e2": 0.6,
+        "e3": 0.3,
+        "r0": 60,
+        "r1": 60,
+        "r2": 0.6,
+        "r3": 0.5
+      },
+      "paramMeanings": {
+        "p1": "Khiên phe nhận cho 1 Gió Thuận",
+        "p2": "Mỗi Gió Thuận: Khiên mới của tướng mình dày thêm",
+        "p3": "Mỗi Gió Thuận: Tốc Đánh cộng cho tướng mình còn Khiên",
+        "p4": "Phần Gió Thuận mất khi Zephyra bị hạ",
+        "q0": "Mana của Q",
+        "q3": "Q: phần tổng Khiên của phe thành sát thương",
+        "e0": "Mana của E",
+        "e3": "Mắt Bão: phần Khiên đang có thành Công và Phép",
+        "r0": "Mana của R",
+        "r3": "R: phần Khiên thành Máu hồi"
+      },
+      "art": {
+        "card": "art/zephyra/final/card.jpg",
+        "passive": "art/zephyra/final/p-tailwind.png",
+        "Q": [
+          "art/zephyra/final/q-gale-burst.png"
+        ],
+        "E": [
+          "art/zephyra/final/e-eye-of-the-storm.png"
+        ],
+        "R": [
+          "art/zephyra/final/r-sky-embrace.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "borvik",
+      "title": "Borvik, the Glacier Bear",
+      "role": "tank",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 500,
+        "ad": 64,
+        "ap": 0,
+        "armor": 35,
+        "mr": 34
+      },
+      "passive": {
+        "name": "Frostmark · Twin Armor",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "**Dấu Băng:** một đồng minh **khác** người đặt dấu đánh trúng (đòn hay chiêu) địch mang Dấu Băng: nó bị **Choáng {p1} lượt**, dấu mất, Borvik nhận **{p2} Song Giáp** (khi dấu do Borvik đặt). **Song Giáp:** mỗi đòn đánh thường của địch trúng Borvik +**{p3}** Song Giáp. Mỗi Song Giáp: **+{p4} Giáp, +{p4} Kháng**. Không trần; bị hạ mất **{p5}** số Song Giáp"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "borvik.q",
+          "name": "Glacier Toss",
+          "speed": "normal",
+          "cost": 25,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Glacier Toss",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Ném tảng băng: {q1 + q2 × Máu tối đa} sát thương phép, đặt **Dấu Băng {q3} lượt**"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "borvik.e",
+          "name": "Bulwark",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Bulwark",
+            "speed": "**Quick khi đúng một đồng minh khác bị nhắm** (đòn đánh, hoặc chiêu 1 địch / kẻ đối diện)",
+            "mana": "{e0}",
+            "target": "đòn đang nhắm",
+            "effect": "Đòn đó chuyển hẳn sang Borvik: Borvik chịu **{e1}** sát thương của nó, đồng minh không chịu gì. Borvik nhận **{e5} Song Giáp** và Khiên {e2 + e3 × Máu tối đa + e4 × Giáp} trước khi đòn tới"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "borvik.r",
+          "name": "Avalanche",
+          "speed": "normal",
+          "cost": 55,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Avalanche",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch",
+            "effect": "Sóng băng: mọi địch {r1 + r2 × Máu tối đa} sát thương phép. Kẻ đối diện Borvik **Choáng {r3} lượt**, các địch khác **Choáng {r4} lượt**"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 500,
+          "ad": 64,
+          "ap": 0,
+          "armor": 35,
+          "mr": 34
+        },
+        "p1": 1,
+        "p2": 2,
+        "p3": 1,
+        "p4": 1.5,
+        "p5": 0.5,
+        "q0": 25,
+        "q1": 60,
+        "q2": 0.1,
+        "q3": 2,
+        "e0": 25,
+        "e1": 0.6,
+        "e2": 40,
+        "e3": 0.06,
+        "e4": 0.5,
+        "e5": 2,
+        "r0": 55,
+        "r1": 50,
+        "r2": 0.08,
+        "r3": 2,
+        "r4": 1
+      },
+      "paramMeanings": {
+        "p1": "Số lượt Choáng khi Dấu Băng kích",
+        "p2": "Song Giáp Borvik nhận khi dấu của hắn kích",
+        "p3": "Song Giáp mỗi đòn đánh thường của địch trúng Borvik",
+        "p4": "Giáp và Kháng mỗi Song Giáp",
+        "p5": "Phần Song Giáp mất khi bị hạ",
+        "q0": "Mana của Q",
+        "q3": "Q: số lượt Dấu Băng",
+        "e0": "Mana của E",
+        "e1": "E: phần sát thương Borvik chịu thay",
+        "e5": "E: Song Giáp nhận",
+        "r0": "Mana của R",
+        "r3": "R: số lượt Choáng kẻ đối diện",
+        "r4": "R: số lượt Choáng các địch khác"
+      },
+      "art": {
+        "card": "art/borvik/final/card.jpg",
+        "passive": "art/borvik/final/p-frostmark.png",
+        "Q": [
+          "art/borvik/final/q-glacier-toss.png"
+        ],
+        "E": [
+          "art/borvik/final/e-bulwark.png"
+        ],
+        "R": [
+          "art/borvik/final/r-avalanche.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "sangrath",
+      "title": "Sangrath, the Blood Blade",
+      "role": "fighter",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 420,
+        "ad": 74,
+        "ap": 0,
+        "armor": 30,
+        "mr": 29
+      },
+      "passive": {
+        "name": "Blood Price",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "**Máu càng thấp Công càng cao:** +{p1} × Công gốc × tỉ lệ Máu đã mất (tới +100%). Mỗi đòn đánh thường **trả {p2} Máu hiện tại**, rồi **hút {p3} → {p4}** sát thương gây ra, tăng dần theo Máu đã mất"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "sangrath.q",
+          "name": "Crimson Cleave",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Crimson Cleave",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "kẻ đối diện",
+            "effect": "**Trả {q1} Máu hiện tại**, chém: {q2 + q3 × Công} + **{q4} × Máu vừa trả** vật lý. Hút {p3} → {p4} sát thương gây ra như nội tại"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "sangrath.e",
+          "name": "Blood Guard",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Blood Guard",
+            "speed": "**Quick khi bị nhắm**",
+            "mana": "{e0}",
+            "target": "kẻ đang nhắm",
+            "effect": "**Trả {e1} Máu hiện tại**, chém kẻ đang nhắm mình: {e2 + e3 × Công} + **{e4} × Máu vừa trả** vật lý, nhận **Khiên {e5}** sát thương gây ra"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "sangrath.r",
+          "name": "Demon Rebirth",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Demon Rebirth",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "bản thân",
+            "effect": "**Trả {r1} Máu hiện tại**, hoá quỷ **{r2} lượt**: **+{r3} Công** (tính lúc tung). Bị hạ lúc đang là quỷ thì **không chết**: còn {r4} Máu tối đa, hết dạng quỷ, **không mất mạng**, đối thủ không được tính hạ"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 420,
+          "ad": 74,
+          "ap": 0,
+          "armor": 30,
+          "mr": 29
+        },
+        "p1": 1,
+        "p2": 0.1,
+        "p3": 0.1,
+        "p4": 1,
+        "q0": 0,
+        "q1": 0.2,
+        "q2": 20,
+        "q3": 0.9,
+        "q4": 1,
+        "e0": 0,
+        "e1": 0.2,
+        "e2": 30,
+        "e3": 1,
+        "e4": 1,
+        "e5": 0.5,
+        "r0": 0,
+        "r1": 0.5,
+        "r2": 2,
+        "r3": 0.5,
+        "r4": 0.3
+      },
+      "paramMeanings": {
+        "p1": "Công thêm = p1 × Công gốc × tỉ lệ Máu đã mất",
+        "p2": "Máu hiện tại mỗi đòn đánh thường trả",
+        "p3": "Hút máu khi đầy Máu",
+        "p4": "Hút máu khi cạn Máu (tuyến tính theo Máu đã mất)",
+        "q0": "Mana của Q",
+        "q1": "Q: Máu hiện tại phải trả",
+        "q4": "Q: hệ số Máu vừa trả",
+        "e0": "Mana của E",
+        "e1": "E: Máu hiện tại phải trả",
+        "e4": "E: hệ số Máu vừa trả",
+        "e5": "E: Khiên theo sát thương gây ra",
+        "r0": "Mana của R",
+        "r1": "R: Máu hiện tại phải trả",
+        "r2": "R: số lượt dạng quỷ",
+        "r3": "R: Công thêm theo Công lúc tung",
+        "r4": "R: Máu tối đa còn lại khi thoát chết"
+      },
+      "art": {
+        "card": "art/sangrath/final/card.jpg",
+        "passive": "art/sangrath/final/p-blood-price.png",
+        "Q": [
+          "art/sangrath/final/q-crimson-cleave.png"
+        ],
+        "E": [
+          "art/sangrath/final/e-blood-guard.png"
+        ],
+        "R": [
+          "art/sangrath/final/r-demon-rebirth.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "noctua",
+      "title": "Noctua, the Moth Lantern",
+      "role": "fighter",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 440,
+        "ad": 72,
+        "ap": 0,
+        "armor": 32,
+        "mr": 30
+      },
+      "passive": {
+        "name": "Owl Eyes",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Đôi cánh mắt cú làm địch giật mình: **mỗi phát đòn đánh thường** của địch trúng Noctua có **{p1}** trượt (số ngẫu nhiên có seed). Chiêu không trượt"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "noctua.q",
+          "name": "Needle Thrust",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Needle Thrust",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Đâm kiếm kim: {q1 + q2 × Công} vật lý. Mục tiêu đang **Bị Chiếu** (bởi bất kỳ ai): thêm {q3 × Công}"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "noctua.e",
+          "name": "Lantern Lure",
+          "speed": "normal",
+          "cost": 25,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Lantern Lure",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "1 địch",
+            "effect": "Treo đèn lên mục tiêu: **Bị Chiếu {e2} lượt**, chịu thêm **{e1}** sát thương từ người tung chiêu"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "noctua.r",
+          "name": "Moth Swarm",
+          "speed": "normal",
+          "cost": 40,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Moth Swarm",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch",
+            "effect": "Đàn bướm đêm phủ bụi: mọi địch **Mù {r1} lượt** (tới hết lượt kế của đối thủ): đòn đánh thường kế tiếp trượt"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 440,
+          "ad": 72,
+          "ap": 0,
+          "armor": 32,
+          "mr": 30
+        },
+        "p1": 0.2,
+        "q0": 15,
+        "q1": 40,
+        "q2": 0.7,
+        "q3": 0.5,
+        "e0": 25,
+        "e1": 0.2,
+        "e2": 2,
+        "r0": 40,
+        "r1": 1
+      },
+      "paramMeanings": {
+        "p1": "Owl Eyes: tỉ lệ mỗi phát đòn đánh thường của địch trượt Noctua. **Số tạm: thầy nói \"tính sau\"**",
+        "q0": "Mana của Q",
+        "q1": "Q: sát thương gốc",
+        "q2": "Q: hệ số Công",
+        "q3": "Q: hệ số Công thêm khi mục tiêu Bị Chiếu",
+        "e0": "Mana của E",
+        "e1": "E: sát thương thêm mục tiêu chịu từ người chiếu",
+        "e2": "E: số lượt Bị Chiếu (lượt của phe mục tiêu)",
+        "r0": "Mana của R",
+        "r1": "R: số lượt Mù (lượt của phe mục tiêu)"
+      },
+      "art": {
+        "card": "art/noctua/final/card.jpg",
+        "passive": "art/noctua/final/p-owl-eyes.png",
+        "Q": [
+          "art/noctua/final/q-needle-thrust.png"
+        ],
+        "E": [
+          "art/noctua/final/e-lantern-lure.png"
+        ],
+        "R": [
+          "art/noctua/final/r-moth-swarm.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "malus",
+      "title": "Malus, the Orchard Warden\r",
+      "role": "support",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 380,
+        "ad": 62,
+        "ap": 0,
+        "armor": 32,
+        "mr": 33
+      },
+      "passive": {
+        "name": "Harvest",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Đầu mỗi lượt của phe mình: Malus kết **{p1} Táo** (X,Y). Không trần. **Một lần mỗi lượt của phe mình** (hành động của tướng, không tốn lá, không tốn mana): trao 1 Táo cho **1 đồng minh khác** còn sống. Đồng minh hồi **{p2} + {p3} Máu tối đa của nó** và được **gỡ 1 hiệu ứng xấu** (khống chế trước). Bị hạ mất **{p4}** số Táo"
+      },
+      "actions": [
+        {
+          "id": "giveApple",
+          "name": "Trao Táo"
+        }
+      ],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "malus.q",
+          "name": "Rootgrasp",
+          "speed": "normal",
+          "cost": 20,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Rootgrasp",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Rễ trói: {q1 + q2 × Phép} sát thương phép, **Choáng {q3 + q4 × Táo} lượt** (X,Y). Q chỉ đọc số Táo, không tiêu Táo"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "malus.e",
+          "name": "Blossom Ward",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "oneAlly",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Blossom Ward",
+            "speed": "**Quick khi đồng minh bị nhắm**",
+            "mana": "{e0}",
+            "target": "đồng minh đang bị nhắm",
+            "effect": "**Khiên hoa** {e1 + e2 × Phép} lên đồng minh đó. Khiên hoa chịu đòn trước các Khiên khác và còn tới khi vỡ. **Vỡ thì nổ**: kẻ làm vỡ chịu {e3 + e4 × Phép} sát thương phép"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "malus.r",
+          "name": "Orchard Guardian",
+          "speed": "normal",
+          "cost": 60,
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Orchard Guardian",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "bản thân",
+            "effect": "Trồng **Cây Hộ Vệ** (trạng thái trên Malus): đánh **{r1} lần** (X,Y), mỗi lần ở đầu một lượt của phe Malus, {r2 + r3 × Phép} sát thương phép lên **kẻ đối diện Malus** (không có thì 1 địch ngẫu nhiên). Malus bị hạ thì cây mất theo"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 380,
+          "ad": 62,
+          "ap": 0,
+          "armor": 32,
+          "mr": 33
+        },
+        "p1": 1,
+        "p2": 25,
+        "p3": 0.04,
+        "p4": 1,
+        "q0": 20,
+        "q1": 40,
+        "q2": 0.4,
+        "q3": 0.4,
+        "q4": 0.1,
+        "e0": 25,
+        "e1": 80,
+        "e2": 0.6,
+        "e3": 60,
+        "e4": 0.5,
+        "r0": 60,
+        "r1": 2,
+        "r2": 110,
+        "r3": 0.6
+      },
+      "paramMeanings": {
+        "p1": "Táo kết mỗi lượt của phe mình (X,Y)",
+        "p2": "Táo: hồi gốc",
+        "p3": "Táo: hồi thêm theo Máu tối đa của người nhận",
+        "p4": "Phần Táo mất khi Malus bị hạ (mất hết)",
+        "q0": "Mana của Q",
+        "e0": "Mana của E",
+        "r0": "Mana của R",
+        "r1": "R: số lần cây đánh (X,Y)"
+      },
+      "art": {
+        "card": "art/malus/final/card.jpg",
+        "passive": "art/malus/final/p-harvest.png",
+        "Q": [
+          "art/malus/final/q-rootgrasp.png"
+        ],
+        "E": [
+          "art/malus/final/e-blossom-ward.png"
+        ],
+        "R": [
+          "art/malus/final/r-orchard-guardian.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "clasp",
+      "title": "Clasp, the Brass Golem",
+      "role": "tank",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 500,
+        "ad": 64,
+        "ap": 0,
+        "armor": 34,
+        "mr": 33
+      },
+      "passive": {
+        "name": "Spare Parts",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi lá Clasp cướp được (Q hay E), Clasp nhận **1 Phụ Tùng**, không trần. Mỗi Phụ Tùng: **+{p1} Giáp, +{p1} Kháng** gốc. Clasp bị hạ mất **{p2}** số Phụ Tùng đang có"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "clasp.q",
+          "name": "Magnet Grab",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Magnet Grab",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Chỉ dùng khi đối thủ còn bài trên tay. Kẹp nam châm hút **1 lá ngẫu nhiên** trên tay đối thủ về tay Clasp, và địch được chọn nhận {q1 + q2 × Giáp + q3 × Kháng} sát thương phép. Nếu lá hút được là lá chiêu **của chính địch đó**, kéo nó về đường đối diện Clasp (kẻ đang đứng đó đổi chỗ với nó)"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "clasp.e",
+          "name": "Overload Clamp",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Overload Clamp",
+            "speed": "**Quick khi địch dùng một lá chiêu** (kể cả R)",
+            "mana": "{e0}",
+            "target": "kẻ dùng chiêu",
+            "effect": "Kẹp quá tải giật lá chiêu đó giữa Chuỗi: **vô hiệu** mắt xích, lá chiêu về tay Clasp (như lá cướp), rồi kẻ dùng bị **Choáng {e1 + e2 × Máu tối đa} lượt**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "clasp.r",
+          "name": "Static Burst",
+          "speed": "normal",
+          "cost": 60,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Static Burst",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch",
+            "effect": "Phóng điện cả bàn: mọi địch nhận {r1 + r2 × Máu tối đa} sát thương phép và bị **Câm Lặng {r3 + r4 × Kháng} lượt**. Đối thủ **bỏ {r5} lá** ngẫu nhiên trên tay (không tính lá tạm) xuống mộ"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 500,
+          "ad": 64,
+          "ap": 0,
+          "armor": 34,
+          "mr": 33
+        },
+        "p1": 2,
+        "p2": 0.5,
+        "q0": 25,
+        "q1": 50,
+        "q2": 0.5,
+        "q3": 0.5,
+        "e0": 30,
+        "e1": 1,
+        "e2": 0.0006,
+        "r0": 60,
+        "r1": 40,
+        "r2": 0.1,
+        "r3": 1,
+        "r4": 0.003,
+        "r5": 2
+      },
+      "paramMeanings": {
+        "p1": "Giáp và Kháng mỗi Phụ Tùng",
+        "p2": "Phần Phụ Tùng mất khi bị hạ (một nửa, làm tròn xuống)",
+        "q0": "Mana của Q",
+        "q1": "Sát thương gốc của Q",
+        "q2": "Hệ số Giáp của Q",
+        "q3": "Hệ số Kháng của Q",
+        "e0": "Mana của E",
+        "e1": "Lượt Choáng gốc của E (X,Y)",
+        "e2": "Lượt Choáng thêm mỗi điểm Máu tối đa (X,Y)",
+        "r0": "Mana của R",
+        "r1": "Sát thương gốc của R",
+        "r2": "Hệ số Máu tối đa của R",
+        "r3": "Lượt Câm Lặng gốc của R (X,Y)",
+        "r4": "Lượt Câm Lặng thêm mỗi điểm Kháng (X,Y)",
+        "r5": "Số lá đối thủ bỏ (X,Y)"
+      },
+      "art": {
+        "card": "art/clasp/final/card.jpg",
+        "passive": "art/clasp/final/p-ancient-core.png",
+        "Q": [
+          "art/clasp/final/q-magnet-clamp.png"
+        ],
+        "E": [
+          "art/clasp/final/e-seize.png"
+        ],
+        "R": [
+          "art/clasp/final/r-pulse-shutdown.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "ravessa",
+      "title": "Ravessa, the Emerald Blade\r",
+      "role": "assassin",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 320,
+        "ad": 76,
+        "ap": 0,
+        "armor": 28,
+        "mr": 28
+      },
+      "passive": {
+        "name": "Fallen Blades",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Đầu mỗi lượt của phe Ravessa (khi nàng còn sống), nàng nhận **{p1} lá Dao** lên tay. Không trần. Lá Dao tính vào giới hạn tay 10: tay đầy thì Dao bị đốt vào mộ như lá rút thừa"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "ravessa.q",
+          "name": "Blade Toss",
+          "speed": "normal",
+          "cost": 20,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Blade Toss",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Ném dao vào một địch ở bất kỳ đường nào: {q1 + q2 × Công} vật lý, rồi Ravessa nhận **{q3} lá Dao**"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "ravessa.e",
+          "name": "Shadow Step",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "oneAlly",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Shadow Step",
+            "speed": "**Quick khi Ravessa bị nhắm** (trong lượt mình thì dùng như chiêu thường)",
+            "mana": "{e0}",
+            "target": "1 đồng minh khác",
+            "effect": "Ravessa **đổi chỗ** với đồng minh đó (cả hai còn sống). Dùng khi bị nhắm: **né** mắt xích đang nhắm nàng. Sau khi đổi chỗ, chém kẻ đối diện đường mới {e1 + e2 × Công} vật lý (đường mới không có địch thì thôi)"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "ravessa.r",
+          "name": "Emerald Lotus",
+          "speed": "normal",
+          "cost": "điều kiện",
+          "target": "upToEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Emerald Lotus",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "tối đa {r1} địch",
+            "effect": "**Chỉ dùng khi lượt này Ravessa đã tung ít nhất 1 Dao.** Xoay dao chém mỗi mục tiêu {r2 + r3 × Công} phép; kẻ đối diện Ravessa (nếu được chọn) chịu **{r4}**"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 320,
+          "ad": 76,
+          "ap": 0,
+          "armor": 28,
+          "mr": 28
+        },
+        "p1": 1,
+        "p2": 0,
+        "p3": 18,
+        "p4": 0.35,
+        "q0": 20,
+        "q1": 25,
+        "q2": 0.55,
+        "q3": 1,
+        "e0": 25,
+        "e1": 45,
+        "e2": 0.9,
+        "r0": 60,
+        "r1": 3,
+        "r2": 40,
+        "r3": 0.8,
+        "r4": 1.5
+      },
+      "paramMeanings": {
+        "p1": "Số lá Dao mỗi đầu lượt (X,Y)",
+        "p2": "Mana của lá Dao",
+        "p3": "Dao: sát thương gốc",
+        "p4": "Dao: hệ số Công",
+        "q0": "Mana của Q",
+        "q1": "Q: sát thương gốc",
+        "q2": "Q: hệ số Công",
+        "q3": "Q: số lá Dao nhận thêm (X,Y)",
+        "e0": "Mana của E",
+        "e1": "E: sát thương gốc lên kẻ đối diện đường mới",
+        "e2": "E: hệ số Công",
+        "r0": "Mana của R",
+        "r1": "R: số địch tối đa (số nguyên: số mục tiêu chọn tay không có phần lẻ)",
+        "r2": "R: sát thương gốc mỗi mục tiêu",
+        "r3": "R: hệ số Công",
+        "r4": "R: hệ số lên kẻ đối diện"
+      },
+      "art": {
+        "card": "art/ravessa/final/card.jpg",
+        "passive": "art/ravessa/final/p-fallen-blades.png",
+        "Q": [
+          "art/ravessa/final/q-blade-toss.png"
+        ],
+        "E": [
+          "art/ravessa/final/e-shadow-step.png"
+        ],
+        "R": [
+          "art/ravessa/final/r-emerald-lotus.png"
+        ],
+        "other": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+/**
+ * Exports every hero's kit for the skill gallery: stats, skills (slot, name, speed, cost, target, forms, chosen spend), the
+ * BALANCE parameters, the Vietnamese effect text and parameter meanings from docs/heroes/<id>.md, and the art paths.
+ * Run: npx tsx scripts/export-skill-data.ts  →  art/gallery/skills.json
+ */
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { BALANCE } from "../packages/shared/src/content/balance.ts";
+import { allPlugins } from "../packages/shared/src/content/index.ts";
+import { createHost, loadPlugin } from "../packages/shared/src/engine/host.ts";
+
+const host = createHost();
+for (const plugin of allPlugins) loadPlugin(host, plugin);
+
+/** Rows of the sheet's main skill table: Passive, Q, E, R → { name, speed, mana, target, effect }. */
+const sheetRows = (id: string) => {
+  const path = join("docs", "heroes", `${id}.md`);
+  const rows: Record<string, { name: string; speed: string; mana: string; target: string; effect: string }> = {};
+  const params: Record<string, string> = {};
+  if (!existsSync(path)) return { rows, params, title: id };
+  const text = readFileSync(path, "utf8");
+  const title = text.split("\n")[0]?.replace(/^#\s*/, "") ?? id;
+  for (const line of text.split("\n")) {
+    const cells = line.split("|").map((c) => c.trim());
+    const slot = cells[1];
+    if (slot && ["Passive", "Q", "E", "R"].includes(slot) && cells.length >= 7) {
+      rows[slot] = { name: cells[2] ?? "", speed: cells[3] ?? "", mana: cells[4] ?? "", target: cells[5] ?? "", effect: cells[6] ?? "" };
+    }
+    const key = cells[1];
+    if (key && /^[pqer]\d+$/.test(key) && cells[3]) params[key] = cells[3];
+  }
+  return { rows, params, title };
+};
+
+const artOf = (id: string) => {
+  const folder = id === "cinderclaw" ? "crab" : id;
+  const dir = join("art", folder, "final");
+  if (!existsSync(dir)) return {};
+  const files = readdirSync(dir).filter((f) => /\.(png|jpg)$/.test(f) && !f.endsWith("-256.png"));
+  const pick = (prefix: string) => files.filter((f) => f.startsWith(prefix)).map((f) => `art/${folder}/final/${f}`);
+  return { card: pick("card")[0], passive: pick("p-")[0] ?? pick("passive-")[0], Q: pick("q-"), E: pick("e-"), R: pick("r-"), other: pick("gun-") };
+};
+
+const heroes = [...host.heroes.values()].map((hero) => {
+  const sheet = sheetRows(hero.id);
+  const balance = (BALANCE as Record<string, unknown>)[hero.id] ?? {};
+  const skills = (["Q", "E", "R"] as const).map((slot) => {
+    const s = hero.skills[slot];
+    return {
+      slot,
+      id: s.id,
+      name: s.name,
+      speed: s.speed,
+      cost: typeof s.cost === "number" ? s.cost : "điều kiện",
+      target: s.target.kind,
+      spend: s.spend ?? null,
+      forms: s.form ? [s.form({ ...({} as object), heroId: hero.id, stacks: { "pyrra.gun": 0 } } as never), s.form({ heroId: hero.id, stacks: { "pyrra.gun": 1 } } as never)] : null,
+      sheet: sheet.rows[slot] ?? null,
+    };
+  });
+  return {
+    id: hero.id,
+    title: sheet.title,
+    role: hero.role,
+    damageType: hero.damageType,
+    stats: hero.stats,
+    passive: sheet.rows.Passive ?? null,
+    actions: (hero.actions ?? []).map((a) => ({ id: a.id, name: a.name })),
+    skills,
+    balance,
+    paramMeanings: sheet.params,
+    art: artOf(hero.id),
+  };
+});
+
+mkdirSync(join("art", "gallery"), { recursive: true });
+writeFileSync(join("art", "gallery", "skills.json"), JSON.stringify({ generated: new Date().toISOString(), heroes }, null, 2));
+console.log(`exported ${heroes.length} heroes to art/gallery/skills.json`);
