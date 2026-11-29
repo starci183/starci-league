@@ -108,3 +108,5 @@ shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | A batch of new heroes all in the same standing low-angle pose | Give every hero a different pose and camera (charging, crawling, floating seen from above, side profile, leaping from above); never repeat one angle phrase across a batch |
 | A demon drawn handsome and muscular | Monsters look like monsters: gaunt, skull face, teeth, horns (owner: like Moloch) |
 | Two skills of a sword-and-shield hero both drawn as the shield | Spread a hero's icons over all their gear: one shield skill, one sword skill |
+| A new hero that resembles an existing one (round brass golem with a chain hook = Blitzcrank; white-haired silver sylph = Lirien) | Check every new design against well-known champions and against our own roster: different silhouette, species and palette |
+| A flirty pose pushed to bare buttocks, or covered up completely | Flirty but tasteful: bare shoulders, back, hip line and thighs are fine; keep it suggestive, not explicit |
