@@ -16,7 +16,7 @@ import type { Hop, Rows } from "../vfx/types";
 const MARK: Record<string, string> = { "borvik.frostmark": "frostmark" };
 
 /** One resolved link: its caster, its VFX key and the hits it made, in order. */
-type Group = { casterUid: string | null; key: string | null; quick: boolean; hits: { kind: Hop["kind"]; sourceUid: string | null; targetUid: string; amount: number }[]; died: string[] };
+type Group = { casterUid: string | null; key: string | null; quick: boolean; targetUids?: string[]; hits: { kind: Hop["kind"]; sourceUid: string | null; targetUid: string; amount: number }[]; died: string[] };
 
 export type FxBoard = {
   host: PluginHost;
@@ -51,7 +51,12 @@ const groupsOf = (host: PluginHost, events: GameEvent[]): Group[] => {
     else if (e.type === "shielded" && e.amount > 0) open.hits.push({ kind: "shield", sourceUid: e.source?.uid ?? null, targetUid: e.target.uid, amount: e.amount });
     else if (e.type === "unitDied") open.died.push(e.unit.uid);
     else if (e.type === "basicAttack") close(e.attacker.uid, basicKey(e.attacker.heroId), false);
-    else if (e.type === "skillResolved") {
+    else if (e.type === "spellResolved") {
+      // A spell has no caster: its effect plays on its targets (neutral palette, "spell_<id>" key).
+      const quick = host.spells.get(e.spellId)?.speed === "quick";
+      groups.push({ ...open, casterUid: null, key: `spell_${e.spellId}`, quick, targetUids: e.targets.map((u) => u.uid) });
+      open = { casterUid: null, key: null, quick: false, hits: [], died: [] };
+    } else if (e.type === "skillResolved") {
       const owner = ownerOf(host, e.skillId);
       const quick = host.skills.get(e.skillId)?.speed === "quick";
       close(e.caster.uid, owner ? skillKey(owner.hero, owner.slot) : null, quick);
@@ -83,7 +88,7 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
   };
   for (const group of groupsOf(host, events)) {
     const caster = unitOf(group.casterUid) ?? unitOf(group.hits[0]?.sourceUid ?? null);
-    const from = (caster && board.slot(caster.side, caster.lane)) ?? at(group.hits[0]?.targetUid ?? null);
+    const from = (caster && board.slot(caster.side, caster.lane)) ?? at(group.hits[0]?.targetUid ?? group.targetUids?.[0] ?? null);
     if (!from) continue;
     const side: Side = caster?.side ?? "A";
     const other: Side = side === "A" ? "B" : "A";

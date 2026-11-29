@@ -6,6 +6,7 @@ import { allPlugins } from "../shared/content/index";
 import type { GameEvent } from "../shared/engine/events";
 import { createGame, createHost, loadPlugin, RuleError, type GameState, type HeroDef, type Plugin, type PluginHost, type Side, type World } from "../shared/engine/index";
 import { applyAction, canAct, chooseAction, legalActions, type Action, type BotLevel } from "../shared/bot/index";
+import { nextId, shuffle } from "../shared/engine/rng";
 
 export type MatchMode = { kind: "bot"; level: BotLevel } | { kind: "hotseat" } | { kind: "watch"; level: BotLevel };
 
@@ -69,6 +70,12 @@ const BOT_PACE_MS = 650;
 export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>): LocalMatch => {
   const host = contentHost();
   const world = createGame(host, { seed: Math.floor(Math.random() * 2 ** 31), rosters });
+  // Until decks exist (10 starter decks come next): each side's deck gets one copy of every spell, shuffled in.
+  for (const side of ["A", "B"] as const) {
+    const deck = world.state.players[side].deck;
+    for (const spellId of host.spells.keys()) deck.push({ cid: nextId(world.state, "c"), kind: "spell", spellId });
+    shuffle(world.state, deck);
+  }
   const listeners: ((change: Change) => void)[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;

@@ -72,7 +72,7 @@ syncKeepingMetas(artOut, () => {
 // 2b. support card art (basic attack, gold) and item art -> resources/art/cards/<name>.png (256 px versions)
 const cardsOut = join(COCOS, 'resources/art/cards');
 syncKeepingMetas(cardsOut, () => {
-  for (const dir of ['art/items/support', 'art/items/components', 'art/items/combined']) {
+  for (const dir of ['art/items/support', 'art/items/components', 'art/items/combined', 'art/spells']) {
     const from = join(ROOT, dir);
     if (!existsSync(from)) continue;
     for (const f of readdirSync(from).filter((n) => n.endsWith('-256.png'))) cpSync(join(from, f), join(cardsOut, f.replace('-256.png', '.png')));
@@ -99,6 +99,14 @@ if (existsSync(kit)) {
   for (const hero of heroes) {
     if (hero.passive) text[`${hero.id}.p`] = fill(hero.passive.effect, hero.balance);
     for (const skill of hero.skills ?? []) text[skill.id] = fill(skill.sheet?.effect, hero.balance);
+  }
+  // Spell text from the spell brief's table (| # | id | Tên | Loại | Hiệu ứng | ... |).
+  const brief = join(ROOT, 'art/spells/BRIEF.md');
+  if (existsSync(brief)) {
+    for (const line of readFileSync(brief, 'utf8').split(/\r?\n/)) {
+      const cells = line.split('|').map((c) => c.trim());
+      if (cells.length > 6 && /^\d+$/.test(cells[1] ?? '')) text[`spell:${cells[2]}`] = cells[5];
+    }
   }
   const out = join(COCOS, 'scripts/data');
   mkdirSync(out, { recursive: true });

@@ -51,6 +51,7 @@ const stackName = (key: string): string => key.split(".").pop() ?? key;
 /** The order in which the fields of an action are chosen on screen; array fields are chosen by clicking a unit they hold. */
 const FIELDS: Record<string, string[]> = {
   skill: ["casterUid", "targetUids", "innerTargetUids", "spend"],
+  spell: ["targetUids"],
   attack: ["attackerUid", "targetUid"],
   heroAction: ["actionId", "args"],
   summon: ["heroId", "lane"],
@@ -135,6 +136,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (card.kind === "skill") return `${heroName(card.heroId)} · ${skillOf(card.skillId)?.name ?? card.skillId}`;
     if (card.kind === "attack") return "Đánh thường";
     if (card.kind === "gold") return "Vàng";
+    if (card.kind === "spell") return host.spells.get(card.spellId)?.name ?? card.spellId;
     return host.items.get(card.itemId)?.name ?? card.itemId;
   };
   /** The hero a skill belongs to (for its icon), from the content host. */
@@ -160,7 +162,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (selection.kind === "summon") return legal.filter((a) => a.type === "summon");
     if (selection.kind === "card") {
       const cardId = selection.cardId;
-      return preferPlain(legal.filter((a) => (a.type === "skill" || a.type === "attack") && a.cardId === cardId));
+      return preferPlain(legal.filter((a) => (a.type === "skill" || a.type === "attack" || a.type === "spell") && a.cardId === cardId));
     }
     const uid = selection.uid;
     return legal.filter((a) => ((a.type === "attack" && a.cardId === null && a.attackerUid === uid) || (a.type === "heroAction" && a.unitUid === uid)) && (!onlyType || a.type === onlyType));
@@ -613,13 +615,15 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const mine = link.side === bottomSide();
       const card = rect(panel, 290, 84, 0, y, alpha(C.bg, 220), i === 0 ? C.teal : C.line, 8, i === 0 ? 2 : 1);
       const caster = unitBy(link.casterUid);
-      const skill = link.attack ? null : skillOf(link.skillId);
-      if (skill) image(card, `art/heroes/${skillHero(skill.id)}/${skill.slot.toLowerCase()}`, 60, 60, -105, 0);
+      const spell = link.spell ? host.spells.get(link.skillId) : undefined;
+      const skill = link.attack || link.spell ? null : skillOf(link.skillId);
+      if (spell) image(card, `art/cards/${spell.id}`, 60, 60, -105, 0);
+      else if (skill) image(card, `art/heroes/${skillHero(skill.id)}/${skill.slot.toLowerCase()}`, 60, 60, -105, 0);
       else image(card, "skin/card/card-basic", 44, 62, -105, 0);
-      const what = link.attack ? (link.attack.cardless ? "Đánh không lá" : "Đánh thường") : (skill?.name ?? link.skillId);
+      const what = link.attack ? (link.attack.cardless ? "Đánh không lá" : "Đánh thường") : (spell?.name ?? skill?.name ?? link.skillId);
       text(card, `${n} · ${what}`, 35, 20, { size: 16, title: true, align: "left", width: 200, color: mine ? C.ally : C.enemy });
       const targets = link.targetUids.map((uid) => heroName(unitBy(uid)?.heroId ?? "")).filter(Boolean).join(", ");
-      text(card, `${caster ? heroName(caster.heroId) : "?"}${targets ? ` → ${targets}` : ""}`, 35, -4, { size: 13, align: "left", width: 200, color: C.muted });
+      text(card, `${spell ? `Phép · ${sideLabel(link.side)}` : caster ? heroName(caster.heroId) : "?"}${targets ? ` → ${targets}` : ""}`, 35, -4, { size: 13, align: "left", width: 200, color: C.muted });
       text(card, i === 0 ? "Giải trước" : i === order.length - 1 ? "Giải sau" : "", 35, -26, { size: 12, align: "left", width: 200, color: C.teal });
     });
     if (state.priority) text(panel, `Quyền đáp: ${sideLabel(state.priority)}`, 0, -200, { size: 15, color: C.pick });
@@ -688,15 +692,41 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       };
     }
     if (card.kind === "attack") return { theme: "basic", art: "art/cards/basic-attack", name: "Đánh Thường", type: "Đòn đánh", desc: "Đánh kẻ đối diện (Xạ thủ: bất kỳ địch) bằng Công của tướng.", mana: 0 };
+    if (card.kind === "spell") {
+      const spell = host.spells.get(card.spellId);
+      const quick = spell?.speed === "quick";
+      return {
+        theme: quick ? "spell-quick" : "spell-normal",
+        art: `art/cards/${card.spellId}`,
+        name: spell?.name ?? card.spellId,
+        type: quick ? "Phép · Nhanh" : "Phép · Thường",
+        desc: SKILL_TEXT[`spell:${card.spellId}`],
+        mana: typeof spell?.cost === "number" ? spell.cost : "?",
+        quick,
+      };
+    }
     if (card.kind === "gold") return { theme: "gold", art: "art/cards/gold", name: "Vàng", type: "Thẻ vàng", desc: "Nhận vàng để ghép đồ.", mana: 0 };
     const item = host.items.get(card.itemId);
-    return { theme: item?.component ? "item" : "item-combined", name: item?.name ?? card.itemId, type: item?.component ? "Mảnh ghép" : "Đồ hoàn chỉnh", mana: 0 };
+    // Item art keeps the item id as its file name (art/items/components|combined/<id>.png); the text lists its stats.
+    const STAT: Record<string, string> = { ad: "Công", ap: "Phép", armor: "Giáp", mr: "Kháng phép", maxHp: "Máu", attackSpeed: "Tốc đánh" };
+    const stats = Object.entries(item?.stats ?? {})
+      .filter(([, v]) => typeof v === "number" && v !== 0)
+      .map(([k, v]) => `+${k === "attackSpeed" ? `${Math.round((v as number) * 100)}%` : v} ${STAT[k] ?? k}`)
+      .join(", ");
+    return {
+      theme: item?.component ? "item" : "item-combined",
+      art: `art/cards/${card.itemId}`,
+      name: item?.name ?? card.itemId,
+      type: item?.component ? "Mảnh ghép" : "Đồ hoàn chỉnh",
+      desc: stats || undefined,
+      mana: 0,
+    };
   };
 
   const drawHand = (state: GameState, side: Side, legal: Action[]): void => {
     const hiddenHand = match.mode.kind === "bot" && side !== "A";
     const hand = state.players[side].hand;
-    const playable = new Set(legal.flatMap((a) => ((a.type === "skill" || a.type === "attack") && a.cardId ? [a.cardId] : [])));
+    const playable = new Set(legal.flatMap((a) => ((a.type === "skill" || a.type === "attack" || a.type === "spell") && a.cardId ? [a.cardId] : [])));
     text(board, `Tay ${hand.length}/${RULES.handLimit}`, -560, HAND_Y + 20, { size: 20, title: true, color: C.gold });
     text(board, `Bộ bài ${state.players[side].deck.length}`, -560, HAND_Y - 14, { size: 16, color: C.muted });
     const w = 130;
@@ -806,6 +836,13 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       title = skill.name;
       sub = `${heroName(caster.heroId)} · ${skill.slot}${skill.speed === "quick" ? " · Quick" : ""}`;
       icon = `art/heroes/${skillHero(skill.id)}/${skill.slot.toLowerCase()}`;
+    } else if (action.type === "spell") {
+      const card = before.players[side].hand.find((c) => c.cid === action.cardId);
+      const spell = card?.kind === "spell" ? host.spells.get(card.spellId) : undefined;
+      if (!spell) return;
+      title = spell.name;
+      sub = `Phép · ${spell.speed === "quick" ? "Nhanh" : "Thường"}`;
+      icon = `art/cards/${spell.id}`;
     } else if (action.type === "attack") {
       const attacker = before.units.find((u) => u.uid === action.attackerUid);
       if (!attacker) return;
