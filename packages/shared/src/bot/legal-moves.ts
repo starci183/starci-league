@@ -1,0 +1,178 @@
+import { freeLanes, RuleError, summonable } from "../engine/game.ts";
+import type { World } from "../engine/host.ts";
+import { otherSide, type Card, type GameState, type Side } from "../engine/types.ts";
+import { applyAction, canAct, type Action } from "./action.ts";
+
+/** A legal action together with the world it leads to (a clone; the chain it opened is still open). */
+export type Expanded = { action: Action; after: World };
+
+/** Options of the enumeration. */
+export type ExpandOptions = {
+  /** Seed written into every clone before the action runs, so a simulation does not foresee the real dice. */
+  seed?: number;
+};
+
+/**
+ * A copy of the world to try an action on. The host is shared (content is read-only); the state is deep-cloned without
+ * its log, which the engine only appends to and which grows with the game.
+ */
+export const cloneWorld = (world: World, seed?: number): World => {
+  const state: GameState = structuredClone({ ...world.state, log: [] });
+  if (seed !== undefined) state.rngSeed = seed;
+  return { host: world.host, state };
+};
+
+/**
+ * Tries an action on a clone. Returns the clone after the action, or null when the engine refused it with a `RuleError`.
+ * Any other error is a bug in the engine or in content and is thrown on, so it is never hidden as an illegal move.
+ */
+export const tryAction = (world: World, side: Side, action: Action, seed?: number): World | null => {
+  const clone = cloneWorld(world, seed);
+  try {
+    applyAction(clone, side, action);
+    return clone;
+  } catch (error) {
+    if (error instanceof RuleError) return null;
+    throw error;
+  }
+};
+
+/** Every subset of `items` of exactly `size` elements, in order. */
+const subsets = <T>(items: T[], size: number): T[][] => {
+  if (size === 0) return [[]];
+  if (items.length < size) return [];
+  const [head, ...rest] = items as [T, ...T[]];
+  return [...subsets(rest, size - 1).map((s) => [head, ...s]), ...subsets(rest, size)];
+};
+
+/** A key that is equal for two cards that play the same way (same skill, caster and flags), so each is tried once. */
+const playKey = (card: Card): string => JSON.stringify({ ...card, cid: "" });
+
+/** One card of each kind of play in a hand, filtered by kind. */
+const distinct = (hand: Card[], keep: (card: Card) => boolean): Card[] => {
+  const seen = new Set<string>();
+  return hand.filter((card) => {
+    if (!keep(card)) return false;
+    const key = playKey(card);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+/** The spend amounts tried for a `spend` skill: its minimum, a middle step and its maximum. */
+const spendSteps = (spend: { min: number; max: number; step: number }): number[] => {
+  const steps = Math.max(0, Math.floor((spend.max - spend.min) / spend.step));
+  return [...new Set([spend.min, spend.min + Math.floor(steps / 2) * spend.step, spend.min + steps * spend.step])];
+};
+
+/**
+ * Candidate moves for a side, before the engine has checked them. They come only from the state and the generic parts of
+ * content (a skill's `TargetSpec` and `spend`, a hero's list of action ids), never from a hero id.
+ */
+const candidates = (world: World, side: Side): { action: Action; expand?: (base: Action) => Action[] }[] => {
+  const { state, host } = world;
+  const list: { action: Action; expand?: (base: Action) => Action[] }[] = [];
+  if (state.phase === "summon") {
+    for (const heroId of summonable(world, side)) for (const lane of freeLanes(world, side)) list.push({ action: { type: "summon", heroId, lane } });
+    list.push({ action: { type: "skipSummon" } });
+    return list;
+  }
+  const player = state.players[side];
+  // Every living unit of each side, whatever kind it is: the engine refuses the ones a move may not use.
+  const living = state.units.filter((u) => u.respawnRound === null);
+  const allies = living.filter((u) => u.side === side);
+  const enemies = living.filter((u) => u.side === otherSide(side));
+  const chainOpen = state.chain.length > 0;
+
+  for (const card of distinct(player.hand, (c) => c.kind === "skill")) {
+    if (card.kind !== "skill") continue;
+    const skill = host.skills.get(card.skillId);
+    // On an open chain only Quick skills may answer: skip the rest without a clone.
+    if (!skill || (chainOpen && skill.speed !== "quick")) continue;
+    const spec = skill.target;
+    for (const caster of allies.filter((u) => u.heroId === card.heroId)) {
+      const targetSets: string[][] =
+        spec.kind === "oneEnemy"
+          ? enemies.map((u) => [u.uid])
+          : spec.kind === "oneAlly"
+            ? allies.map((u) => [u.uid])
+            : spec.kind === "upToEnemies"
+              ? subsets(enemies.map((u) => u.uid), Math.min(spec.count, enemies.length))
+              : [[]];
+      const spends = skill.spend ? spendSteps(skill.spend) : [undefined];
+      targetSets.forEach((targetUids, index) => {
+        for (const spend of spends) {
+          const action: Action = { type: "skill", cardId: card.cid, casterUid: caster.uid, targetUids, innerTargetUids: [], ...(spend === undefined ? {} : { spend }) };
+          // Inner targets (a skill cast through this one) are tried as each single enemy, only for skills whose own target is
+          // picked by the engine (self, opposite, all): the engine cannot tell which skills read them, and a copy skill picks its
+          // source that way, so its inner targets are the one choice left. Trying them everywhere would multiply the tries.
+          const automatic = spec.kind === "self" || spec.kind === "opposite" || spec.kind === "allEnemies" || spec.kind === "allAllies";
+          const expand =
+            index === 0 && automatic
+              ? (base: Action): Action[] => (base.type === "skill" ? enemies.map((u) => ({ ...base, innerTargetUids: [u.uid] })) : [])
+              : undefined;
+          list.push({ action, expand });
+        }
+      });
+    }
+  }
+
+  if (!chainOpen) {
+    const attackCard = player.hand.find((c) => c.kind === "attack");
+    for (const attacker of allies) {
+      for (const target of enemies) {
+        if (attackCard) list.push({ action: { type: "attack", attackerUid: attacker.uid, targetUid: target.uid, cardId: attackCard.cid } });
+        if (attacker.role === "fighter" && !attacker.cardlessUsed) list.push({ action: { type: "attack", attackerUid: attacker.uid, targetUid: target.uid, cardId: null } });
+      }
+    }
+    // Hero actions take string arguments the engine does not describe; try the shapes that can be built from the state:
+    // none, one unit, one hand card, and a hand skill card with a graveyard skill card.
+    const handSkills = distinct(player.hand, (c) => c.kind === "skill");
+    const graveSkills = distinct(player.grave, (c) => c.kind === "skill");
+    const argSets: string[][] = [
+      [],
+      ...living.map((u) => [u.uid]),
+      ...distinct(player.hand, () => true).map((c) => [c.cid]),
+      ...handSkills.flatMap((h) => graveSkills.map((g) => [h.cid, g.cid])),
+    ];
+    for (const unit of allies) {
+      for (const heroAction of host.heroes.get(unit.heroId)?.actions ?? []) {
+        for (const args of argSets) list.push({ action: { type: "heroAction", unitUid: unit.uid, actionId: heroAction.id, args } });
+      }
+    }
+    if (state.turn === side) list.push({ action: { type: "endTurn" } });
+  } else {
+    list.push({ action: { type: "pass" } });
+  }
+  return list;
+};
+
+/**
+ * Every legal action of a side now, each with the world it leads to. Each candidate is run on a clone of the state and
+ * kept only when the engine accepts it, so the bot needs no knowledge of any hero. Empty when the side may not act.
+ */
+export const expandActions = (world: World, side: Side, opts: ExpandOptions = {}): Expanded[] => {
+  if (!canAct(world, side)) return [];
+  const out: Expanded[] = [];
+  const seenStates = new Set<string>();
+  for (const { action, expand } of candidates(world, side)) {
+    const after = tryAction(world, side, action, opts.seed);
+    if (!after) continue;
+    // Hero actions with arguments their hero ignores lead to the same state: keep the first of them only.
+    if (action.type === "heroAction") {
+      const key = JSON.stringify(after.state);
+      if (seenStates.has(key)) continue;
+      seenStates.add(key);
+    }
+    out.push({ action, after });
+    for (const variant of expand?.(action) ?? []) {
+      const next = tryAction(world, side, variant, opts.seed);
+      if (next) out.push({ action: variant, after: next });
+    }
+  }
+  return out;
+};
+
+/** Every legal action of a side now (empty when the side may not act). */
+export const legalActions = (world: World, side: Side): Action[] => expandActions(world, side).map((e) => e.action);
