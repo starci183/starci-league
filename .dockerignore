@@ -1,0 +1,8 @@
+# The server image needs the root manifests and packages/ only.
+*
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!packages/
+packages/*/node_modules
+packages/**/*.test.ts

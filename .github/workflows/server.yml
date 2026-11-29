@@ -1,0 +1,152 @@
+# The server's delivery: check, build the image once per commit (pushed by digest to GHCR), deploy it to the Swarm
+# stack league-production on sv-hk-1, then prove it. Runbook: .starcistacks/production/README.md.
+name: server
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/**
+      - package.json
+      - package-lock.json
+      - tsconfig.base.json
+      - .dockerignore
+      - .starcistacks/production/infra/swarm/**
+      - .github/workflows/server.yml
+      - .github/workflows/ci.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+# A half-done deploy is worse than a stale one: a newer push waits for the running one instead of cancelling it.
+concurrency:
+  group: server-production
+  cancel-in-progress: false
+env:
+  IMAGE: ghcr.io/starci183/starci-league-server
+  STACK: league-production
+  STACK_FILE: .starcistacks/production/infra/swarm/stack.yaml
+  API_HEALTH_URL: https://api.league.starci.net/health
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  image:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.ref.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: packages/server/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:sha-${{ github.sha }}
+          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=server
+          cache-to: type=gha,scope=server,mode=max
+      - id: ref
+        run: echo "image=${IMAGE}@${{ steps.build.outputs.digest }}" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the deploy transport (pinned host keys, key only)
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          VPS_HOST: ${{ vars.VPS_HOST }}
+          VPS_PORT: ${{ vars.VPS_PORT }}
+          VPS_USER: ${{ vars.VPS_USER }}
+        run: |
+          for name in VPS_SSH_KEY VPS_KNOWN_HOSTS VPS_HOST VPS_PORT VPS_USER; do
+            [ -n "${!name}" ] || { echo "::error::${name} is not set on the production environment (runbook: .starcistacks/production/README.md)"; exit 1; }
+          done
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/league_deploy
+          chmod 600 ~/.ssh/league_deploy
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/league_known_hosts
+          {
+            echo "Host league-vps"
+            echo "  HostName $VPS_HOST"
+            echo "  Port $VPS_PORT"
+            echo "  User $VPS_USER"
+            echo "  IdentityFile ~/.ssh/league_deploy"
+            echo "  IdentitiesOnly yes"
+            echo "  UserKnownHostsFile ~/.ssh/league_known_hosts"
+            echo "  StrictHostKeyChecking yes"
+          } > ~/.ssh/config
+          chmod 600 ~/.ssh/config
+          ssh league-vps docker info --format '{{.Swarm.LocalNodeState}}'
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Deploy the stack
+        env:
+          DOCKER_HOST: ssh://league-vps
+          LEAGUE_SERVER_IMAGE: ${{ needs.image.outputs.image }}
+        run: docker stack deploy --compose-file "$STACK_FILE" --with-registry-auth --prune --detach=false "$STACK"
+      - name: Prove the release (the new image runs healthy, the database and redis answer)
+        env:
+          DOCKER_HOST: ssh://league-vps
+          LEAGUE_SERVER_IMAGE: ${{ needs.image.outputs.image }}
+        run: |
+          digest="${LEAGUE_SERVER_IMAGE#*@}"
+          for attempt in $(seq 1 30); do
+            id=""
+            for candidate in $(docker ps --filter "label=com.docker.swarm.service.name=${STACK}_server" --filter health=healthy --format '{{.ID}}'); do
+              case "$(docker inspect --format '{{.Config.Image}}' "$candidate")" in *"$digest"*) id="$candidate" ;; esac
+            done
+            if [ -n "$id" ]; then
+              body="$(docker exec "$id" node -e "fetch('http://127.0.0.1:2667/health').then(async (r) => { process.stdout.write(await r.text()); process.exit(r.ok ? 0 : 1) }, () => process.exit(1))")"
+              echo "health: $body"
+              echo "$body" | grep -q '"database":"up"' && echo "$body" | grep -q '"redis":"up"' && exit 0
+            fi
+            sleep 10
+          done
+          docker service ps "${STACK}_server" --no-trunc --format '{{.Name}} {{.CurrentState}} {{.Error}}' | head -n 5
+          echo "::error::the server of ${LEAGUE_SERVER_IMAGE} did not become healthy with its database and redis"
+          exit 1
+      - name: Release summary
+        if: always()
+        env:
+          LEAGUE_SERVER_IMAGE: ${{ needs.image.outputs.image }}
+        run: |
+          {
+            echo "### league-production"
+            echo "- image: \`${LEAGUE_SERVER_IMAGE}\`"
+            echo "- commit: \`${GITHUB_SHA}\`"
+            echo "- outcome: ${{ job.status }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The public door, apart from the deploy: it is red while api.league.starci.net has no DNS record or certificate,
+  # and that never hides whether the release itself is healthy.
+  public:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: curl --fail --silent --show-error --retry 12 --retry-delay 10 --retry-all-errors "$API_HEALTH_URL"

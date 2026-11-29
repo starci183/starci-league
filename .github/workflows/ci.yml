@@ -1,0 +1,22 @@
+# The repository's own checks (it is no app of the StarCi harness, so no harness gate runs here): the type check and
+# the unit tests, on every push and pull request, and as the first job of the server deploy (workflow_call).
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm test

@@ -6,10 +6,22 @@ sides: { be: false, fe: false, packages: true }
 components:
   server:
     role: process
-    purpose: "Colyseus game server (packages/server); decides every rule of a match, holds hidden cards"
+    purpose: "Colyseus game server (packages/server); decides every rule of a match, holds hidden cards; GET /health beside the WebSocket"
   client:
     role: process
-    purpose: "Cocos Creator 3.8 client (cocos/); renders the board and sends player intents"
+    purpose: "Cocos Creator 3.8 client (cocos/); renders the board and sends player intents; finds its server at runtime (cocos/assets/scripts/net/server-url.ts)"
+  postgres:
+    role: stateful
+    stateful: true
+    volumes: [db-data]
+    image: postgres:16.16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
+    purpose: "The durable store: players and their decks (packages/server/migrations, applied by the server at boot under an advisory lock)"
+  redis:
+    role: stateful
+    stateful: true
+    volumes: [redis-data]
+    image: redis:7@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f
+    purpose: "Colyseus RedisPresence and RedisDriver (rooms and matchmaking across processes); derived, never backed up: a lost cache only drops live rooms"
 environments:
   local:
     runtime: node
@@ -17,6 +29,61 @@ environments:
     components:
       server: { command: "npm run dev:server", port: 2667 }
       client: { command: "Cocos Creator preview" }
+    # No DATABASE_URL and no REDIS_URL: the server keeps both stores in memory.
     secrets: []
+  production:
+    status: supported
+    runtime: docker-swarm
+    composeFiles: [infra/swarm/stack.yaml]
+    runbook: .starcistacks/production/README.md
+    components:
+      server: { replicas: 1, port: 2667 }
+      postgres: { replicas: 1, port: 5432 }
+      redis: { replicas: 1, port: 6379 }
+    # The api host is a router of the shared edge Traefik of sv-hk-1 (`edge-traefik` on 103.130.216.201, swarm provider,
+    # network `edge`, resolver `cf`: ACME DNS-01 on Cloudflare); its labels are written in infra/swarm/stack.yaml.
+    # The web host is Cloudflare Pages (project starci-league), not this stack.
+    ingress:
+      kind: shared-edge
+      network: edge
+      certResolver: cf
+      entrypoint: websecure
+      routes:
+        - { host: api.league.starci.net, service: server, port: 2667 }
+    web:
+      provider: cloudflare-pages
+      project: starci-league
+      host: league.starci.net
+      workflow: .github/workflows/web.yml
+    dns:
+      - { host: api.league.starci.net, record: "A 103.130.216.201, DNS only (Traefik issues the certificate)", owner: owner }
+      - { host: league.starci.net, record: "the Pages custom domain (CNAME starci-league.pages.dev)", owner: owner }
+    secrets:
+      - name: db
+        keys: [POSTGRES_PASSWORD, DATABASE_URL]
+        where: secrets/db.enc.yaml
+        runtimeNames: [league-production-postgres-password-v1, league-production-database-url-v1]
+        recipientPolicy: "the production rule of .sops.yaml: the sv-hk-1 server key and the sv-hk-1 backup key"
+        keyCustody: "server: /root/.config/sops/age/keys.txt on sv-hk-1; backup: the harness break-glass environment; never printed"
+    deploy:
+      stack: league-production
+      server: sv-hk-1
+      user: deploy-starci-league-production
+      workflow: .github/workflows/server.yml
+      registry: { host: ghcr.io, image: ghcr.io/starci183/starci-league-server }
+      volumes: [league-production-db-data, league-production-redis-data]
+      verify:
+        - { name: server healthy with its stores, how: "the deploy job reads /health inside the new task: database up, redis up" }
+        - { name: public door, url: "https://api.league.starci.net/health", status: 200 }
+ci:
+  secrets:
+    - { name: VPS_SSH_KEY, scope: environment, environment: production, purpose: "the private key of deploy-starci-league-production on sv-hk-1" }
+    - { name: VPS_KNOWN_HOSTS, scope: environment, environment: production, purpose: "the pinned host keys of sv-hk-1 ([103.130.216.216]:9999)" }
+    - { name: CLOUDFLARE_API_TOKEN, scope: environment, environment: production, purpose: "Cloudflare Pages edit on the account, for wrangler pages deploy; set by the owner" }
+  vars:
+    - { name: VPS_HOST, scope: environment, environment: production, value: 103.130.216.216 }
+    - { name: VPS_PORT, scope: environment, environment: production, value: "9999" }
+    - { name: VPS_USER, scope: environment, environment: production, value: deploy-starci-league-production }
+    - { name: CLOUDFLARE_ACCOUNT_ID, scope: environment, environment: production, purpose: "the Cloudflare account of the Pages project; set by the owner" }
 gates:
-  note: "not a harness app; the repository's own checks are `npm run typecheck` and `npm test`, run by the pre-commit hook"
+  note: "not a harness app; the repository's own checks are `npm run typecheck` and `npm test`, run by the pre-commit hook and .github/workflows/ci.yml"

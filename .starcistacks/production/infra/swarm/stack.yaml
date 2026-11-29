@@ -1,0 +1,108 @@
+# The production stack of starci-league on sv-hk-1, deployed as the Swarm stack `league-production` by
+# .github/workflows/server.yml (docker stack deploy over ssh as the deploy user deploy-starci-league-production).
+# LEAGUE_SERVER_IMAGE is the server image by digest (ghcr.io/starci183/starci-league-server@sha256:...), set by the deploy.
+# Public traffic enters only through the server's shared edge Traefik (network `edge`, resolver `cf`), never a published port.
+version: "3.8"
+
+services:
+  server:
+    image: ${LEAGUE_SERVER_IMAGE:?set LEAGUE_SERVER_IMAGE to the server image by digest}
+    environment:
+      NODE_ENV: production
+      PORT: "2667"
+      DATABASE_URL_FILE: /run/secrets/database-url
+      REDIS_URL: redis://redis:6379
+    secrets:
+      - source: league-production-database-url-v1
+        target: database-url
+    networks: [internal, edge]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:2667/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 3s
+      start_period: 30s
+      retries: 3
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      update_config: { order: start-first, failure_action: rollback, monitor: 30s, max_failure_ratio: 0 }
+      rollback_config: { order: stop-first }
+      restart_policy: { condition: any, delay: 5s }
+      resources:
+        limits: { cpus: "2", memory: 768M }
+      labels:
+        traefik.enable: "true"
+        traefik.swarm.network: edge
+        traefik.docker.network: edge
+        traefik.http.routers.league-production-server.rule: Host(`api.league.starci.net`)
+        traefik.http.routers.league-production-server.entrypoints: websecure
+        traefik.http.routers.league-production-server.tls.certresolver: cf
+        traefik.http.services.league-production-server.loadbalancer.server.port: "2667"
+
+  postgres:
+    image: postgres:16.16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
+    environment:
+      POSTGRES_DB: league
+      POSTGRES_USER: league
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-password
+    secrets:
+      - source: league-production-postgres-password-v1
+        target: postgres-password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U league -d league"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      update_config: { order: stop-first, failure_action: rollback, monitor: 30s, max_failure_ratio: 0 }
+      restart_policy: { condition: any, delay: 5s }
+      resources:
+        limits: { cpus: "2", memory: 1G }
+
+  redis:
+    image: redis:7@sha256:c6eabf748fc7a61dbb5a705c78bcf3d6377b1127a97d0ce965c11c44ba46896f
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      update_config: { order: stop-first, failure_action: rollback, monitor: 30s, max_failure_ratio: 0 }
+      restart_policy: { condition: any, delay: 5s }
+      resources:
+        limits: { cpus: "1", memory: 256M }
+
+networks:
+  internal:
+    driver: overlay
+  edge:
+    external: true
+
+volumes:
+  db-data:
+    name: league-production-db-data
+  redis-data:
+    name: league-production-redis-data
+
+# Made once on sv-hk-1 from the sealed member .starcistacks/production/secrets/db.enc.yaml (runbook "Secrets"); a new value is
+# a new versioned name (-v2), never an overwrite.
+secrets:
+  league-production-postgres-password-v1:
+    external: true
+  league-production-database-url-v1:
+    external: true

@@ -1,0 +1,8 @@
+# Who each environment's sealed members are sealed to (public age recipients only; D:/.claude ops/vps/recipients.yaml).
+# production: the sv-hk-1 server key (private half only in /root/.config/sops/age/keys.txt on sv-hk-1) and the sv-hk-1
+# backup key (break-glass, a GitHub Environment secret of the harness repository). No developer key opens production.
+creation_rules:
+  - path_regex: \.starcistacks[/\\]production[/\\]secrets[/\\][^/\\]+\.enc\.yaml$
+    age: >-
+      age1dypvrqkgumsr0e37d5ejenzs6gnczfqwwtegusat35t5sy7ne57sfn3kd8,
+      age1dxx0qpp3xsanw7y39pmzny6yyvp2ml6ym67pk82zlzvee3jpq9gsp2ny4t

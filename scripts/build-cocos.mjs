@@ -14,7 +14,7 @@ if (!existsSync(creator)) {
 }
 execFileSync(process.execPath, [join(ROOT, 'scripts/sync-cocos.mjs')], { stdio: 'inherit' });
 const debug = process.argv.includes('--debug');
-const run = spawnSync(creator, ['--project', join(ROOT, 'cocos'), '--build', `platform=web-desktop;debug=${debug}`], { stdio: 'ignore' });
+const run = spawnSync(creator, ['--project', join(ROOT, 'cocos'), '--build', `platform=web-desktop;debug=${debug}`], { stdio: process.env.CI ? 'inherit' : 'ignore' });
 if (run.status !== 36 && run.status !== 0) {
   console.error(`build-cocos: Cocos Creator exited with ${run.status}`);
   process.exit(1);
