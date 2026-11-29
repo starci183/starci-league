@@ -15,5 +15,13 @@ export type GameEvent =
   | { type: "healed"; source: Unit | null; target: Unit; amount: number }
   /** A unit got a Shield (`amount` is what was really added, after every modifier). */
   | { type: "shielded"; source: Unit | null; target: Unit; amount: number }
+  /** A spell resolved for a side, on these targets. */
+  | { type: "spellResolved"; side: GameState["turn"]; spellId: string; targets: Unit[] }
   /** A token left the board: killed (`killer`), expired or replaced (null). Tokens never send `unitDied`. */
-  | { type: "tokenGone"; unit: Unit; killer: Unit | null };
+  | { type: "tokenGone"; unit: Unit; killer: Unit | null }
+  /** A hit landed as a critical strike (`skillId` null for a basic attack hit). */
+  | { type: "crit"; source: Unit; target: Unit; skillId: string | null }
+  /** A hero put on an item (its stats are already added). */
+  | { type: "itemEquipped"; unit: Unit; itemId: string }
+  /** A side's turn is ending, before its statuses count down. */
+  | { type: "turnEnd"; side: GameState["turn"] };

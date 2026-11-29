@@ -39,6 +39,12 @@ export const RULES = {
   baseAttackSpeed: 1,
   /** Borrowed casts (copied or stolen) read AD and AP terms as the caster's adaptive power. */
   borrowAdaptive: true,
+  /** Item slots of a hero (law V2: at most 3 items, kept through death). */
+  itemSlots: 3,
+  /** Law V2 (`RULES.itemScale` of the old game): an item's HP counts ×0.4 when worn; the other stats count as written. */
+  itemScale: { maxHp: 0.4 } as const,
+  /** A critical hit deals this many times its damage (old `RULES.critBase`). */
+  critDamage: 2.25,
 } as const;
 
 /** A hero's role decides its basic attack and its card economy. */

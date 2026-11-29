@@ -55,6 +55,7 @@ export const krillmaw: HeroDef = {
   role: "marksman",
   damageType: "physical",
   stats: { ...B.stats },
+  noCrit: true,
   passive: {
     onEvent: (world, carrier, event) => {
       if (event.type === "turnStart" && event.side === carrier.side) gainHunger(world, carrier, B.p1);

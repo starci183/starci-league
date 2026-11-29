@@ -1,4 +1,4 @@
-import { freeLanes, RuleError, summonable } from "../engine/game.ts";
+import { freeLanes, RuleError, SPELL_PICKS, spellCandidates, summonable } from "../engine/game.ts";
 import type { World } from "../engine/host.ts";
 import { otherSide, type Card, type GameState, type Side } from "../engine/types.ts";
 import { applyAction, canAct, type Action } from "./action.ts";
@@ -116,6 +116,17 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
         }
       });
     }
+  }
+
+  // Spells: every choice of as many candidates as the spell's target kind takes (normal spells only on an empty chain).
+  for (const card of distinct(player.hand, (c) => c.kind === "spell")) {
+    if (card.kind !== "spell") continue;
+    const spell = host.spells.get(card.spellId);
+    if (!spell || (chainOpen && spell.speed !== "quick")) continue;
+    const picks = SPELL_PICKS[spell.target];
+    const candidates = spellCandidates(world, side, spell.target).map((u) => u.uid);
+    const choices = picks === 0 ? [[]] : subsets(candidates, picks);
+    for (const targetUids of choices) list.push({ action: { type: "spell", cardId: card.cid, targetUids } });
   }
 
   if (!chainOpen) {

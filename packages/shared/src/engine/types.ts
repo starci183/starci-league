@@ -73,6 +73,8 @@ export type Unit = {
   expiresTurns?: number;
   /** The unit that summoned the token. */
   ownerUid?: string;
+  /** Item ids the hero wears (at most RULES.itemSlots); they stay through death and respawn (see `equipItem`). */
+  items?: string[];
 };
 
 /** A card in a deck, hand or graveyard. */
@@ -94,6 +96,7 @@ export type Card =
       discount?: number;
     }
   | { cid: string; kind: "attack" }
+  | { cid: string; kind: "spell"; spellId: string }
   | { cid: string; kind: "gold" }
   | { cid: string; kind: "item"; itemId: string };
 
@@ -140,6 +143,8 @@ export type ChainLink = {
   mod?: LinkMod;
   /** The card played for this link (absent for a cardless attack); Clasp's Overload Clamp takes exactly that card. */
   cardCid?: string;
+  /** A spell link: `skillId` is the spell id and `casterUid` is empty (a spell is played by the side, not a hero). */
+  spell?: boolean;
 };
 
 /**

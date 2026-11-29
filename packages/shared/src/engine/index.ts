@@ -22,6 +22,8 @@ export {
   removeStatusWhere,
   removeToken,
   shieldUnit,
+  statusFlag,
+  type StatusFlag,
   totalShield,
   type ShieldKind,
   summonToken,
@@ -43,6 +45,14 @@ export {
   heroAction,
   pass,
   playSkill,
+  playSpell,
+  drawCards,
+  spellCandidates,
+  spellCost,
+  SPELL_PICKS,
   summonable,
   type GameSetup,
 } from "./game.ts";
+export type { SpellContext, SpellDef, SpellTarget } from "./spell.ts";
+export { combineItems, equipItem, recipeResult } from "./game.ts";
+export { addItemStats, critChanceOf, itemsOf, wearsAnyTarget, wornStats } from "./items.ts";

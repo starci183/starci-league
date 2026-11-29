@@ -1,11 +1,12 @@
 /**
  * Exports every hero's kit for the skill gallery: stats, skills (slot, name, speed, cost, target, forms, chosen spend), the
- * BALANCE parameters, the Vietnamese effect text and parameter meanings from docs/heroes/<id>.md, and the art paths.
+ * BALANCE parameters, the Vietnamese effect text and parameter meanings from docs/heroes/<id>.md, and the art paths; and every
+ * item (component flag, recipe, stats, ITEM_BALANCE parameters, effect text and meanings from docs/ITEMS.md, art path).
  * Run: npx tsx scripts/export-skill-data.ts  →  art/gallery/skills.json
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { BALANCE } from "../packages/shared/src/content/balance.ts";
+import { BALANCE, ITEM_BALANCE } from "../packages/shared/src/content/balance.ts";
 import { allPlugins } from "../packages/shared/src/content/index.ts";
 import { createHost, loadPlugin } from "../packages/shared/src/engine/host.ts";
 
@@ -76,6 +77,41 @@ const heroes = [...host.heroes.values()].map((hero) => {
   };
 });
 
+/** docs/ITEMS.md: each item's row (`| Name (`id`) | recipe | stats | effect |`) and its parameter table under `### Name (`id`)`. */
+const itemSheet = () => {
+  const effects: Record<string, string> = {};
+  const params: Record<string, Record<string, string>> = {};
+  const path = join("docs", "ITEMS.md");
+  if (!existsSync(path)) return { effects, params };
+  let current: string | null = null;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const heading = /^###\s.*\(`([^`]+)`\)/.exec(line);
+    if (heading) current = heading[1] ?? null;
+    else if (/^##\s/.test(line)) current = null;
+    const cells = line.split("|").map((c) => c.trim());
+    const id = /\(`([^`]+)`\)/.exec(cells[1] ?? "")?.[1];
+    if (id && cells.length >= 6) effects[id] = cells[4] ?? "";
+    else if (current && /^p\d+$/.test(cells[1] ?? "") && cells[3]) (params[current] ??= {})[cells[1] as string] = cells[3];
+  }
+  return { effects, params };
+};
+
+const sheet = itemSheet();
+const items = [...host.items.values()].map((item) => {
+  const { stats: _stats, ...balance } = ((ITEM_BALANCE as Record<string, { stats: object }>)[item.id] ?? { stats: {} }) as { stats: object };
+  return {
+    id: item.id,
+    name: item.name,
+    component: item.component === true,
+    recipe: item.recipe ?? null,
+    stats: item.stats,
+    effect: sheet.effects[item.id] ?? null,
+    balance,
+    paramMeanings: sheet.params[item.id] ?? {},
+    art: `art/items/${item.component ? "components" : "combined"}/${item.id}.png`,
+  };
+});
+
 mkdirSync(join("art", "gallery"), { recursive: true });
-writeFileSync(join("art", "gallery", "skills.json"), JSON.stringify({ generated: new Date().toISOString(), heroes }, null, 2));
-console.log(`exported ${heroes.length} heroes to art/gallery/skills.json`);
+writeFileSync(join("art", "gallery", "skills.json"), JSON.stringify({ generated: new Date().toISOString(), heroes, items }, null, 2));
+console.log(`exported ${heroes.length} heroes and ${items.length} items to art/gallery/skills.json`);

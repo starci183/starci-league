@@ -36,6 +36,12 @@ The engine reaches content only through hooks:
 | event `manaSpent` | the engine | emitted whenever a side pays mana from its pool (Aurelle learns Light from it) |
 | `content/targeting.ts` | content helpers | `targetedNow` ("Quick khi bị nhắm") and `otherEnemies` (random splash targets) |
 | status flags `blocksActions`, `blocksSkills`, `healingTaken`, `untargetable`, `blocksAllyHelp` | a status | read by the engine when checking an action, a target or a heal |
+| `combineItems(world, side, cardA, cardB, gold)` / `equipItem(world, side, card, unitUid)` | the engine (`game.ts`) | law V2 items: 2 component cards + 1 gold in hand → the finished item card of `ItemDef.recipe`; equipping is a play on an own living hero with a free slot (`RULES.itemSlots` 3), stats go into `base` (HP × `RULES.itemScale`), `Unit.items` keeps them through death, event `itemEquipped`. A worn item's hooks join `hooksOf` (each id once). Content: `content/items.ts`, numbers `ITEM_BALANCE`, text `docs/ITEMS.md` |
+| crit | the engine | a basic attack hit rolls `critChanceOf` (base `crit`, 0 for `HeroDef.noCrit`: Krillmaw; no roll at 0) and deals × `RULES.critDamage`; `Hit.crit` tells hooks, event `crit` follows the hit |
+| `beforeAnyHit(world, carrier, hit)` | an item, a status, a passive | on every living unit after the source's and target's hooks (auras: Frozen Heart, Abyssal Mask) |
+| `beforeStatusTaken(world, carrier, s)` | same | before a status lands on the carrier; `s.cancelled = true` refuses it (Quicksilver Sash) |
+| event `turnEnd` | the engine | emitted by `endTurn` before the side's statuses count down (Dragon's Claw) |
+| `ItemDef.anyTarget` | an item | the wearer's basic attack picks targets like a marksman (Rapid Firecannon) |
 
 | File | Owns |
 |---|---|
@@ -112,3 +118,19 @@ targeted, and respawns full HP in the same lane **3 rounds** later. 7 lives each
 Playing a card opens a chain link. Priority passes to the other side, which may answer with a Quick card; answers stack. When both
 sides pass in a row, links resolve last-in first-out. A link whose caster is dead or stunned at resolution fizzles; its targets are
 re-checked and dead or untargetable ones are dropped. A link with `mod.excludeUids` (a partial dodge) resolves without those units.
+
+## Spells (owner, 2026-11-30)
+
+Spells are cards a side plays, not a hero: `Plugin.spells` holds `SpellDef { id, name, speed, cost, target, resolve }`
+(`engine/spell.ts`); the 30 spells of `art/spells/BRIEF.md` live in `content/spells.ts`, every number in `SPELL_BALANCE`.
+
+| Rule | How |
+|---|---|
+| Kinds | only `normal` (own turn, empty chain) and `quick` (also as an answer on an open chain) |
+| Cost | mana from the side's shared pool; a function returns null when a Quick answer has nothing to answer (Stealth, Counterspell, Spike Trap, Net Trap) |
+| Targets | `SpellTarget`: none, one or two allies, one or two enemies (stealthed excluded, a taunter forced), all allies, all enemies, a dead ally, a side's token; `spellCandidates` lists them, `SPELL_PICKS` says how many the player picks |
+| Chain | `playSpell` pays, sends the card to the graveyard and pushes a link with `spell: true` (`skillId` = spell id, no caster); it resolves with `SpellContext` (deal / heal / shield / status with no source unit) and emits `spellResolved` |
+| Statuses | a spell's status records the spell id, so the client shows the spell's art; "until the end of the target's next turn" is 1 turn when the target's side is not acting, 2 when it is |
+| New status flags | `blocksAttacks` (root), `taunts` (enemies' single-target skills and basic attacks must pick the carrier), `cannotDie` (undying: HP floor 1), `blocksStatuses` (stone form: no harmful status lands) |
+
+Until the deck system exists, the local client shuffles one copy of each spell into each side's deck.

@@ -1,4 +1,5 @@
 import type { GameEvent } from "./events.ts";
+import type { SpellDef } from "./spell.ts";
 import type { Role } from "./rules.ts";
 import type { SkillModule } from "./skill.ts";
 import type { DamageType, GameState, Stats, Status, Unit } from "./types.ts";
@@ -14,7 +15,12 @@ export type Hit = {
   type: DamageType;
   skillId: string | null;
   cancelled: boolean;
+  /** A critical strike (the engine already multiplied `amount` by RULES.critDamage); a hook may set or clear it. */
+  crit?: boolean;
 };
+
+/** A status on its way to a unit: `beforeStatusTaken` hooks may cancel it (Quicksilver Sash). */
+export type StatusLanding = { target: Unit; id: string; turns: number; sourceUid?: string; skillId?: string; cancelled: boolean };
 
 /** A heal or a Shield on its way to a target: `beforeHeal` / `beforeShield` hooks may change the amount. */
 export type Restore = { source: Unit | null; target: Unit; amount: number };
@@ -50,6 +56,13 @@ export type UnitHooks = {
    * Rinka's Essence), a team bonus checks the side (Zephyra's Tailwind on shielded allies).
    */
   attackSpeedBonus?: (world: World, carrier: Unit, attacker: Unit) => number;
+  /**
+   * Called on every living unit before any hit lands, after the source's and the target's own hooks (filter yourself): an aura
+   * that changes hits between other units (Frozen Heart, Abyssal Mask).
+   */
+  beforeAnyHit?: (world: World, carrier: Unit, hit: Hit) => void;
+  /** Called before a status lands on the carrier; set `cancelled` to refuse it (Quicksilver Sash). */
+  beforeStatusTaken?: (world: World, carrier: Unit, s: StatusLanding) => void;
 };
 
 /** A status as content: its name, the generic flags the engine checks, and optional hooks. */
@@ -68,6 +81,14 @@ export type StatusDef = UnitHooks & {
   untargetable?: boolean;
   /** The carrier's allies cannot heal or shield it (Isolation); its own heals and shields still work. */
   blocksAllyHelp?: boolean;
+  /** The carrier cannot make basic attacks (root); skills still work. */
+  blocksAttacks?: boolean;
+  /** Enemies' single-target skills and basic attacks must pick the carrier while it is targetable (taunt). */
+  taunts?: boolean;
+  /** Damage never takes the carrier below 1 HP (undying). */
+  cannotDie?: boolean;
+  /** No harmful status can be applied to the carrier (stone form). */
+  blocksStatuses?: boolean;
   /** A debuff (hiệu ứng xấu): cleanses remove it, Kaszhra's passive reads it. Every status should say true or false. */
   harmful?: boolean;
   /**
@@ -94,6 +115,8 @@ export type HeroDef = {
   stats: Stats;
   passive?: UnitHooks;
   actions?: HeroAction[];
+  /** The hero never crits: its hits roll no crit whatever its crit chance (Krillmaw turns crit into Hunger). */
+  noCrit?: boolean;
   skills: { Q: SkillModule; E: SkillModule; R: SkillModule };
 };
 
@@ -104,6 +127,10 @@ export type ItemDef = UnitHooks & {
   stats: Partial<Stats>;
   /** A component can be handed out as a reward card and combined; a finished item cannot. */
   component?: boolean;
+  /** A finished item: the two component ids that combine into it (with 1 gold, `combineItems`). */
+  recipe?: [string, string];
+  /** The wearer's basic attack may hit any targetable enemy, like a marksman (Taunt still applies). */
+  anyTarget?: boolean;
 };
 
 /** A bundle of content loaded into a host. */
@@ -119,6 +146,7 @@ export type Plugin = {
   skills?: SkillModule[];
   statuses?: StatusDef[];
   items?: ItemDef[];
+  spells?: SpellDef[];
   marks?: MarkDef[];
 };
 
@@ -129,6 +157,7 @@ export type PluginHost = {
   skills: Map<string, SkillModule>;
   statuses: Map<string, StatusDef>;
   items: Map<string, ItemDef>;
+  spells: Map<string, SpellDef>;
   /** Player-facing counters by stack key (see `MarkDef`). */
   marks: Map<string, MarkDef>;
 };
@@ -140,6 +169,7 @@ export const createHost = (): PluginHost => ({
   skills: new Map(),
   statuses: new Map(),
   items: new Map(),
+  spells: new Map(),
   marks: new Map(),
 });
 
@@ -158,6 +188,7 @@ export const loadPlugin = (host: PluginHost, plugin: Plugin): PluginHost => {
   for (const skill of plugin.skills ?? []) put(host.skills, skill, "skill");
   for (const status of plugin.statuses ?? []) put(host.statuses, status, "status");
   for (const item of plugin.items ?? []) put(host.items, item, "item");
+  for (const spell of plugin.spells ?? []) put(host.spells, spell, "spell");
   for (const mark of plugin.marks ?? []) host.marks.set(mark.key, mark);
   host.plugins.push(plugin.id);
   return host;
@@ -177,6 +208,9 @@ const need = <T>(map: Map<string, T>, id: string, kind: string): T => {
   if (!value) throw new Error(`unknown ${kind} ${id}`);
   return value;
 };
+
+/** The spell with this id; an unknown id throws. */
+export const getSpell = (host: PluginHost, id: string): SpellDef => need(host.spells, id, "spell");
 
 /** The hero with this id; an unknown id throws so a typo fails loudly. */
 export const getHero = (host: PluginHost, id: string): HeroDef => need(host.heroes, id, "hero");

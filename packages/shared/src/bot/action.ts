@@ -1,5 +1,5 @@
 import type { Lane } from "../index.ts";
-import { attack, chooseSummon, endTurn, heroAction, pass, playSkill } from "../engine/game.ts";
+import { attack, chooseSummon, endTurn, heroAction, pass, playSkill, playSpell } from "../engine/game.ts";
 import type { World } from "../engine/host.ts";
 import type { Side } from "../engine/types.ts";
 
@@ -14,6 +14,8 @@ export type Action =
   | { type: "skipSummon" }
   /** Plays a skill card from the hand; `spend` is the chosen mana of a `spend` skill. */
   | { type: "skill"; cardId: string; casterUid: string; targetUids: string[]; innerTargetUids: string[]; spend?: number }
+  /** Plays a spell card from the hand on the targets its target kind takes (none for engine-chosen targets). */
+  | { type: "spell"; cardId: string; targetUids: string[] }
   /** A basic attack with an attack card, or without one (`cardId` null, fighters once per turn). */
   | { type: "attack"; attackerUid: string; targetUid: string; cardId: string | null }
   /** A hero action besides cards (`HeroDef.actions`), with the string arguments its hero reads. */
@@ -35,6 +37,8 @@ export const applyAction = (world: World, side: Side, action: Action): void => {
       return chooseSummon(world, side, null);
     case "skill":
       return playSkill(world, side, action.cardId, action.casterUid, action.targetUids, action.innerTargetUids, action.spend);
+    case "spell":
+      return playSpell(world, side, action.cardId, action.targetUids);
     case "attack":
       return attack(world, side, action.attackerUid, action.targetUid, action.cardId);
     case "heroAction":

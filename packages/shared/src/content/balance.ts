@@ -258,3 +258,110 @@ export const BALANCE = {
     r0: 60, r1: 3, r2: 40, r3: 0.8, r4: 1.5,
   },
 } as const;
+
+/**
+ * Every number of every item (content/items.ts, docs/ITEMS.md). Buff or nerf by changing a value here only.
+ *
+ * Same naming as the heroes: `stats` are the flat stats the item adds when worn (maxHp is the raw value: it counts
+ * × RULES.itemScale.maxHp = 0.4 on the hero, law V2; attackSpeed 0.2 = +20%; crit 0.5 = 50% chance), then `p1, p2...` each
+ * number of the item's effect text in order. Ratios and chances are fractions (0.15 = 15%); turns count the wearer's own turns.
+ * Values are the old game's card-mode items (starci-league-2 `balance/items.json`, 01/11/2026).
+ */
+export const ITEM_BALANCE = {
+  // ---- the 8 components (stats only; Tear's skill damage is its p1) ----
+  "long-sword": { stats: { ad: 15 } },
+  "oversized-rod": { stats: { ap: 30 } },
+  "recurve-bow": { stats: { attackSpeed: 0.2 } },
+  glove: { stats: { crit: 0.15 } },
+  "chain-vest": { stats: { armor: 30 } },
+  cloak: { stats: { mr: 30 } },
+  "giants-belt": { stats: { maxHp: 80 } },
+  /** p1: the wearer's skill damage +p1. */
+  tear: { stats: {}, p1: 0.15 },
+
+  // ---- Long Sword row ----
+  /** No passive. */
+  kiem_tu_than: { stats: { ad: 70 } },
+  /** p1: share of the damage the wearer deals to enemies healed back. */
+  sung_hextech: { stats: { ad: 35, ap: 40 }, p1: 0.15 },
+  /** p1: attack speed gained per basic attack hit on an enemy hero, p2: cap of that bonus (kept through death). */
+  cuong_dao: { stats: { ad: 35, attackSpeed: 0.3 }, p1: 0.05, p2: 1 },
+  /** p1: armor of the target a critical hit ignores. */
+  vo_cuc_kiem: { stats: { ad: 40, crit: 0.5 }, p1: 20 },
+  /** p1: HP kept when the wearer would die (once per game). */
+  ao_choang_bong_toi: { stats: { ad: 35, armor: 35 }, p1: 1 },
+  /** p1: HP threshold crossed downward, p2: magic Shield gained, p3: cooldown in the wearer's turns. */
+  dao_tim: { stats: { ad: 35, mr: 35 }, p1: 0.5, p2: 120, p3: 5 },
+  /** p1: step of missing max HP, p2: AD per step (recomputed from missing HP). */
+  sterak: { stats: { ad: 30, maxHp: 150 }, p1: 0.1, p2: 3 },
+  /** p1: team mana per basic attack hit on an enemy hero, p2: chance of a free Q/E card, p3: chance of a free R card. */
+  giao_shojin: { stats: { ad: 40 }, p1: 5, p2: 0.2, p3: 0.08 },
+
+  // ---- Oversized Rod row ----
+  /** p1: the wearer's total AP +p1. */
+  mu_rabadon: { stats: { ap: 90 }, p1: 0.3 },
+  /** p1: extra magic damage per basic attack hit, × AP. */
+  nanh_nashor: { stats: { ap: 50, attackSpeed: 0.3 }, p1: 0.4 },
+  /** No number: the wearer's skill hits crit with its crit chance (× RULES.critDamage). */
+  gang_bao_thach: { stats: { ap: 55, crit: 0.5 } },
+  /** p1: physical Shield on the wearer's first skill each turn. */
+  vuong_mien: { stats: { ap: 50, armor: 40 }, p1: 60 },
+  /** p1: turns of Grievous Wounds a damaging skill applies. */
+  quy_thu: { stats: { ap: 50, mr: 35 }, p1: 1 },
+  /** p1: Ashes burn per turn start of the target, × its max HP (magic), p2: turns of Ashes. */
+  mat_na_liandry: { stats: { ap: 40, maxHp: 150 }, p1: 0.03, p2: 2 },
+  /** p1: chance of a free Q/E card per skill the wearer casts, p2: chance of a free R card. */
+  truong_truong_sinh: { stats: { ap: 60 }, p1: 0.2, p2: 0.08 },
+
+  // ---- Recurve Bow row ----
+  /** No number: the wearer's basic attack may pick any enemy (Taunt still applies). */
+  dai_bac: { stats: { attackSpeed: 0.6 } },
+  /** p1: more damage of attacks and skills on enemy heroes with higher max HP than the wearer. */
+  diet_khong_lo: { stats: { attackSpeed: 0.3, crit: 0.5 }, p1: 0.25 },
+  /** p1: less basic attack damage dealt to your heroes by the enemies in the wearer's lane and the two beside it. */
+  tim_bang: { stats: { armor: 45, attackSpeed: 0.25 }, p1: 0.15 },
+  /** p1: the hit in a row on one enemy hero in a turn that procs, p2 + p3 × AD: its extra true damage. */
+  sat_thu_kraken: { stats: { attackSpeed: 0.3, mr: 35 }, p1: 3, p2: 40, p3: 0.3 },
+  /** p1: extra physical damage per basic attack hit, × the wearer's max HP. */
+  y_chi_titan: { stats: { maxHp: 200, attackSpeed: 0.3 }, p1: 0.04 },
+  /** p1: team mana on the next basic attack hit after a skill, p2: chance of a free Q/E card per skill. */
+  than_kiem_manamune: { stats: { ad: 35, attackSpeed: 0.25 }, p1: 15, p2: 0.2 },
+
+  // ---- Sparring Gloves row ----
+  /** p1: more damage of attacks and skills on enemy heroes at most, × the target's missing HP share. */
+  ke_thu_thap: { stats: { ad: 40, crit: 0.5 }, p1: 0.5 },
+  /** p1: share of max HP the wearer stands back up with, once per game. */
+  giap_thien_than: { stats: { armor: 45, crit: 0.5 }, p1: 0.4 },
+  /** p1: cooldown, in the wearer's turns, of the crowd control it cancels. */
+  khan_giai_thuat: { stats: { mr: 45, crit: 0.5 }, p1: 3 },
+  /** p1: max HP gained for good on the first critical hit of each turn. */
+  tim_khong_than: { stats: { maxHp: 200, crit: 0.5 }, p1: 20 },
+  /** p1: team mana per critical hit, p2: chance of a free Q/E card per critical hit. */
+  ban_dong_hanh_luden: { stats: { ap: 45, crit: 0.5 }, p1: 10, p2: 0.15 },
+
+  // ---- Chain Vest row ----
+  /** p1 + p2 × armor: magic damage back to an enemy whose basic attack hits the wearer. */
+  ao_choang_gai: { stats: { armor: 90 }, p1: 15, p2: 0.25 },
+  /** p1: armor and MR per different enemy hero that damaged the wearer this turn (until the turn ends). */
+  giap_gargoyle: { stats: { armor: 50, mr: 50 }, p1: 5 },
+  /** p1: magic damage at your turn start to the enemies in the wearer's lane and the two beside it, × the wearer's max HP. */
+  ao_choang_lua: { stats: { maxHp: 200, armor: 40 }, p1: 0.03 },
+  /** p1: team mana at your turn start, p2: chance of a free Q/E card. */
+  loi_the_ho_ve: { stats: { armor: 60 }, p1: 10, p2: 0.2 },
+
+  // ---- Negatron Cloak row ----
+  /** p1: heal at the end of your turn, × the wearer's max HP. */
+  vuot_rong: { stats: { mr: 100 }, p1: 0.05 },
+  /** p1: more damage the enemy opposite takes from the wearer's other allies. */
+  khien_hu_vo: { stats: { maxHp: 200, mr: 50 }, p1: 0.15 },
+  /** p1: team mana when an enemy skill hits the wearer, p2: chance of a free Quick card. */
+  mu_thich_nghi: { stats: { mr: 60 }, p1: 10, p2: 0.25 },
+
+  // ---- Giant's Belt / Tear ----
+  /** p1: heal at your turn start if the wearer lost no HP in the enemy turn, × its max HP. */
+  giap_warmog: { stats: { maxHp: 500 }, p1: 0.1 },
+  /** p1: team mana when the wearer's skill heals or shields an ally (once per skill), p2: chance of a free Q/E card. */
+  day_chuyen_chuoc_toi: { stats: { maxHp: 200 }, p1: 8, p2: 0.15 },
+  /** p1: team mana regen at your turn start, p2: chance of a free Q/E card, p3: chance of a free R card. */
+  bua_lam: { stats: {}, p1: 15, p2: 0.25, p3: 0.1 },
+} as const;

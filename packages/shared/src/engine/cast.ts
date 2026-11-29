@@ -21,8 +21,10 @@ export const pickTargets = (world: World, caster: Unit, spec: TargetSpec, chosen
   const heroes = aliveOf(world, foeSide);
   const token = tokenOf(world, foeSide);
   const enemies = token ? [...heroes, token] : heroes;
-  // Stealthed enemies cannot be picked one by one (all-enemy skills still hit them).
-  const pickable = (targetsTokens ? enemies : heroes).filter((u) => !statusFlag(world, u, "untargetable"));
+  // Stealthed enemies cannot be picked one by one (all-enemy skills still hit them); a taunting enemy must be picked.
+  const visible = (targetsTokens ? enemies : heroes).filter((u) => !statusFlag(world, u, "untargetable"));
+  const taunting = visible.filter((u) => statusFlag(world, u, "taunts"));
+  const pickable = taunting.length > 0 ? taunting : visible;
   const allies = aliveOf(world, caster.side);
   switch (spec.kind) {
     case "self":

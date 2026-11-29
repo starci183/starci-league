@@ -1,6 +1,8 @@
 import type { Plugin } from "../engine/host.ts";
 import { basePlugin } from "./base.ts";
 import { MARKS } from "./marks.ts";
+import { spellsPlugin } from "./spells.ts";
+import { itemsPlugin } from "./items.ts";
 import { aurelle } from "./heroes/aurelle.ts";
 import { borvik, frostmark } from "./heroes/borvik.ts";
 import { cinderclaw, magmaShell } from "./heroes/cinderclaw.ts";
@@ -33,4 +35,4 @@ export const heroesPlugin: Plugin = {
 };
 
 /** Every content plugin of the game, in load order (base statuses first). */
-export const allPlugins: Plugin[] = [basePlugin, heroesPlugin];
+export const allPlugins: Plugin[] = [basePlugin, heroesPlugin, spellsPlugin, itemsPlugin];

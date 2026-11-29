@@ -1,7 +1,9 @@
 import type { Lane } from "../index.ts";
 import { aliveOf, oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
-import { attackSpeedOf, dealDamage, emit, isAlive, log, removeStatusWhere, removeToken, statusFlag, tokenOf } from "./combat.ts";
-import { getHero, getSkill, type PluginHost, type World } from "./host.ts";
+import { applyStatus, attackSpeedOf, dealDamage, emit, healUnit, isAlive, log, removeStatusWhere, removeToken, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
+import { getHero, getSkill, getSpell, type ItemDef, type PluginHost, type World } from "./host.ts";
+import { addItemStats, critChanceOf, wearsAnyTarget } from "./items.ts";
+import type { SpellDef, SpellTarget } from "./spell.ts";
 import type { SkillModule } from "./skill.ts";
 import { nextId, random, shuffle } from "./rng.ts";
 import { RULES } from "./rules.ts";
@@ -312,6 +314,121 @@ export const playSkill = (
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
 };
 
+/** Draws `count` cards for a side (spells that draw: Sacrifice, Foresight). Losing on an empty deck applies as usual. */
+export const drawCards = (world: World, side: Side, count: number): void => {
+  for (let i = 0; i < count && !world.state.winner; i++) draw(world, side);
+};
+
+/**
+ * The units a spell's target kind allows for a side now, before the player's choice. Enemy heroes exclude stealthed
+ * ones and are reduced to the taunting ones when there are any.
+ */
+export const spellCandidates = (world: World, side: Side, target: SpellTarget): Unit[] => {
+  const foe = otherSide(side);
+  const allies = aliveOf(world, side);
+  const visible = aliveOf(world, foe).filter((u) => !statusFlag(world, u, "untargetable"));
+  const taunting = visible.filter((u) => statusFlag(world, u, "taunts"));
+  const enemies = taunting.length > 0 ? taunting : visible;
+  switch (target) {
+    case "oneAlly":
+    case "twoAllies":
+    case "allAllies":
+      return allies;
+    case "oneEnemy":
+    case "twoEnemies":
+      return enemies;
+    case "allEnemies":
+      return aliveOf(world, foe);
+    case "deadAlly":
+      return world.state.units.filter((u) => u.side === side && !u.token && u.respawnRound !== null);
+    case "enemyToken": {
+      const token = tokenOf(world, foe);
+      return token ? [token] : [];
+    }
+    case "ownToken": {
+      const token = tokenOf(world, side);
+      return token ? [token] : [];
+    }
+    case "none":
+      return [];
+  }
+  return [];
+};
+
+/** How many targets a spell's target kind takes from the player's choice (0: chosen by the engine). */
+export const SPELL_PICKS: Record<SpellTarget, number> = {
+  none: 0,
+  oneAlly: 1,
+  twoAllies: 2,
+  oneEnemy: 1,
+  twoEnemies: 2,
+  allAllies: 0,
+  allEnemies: 0,
+  deadAlly: 1,
+  enemyToken: 1,
+  ownToken: 1,
+};
+
+/** A spell's targets from the player's choice: checked against the candidates, distinct, exactly as many as it takes. */
+const spellTargets = (world: World, side: Side, spell: SpellDef, targetUids: string[]): Unit[] => {
+  const candidates = spellCandidates(world, side, spell.target);
+  const picks = SPELL_PICKS[spell.target];
+  if (picks === 0) return spell.target === "none" ? [] : candidates;
+  const chosen = [...new Set(targetUids)].map((uid) => candidates.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
+  if (chosen.length !== picks) fail(picks === 1 ? "Chọn 1 mục tiêu hợp lệ" : `Chọn ${picks} mục tiêu hợp lệ`);
+  return chosen;
+};
+
+/** A spell's mana cost for a side now; null when it has no valid use (a Quick answer with nothing to answer). */
+export const spellCost = (world: World, spell: SpellDef, side: Side, targets: Unit[] = []): number | null =>
+  typeof spell.cost === "number" ? spell.cost : spell.cost(world, side, targets);
+
+/**
+ * Plays a spell card from the hand (art/spells/BRIEF.md): a normal spell on the side's own turn with an empty chain, a Quick
+ * spell also as an answer on an open chain. It pays from the side's mana pool and goes on the chain like a skill.
+ */
+export const playSpell = (world: World, side: Side, cardId: string, targetUids: string[] = []): void => {
+  const player = world.state.players[side];
+  const card = player.hand.find((c) => c.cid === cardId) ?? fail("Không có lá này trên tay");
+  if (card.kind !== "spell") return fail("Đây không phải lá phép");
+  const spell = getSpell(world.host, card.spellId);
+  mayAct(world, side, spell.speed === "quick");
+  const targets = spellTargets(world, side, spell, targetUids);
+  const cost = spellCost(world, spell, side, targets);
+  if (cost === null) return fail(`${spell.name} chưa dùng được lúc này`);
+  if (player.mana < cost) fail(`Thiếu mana (cần ${cost}, còn ${player.mana})`);
+  player.mana -= cost;
+  if (cost > 0) emit(world, { type: "manaSpent", side, amount: cost });
+  player.hand = player.hand.filter((c) => c !== card);
+  player.grave.push(card);
+  if (world.state.turn === side) player.actsThisTurn++;
+  pushLink(world, { side, casterUid: "", skillId: spell.id, origin: "own", targetUids: targets.map((u) => u.uid), spell: true, cardCid: card.cid });
+  log(world, `${side}: dùng phép ${spell.name}`);
+};
+
+/** Resolves a spell link: rebuilds its targets (alive ones, or dead ones for a revive) and runs the spell module. */
+const resolveSpell = (world: World, link: ChainLink): void => {
+  const spell = getSpell(world.host, link.skillId);
+  const revive = spell.target === "deadAlly";
+  const targets = link.targetUids
+    .map((uid) => world.state.units.find((u) => u.uid === uid))
+    .filter((u): u is Unit => !!u && (revive ? u.respawnRound !== null : isAlive(u)));
+  const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
+  spell.resolve({
+    world,
+    side: link.side,
+    spellId: spell.id,
+    targets,
+    answered,
+    deal: (target, amount, type) => dealDamage(world, null, target, amount, type, spell.id),
+    heal: (target, amount) => healUnit(world, null, target, amount),
+    shield: (target, amount, kind) => shieldUnit(world, null, target, amount, kind),
+    status: (target, id, turns) => applyStatus(world, target, id, turns, undefined, spell.id),
+    log: (text) => log(world, text),
+  });
+  emit(world, { type: "spellResolved", side: link.side, spellId: spell.id, targets });
+};
+
 /** Runs a hero action (see `HeroAction`) after the checks every action shares. */
 export const heroAction = (world: World, side: Side, unitUid: string, actionId: string, args: string[] = []): void => {
   const { state } = world;
@@ -322,6 +439,64 @@ export const heroAction = (world: World, side: Side, unitUid: string, actionId: 
   if (statusFlag(world, unit, "blocksActions")) fail("Tướng đang bị khống chế");
   const action = getHero(world.host, unit.heroId).actions?.find((a) => a.id === actionId) ?? fail("Tướng này không có hành động đó");
   action.run(world, unit, args);
+};
+
+/** The finished item two components make (`ItemDef.recipe`, order free), or null. */
+export const recipeResult = (host: PluginHost, a: string, b: string): ItemDef | null => {
+  for (const item of host.items.values()) {
+    const r = item.recipe;
+    if (r && ((r[0] === a && r[1] === b) || (r[0] === b && r[1] === a))) return item;
+  }
+  return null;
+};
+
+/**
+ * Combines items (law V2): 2 component item cards + 1 gold card in the hand become 1 finished item card in the hand, not worn
+ * yet. In the side's own main phase with no open chain; it is no play (Standby stays). Returns the new card.
+ */
+export const combineItems = (world: World, side: Side, cardA: string, cardB: string, goldCard: string): Card => {
+  const { state } = world;
+  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
+  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  const player = state.players[side];
+  const find = (cid: string) => player.hand.find((c) => c.cid === cid) ?? fail("Không có lá này trên tay");
+  const [a, b, gold] = [find(cardA), find(cardB), find(goldCard)];
+  if (a === b) fail("Cần 2 lá Đồ khác nhau");
+  if (a.kind !== "item" || b.kind !== "item") fail("Cần 2 lá mảnh Đồ");
+  if (gold.kind !== "gold") fail("Cần 1 lá Vàng");
+  if (a.kind !== "item" || b.kind !== "item") return fail("Cần 2 lá mảnh Đồ");
+  const result = recipeResult(world.host, a.itemId, b.itemId) ?? fail("Hai mảnh này không ghép được");
+  player.hand = player.hand.filter((c) => c !== a && c !== b && c !== gold);
+  player.grave.push(gold);
+  const card: Card = { cid: nextId(state, "c"), kind: "item", itemId: result.id };
+  giveCard(world, player, card);
+  log(world, `${side} ghép ${result.name}`);
+  return card;
+};
+
+/**
+ * Equips an item card (law V2): played in the side's own main phase with no open chain on one of its living heroes with a free
+ * item slot (RULES.itemSlots). The stats are added to the hero's base (HP ×RULES.itemScale, max and current), the item's hooks
+ * join the hero's, and it stays through death and respawn. A component may be worn alone (old law: it takes a slot).
+ */
+export const equipItem = (world: World, side: Side, cardId: string, unitUid: string): void => {
+  const { state } = world;
+  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
+  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  const player = state.players[side];
+  const card = player.hand.find((c) => c.cid === cardId) ?? fail("Không có lá này trên tay");
+  if (card.kind !== "item") return fail("Đây không phải lá Đồ");
+  const item = world.host.items.get(card.itemId) ?? fail("Không có món này");
+  const unit = findUnit(world, unitUid);
+  if (unit.side !== side || unit.token || !isAlive(unit)) fail("Chỉ đeo được cho tướng mình đang trên sân");
+  const worn = (unit.items ??= []);
+  if (worn.length >= RULES.itemSlots) fail(`Tướng đã đủ ${RULES.itemSlots} món`);
+  player.hand = player.hand.filter((c) => c !== card);
+  worn.push(item.id);
+  addItemStats(unit, item);
+  player.actsThisTurn++;
+  log(world, `${side}: ${unit.heroId} đeo ${item.name}`);
+  emit(world, { type: "itemEquipped", unit, itemId: item.id });
 };
 
 /**
@@ -335,7 +510,10 @@ export const attackTargets = (world: World, attacker: Unit): Unit[] => {
   const enemies = aliveOf(world, foeSide).filter(targetable);
   const token = tokenOf(world, foeSide);
   const tokens = token && targetable(token) ? [token] : [];
-  if (attacker.role === "marksman") {
+  // A taunting enemy (the Taunt spell) takes every basic attack while it is targetable.
+  const taunting = enemies.filter((u) => statusFlag(world, u, "taunts"));
+  if (taunting.length > 0) return taunting;
+  if (attacker.role === "marksman" || wearsAnyTarget(world, attacker)) {
     const tanks = enemies.filter((u) => u.role === "tank");
     return tanks.length > 0 ? tanks : [...enemies, ...tokens];
   }
@@ -353,6 +531,7 @@ export const attack = (world: World, side: Side, attackerUid: string, targetUid:
   const attacker = findUnit(world, attackerUid);
   if (attacker.side !== side || !isAlive(attacker) || attacker.token) fail("Tướng này không đánh được");
   if (statusFlag(world, attacker, "blocksActions")) fail("Tướng đang bị khống chế");
+  if (statusFlag(world, attacker, "blocksAttacks")) fail("Tướng đang bị Xích Chân");
   const target = findUnit(world, targetUid);
   if (!attackTargets(world, attacker).includes(target)) fail("Không đánh được mục tiêu này");
   if (cardId === null) {
@@ -390,7 +569,11 @@ const reflectBack = (world: World, link: ChainLink, caster: Unit, dealt: number)
 
 const resolveLink = (world: World, link: ChainLink): void => {
   if (link.mod?.negate) {
-    log(world, `Một mắt xích bị né`);
+    log(world, link.spell ? `Một phép bị vô hiệu` : `Một mắt xích bị né`);
+    return;
+  }
+  if (link.spell) {
+    resolveSpell(world, link);
     return;
   }
   const caster = world.state.units.find((u) => u.uid === link.casterUid);
@@ -422,8 +605,12 @@ const resolveLink = (world: World, link: ChainLink): void => {
     const hits = hitCount(world, attackSpeedOf(world, caster));
     let lost = 0;
     const scale = link.mod?.damageScale ?? 1;
+    const critChance = critChanceOf(world, caster);
     for (let i = 0; i < hits && isAlive(target) && isAlive(caster); i++) {
-      lost += dealDamage(world, caster, target, caster.base.ad * mult * scale, caster.damageType, null);
+      // A hit crits with the attacker's crit chance (items); no roll is made at 0, so heroes without crit keep the same seed.
+      const crit = critChance > 0 && random(world.state) < critChance;
+      const amount = caster.base.ad * mult * scale * (crit ? RULES.critDamage : 1);
+      lost += dealDamage(world, caster, target, amount, caster.damageType, null, crit);
     }
     emit(world, { type: "basicAttack", attacker: caster, target, damageDealt: lost });
     reflectBack(world, link, caster, lost);
@@ -464,6 +651,7 @@ export const endTurn = (world: World, side: Side): void => {
   const { state } = world;
   if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
   if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  emit(world, { type: "turnEnd", side });
   for (const unit of [...state.units]) {
     if (unit.side !== side) continue;
     for (const status of unit.statuses) status.turns--;

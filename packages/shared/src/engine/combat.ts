@@ -1,5 +1,5 @@
 import type { GameEvent } from "./events.ts";
-import { getHero, getStatus, type Hit, type Restore, type StatusDef, type UnitHooks, type World } from "./host.ts";
+import { getHero, getStatus, type Hit, type Restore, type StatusDef, type StatusLanding, type UnitHooks, type World } from "./host.ts";
 import { nextId } from "./rng.ts";
 import { RULES } from "./rules.ts";
 import { otherSide, TOKEN_LANE, type DamageType, type Status, type StatusId, type Unit } from "./types.ts";
@@ -11,7 +11,10 @@ export const isAlive = (unit: Unit): boolean => unit.respawnRound === null;
 export const hasStatus = (unit: Unit, id: StatusId): boolean => unit.statuses.some((s) => s.id === id);
 
 /** Whether any status on the unit sets a flag (blocksActions, blocksSkills). */
-export const statusFlag = (world: World, unit: Unit, flag: "blocksActions" | "blocksSkills" | "untargetable" | "blocksAllyHelp"): boolean =>
+/** The boolean flags a status can carry (see `StatusDef`). */
+export type StatusFlag = "blocksActions" | "blocksSkills" | "untargetable" | "blocksAllyHelp" | "blocksAttacks" | "taunts" | "cannotDie" | "blocksStatuses";
+
+export const statusFlag = (world: World, unit: Unit, flag: StatusFlag): boolean =>
   unit.statuses.some((s) => getStatus(world.host, s.id)[flag] === true);
 
 /** Product of the healing multipliers of the unit's statuses (1 when none applies). */
@@ -24,7 +27,8 @@ export const log = (world: World, text: string): void => {
 };
 
 /**
- * Every set of hooks attached to a unit: its hero's passive (a token has none), then its statuses (items join here once worn).
+ * Every set of hooks attached to a unit: its hero's passive (a token has none), then its worn items (each item id once, so
+ * two copies of one item run its passive once), then its statuses.
  * A status the unit carries twice (a `perSource` one from two sources) is listed once: hooks receive the carrier, not the
  * entry, and read the entries themselves.
  */
@@ -32,6 +36,10 @@ export const hooksOf = (world: World, unit: Unit): UnitHooks[] => {
   const list: UnitHooks[] = [];
   const passive = unit.token ? undefined : getHero(world.host, unit.heroId).passive;
   if (passive) list.push(passive);
+  for (const id of new Set(unit.items ?? [])) {
+    const item = world.host.items.get(id);
+    if (item) list.push(item);
+  }
   const seen = new Set<StatusDef>();
   for (const status of unit.statuses) {
     const def = getStatus(world.host, status.id);
@@ -185,11 +193,13 @@ export const dealDamage = (
   amount: number,
   type: DamageType,
   skillId: string | null,
+  crit = false,
 ): number => {
   if (!isAlive(target) || amount <= 0) return 0;
-  const hit: Hit = { source, target, amount, type, skillId, cancelled: false };
+  const hit: Hit = { source, target, amount, type, skillId, cancelled: false, crit };
   if (source) for (const hooks of hooksOf(world, source)) hooks.beforeHitDealt?.(world, source, hit);
   for (const hooks of hooksOf(world, target)) hooks.beforeHitTaken?.(world, target, hit);
+  for (const [carrier, hooks] of livingHooks(world)) hooks.beforeAnyHit?.(world, carrier, hit);
   if (hit.cancelled || hit.amount <= 0) return 0;
   let damage = Math.round(mitigate(target, hit.amount, hit.type));
   // A typed Shield matching the damage type absorbs first, then the plain Shield; true damage only meets the plain one.
@@ -202,9 +212,12 @@ export const dealDamage = (
   const absorbed = Math.min(target.shield, damage);
   target.shield -= absorbed;
   damage -= absorbed;
-  const lost = Math.min(target.hp, damage);
+  // Undying: the carrier never drops below 1 HP while the status is on it.
+  const floor = statusFlag(world, target, "cannotDie") ? 1 : 0;
+  const lost = Math.max(0, Math.min(target.hp - floor, damage));
   target.hp -= lost;
   emit(world, { type: "damageDealt", source, target, amount: lost, skillId });
+  if (hit.crit && source) emit(world, { type: "crit", source, target, skillId });
   if (target.hp <= 0) kill(world, target, source);
   return lost;
 };
@@ -261,6 +274,11 @@ export const shieldUnit = (world: World, source: Unit | null, target: Unit, amou
 export const applyStatus = (world: World, target: Unit, id: StatusId, turns: number, sourceUid?: string, skillId?: string): void => {
   if (!isAlive(target)) return;
   const def = getStatus(world.host, id);
+  // Stone form: no harmful status lands on the carrier.
+  if (def.harmful && statusFlag(world, target, "blocksStatuses")) return;
+  const landing: StatusLanding = { target, id, turns, sourceUid, skillId, cancelled: false };
+  for (const hooks of hooksOf(world, target)) hooks.beforeStatusTaken?.(world, target, landing);
+  if (landing.cancelled) return;
   const existing = target.statuses.find((s) => s.id === id && (!def.perSource || s.sourceUid === sourceUid));
   if (existing) {
     existing.turns = Math.max(existing.turns, turns);

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T16:34:06.882Z",
+  "generated": "2026-11-29T17:22:20.356Z",
   "heroes": [
     {
       "id": "mirri",
@@ -2642,6 +2642,880 @@
         ],
         "other": []
       }
+    }
+  ],
+  "items": [
+    {
+      "id": "long-sword",
+      "name": "Kiếm Dài",
+      "component": true,
+      "recipe": null,
+      "stats": {
+        "ad": 15
+      },
+      "effect": "Không có nội tại.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/components/long-sword.png"
+    },
+    {
+      "id": "oversized-rod",
+      "name": "Gậy Quá Khổ",
+      "component": true,
+      "recipe": null,
+      "stats": {
+        "ap": 30
+      },
+      "effect": "Không có nội tại.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/components/oversized-rod.png"
+    },
+    {
+      "id": "recurve-bow",
+      "name": "Cung Gỗ",
+      "component": true,
+      "recipe": null,
+      "stats": {
+        "attackSpeed": 0.2
+      },
+      "effect": "Không có nội tại.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/components/recurve-bow.png"
+    },
+    {
+      "id": "glove",
+      "name": "Găng Đấu Tập",
+      "component": true,
+      "recipe": null,
+      "stats": {
+        "crit": 0.15
+      },
+      "effect": "Không có nội tại.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/components/glove.png"
+    },
+    {
+      "id": "chain-vest",
+      "name": "Giáp Lưới",
+      "component": true,
+      "recipe": null,
+      "stats": {
+        "armor": 30
+      },
+      "effect": "Không có nội tại.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/components/chain-vest.png"
+    },
+    {
+      "id": "cloak",
+      "name": "Áo Choàng Bạc",
+      "component": true,
+      "recipe": null,
+      "stats": {
+        "mr": 30
+      },
+      "effect": "Không có nội tại.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/components/cloak.png"
+    },
+    {
+      "id": "giants-belt",
+      "name": "Đai Khổng Lồ",
+      "component": true,
+      "recipe": null,
+      "stats": {
+        "maxHp": 80
+      },
+      "effect": "Không có nội tại.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/components/giants-belt.png"
+    },
+    {
+      "id": "tear",
+      "name": "Nước Mắt Nữ Thần",
+      "component": true,
+      "recipe": null,
+      "stats": {},
+      "effect": "Sát thương chiêu của người đeo +{p1}.",
+      "balance": {
+        "p1": 0.15
+      },
+      "paramMeanings": {
+        "p1": "sát thương chiêu cộng thêm"
+      },
+      "art": "art/items/components/tear.png"
+    },
+    {
+      "id": "kiem_tu_than",
+      "name": "Kiếm Tử Thần",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "long-sword"
+      ],
+      "stats": {
+        "ad": 70
+      },
+      "effect": "Không có nội tại: toàn bộ sức mạnh nằm ở chỉ số.",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/combined/kiem_tu_than.png"
+    },
+    {
+      "id": "sung_hextech",
+      "name": "Kiếm Súng Hextech",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "oversized-rod"
+      ],
+      "stats": {
+        "ad": 35,
+        "ap": 40
+      },
+      "effect": "Hấp Thụ: hồi máu bằng {p1} sát thương thực tế người đeo gây cho địch.",
+      "balance": {
+        "p1": 0.15
+      },
+      "paramMeanings": {
+        "p1": "phần sát thương được hồi thành máu"
+      },
+      "art": "art/items/combined/sung_hextech.png"
+    },
+    {
+      "id": "cuong_dao",
+      "name": "Cuồng Đao Guinsoo",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "recurve-bow"
+      ],
+      "stats": {
+        "ad": 35,
+        "attackSpeed": 0.3
+      },
+      "effect": "Cuồng Nộ: mỗi đòn đánh trúng tướng địch +{p1} Tốc Đánh vĩnh viễn, tối đa +{p2} (giữ qua lượt và qua chết).",
+      "balance": {
+        "p1": 0.05,
+        "p2": 1
+      },
+      "paramMeanings": {
+        "p1": "Tốc Đánh mỗi đòn trúng",
+        "p2": "Tốc Đánh cộng thêm tối đa"
+      },
+      "art": "art/items/combined/cuong_dao.png"
+    },
+    {
+      "id": "vo_cuc_kiem",
+      "name": "Vô Cực Kiếm",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "glove"
+      ],
+      "stats": {
+        "ad": 40,
+        "crit": 0.5
+      },
+      "effect": "Cạnh Sắc: đòn chí mạng bỏ qua {p1} Giáp của mục tiêu.",
+      "balance": {
+        "p1": 20
+      },
+      "paramMeanings": {
+        "p1": "Giáp mục tiêu bị bỏ qua khi chí mạng"
+      },
+      "art": "art/items/combined/vo_cuc_kiem.png"
+    },
+    {
+      "id": "ao_choang_bong_toi",
+      "name": "Áo Choàng Bóng Tối",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "chain-vest"
+      ],
+      "stats": {
+        "ad": 35,
+        "armor": 35
+      },
+      "effect": "Thoát Chết: khi sắp bị hạ, giữ lại {p1} máu (1 lần mỗi trận).",
+      "balance": {
+        "p1": 1
+      },
+      "paramMeanings": {
+        "p1": "máu giữ lại"
+      },
+      "art": "art/items/combined/ao_choang_bong_toi.png"
+    },
+    {
+      "id": "dao_tim",
+      "name": "Đao Tím",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "cloak"
+      ],
+      "stats": {
+        "ad": 35,
+        "mr": 35
+      },
+      "effect": "Phòng Tuyến Tím: khi máu vừa tụt từ trên {p1} máu tối đa xuống {p1} hoặc thấp hơn mà còn sống, nhận {p2} Khiên phép (xanh); hồi chiêu {p3} lượt của người đeo.",
+      "balance": {
+        "p1": 0.5,
+        "p2": 120,
+        "p3": 5
+      },
+      "paramMeanings": {
+        "p1": "ngưỡng máu (phần máu tối đa)",
+        "p2": "Khiên phép nhận được",
+        "p3": "hồi chiêu, tính bằng lượt của người đeo"
+      },
+      "art": "art/items/combined/dao_tim.png"
+    },
+    {
+      "id": "sterak",
+      "name": "Móng Vuốt Sterak",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "giants-belt"
+      ],
+      "stats": {
+        "ad": 30,
+        "maxHp": 150
+      },
+      "effect": "Càng Đau Càng Mạnh: mỗi {p1} máu tối đa đã mất +{p2} AD (tính lại theo máu đang thiếu).",
+      "balance": {
+        "p1": 0.1,
+        "p2": 3
+      },
+      "paramMeanings": {
+        "p1": "một nấc máu đã mất (phần máu tối đa)",
+        "p2": "AD mỗi nấc"
+      },
+      "art": "art/items/combined/sterak.png"
+    },
+    {
+      "id": "giao_shojin",
+      "name": "Ngọn Giáo Shojin",
+      "component": false,
+      "recipe": [
+        "long-sword",
+        "tear"
+      ],
+      "stats": {
+        "ad": 40
+      },
+      "effect": "Nạp Năng Lượng: mỗi đòn đánh trúng tướng địch, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo, {p3} nhận 1 lá R miễn phí.",
+      "balance": {
+        "p1": 5,
+        "p2": 0.2,
+        "p3": 0.08
+      },
+      "paramMeanings": {
+        "p1": "mana đội mỗi đòn trúng",
+        "p2": "tỉ lệ nhận lá Q/E miễn phí",
+        "p3": "tỉ lệ nhận lá R miễn phí"
+      },
+      "art": "art/items/combined/giao_shojin.png"
+    },
+    {
+      "id": "mu_rabadon",
+      "name": "Mũ Phù Thủy Rabadon",
+      "component": false,
+      "recipe": [
+        "oversized-rod",
+        "oversized-rod"
+      ],
+      "stats": {
+        "ap": 90
+      },
+      "effect": "Đại Pháp Sư: tổng AP của người đeo tăng {p1}.",
+      "balance": {
+        "p1": 0.3
+      },
+      "paramMeanings": {
+        "p1": "phần AP cộng thêm trên tổng AP"
+      },
+      "art": "art/items/combined/mu_rabadon.png"
+    },
+    {
+      "id": "nanh_nashor",
+      "name": "Nanh Nashor",
+      "component": false,
+      "recipe": [
+        "oversized-rod",
+        "recurve-bow"
+      ],
+      "stats": {
+        "ap": 50,
+        "attackSpeed": 0.3
+      },
+      "effect": "Nanh Phép: đòn đánh trúng gây thêm {p1} × AP sát thương phép.",
+      "balance": {
+        "p1": 0.4
+      },
+      "paramMeanings": {
+        "p1": "hệ số AP của sát thương phép thêm"
+      },
+      "art": "art/items/combined/nanh_nashor.png"
+    },
+    {
+      "id": "gang_bao_thach",
+      "name": "Găng Bảo Thạch",
+      "component": false,
+      "recipe": [
+        "oversized-rod",
+        "glove"
+      ],
+      "stats": {
+        "ap": 55,
+        "crit": 0.5
+      },
+      "effect": "Phép Thuật Bạo Kích: đòn trúng của lá chiêu người đeo chí mạng được theo tỉ lệ chí mạng (× 2,25, `RULES.critDamage`).",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/combined/gang_bao_thach.png"
+    },
+    {
+      "id": "vuong_mien",
+      "name": "Vương Miện Hoàng Gia",
+      "component": false,
+      "recipe": [
+        "oversized-rod",
+        "chain-vest"
+      ],
+      "stats": {
+        "ap": 50,
+        "armor": 40
+      },
+      "effect": "Bảo Hộ: lá chiêu đầu tiên người đeo dùng mỗi lượt cho nó {p1} Khiên vật lý (vàng).",
+      "balance": {
+        "p1": 60
+      },
+      "paramMeanings": {
+        "p1": "Khiên vật lý"
+      },
+      "art": "art/items/combined/vuong_mien.png"
+    },
+    {
+      "id": "quy_thu",
+      "name": "Quỷ Thư Morello",
+      "component": false,
+      "recipe": [
+        "oversized-rod",
+        "cloak"
+      ],
+      "stats": {
+        "ap": 50,
+        "mr": 35
+      },
+      "effect": "Vết Thương Sâu: chiêu gây sát thương khiến mục tiêu bị Vết Thương Sâu (hồi máu và Khiên nhận vào -50%) trong {p1} lượt.",
+      "balance": {
+        "p1": 1
+      },
+      "paramMeanings": {
+        "p1": "số lượt Vết Thương Sâu"
+      },
+      "art": "art/items/combined/quy_thu.png"
+    },
+    {
+      "id": "mat_na_liandry",
+      "name": "Mặt Nạ Đọa Đày Liandry",
+      "component": false,
+      "recipe": [
+        "oversized-rod",
+        "giants-belt"
+      ],
+      "stats": {
+        "ap": 40,
+        "maxHp": 150
+      },
+      "effect": "Tro Tàn: chiêu gây sát thương đặt Tro Tàn lên mục tiêu trong {p2} lượt; đầu mỗi lượt của mục tiêu nó nhận sát thương phép bằng {p1} máu tối đa của nó. Tro Tàn vẫn cháy khi người đeo đã chết.",
+      "balance": {
+        "p1": 0.03,
+        "p2": 2
+      },
+      "paramMeanings": {
+        "p1": "sát thương mỗi lần cháy (phần máu tối đa mục tiêu)",
+        "p2": "số lượt Tro Tàn"
+      },
+      "art": "art/items/combined/mat_na_liandry.png"
+    },
+    {
+      "id": "truong_truong_sinh",
+      "name": "Quyền Trượng Thiên Thần",
+      "component": false,
+      "recipe": [
+        "oversized-rod",
+        "tear"
+      ],
+      "stats": {
+        "ap": 60
+      },
+      "effect": "Lá Miễn Phí: mỗi lần người đeo dùng chiêu, {p1} nhận 1 lá Q hoặc E miễn phí của nó, {p2} nhận 1 lá R miễn phí.",
+      "balance": {
+        "p1": 0.2,
+        "p2": 0.08
+      },
+      "paramMeanings": {
+        "p1": "tỉ lệ nhận lá Q/E miễn phí",
+        "p2": "tỉ lệ nhận lá R miễn phí"
+      },
+      "art": "art/items/combined/truong_truong_sinh.png"
+    },
+    {
+      "id": "dai_bac",
+      "name": "Đại Bác Liên Thanh",
+      "component": false,
+      "recipe": [
+        "recurve-bow",
+        "recurve-bow"
+      ],
+      "stats": {
+        "attackSpeed": 0.6
+      },
+      "effect": "Tầm Xa: đòn đánh chọn được mọi tướng địch hoặc vật triệu hồi chọn được, như Xạ thủ (vẫn theo Khiêu Khích).",
+      "balance": {},
+      "paramMeanings": {},
+      "art": "art/items/combined/dai_bac.png"
+    },
+    {
+      "id": "diet_khong_lo",
+      "name": "Diệt Khổng Lồ",
+      "component": false,
+      "recipe": [
+        "recurve-bow",
+        "glove"
+      ],
+      "stats": {
+        "attackSpeed": 0.3,
+        "crit": 0.5
+      },
+      "effect": "Chênh Lệch: đòn đánh và chiêu gây thêm {p1} sát thương lên tướng địch có máu tối đa cao hơn người đeo.",
+      "balance": {
+        "p1": 0.25
+      },
+      "paramMeanings": {
+        "p1": "sát thương cộng thêm"
+      },
+      "art": "art/items/combined/diet_khong_lo.png"
+    },
+    {
+      "id": "tim_bang",
+      "name": "Tim Băng",
+      "component": false,
+      "recipe": [
+        "recurve-bow",
+        "chain-vest"
+      ],
+      "stats": {
+        "armor": 45,
+        "attackSpeed": 0.25
+      },
+      "effect": "Hàn Khí: tướng địch ở đường của người đeo và 2 đường kề gây ít hơn {p1} sát thương đòn đánh lên tướng phe bạn (nhiều Tim Băng không nhân lên).",
+      "balance": {
+        "p1": 0.15
+      },
+      "paramMeanings": {
+        "p1": "sát thương đòn đánh bị giảm"
+      },
+      "art": "art/items/combined/tim_bang.png"
+    },
+    {
+      "id": "sat_thu_kraken",
+      "name": "Móc Diệt Thủy Quái",
+      "component": false,
+      "recipe": [
+        "recurve-bow",
+        "cloak"
+      ],
+      "stats": {
+        "attackSpeed": 0.3,
+        "mr": 35
+      },
+      "effect": "Dồn Đòn: đòn đánh thứ {p1} liên tiếp trúng cùng 1 tướng địch trong lượt gây thêm {p2} + {p3} × AD sát thương chuẩn (đổi mục tiêu mất nhịp).",
+      "balance": {
+        "p1": 3,
+        "p2": 40,
+        "p3": 0.3
+      },
+      "paramMeanings": {
+        "p1": "đòn thứ mấy kích hoạt",
+        "p2": "sát thương chuẩn gốc",
+        "p3": "hệ số AD"
+      },
+      "art": "art/items/combined/sat_thu_kraken.png"
+    },
+    {
+      "id": "y_chi_titan",
+      "name": "Rìu Đại Mãng Xà",
+      "component": false,
+      "recipe": [
+        "recurve-bow",
+        "giants-belt"
+      ],
+      "stats": {
+        "maxHp": 200,
+        "attackSpeed": 0.3
+      },
+      "effect": "Sức Nặng: đòn đánh trúng gây thêm {p1} máu tối đa của người đeo làm sát thương vật lý.",
+      "balance": {
+        "p1": 0.04
+      },
+      "paramMeanings": {
+        "p1": "phần máu tối đa người đeo"
+      },
+      "art": "art/items/combined/y_chi_titan.png"
+    },
+    {
+      "id": "than_kiem_manamune",
+      "name": "Kiếm Manamune",
+      "component": false,
+      "recipe": [
+        "recurve-bow",
+        "tear"
+      ],
+      "stats": {
+        "ad": 35,
+        "attackSpeed": 0.25
+      },
+      "effect": "Nạp Lại: khi người đeo dùng chiêu, đòn đánh trúng kế tiếp của nó hồi {p1} mana cho đội; {p2} nhận 1 lá Q hoặc E miễn phí.",
+      "balance": {
+        "p1": 15,
+        "p2": 0.2
+      },
+      "paramMeanings": {
+        "p1": "mana đội",
+        "p2": "tỉ lệ nhận lá Q/E miễn phí"
+      },
+      "art": "art/items/combined/than_kiem_manamune.png"
+    },
+    {
+      "id": "ke_thu_thap",
+      "name": "Súng Hải Tặc",
+      "component": false,
+      "recipe": [
+        "glove",
+        "glove"
+      ],
+      "stats": {
+        "ad": 40,
+        "crit": 0.5
+      },
+      "effect": "Đà Săn Mồi: đòn đánh và chiêu lên tướng địch gây thêm tới {p1} sát thương theo phần máu đã mất của mục tiêu.",
+      "balance": {
+        "p1": 0.5
+      },
+      "paramMeanings": {
+        "p1": "sát thương cộng thêm tối đa (mục tiêu mất hết máu)"
+      },
+      "art": "art/items/combined/ke_thu_thap.png"
+    },
+    {
+      "id": "giap_thien_than",
+      "name": "Giáp Thiên Thần",
+      "component": false,
+      "recipe": [
+        "glove",
+        "chain-vest"
+      ],
+      "stats": {
+        "armor": 45,
+        "crit": 0.5
+      },
+      "effect": "Phục Sinh: lần đầu bị hạ trong trận, lập tức đứng dậy tại chỗ với {p1} máu tối đa, không mất mạng.",
+      "balance": {
+        "p1": 0.4
+      },
+      "paramMeanings": {
+        "p1": "phần máu tối đa khi đứng dậy"
+      },
+      "art": "art/items/combined/giap_thien_than.png"
+    },
+    {
+      "id": "khan_giai_thuat",
+      "name": "Khăn Giải Thuật",
+      "component": false,
+      "recipe": [
+        "glove",
+        "cloak"
+      ],
+      "stats": {
+        "mr": 45,
+        "crit": 0.5
+      },
+      "effect": "Thanh Tẩy: huỷ lần khống chế đầu tiên sắp áp lên người đeo, gồm cả khống chế khác của cùng nguồn trong lượt đó; hồi chiêu {p1} lượt của người đeo.",
+      "balance": {
+        "p1": 3
+      },
+      "paramMeanings": {
+        "p1": "hồi chiêu, tính bằng lượt của người đeo"
+      },
+      "art": "art/items/combined/khan_giai_thuat.png"
+    },
+    {
+      "id": "tim_khong_than",
+      "name": "Trái Tim Khổng Thần",
+      "component": false,
+      "recipe": [
+        "glove",
+        "giants-belt"
+      ],
+      "stats": {
+        "maxHp": 200,
+        "crit": 0.5
+      },
+      "effect": "Nhịp Tim: lần đầu mỗi lượt người đeo đánh chí mạng, +{p1} máu tối đa vĩnh viễn.",
+      "balance": {
+        "p1": 20
+      },
+      "paramMeanings": {
+        "p1": "máu tối đa mỗi lần"
+      },
+      "art": "art/items/combined/tim_khong_than.png"
+    },
+    {
+      "id": "ban_dong_hanh_luden",
+      "name": "Vọng Âm Luden",
+      "component": false,
+      "recipe": [
+        "glove",
+        "tear"
+      ],
+      "stats": {
+        "ap": 45,
+        "crit": 0.5
+      },
+      "effect": "Dội Âm: mỗi đòn chí mạng của người đeo, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí.",
+      "balance": {
+        "p1": 10,
+        "p2": 0.15
+      },
+      "paramMeanings": {
+        "p1": "mana đội",
+        "p2": "tỉ lệ nhận lá Q/E miễn phí"
+      },
+      "art": "art/items/combined/ban_dong_hanh_luden.png"
+    },
+    {
+      "id": "ao_choang_gai",
+      "name": "Giáp Gai",
+      "component": false,
+      "recipe": [
+        "chain-vest",
+        "chain-vest"
+      ],
+      "stats": {
+        "armor": 90
+      },
+      "effect": "Gai Nhọn: khi bị đòn đánh trúng, kẻ đánh nhận {p1} + {p2} × Giáp sát thương phép.",
+      "balance": {
+        "p1": 15,
+        "p2": 0.25
+      },
+      "paramMeanings": {
+        "p1": "sát thương gốc",
+        "p2": "hệ số Giáp của người đeo"
+      },
+      "art": "art/items/combined/ao_choang_gai.png"
+    },
+    {
+      "id": "giap_gargoyle",
+      "name": "Thú Tượng Thạch Giáp",
+      "component": false,
+      "recipe": [
+        "chain-vest",
+        "cloak"
+      ],
+      "stats": {
+        "armor": 50,
+        "mr": 50
+      },
+      "effect": "Vây Hãm: mỗi tướng địch khác nhau gây sát thương lên người đeo trong lượt, +{p1} Giáp và +{p1} Kháng phép tới hết lượt đó.",
+      "balance": {
+        "p1": 5
+      },
+      "paramMeanings": {
+        "p1": "Giáp và Kháng phép mỗi tướng địch"
+      },
+      "art": "art/items/combined/giap_gargoyle.png"
+    },
+    {
+      "id": "ao_choang_lua",
+      "name": "Áo Choàng Lửa",
+      "component": false,
+      "recipe": [
+        "chain-vest",
+        "giants-belt"
+      ],
+      "stats": {
+        "maxHp": 200,
+        "armor": 40
+      },
+      "effect": "Hỏa Quyển: đầu lượt của bạn, tướng địch ở đường của người đeo và 2 đường kề nhận sát thương phép bằng {p1} máu tối đa của người đeo.",
+      "balance": {
+        "p1": 0.03
+      },
+      "paramMeanings": {
+        "p1": "phần máu tối đa người đeo"
+      },
+      "art": "art/items/combined/ao_choang_lua.png"
+    },
+    {
+      "id": "loi_the_ho_ve",
+      "name": "Lời Thề Hiệp Sĩ",
+      "component": false,
+      "recipe": [
+        "chain-vest",
+        "tear"
+      ],
+      "stats": {
+        "armor": 60
+      },
+      "effect": "Tiếp Sức: đầu lượt của bạn, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo.",
+      "balance": {
+        "p1": 10,
+        "p2": 0.2
+      },
+      "paramMeanings": {
+        "p1": "mana đội",
+        "p2": "tỉ lệ nhận lá Q/E miễn phí"
+      },
+      "art": "art/items/combined/loi_the_ho_ve.png"
+    },
+    {
+      "id": "vuot_rong",
+      "name": "Vuốt Rồng",
+      "component": false,
+      "recipe": [
+        "cloak",
+        "cloak"
+      ],
+      "stats": {
+        "mr": 100
+      },
+      "effect": "Tái Sinh: cuối lượt của bạn, người đeo hồi {p1} máu tối đa.",
+      "balance": {
+        "p1": 0.05
+      },
+      "paramMeanings": {
+        "p1": "phần máu tối đa được hồi"
+      },
+      "art": "art/items/combined/vuot_rong.png"
+    },
+    {
+      "id": "khien_hu_vo",
+      "name": "Giáp Vai Nguyệt Thần",
+      "component": false,
+      "recipe": [
+        "cloak",
+        "giants-belt"
+      ],
+      "stats": {
+        "maxHp": 200,
+        "mr": 50
+      },
+      "effect": "Lỗ Hổng: tướng địch đối diện nhận thêm {p1} sát thương từ các đồng minh khác của người đeo.",
+      "balance": {
+        "p1": 0.15
+      },
+      "paramMeanings": {
+        "p1": "sát thương nhận thêm"
+      },
+      "art": "art/items/combined/khien_hu_vo.png"
+    },
+    {
+      "id": "mu_thich_nghi",
+      "name": "Mũ Thích Nghi",
+      "component": false,
+      "recipe": [
+        "cloak",
+        "tear"
+      ],
+      "stats": {
+        "mr": 60
+      },
+      "effect": "Thích Nghi: khi bị chiêu của địch nhắm trúng, đội hồi {p1} mana; {p2} nhận 1 lá Quick miễn phí của người đeo.",
+      "balance": {
+        "p1": 10,
+        "p2": 0.25
+      },
+      "paramMeanings": {
+        "p1": "mana đội",
+        "p2": "tỉ lệ nhận lá Quick miễn phí"
+      },
+      "art": "art/items/combined/mu_thich_nghi.png"
+    },
+    {
+      "id": "giap_warmog",
+      "name": "Giáp Máu Warmog",
+      "component": false,
+      "recipe": [
+        "giants-belt",
+        "giants-belt"
+      ],
+      "stats": {
+        "maxHp": 500
+      },
+      "effect": "Dưỡng Sức: đầu lượt của bạn, nếu người đeo không mất máu trong lượt địch vừa qua (mất Khiên không tính), hồi {p1} máu tối đa.",
+      "balance": {
+        "p1": 0.1
+      },
+      "paramMeanings": {
+        "p1": "phần máu tối đa được hồi"
+      },
+      "art": "art/items/combined/giap_warmog.png"
+    },
+    {
+      "id": "day_chuyen_chuoc_toi",
+      "name": "Dây Chuyền Chuộc Tội",
+      "component": false,
+      "recipe": [
+        "giants-belt",
+        "tear"
+      ],
+      "stats": {
+        "maxHp": 200
+      },
+      "effect": "Ban Phước: khi chiêu của người đeo hồi máu hoặc tạo Khiên cho đồng minh, đội hồi {p1} mana (1 lần mỗi chiêu); {p2} nhận 1 lá Q hoặc E miễn phí.",
+      "balance": {
+        "p1": 8,
+        "p2": 0.15
+      },
+      "paramMeanings": {
+        "p1": "mana đội",
+        "p2": "tỉ lệ nhận lá Q/E miễn phí"
+      },
+      "art": "art/items/combined/day_chuyen_chuoc_toi.png"
+    },
+    {
+      "id": "bua_lam",
+      "name": "Bùa Xanh",
+      "component": false,
+      "recipe": [
+        "tear",
+        "tear"
+      ],
+      "stats": {},
+      "effect": "Suối Lam: đầu lượt của bạn, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo, {p3} nhận 1 lá R miễn phí.",
+      "balance": {
+        "p1": 15,
+        "p2": 0.25,
+        "p3": 0.1
+      },
+      "paramMeanings": {
+        "p1": "mana đội mỗi lượt",
+        "p2": "tỉ lệ nhận lá Q/E miễn phí",
+        "p3": "tỉ lệ nhận lá R miễn phí"
+      },
+      "art": "art/items/combined/bua_lam.png"
     }
   ]
 }
