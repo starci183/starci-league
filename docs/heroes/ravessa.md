@@ -17,4 +17,4 @@ Máu 320, Giáp 26 (theo source cũ): rất mỏng.
 
 ## Art
 
-Màu: đỏ thẫm và thép bạc. Sát thủ nữ, tóc đỏ, áo da bó, song dao găm cong sắc lẹm (vũ khí chính, sáng và bén nhất hình). Card 3/4, dáng lao chém chéo, nền phép đỏ thẫm ma mị.
+Màu: xanh ngọc và bạc. Theo hình mẫu của thầy (`art/ravessa/ref-owner.jpg`): tóc nâu xoăn dài, khuyên ngọc lục bảo, váy lụa xanh ngọc viền bạc, đai đùi cắm kunai, cầm một kunai lớn. Card chốt 2026-11-29: `art/ravessa/final/card.jpg` (dáng ngồi vắt chân giữ từ hình mẫu, kunai to, nền xanh ngọc sạch).
