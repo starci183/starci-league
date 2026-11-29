@@ -2,7 +2,12 @@
 
 Read [../STYLE.md](../STYLE.md) first. This file is the procedure on Leonardo, and the mistakes the owner has already corrected.
 
-## Setup
+## Model (owner, 2026-11-29)
+
+- **Skill icons and new cards: `gpt-image-2.5-sunburst`** via `art/tools/final_icons.py` (`IMAGE_MODEL=gpt-image-2.5-sunburst NO_STYLE=1`), with the approved card as image 1 and an approved icon as a style reference. It follows counts and layout first time; Seedream 5.5 drew Ravessa's R five times and still added ghost blades. About $0.03-0.035 per image at medium quality with two references; the script prints the token usage.
+- Seedream 5.5 on Leonardo stays for cards the owner already approved there.
+
+## Setup (Leonardo)
 
 - Leonardo, Image mode, **model Seedream 5.5** (the owner's choice; never Auto Image, which picks Seedream 5.0 Flash), 1:1, **1 generation per image** (the owner picks, we do not
   spend credits on variants).
@@ -96,3 +101,4 @@ shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | Card background with rune circles, magic letters, light beams and a heavy aura | The card shrinks to a thumbnail, so the background stays clean: dark hero-color glow and a little mist, at most a few small pieces of the hero's magic near the hands; the character must read sharp at about 96 px |
 | A weapon drawn shorter or stubbier in one icon (many kunai squeezed into a ring) | The hero's weapon keeps the same proportions in every icon; draw fewer copies at full length |
 | A hero holding two weapons in a skill when the card shows one | Count the weapons: the hero holds exactly what the card shows |
+| An effect built from layered swirls, ghost copies and glow on glow | One clean effect shape (one slash ring, one trail); if the icon needs explaining at 64 px it is too busy |

@@ -22,20 +22,29 @@ def edit(key, image_path, prompt):
     parts = []
     def field(n, v):
         parts.append(f'--{b}\r\nContent-Disposition: form-data; name="{n}"\r\n\r\n{v}\r\n'.encode())
-    field("model", "gpt-image-2.6-sunburst"); field("prompt", prompt + STYLE); field("size", "1024x1024"); field("quality", "medium")
-    data = open(image_path, "rb").read()
-    parts.append(f'--{b}\r\nContent-Disposition: form-data; name="image[]"; filename="ref.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + data + b"\r\n")
+    # IMAGE_MODEL picks another model for a side-by-side test; NO_STYLE=1 sends the prompt alone (the reference is a card, not a sketch).
+    model = os.environ.get("IMAGE_MODEL", "gpt-image-2.6-sunburst")
+    suffix = "" if os.environ.get("NO_STYLE") else STYLE
+    field("model", model); field("prompt", prompt + suffix); field("size", "1024x1024"); field("quality", "medium")
+    # Several references are separated by commas: the first is the character, the rest are style references.
+    for i, path in enumerate(image_path.split(",")):
+        data = open(path, "rb").read()
+        parts.append(f'--{b}\r\nContent-Disposition: form-data; name="image[]"; filename="ref{i}.jpg"\r\nContent-Type: image/jpeg\r\n\r\n'.encode() + data + b"\r\n")
     parts.append(f"--{b}--\r\n".encode())
     req = urllib.request.Request("https://api.openai.com/v1/images/edits", data=b"".join(parts),
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": f"multipart/form-data; boundary={b}"})
     with urllib.request.urlopen(req, timeout=300) as r:
-        return base64.b64decode(json.load(r)["data"][0]["b64_json"])
+        body = json.load(r)
+        # The token usage is what the call is billed on; print it so each render's cost can be worked out.
+        print("usage", model, json.dumps(body.get("usage")))
+        return base64.b64decode(body["data"][0]["b64_json"])
 
 if __name__ == "__main__":
     from PIL import Image
     import io
     hero, jobs = sys.argv[1], sys.argv[2:]
-    key = api_key(); out = f"art/{hero}/final"; os.makedirs(out, exist_ok=True)
+    # OUT_DIR keeps test renders away from the approved finals.
+    key = api_key(); out = os.environ.get("OUT_DIR", f"art/{hero}/final"); os.makedirs(out, exist_ok=True)
     for job in jobs:
         slot, sketch, prompt = job.split("=", 2)
         png = edit(key, sketch, prompt)
