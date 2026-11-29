@@ -4,7 +4,7 @@ import { RedisDriver } from '@colyseus/redis-driver';
 import { RedisPresence } from '@colyseus/redis-presence';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { loadConfig } from './config.ts';
-import { createPool, migrate } from './db.ts';
+import { createPool, migrate, waitForDatabase } from './db.ts';
 import { healthHandler, type Probe } from './health.ts';
 import { MatchRoom } from './match-room.ts';
 
@@ -17,6 +17,7 @@ const memory: string[] = [];
 const pool = config.databaseUrl === undefined ? undefined : createPool(config.databaseUrl);
 if (pool === undefined) memory.push('database');
 else {
+  await waitForDatabase(pool);
   const applied = await migrate(pool);
   console.log(`starci-league server: migrations ${applied.length === 0 ? 'up to date' : `applied ${applied.join(', ')}`}`);
   probes.push({ name: 'database', check: () => pool.query('select 1') });

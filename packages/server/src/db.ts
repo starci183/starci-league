@@ -18,6 +18,23 @@ export const migrationFiles = (dir: string = MIGRATIONS_DIR): string[] =>
 export const createPool = (url: string): pg.Pool => new pg.Pool({ connectionString: url, max: 10 });
 
 /**
+ * Waits until the database answers, so a server that starts beside its database (the first deploy of a stack, a node
+ * restart) migrates once it is up instead of crashing; after `attempts` the last error is thrown.
+ */
+export const waitForDatabase = async (pool: pg.Pool, attempts = 30, delayMs = 2000): Promise<void> => {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await pool.query('select 1');
+      return;
+    } catch (error) {
+      if (attempt >= attempts) throw error;
+      console.log(`starci-league server: database not ready (${error instanceof Error ? error.message : String(error)}), retry ${attempt}/${attempts - 1}`);
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+};
+
+/**
  * Applies every migration the database has not recorded, each in its own transaction with its ledger row, under an
  * advisory lock. Returns the names it applied.
  */
