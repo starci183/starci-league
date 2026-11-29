@@ -409,31 +409,46 @@ test("Mordrek loses p6 of his Souls and their stats when he dies", () => {
   assert.equal(mordrek.base.ad, B.stats.ad + B.p4 * (mordrek.stacks[SOULS] ?? 0));
 });
 
-test("Pyrra swaps guns only at Standby, and the Rattler turns Frenzy into attack speed", () => {
+test("Pyrra picks one of two guns at Standby; her Q changes form; Frenzy comes from hits on low-HP enemies", () => {
   const { world, ua: pyrra, ub: valbrand } = duel("pyrra", "valbrand");
   const B = BALANCE.pyrra;
+  const q = world.host.skills.get("pyrra.q");
   assert.equal(pyrra.base.attackSpeed, 1 + B.p1, "she enters with the Rattler");
-  heroAction(world, "A", pyrra.uid, "swapGun");
+  assert.equal(q?.form?.(pyrra).name, "Rattle Burst");
+  heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]);
   assert.equal(pyrra.stacks[GUN], CANNON);
   assert.equal(pyrra.base.attackSpeed, 1, "the Drum Cannon adds no speed");
-  heroAction(world, "A", pyrra.uid, "swapGun");
+  assert.equal(q?.form?.(pyrra).name, "Drum Shell");
+  assert.throws(() => heroAction(world, "A", pyrra.uid, "chooseGun", ["laser"]), /Súng Ráp hoặc Pháo Trống/);
+  heroAction(world, "A", pyrra.uid, "chooseGun", ["rattler"]);
   pyrra.stacks[FRENZY] = 7;
   resolveSkill(world, pyrra, "pyrra.q", "own", [valbrand]); // a resolve alone is not a played card
   playSkill(world, "A", giveSkill(world, "A", "pyrra.q", "pyrra"), pyrra.uid, [valbrand.uid]);
   pass(world, "B");
   pass(world, "A");
-  assert.throws(() => heroAction(world, "A", pyrra.uid, "swapGun"), /Standby/);
+  assert.throws(() => heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]), /Standby/);
   valbrand.hp = 100; // under p7 of max HP
   const frenzy = pyrra.stacks[FRENZY] ?? 0;
   resolveSkill(world, pyrra, "pyrra.e", "own", [valbrand]);
   assert.ok((pyrra.stacks[FRENZY] ?? 0) > frenzy, "hits on a low-HP enemy add Frenzy");
-  assert.ok(Math.abs((pyrra.base.attackSpeed ?? 0) - (1 + B.p1 + B.p2 * (pyrra.stacks[FRENZY] ?? 0))) < 1e-9);
+});
+
+test("every Frenzy makes every Pyrra hit hurt p2 more", () => {
+  const hit = (frenzy: number): number => {
+    const { world, ua: pyrra, ub: valbrand } = duel("pyrra", "valbrand");
+    pyrra.stacks[FRENZY] = frenzy;
+    const before = valbrand.hp;
+    resolveSkill(world, pyrra, "pyrra.r", "own", [valbrand]);
+    return before - valbrand.hp;
+  };
+  const base = hit(0);
+  assert.ok(Math.abs(hit(10) - base * (1 + 10 * BALANCE.pyrra.p2)) <= 1, "10 Frenzy: +20%");
 });
 
 test("Pyrra's Drum Cannon splashes a basic attack onto other enemies, and Q stays weaker than E", () => {
   const { world, ua: pyrra, ub: valbrand } = duel("pyrra", "valbrand");
   const other = addUnit(world, "B", "valbrand", 1);
-  heroAction(world, "A", pyrra.uid, "swapGun");
+  heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]);
   const before = other.hp;
   attack(world, "A", pyrra.uid, valbrand.uid, giveAttack(world, "A"));
   pass(world, "B");

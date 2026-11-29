@@ -59,5 +59,7 @@ export type SkillModule = {
    */
   cost: number | ((world: World, caster: Unit, targets: Unit[]) => number | null);
   target: TargetSpec;
+  /** A skill that changes with its caster's state (Pyrra's Q by gun): the name and icon key the client shows now. */
+  form?: (caster: Unit) => { key: string; name: string };
   resolve: (ctx: CastContext) => void;
 };

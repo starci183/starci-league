@@ -20,10 +20,9 @@ const SPLASH = "pyrra.splash";
 /** The gun a caster holds: only Pyrra holds guns; anyone else casting her skills fires a plain shot. */
 const gunOf = (unit: Unit): number | null => (unit.heroId === "pyrra" ? (unit.stacks[GUN] ?? RATTLER) : null);
 
-/** Attack speed follows the gun: the Rattler adds p1 and p2 per Frenzy. */
+/** Attack speed follows the gun: the Rattler adds p1. */
 const syncSpeed = (unit: Unit): void => {
-  const frenzy = unit.stacks[FRENZY] ?? 0;
-  unit.base.attackSpeed = RULES.baseAttackSpeed + (gunOf(unit) === RATTLER ? B.p1 + B.p2 * frenzy : 0);
+  unit.base.attackSpeed = RULES.baseAttackSpeed + (gunOf(unit) === RATTLER ? B.p1 : 0);
 };
 
 const addFrenzy = (unit: Unit, amount: number): void => {
@@ -32,9 +31,13 @@ const addFrenzy = (unit: Unit, amount: number): void => {
   syncSpeed(unit);
 };
 
+/** The two guns a Standby choice may name. */
+const GUN_BY_NAME: Record<string, number> = { rattler: RATTLER, cannon: CANNON };
+
 /**
- * Pyrra, the Mad Gunner (docs/heroes/pyrra.md). Two guns swapped at Standby: the Rattler turns Frenzy into attack speed, the
- * Drum Cannon into splash damage. Frenzy comes from hits on low-HP enemies and from kills.
+ * Pyrra, the Mad Gunner (docs/heroes/pyrra.md). Frenzy: hits on low-HP enemies and kills stack it, and every Frenzy makes
+ * every hit hurt more. At Standby she picks one of two guns: the Rattler shoots faster, the Drum Cannon splashes; her Q
+ * changes form with the gun (Rattle Burst or Drum Shell).
  */
 export const pyrra: HeroDef = {
   id: "pyrra",
@@ -45,11 +48,14 @@ export const pyrra: HeroDef = {
   stats: { ...B.stats, attackSpeed: RULES.baseAttackSpeed + B.p1 },
   actions: [
     {
-      id: "swapGun",
-      name: "Đổi súng",
-      run: (world, unit) => {
-        if (world.state.players[unit.side].actsThisTurn > 0) throw new RuleError("Chỉ đổi súng ở Standby, trước lá hay đòn đầu tiên");
-        unit.stacks[GUN] = gunOf(unit) === RATTLER ? CANNON : RATTLER;
+      id: "chooseGun",
+      name: "Chọn súng",
+      // args: ["rattler"] or ["cannon"]
+      run: (world, unit, [name]) => {
+        if (world.state.players[unit.side].actsThisTurn > 0) throw new RuleError("Chỉ chọn súng ở Standby, trước lá hay đòn đầu tiên");
+        const gun = GUN_BY_NAME[name ?? ""];
+        if (gun === undefined) throw new RuleError("Chọn Súng Ráp hoặc Pháo Trống");
+        unit.stacks[GUN] = gun;
         syncSpeed(unit);
         world.state.log.push(`Pyrra đổi sang ${unit.stacks[GUN] === CANNON ? "Pháo Trống" : "Súng Ráp"}`);
       },
@@ -60,10 +66,10 @@ export const pyrra: HeroDef = {
       if (event.type === "damageDealt" && event.source === carrier && event.target.side !== carrier.side) {
         // Frenzy reads the target's HP before the hit.
         const before = event.target.hp + event.amount;
-        if (before < event.target.base.maxHp * B.p7) addFrenzy(carrier, rollCount(world.state, B.p6));
+        if (before < event.target.base.maxHp * B.p6) addFrenzy(carrier, rollCount(world.state, B.p5));
       }
       if (event.type === "unitDied" && event.killer === carrier && event.unit.side !== carrier.side) {
-        addFrenzy(carrier, rollCount(world.state, B.p8));
+        addFrenzy(carrier, rollCount(world.state, B.p7));
       }
       // Drum Cannon: a basic attack bursts onto other enemies.
       if (event.type === "basicAttack" && event.attacker === carrier && gunOf(carrier) === CANNON && event.damageDealt > 0) {
@@ -72,12 +78,13 @@ export const pyrra: HeroDef = {
         }
       }
     },
+    // Every Frenzy makes every hit Pyrra deals hurt more (attacks, skills, splashes; any gun).
     beforeHitDealt: (_world, carrier, hit) => {
-      if (hit.skillId === null && gunOf(carrier) === CANNON) hit.amount *= 1 + B.p5 * (carrier.stacks[FRENZY] ?? 0);
+      hit.amount *= 1 + B.p2 * (carrier.stacks[FRENZY] ?? 0);
     },
     onDeath: (_world, carrier) => {
       const frenzy = carrier.stacks[FRENZY] ?? 0;
-      carrier.stacks[FRENZY] = frenzy - Math.floor(frenzy * B.p9);
+      carrier.stacks[FRENZY] = frenzy - Math.floor(frenzy * B.p8);
       syncSpeed(carrier);
     },
   },
@@ -89,6 +96,8 @@ export const pyrra: HeroDef = {
       speed: "normal",
       cost: B.q0,
       target: { kind: "oneEnemy" },
+      form: (caster) =>
+        gunOf(caster) === CANNON ? { key: "pyrra.q.cannon", name: "Drum Shell" } : { key: "pyrra.q.rattler", name: "Rattle Burst" },
       resolve: (ctx) => {
         const gun = gunOf(ctx.caster);
         for (const target of ctx.targets) {

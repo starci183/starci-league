@@ -2,15 +2,14 @@
 
 Cô gái gấu mèo thợ súng, xạ thủ nhặt mạng mạnh dần theo Điên. Thay Jinx của source cũ (`starci-league-2`, hero `jinx`).
 
-**Lối chơi (đề xuất, chờ thầy chốt):** Pyrra mang hai khẩu súng, đổi ở **Standby** (thầy chốt). Cả hai súng ăn **Điên**, nhưng tiêu Điên
-theo hai kiểu khác nhau, nên mỗi lượt người chơi đọc bàn rồi chọn:
-- **Súng Ráp** (súng máy): Điên thành **Tốc Đánh**, tức thêm phát bắn. Dồn **một** mục tiêu yếu máu: mỗi phát trúng kẻ yếu máu lại cho
-  thêm Điên, nên càng bắn càng nhanh.
-- **Pháo Trống** (pháo tên lửa): Điên thành **sát thương nổ**, và mỗi phát nổ lan sang địch khác. Khi cả đội địch đã bị thương
-  (sau một R cả bàn của đồng đội), mỗi quả pháo tích Điên trên nhiều người cùng lúc.
-
-Nhịp: Pháo Trống để **nuôi Điên** khi cả bàn yếu máu, Súng Ráp để **xả Điên** kết liễu từng người. E bắn cả hai súng một lúc; R đổi
-kiểu theo khẩu đang cầm.
+**Lối chơi (thầy chốt 29/11/2026):**
+- **Điên** là nội tại chính: đánh trúng địch **ít máu** (dưới {p6} Máu) thì tích Điên, hạ gục được thêm nhiều Điên. **Mỗi Điên làm
+  mọi đòn và chiêu của Pyrra đau thêm {p2}**, với khẩu nào cũng vậy. Không trần; bị hạ mất {p8} số Điên.
+- **Standby: chọn 1 trong 2 súng.** Đầu lượt, trước lá hay đòn đầu tiên, Pyrra chọn cầm **Súng Ráp** hoặc **Pháo Trống** cho cả lượt.
+  - **Súng Ráp** (súng máy): +{p1} Tốc Đánh, bắn nhiều phát vào **một** người: mỗi phát trúng kẻ yếu máu lại thêm Điên.
+  - **Pháo Trống** (pháo tên lửa): đòn đánh nổ lan sang {p3} địch khác: cả đội địch yếu máu thì mỗi quả tích Điên trên nhiều người.
+- **Q đổi dạng theo súng** (đổi cả tên, cả hình): cầm Súng Ráp là **Rattle Burst** (loạt đạn), cầm Pháo Trống là **Drum Shell** (quả pháo nổ lan).
+  E bắn cả hai súng một lúc; R đổi kiểu theo khẩu đang cầm.
 
 Vai: **Xạ thủ** (đánh thường 150% Công, đánh được mọi địch). Chỉ số ở mục Tham số (chờ chốt).
 Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
@@ -21,8 +20,8 @@ có thêm một.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Frenzy · Gun Swap | | | | **Đổi súng:** ở **Standby** (đầu lượt mình, sau khi rút bài, trước lá hay đòn đầu tiên), Pyrra đổi súng miễn phí. Ra sân lần đầu cầm Súng Ráp. **Điên:** mỗi lần Pyrra gây sát thương (đòn hay chiêu, mỗi phát, mỗi vụ nổ) lên địch dưới {p7} Máu: +{p6} Điên; hạ gục: +{p8} Điên. Không trần; Pyrra bị hạ mất {p9} số Điên. **Súng Ráp:** +{p1} Tốc Đánh, +{p2} Tốc Đánh mỗi Điên. **Pháo Trống:** đòn đánh nổ lan {p3} địch khác {p4} sát thương, +{p5} sát thương đòn đánh mỗi Điên |
-| Q | Loose Cannon | thường | {q0} | 1 địch | Bắn bằng khẩu đang cầm, {q1 + q2 × Công} vật lý. Súng Ráp chia {q3} viên (mỗi viên chia đều sát thương, mỗi viên một lần tích Điên). Pháo Trống: 1 quả, nổ lan {q4} địch khác {q5} |
+| Passive | Frenzy · Gun Swap | | | | **Điên:** mỗi lần Pyrra gây sát thương (đòn hay chiêu, mỗi phát, mỗi vụ nổ) lên địch dưới {p6} Máu: +{p5} Điên; hạ gục: +{p7} Điên. **Mỗi Điên: mọi đòn và chiêu +{p2} sát thương.** Không trần; bị hạ mất {p8} số Điên. **Chọn súng ở Standby** (đầu lượt mình, trước lá hay đòn đầu tiên): **Súng Ráp** +{p1} Tốc Đánh; **Pháo Trống** đòn đánh nổ lan {p3} địch khác {p4} sát thương. Ra sân lần đầu cầm Súng Ráp |
+| Q | **Rattle Burst** / **Drum Shell** (đổi theo súng) | thường | {q0} | 1 địch | {q1 + q2 × Công} vật lý. Cầm Súng Ráp: **Rattle Burst**, chia {q3} viên (mỗi viên một lần tích Điên). Cầm Pháo Trống: **Drum Shell**, 1 quả nổ lan {q4} địch khác {q5}. Hai dạng có tên và icon riêng |
 | E | Double Barrel | thường | {e0} | 1 địch | Bắn **cả hai súng** một lúc, không cần đổi: {e1} viên Súng Ráp, mỗi viên {e2 + e3 × Công}, rồi 1 quả Pháo Trống {e4 + e5 × Công} nổ lan {e6} địch khác {e7} |
 | R | Grand Finale | thường | {r0} | 1 địch bất kỳ | Tên lửa lớn: {r1 + r2 × Công} +{r3} Máu đã mất của mục tiêu. Cầm Súng Ráp: phần Máu đã mất thành {r4} (kết liễu một người). Cầm Pháo Trống: nổ lan mọi địch khác {r5} (dọn bàn) |
 
@@ -36,14 +35,13 @@ có thêm một.
 | Kháng | 30 | Kháng phép |
 | Tốc Đánh | 100% | Tốc Đánh gốc |
 | p1 | 60% | Súng Ráp: Tốc Đánh cộng thêm |
-| p2 | 5% | Súng Ráp: Tốc Đánh mỗi Điên |
+| p2 | 2% | Mỗi Điên: mọi đòn và chiêu đau thêm (cả hai súng) |
 | p3 | 2 | Pháo Trống: số địch khác bị nổ lan (X,Y) |
 | p4 | 50% | Pháo Trống: sát thương nổ lan, theo sát thương đòn đánh |
-| p5 | 2% | Pháo Trống: sát thương đòn đánh mỗi Điên |
-| p6 | 1 | Điên mỗi lần trúng địch yếu máu (X,Y) |
-| p7 | 50% | Vạch yếu máu: Máu hiện tại dưới mức này tính là yếu |
-| p8 | 3 | Điên mỗi lần hạ gục (X,Y) |
-| p9 | 50% | Phần Điên mất khi Pyrra bị hạ |
+| p5 | 1 | Điên mỗi lần trúng địch yếu máu (X,Y) |
+| p6 | 50% | Vạch yếu máu: Máu hiện tại dưới mức này tính là yếu |
+| p7 | 3 | Điên mỗi lần hạ gục (X,Y) |
+| p8 | 50% | Phần Điên mất khi Pyrra bị hạ |
 | q0 | 15 | Mana của Q |
 | q1 | 40 | Q: sát thương gốc |
 | q2 | 0,6 | Q: hệ số Công |
@@ -72,11 +70,10 @@ Q yếu hơn E: Q 91 lên mục tiêu, E 172 lên mục tiêu (3 × 36 + 64, Cô
 ## Ví dụ (số đề xuất, Công 85, chưa đồ, chưa tính Giáp)
 
 Đòn đánh thường = 150% × 85 = 128.
-- **Súng Ráp, 0 Điên:** 160% Tốc Đánh = 1 phát chắc + 60% có phát 2. **12 Điên:** 220% = 2 phát chắc + 20% có phát 3: một lá Đánh
-  thường thành 256–384 sát thương lên một người.
-- **Pháo Trống, 12 Điên:** đòn đánh 128 × 1,24 = 159, và 80 lên mỗi địch nổ lan. Cả 3 đều dưới 50% Máu: một lá Đánh thường = +3 Điên.
-- **Nuôi rồi xả:** đồng đội tung R cả bàn → Pyrra cầm Pháo Trống, mỗi quả nổ cho 3 Điên → lượt sau đổi Súng Ráp ở Standby, mỗi lá
-  Đánh thường bắn 2–3 phát, mỗi phát kết liễu lại thêm 3 Điên.
+- **Súng Ráp, 12 Điên:** 160% Tốc Đánh = 1 phát chắc + 60% có phát 2; mỗi phát 128 × 1,24 = 159. Một lá Đánh thường = 159–318 lên một người.
+- **Pháo Trống, 12 Điên:** 1 phát 159, và 80 lên mỗi địch nổ lan. Cả 3 đều dưới 50% Máu: một lá Đánh thường = +3 Điên.
+- **Nuôi rồi xả:** đồng đội tung R cả bàn → Pyrra chọn Pháo Trống, mỗi quả nổ tích Điên trên 3 người → lượt sau chọn Súng Ráp ở
+  Standby, bắn 1–2 phát mỗi lá Đánh thường vào kẻ yếu nhất, mỗi lần hạ gục thêm 3 Điên.
 
 ## Khi bị copy hoặc bị cướp
 
@@ -95,13 +92,14 @@ Q yếu hơn E: Q 91 lên mục tiêu, E 172 lên mục tiêu (3 × 36 + 64, Cô
 
 - **Cần địch dưới {p7} Máu** mới tích Điên; hồi máu và Khiên (Seluna, Zephyra, Malus) đẩy địch lên khỏi vạch.
 - **Chỉ đổi súng ở Standby:** chọn sai khẩu là chịu cả lượt (E bắn cả hai là lối thoát, nhưng tốn {e0} mana).
-- **Máu 340, Giáp 28:** sát thủ dồn sớm trước khi có Điên; bị hạ mất {p9} số Điên.
+- **Máu 340, Giáp 28:** sát thủ dồn sớm trước khi có Điên; bị hạ mất {p8} số Điên.
 
 ## Code
 
 Đã code (29/11/2026) trong `packages/shared/src/content/heroes/pyrra.ts`, mọi số đọc từ `BALANCE.pyrra`. Súng (`pyrra.gun`) và Điên
 (`pyrra.frenzy`) là stack trên Pyrra; Tốc Đánh tính lại mỗi khi đổi súng hay Điên đổi. **Standby** = phe chưa đánh lá hay đòn nào
-trong lượt (`Player.actsThisTurn === 0`): hành động `swapGun` chỉ chạy lúc đó. Pháo Trống nổ lan đòn đánh thường qua nội tại.
+trong lượt (`Player.actsThisTurn === 0`): hành động `chooseGun` (`rattler` hoặc `cannon`) chỉ chạy lúc đó. Q có `form` theo súng
+(`pyrra.q.rattler` Rattle Burst, `pyrra.q.cannon` Drum Shell) để client đổi tên và icon. Pháo Trống nổ lan đòn đánh thường qua nội tại.
 Kẻ khác tung chiêu của Pyrra không cầm súng: Q bắn 1 phát thường, R không có phần theo súng. Test trong `engine/engine.test.ts`.
 
 
