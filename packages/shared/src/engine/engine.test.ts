@@ -836,3 +836,9 @@ test("Cinderclaw cannot pick an ultimate (R) as a Shell (owner)", () => {
   world.state.players.A.grave.push({ cid, kind: "skill", skillId: "lirien.r", heroId: "lirien" });
   assert.throws(() => heroAction(world, "A", cinder.uid, "pickShell", [junk, cid]), /chiêu cuối/);
 });
+
+test("hero actions list their valid arguments for the bot and client (Pyrra's guns)", () => {
+  const pyrra = contentHost().heroes.get("pyrra");
+  const choose = pyrra?.actions?.find((a) => a.id === "chooseGun");
+  assert.deepEqual(choose?.options?.({} as World, {} as Unit), [["rattler"], ["cannon"]]);
+});

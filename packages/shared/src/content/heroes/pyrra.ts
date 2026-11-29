@@ -43,6 +43,7 @@ export const pyrra: HeroDef = {
   actions: [
     {
       id: "chooseGun",
+      options: () => [["rattler"], ["cannon"]],
       name: "Chọn súng",
       // Only in her side's Standby Phase (the engine checks `step`); while she may choose, the Standby waits for her side.
       step: "standby",

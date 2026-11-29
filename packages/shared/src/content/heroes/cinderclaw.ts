@@ -62,6 +62,14 @@ export const cinderclaw: HeroDef = {
   actions: [
     {
       id: "pickShell",
+      // Every [hand skill card to discard, other Q/E graveyard skill card to pick] pair allowed now.
+      options: (world, unit) => {
+        const player = world.state.players[unit.side];
+        if (unit.stacks[SHELL_TURN] === player.turnsTaken) return [];
+        const discards = player.hand.filter((c) => c.kind === "skill" && !c.temp && !c.shell);
+        const picks = player.grave.filter((c) => c.kind === "skill" && world.host.skills.get(c.skillId)?.slot !== "R");
+        return discards.flatMap((d) => picks.map((g) => [d.cid, g.cid]));
+      },
       name: "Nhặt Vỏ",
       // args: [cid of a skill card in hand to discard, cid of another skill card in the graveyard to pick]
       run: (world, unit, [discardCid, graveCid]) => {

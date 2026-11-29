@@ -148,6 +148,13 @@ export const malus: HeroDef = {
   actions: [
     {
       id: "giveApple",
+      options: (world, unit) => {
+        const player = world.state.players[unit.side];
+        if ((unit.stacks[APPLES] ?? 0) < 1 || unit.stacks[GAVE_ON] === player.turnsTaken) return [];
+        return world.state.units
+          .filter((u) => u !== unit && u.side === unit.side && !u.token && isAlive(u) && !statusFlag(world, u, "blocksAllyHelp"))
+          .map((u) => [u.uid]);
+      },
       name: "Trao Táo",
       // Một lần mỗi lượt, trong Main Phase của bạn.
       step: "main",

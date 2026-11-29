@@ -107,7 +107,17 @@ export type StatusDef = UnitHooks & {
  * from the Standby it ends the Standby) or "standby" ("trong Standby Phase của bạn": Pyrra's gun; while such an action is
  * possible the side's Standby waits for a Main-Phase move or `endStandby`).
  */
-export type HeroAction = { id: string; name: string; step?: "standby" | "main"; run: (world: World, unit: Unit, args: string[]) => void };
+export type HeroAction = {
+  id: string;
+  name: string;
+  step?: "standby" | "main";
+  /**
+   * Every argument list `run` would accept right now (for the bot and the client's pickers), e.g. Pyrra's [["rattler"], ["cannon"]].
+   * Empty when the action has no valid use now. Optional: an action without it takes no arguments.
+   */
+  options?: (world: World, unit: Unit) => string[][];
+  run: (world: World, unit: Unit, args: string[]) => void;
+};
 
 /** What a trigger link's `resolve` receives (see `TriggerDef`). */
 export type TriggerContext = {
