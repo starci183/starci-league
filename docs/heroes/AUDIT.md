@@ -102,6 +102,7 @@ phần riêng của từng tướng ngắn lại.
 - Trợ thủ nhận Q + E khi ra sân: luật vai (A10).
 
 ### Mirri, the Looking-Glass Witch · pháp sư · **cần thầy quyết**
+- 29/11: bộ số đề xuất đầy đủ (mana, sát thương, bậc q0/q1/q2, luật Copycat, why pick me) đã viết vào `mirri.md`, chờ thầy duyệt.
 - R Copycat luôn Quick mà không phải phản ứng (A7): trái luật V3 "Quick chỉ cho chiêu phản ứng". Thầy đã chốt tốc độ này, nên trò chỉ hỏi lại để chắc (Q3).
 - Trường hợp biên phải ghi:
   - **Đối diện là Mirri** (mirror): Copycat copy Copycat thì lặp vô hạn. Đề xuất: Copycat gặp Copycat thì **thất bại** (không phải danh sách loại trừ, chỉ là chặn đệ quy).
