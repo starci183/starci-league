@@ -90,3 +90,4 @@ shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | A reflect skill with a tiny reflected bolt and a huge hero | The incoming and reflected hits dominate the frame; the hero sits smaller in the middle |
 | Reflect icon with the object floating mid-frame and both beams leaving the same way | A V: the reflecting object sits at the bottom (the vertex); the incoming beam comes down from one upper corner with its head pointing at the object; the reflected beam leaves up to the opposite upper corner with its head pointing out |
 | Icons with several elements, runes or characters | Like Lirien's Q: one single eye-catching element on a plain dark background |
+| An icon that is only a bare crystal on an empty background (too plain) | Keep one subject but dress it: engraved filigree, mist swirls, splinters, light rays, as in Lirien's final P and Q |
