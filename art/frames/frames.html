@@ -1,0 +1,111 @@
+<title>StarCi Card Frames</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+/* Layout: a table of card frames drawn only with CSS (no frame images); one theme token set per card type. Single dark look by choice. */
+:root{--bg:#0e0d14;--fg:#ece8f4;--muted:#9a93ad;--line:#2c2839;
+--display:"Chakra Petch",ui-sans-serif,system-ui,sans-serif;--body:"Be Vietnam Pro",ui-sans-serif,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-block:26px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-size:clamp(26px,4.5vw,40px);margin:0}
+.lede{color:var(--muted);max-width:72ch;margin:6px 0 22px}
+h2{font-family:var(--display);font-size:20px;margin:28px 0 12px;letter-spacing:.03em}
+.grid{display:flex;flex-wrap:wrap;gap:22px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px;align-items:center}
+figcaption{font-size:13px;color:var(--muted);text-align:center;max-width:250px}
+
+/* ---------- the card ---------- */
+.card{--c1:#1d2a5c;--c2:#0d1330;--rim:#9fb3ff;--rim2:#e6ecff;--glow:#3b5bff;--plate:#0b1026;--accent:#9fb3ff;
+  position:relative;width:250px;aspect-ratio:5/7;border-radius:18px;padding:12px 12px 10px;
+  background:linear-gradient(165deg,var(--c1),var(--c2) 70%);
+  box-shadow:0 0 0 1.5px var(--rim) inset,0 0 0 5px color-mix(in srgb,var(--c2) 85%,#000) inset,0 0 0 6.5px color-mix(in srgb,var(--rim) 55%,transparent) inset,0 14px 34px -14px var(--glow);
+  display:flex;flex-direction:column;gap:7px;font-family:var(--body);color:#f4f1fb;isolation:isolate;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 30%);pointer-events:none;z-index:-1}
+.card::after{content:"";position:absolute;left:50%;top:6px;width:46px;height:6px;transform:translateX(-50%);border-radius:3px;background:linear-gradient(90deg,transparent,var(--rim2),transparent);opacity:.8}
+.art{position:relative;width:100%;aspect-ratio:1;border-radius:11px;overflow:hidden;box-shadow:0 0 0 2px var(--rim) ,0 0 14px -2px var(--glow);background:#000}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.gem{position:absolute;left:6px;top:6px;width:42px;height:42px;border-radius:50%;z-index:2;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:19px;color:#fff;text-shadow:0 1px 3px #001a4d;
+  background:radial-gradient(circle at 35% 30%,#d8ecff 0 8%,#5fa2ff 28%,#1d4fd6 62%,#0b2a86 100%);box-shadow:0 0 0 2.5px var(--rim2),0 0 0 4px var(--c2),0 0 12px #3d8bff}
+.gem.free{background:radial-gradient(circle at 35% 30%,#fff 0 8%,#c9c3d9 30%,#6c6680 70%,#3a3548 100%);text-shadow:none}
+.key{position:absolute;right:8px;top:8px;z-index:2;min-width:30px;height:26px;padding:0 6px;border-radius:7px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:14px;
+  background:var(--c2);color:var(--accent);box-shadow:0 0 0 1.5px var(--rim)}
+.quick-badge{position:absolute;right:8px;top:40px;z-index:2;font-family:var(--display);font-size:10px;letter-spacing:.08em;padding:1px 6px;border-radius:5px;background:#43d6c4;color:#032a26}
+.plate{border-radius:8px;padding:4px 10px;background:linear-gradient(180deg,color-mix(in srgb,var(--plate) 80%,#fff 4%),var(--plate));box-shadow:0 0 0 1.5px var(--rim) inset;
+  font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.type{font-family:var(--display);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);text-align:center;border-top:1px solid color-mix(in srgb,var(--rim) 45%,transparent);border-bottom:1px solid color-mix(in srgb,var(--rim) 45%,transparent);padding:1px 0}
+.desc{flex:1;border-radius:8px;padding:6px 9px;background:rgba(5,6,16,.55);box-shadow:0 0 0 1px color-mix(in srgb,var(--rim) 40%,transparent) inset;font-size:11.5px;line-height:1.38;color:#dcd7ea;overflow:hidden}
+.desc b{color:var(--accent)}
+.foot{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:16px;height:16px;rotate:45deg;background:var(--c2);box-shadow:0 0 0 1.5px var(--rim);z-index:2}
+.foot i{display:block;width:100%;height:100%;rotate:-45deg;display:grid;place-items:center;font-style:normal;font-size:9px;color:var(--accent)}
+
+/* hero card: art and name only */
+.card.hero{padding:12px}
+.card.hero .art{aspect-ratio:1;margin-top:18px}
+.card.hero .plate{font-size:20px;padding:8px 10px;margin-top:auto}
+.card.hero .crown{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:18px;color:var(--rim2);text-shadow:0 0 8px var(--glow)}
+.card.hero::after{display:none}
+
+/* card back */
+.card.back{padding:0;background:radial-gradient(circle at 50% 50%,#1d2c63 0,#0c1233 60%,#070a1d 100%)}
+.card.back .emb{position:absolute;inset:14px;border-radius:12px;box-shadow:0 0 0 1.5px #d9b45a inset,0 0 0 5px rgba(0,0,0,.25) inset,0 0 0 6.5px rgba(217,180,90,.45) inset}
+.card.back .star{position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%);
+  background:conic-gradient(from 0deg,#f5d77e 0 6deg,transparent 6deg 84deg,#f5d77e 84deg 96deg,transparent 96deg 174deg,#f5d77e 174deg 186deg,transparent 186deg 264deg,#f5d77e 264deg 276deg,transparent 276deg 354deg,#f5d77e 354deg);
+  mask:radial-gradient(circle,#000 0 58%,transparent 60%);opacity:.95}
+.card.back .ring{position:absolute;left:50%;top:50%;width:150px;height:150px;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 1.5px #d9b45a,0 0 0 10px rgba(217,180,90,.08),0 0 30px rgba(120,150,255,.35)}
+.card.back .core{position:absolute;left:50%;top:50%;width:22px;height:22px;transform:translate(-50%,-50%) rotate(45deg);background:radial-gradient(circle at 35% 30%,#e6fffb,#43d6c4 50%,#0b6b63);box-shadow:0 0 14px #43d6c4}
+.card.back::after{display:none}
+
+/* ---------- type themes ---------- */
+.t-skill{--c1:#22306b;--c2:#0c1233;--rim:#a8b8ff;--rim2:#eef1ff;--glow:#4a63ff;--plate:#0d1438;--accent:#b9c6ff}
+.t-quick{--c1:#0f4a50;--c2:#06191d;--rim:#5ee8d6;--rim2:#d8fffa;--glow:#1fd1bd;--plate:#062327;--accent:#7cf0e0}
+.t-basic{--c1:#3a3d46;--c2:#16171c;--rim:#d9d3c2;--rim2:#fff8e6;--glow:#9aa0b3;--plate:#1b1c22;--accent:#e8dcc0}
+.t-gold{--c1:#6b4a12;--c2:#2a1b05;--rim:#ffd36b;--rim2:#fff1c2;--glow:#ffb020;--plate:#2d1d06;--accent:#ffd978}
+.t-item{--c1:#5a3a24;--c2:#22140b;--rim:#d79a63;--rim2:#ffe0c2;--glow:#c06a2a;--plate:#24150b;--accent:#e9b07c}
+.t-combined{--c1:#4b1f6e;--c2:#1a0a28;--rim:#f0c95e;--rim2:#fff0c4;--glow:#a25bff;--plate:#1d0b2d;--accent:#f3d27a}
+.t-normal{--c1:#1f5a32;--c2:#0a2013;--rim:#8fe39f;--rim2:#e6ffe9;--glow:#2fbf5a;--plate:#0b2414;--accent:#9ff0ae}
+.t-squick{--c1:#5e5110;--c2:#211c03;--rim:#ffe45c;--rim2:#fffbd0;--glow:#ffd21a;--plate:#251f04;--accent:#ffe878}
+.t-cont{--c1:#173d78;--c2:#08162e;--rim:#7fb3ff;--rim2:#e3efff;--glow:#2f7bff;--plate:#091a36;--accent:#9cc4ff}
+.t-field{--c1:#0f5552;--c2:#051f1e;--rim:#e6c56a;--rim2:#fff1c8;--glow:#25b7ad;--plate:#062523;--accent:#e9cf82}
+.t-trap{--c1:#5c1450;--c2:#22061d;--rim:#ff7ad9;--rim2:#ffe3f6;--glow:#e636b9;--plate:#270722;--accent:#ff9fe3}
+.t-hero{--c1:#6a1420;--c2:#26060b;--rim:#f2c65e;--rim2:#fff0c6;--glow:#ff4a5e;--plate:#2a070d;--accent:#f6d27e}
+@media (prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:translateY(-4px) rotate(-.5deg)}}
+</style>
+<div class="wrap">
+<h1>StarCi · Khung lá bài</h1>
+<p class="lede">Khung dựng hoàn toàn bằng code (CSS), không dùng ảnh khung: viền, cửa sổ ảnh vuông, bảng tên, dòng loại, ô mô tả và ngọc mana đổi màu theo loại lá. Ảnh trong khung là art thật của game; ba lá phép Duy trì, Sân đấu, Bẫy đang mượn tạm hình cũ.</p>
+<div id="root"></div>
+</div>
+<script>
+const C=[
+ {sec:"Chiêu tướng"},
+ {t:"skill",mana:15,key:"Q",img:"lirien-q",name:"Shard Bolt",type:"Chiêu · Lirien",desc:"Bắn <b>3 mảnh</b> pha lê vào 1 địch, mỗi mảnh <b>20 + 15% Phép</b> sát thương phép. Mỗi mảnh là 1 lần trúng, 1 Lăng Kính.",cap:"Chiêu thường (Q/E/R)"},
+ {t:"quick",mana:30,key:"E",quick:1,img:"pyrra-e",name:"Double Barrel",type:"Chiêu Quick · Pyrra",desc:"Khi Pyrra bị bắn: đòn đó chỉ còn <b>60%</b>, Pyrra <b>bắn trả 50%</b> vào kẻ bắn.",cap:"Chiêu Quick (trả lời trong chuỗi)"},
+ {sec:"Thẻ hỗ trợ và đồ"},
+ {t:"basic",mana:0,img:"basic",name:"Đánh Thường",type:"Đòn đánh",desc:"Đánh kẻ đối diện bằng <b>100% Công</b>. Tốc Đánh thêm phát bắn.",cap:"Đánh thường"},
+ {t:"gold",mana:0,img:"gold",name:"Vàng",type:"Thẻ vàng",desc:"Nhận <b>vàng</b> để ghép đồ.",cap:"Vàng"},
+ {t:"item",mana:0,img:"long-sword",name:"Kiếm Dài",type:"Mảnh ghép",desc:"<b>+Công</b>. Ghép hai mảnh thành một món đồ hoàn chỉnh.",cap:"Mảnh ghép"},
+ {t:"combined",mana:0,img:"vo-cuc",name:"Vô Cực Kiếm",type:"Đồ hoàn chỉnh",desc:"<b>+Công, +Chí mạng</b>. Đòn chí mạng gây thêm sát thương.",cap:"Đồ hoàn chỉnh"},
+ {sec:"Phép (5 loại)"},
+ {t:"normal",mana:20,img:"heal",name:"Hồi Máu",type:"Phép · Thường",foot:"✚",desc:"1 tướng mình hồi <b>100 + 10%</b> máu tối đa.",cap:"Thường (xanh lá)"},
+ {t:"squick",mana:20,img:"barrier",name:"Lá Chắn",type:"Phép · Nhanh",foot:"ϟ",desc:"Khiên <b>80 + 10%</b> máu tối đa. Dùng được trong chuỗi, cả lượt địch.",cap:"Nhanh (vàng, tia chớp)"},
+ {t:"cont",mana:30,img:"teleport",name:"Ẩn Thân",type:"Phép · Duy trì 2 lượt",foot:"∞",desc:"1 tướng mình không bị chọn làm mục tiêu đơn; lộ khi đánh hoặc dùng chiêu.",cap:"Duy trì (lam, vô cực) · hình mượn tạm"},
+ {t:"field",mana:40,img:"cleanse",name:"Sân: Thánh Địa",type:"Phép · Sân đấu 3 lượt",foot:"✦",desc:"Đầu mỗi lượt mọi tướng hồi <b>5%</b> máu tối đa. Sân mới thay sân cũ.",cap:"Sân đấu (ngọc lam, la bàn) · hình mượn tạm"},
+ {t:"trap",mana:20,img:"smite",name:"Bẫy Gai",type:"Phép · Bẫy",foot:"✕",desc:"Úp xuống. Khi tướng địch đánh thường tướng mình: kẻ đánh nhận <b>60</b> sát thương.",cap:"Bẫy (hồng tím) · hình mượn tạm"},
+ {sec:"Tướng và mặt sau"},
+ {t:"hero",hero:1,img:"sangrath",name:"Sangrath",cap:"Card tướng: chỉ hình và tên (pick/ban, ghế dự bị)"},
+ {t:"hero",hero:1,img:"lirien",name:"Lirien",cap:"Card tướng"},
+ {back:1,cap:"Mặt sau"}];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let html="",open=false;
+for(const c of C){
+  if(c.sec){html+=(open?"</div>":"")+`<h2>${c.sec}</h2><div class="grid">`;open=true;continue}
+  let card;
+  if(c.back)card=`<div class="card back" role="img" aria-label="Mặt sau lá bài"><div class="emb"></div><div class="ring"></div><div class="star"></div><div class="core"></div></div>`;
+  else if(c.hero)card=`<div class="card hero t-hero"><span class="crown" aria-hidden="true">♛</span><div class="art"><img src="https://claude.ai/artifact/8W8sfiT12cAJFsrCZUz3hh/img/${c.img}.jpg" alt="${esc(c.name)}"></div><div class="plate">${esc(c.name)}</div></div>`;
+  else card=`<div class="card t-${c.t}"><span class="gem ${c.mana?"":"free"}">${c.mana}</span>${c.key?`<span class="key">${c.key}</span>`:""}${c.quick?'<span class="quick-badge">QUICK</span>':""}
+    <div class="art"><img src="https://claude.ai/artifact/8W8sfiT12cAJFsrCZUz3hh/img/${c.img}.jpg" alt="${esc(c.name)}"></div><div class="plate">${esc(c.name)}</div><div class="type">${esc(c.type)}</div><div class="desc">${c.desc}</div>${c.foot?`<span class="foot"><i>${c.foot}</i></span>`:""}</div>`;
+  html+=`<figure>${card}<figcaption>${esc(c.cap)}</figcaption></figure>`;
+}
+document.getElementById("root").innerHTML=html+"</div>";
+</script>
