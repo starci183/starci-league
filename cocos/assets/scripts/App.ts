@@ -66,9 +66,9 @@ export class App extends Component {
     const root = this.root as Node;
     clear(root);
     const drafters: Drafters = mode.kind === "watch" ? { A: "bot", B: "bot" } : mode.kind === "bot" ? { A: "person", B: "bot" } : { A: "person", B: "person" };
-    buildDraft(root, contentHost(), drafters, (rosters) => {
+    buildDraft(root, contentHost(), drafters, (result) => {
       clear(root);
-      buildMatch(root, startLocalMatch(mode, rosters), this.showMenu);
+      buildMatch(root, startLocalMatch(mode, result.rosters), this.showMenu, result.hidden);
     }, this.showMenu);
   };
 }

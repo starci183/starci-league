@@ -51,7 +51,12 @@ export type Unit = {
   damageType: Exclude<DamageType, "true">;
   base: Stats;
   hp: number;
+  /** Shield that absorbs any damage (white on the HP bar). */
   shield: number;
+  /** Shield that absorbs only physical damage, before the plain Shield (yellow on the HP bar). */
+  shieldPhysical?: number;
+  /** Shield that absorbs only magic damage, before the plain Shield (blue on the HP bar). */
+  shieldMagic?: number;
   statuses: Status[];
   /** Counters stored on this unit, keyed by name and owned by the plugin that writes them. Marks live on the unit that carries them. */
   stacks: Record<string, number>;

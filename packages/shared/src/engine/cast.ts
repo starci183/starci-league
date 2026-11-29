@@ -81,7 +81,7 @@ export const resolveSkill = (
     },
     // healUnit / shieldUnit refuse an ally's help to an Isolated unit (its own still works).
     heal: (target, amount) => healUnit(world, caster, target, amount * amp),
-    shield: (target, amount) => shieldUnit(world, caster, target, amount * amp),
+    shield: (target, amount, kind) => shieldUnit(world, caster, target, amount * amp, kind),
     status: (target, id, turns) => {
       // A recycled cast keeps its damage but loses its crowd control (Cinderclaw's Shell).
       if (origin === "recycled" && getStatus(world.host, id).crowdControl) return;

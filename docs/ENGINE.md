@@ -74,6 +74,7 @@ A module never looks up "its hero". Everything it needs arrives in the `CastCont
 | `targets` | the units chosen when the card was played, re-checked at resolution |
 | `power(formula)` | evaluates a formula against the caster, applying the borrow rules below |
 | `deal / heal / shield / status / stack` | the combat primitives, already bound to the caster |
+| `shield(target, amount, kind?)` | `kind` = `"all"` (default, plain Shield, white on the HP bar), `"physical"` (absorbs only physical damage, yellow) or `"magic"` (only magic, blue). A hit is absorbed first by the typed Shield of its damage type, then by the plain Shield; true damage only meets the plain Shield. Units carry `shield`, `shieldPhysical?`, `shieldMagic?`; `totalShield(unit)` sums them |
 
 Because the module only talks to `ctx` (and content may call the engine's exported primitives from its hooks), the same code runs for its owner, for Mirri's Copycat and for any future thief, and no
 exclusion list (the old `OWNER_BOUND`) is needed.

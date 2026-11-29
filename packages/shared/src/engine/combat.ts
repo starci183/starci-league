@@ -94,6 +94,8 @@ export const removeToken = (world: World, token: Unit, killer: Unit | null): voi
   removeStatusWhere(world, token, () => true);
   token.hp = 0;
   token.shield = 0;
+  token.shieldPhysical = 0;
+  token.shieldMagic = 0;
   world.state.units = world.state.units.filter((u) => u !== token);
   log(world, `${token.heroId} rời ô triệu hồi`);
   emit(world, { type: "tokenGone", unit: token, killer });
@@ -157,6 +159,8 @@ export const kill = (world: World, unit: Unit, killer: Unit | null): void => {
   const { state } = world;
   unit.hp = 0;
   unit.shield = 0;
+  unit.shieldPhysical = 0;
+  unit.shieldMagic = 0;
   unit.respawnRound = state.round + RULES.respawnRounds;
   removeStatusWhere(world, unit, () => true);
   for (const hooks of hooksOf(world, unit)) hooks.onDeath?.(world, unit);
@@ -188,6 +192,13 @@ export const dealDamage = (
   for (const hooks of hooksOf(world, target)) hooks.beforeHitTaken?.(world, target, hit);
   if (hit.cancelled || hit.amount <= 0) return 0;
   let damage = Math.round(mitigate(target, hit.amount, hit.type));
+  // A typed Shield matching the damage type absorbs first, then the plain Shield; true damage only meets the plain one.
+  const typed = hit.type === "physical" ? "shieldPhysical" : hit.type === "magic" ? "shieldMagic" : null;
+  if (typed) {
+    const first = Math.min(target[typed] ?? 0, damage);
+    if (first > 0) target[typed] = (target[typed] ?? 0) - first;
+    damage -= first;
+  }
   const absorbed = Math.min(target.shield, damage);
   target.shield -= absorbed;
   damage -= absorbed;
@@ -222,12 +233,23 @@ export const healUnit = (world: World, source: Unit | null, target: Unit, amount
   return restored;
 };
 
-/** Adds a Shield to a unit, through `beforeShield` and the healing multiplier like a heal. Emits `shielded`; returns the Shield added. */
-export const shieldUnit = (world: World, source: Unit | null, target: Unit, amount: number): number => {
+/** Which damage a Shield absorbs: any (plain), only physical, or only magic. */
+export type ShieldKind = "all" | "physical" | "magic";
+
+/** All Shield a unit holds, of every kind. */
+export const totalShield = (unit: Unit): number => unit.shield + (unit.shieldPhysical ?? 0) + (unit.shieldMagic ?? 0);
+
+/**
+ * Adds a Shield to a unit, through `beforeShield` and the healing multiplier like a heal. `kind` limits what it absorbs
+ * (default: any damage). Emits `shielded`; returns the Shield added.
+ */
+export const shieldUnit = (world: World, source: Unit | null, target: Unit, amount: number, kind: ShieldKind = "all"): number => {
   if (!isAlive(target) || amount <= 0 || blockedHelp(world, source, target)) return 0;
   const value = restoreAmount(world, { source, target, amount }, "beforeShield");
   if (value <= 0) return 0;
-  target.shield += value;
+  if (kind === "physical") target.shieldPhysical = (target.shieldPhysical ?? 0) + value;
+  else if (kind === "magic") target.shieldMagic = (target.shieldMagic ?? 0) + value;
+  else target.shield += value;
   emit(world, { type: "shielded", source, target, amount: value });
   return value;
 };

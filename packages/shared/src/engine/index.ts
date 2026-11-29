@@ -22,6 +22,8 @@ export {
   removeStatusWhere,
   removeToken,
   shieldUnit,
+  totalShield,
+  type ShieldKind,
   summonToken,
   swapLanes,
   tokenOf,

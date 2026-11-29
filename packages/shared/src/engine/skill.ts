@@ -1,4 +1,5 @@
 import type { Formula } from "./formula.ts";
+import type { ShieldKind } from "./combat.ts";
 import type { World } from "./host.ts";
 import type { ChainLink, DamageType, LinkMod, Origin, Slot, StatusId, Unit } from "./types.ts";
 
@@ -30,7 +31,7 @@ export type CastContext = {
   /** Heals through `healUnit` (every `beforeHeal`, then the `healed` event). Returns the HP restored. */
   heal: (target: Unit, amount: number) => number;
   /** Shields through `shieldUnit` (every `beforeShield`, then the `shielded` event). Returns the Shield added. */
-  shield: (target: Unit, amount: number) => number;
+  shield: (target: Unit, amount: number, kind?: ShieldKind) => number;
   status: (target: Unit, id: StatusId, turns: number) => void;
   addStack: (target: Unit, key: string, amount: number) => number;
   /** Kills a unit outright (executes). */
