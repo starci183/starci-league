@@ -46,9 +46,9 @@ test("own cast: Valbrand Q reads his AD and deals physical damage", () => {
   const { world, ua, ub } = duel("valbrand", "mirri");
   const before = ub.hp;
   resolveSkill(world, ua, "valbrand.q", "own", [ub]);
-  // 20 + 0.9 × 75 = 87.5 physical, × 1.12 from Valbrand's Steadfast (4 enemy lanes without a hero) = 98, mitigated by
-  // Mirri's 30 armor: 98 × 100 / 130 = 75.4 → 75 (was 67 before the passive was coded).
-  assert.equal(before - ub.hp, 75);
+  // 35 + 0.9 × 75 = 102.5 physical, × 1.12 from Valbrand's Steadfast (4 enemy lanes without a hero) = 114.8, mitigated by
+  // Mirri's 30 armor: 114.8 × 100 / 130 = 88.3 → 88 (q1 20 → 35 in the balance pass, docs/BALANCE.md).
+  assert.equal(before - ub.hp, 88);
 });
 
 test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and deals magic damage", () => {
@@ -56,8 +56,9 @@ test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and
   ua.base.ap = 90; // AP from items: adaptive power is now max(62, 90) = 90
   const before = ub.hp;
   resolveSkill(world, ua, "valbrand.q", "stolen", [ub]);
-  // 20 + 0.9 × 90 = 101, converted to Mirri's magic type, mitigated by Valbrand's 30 MR: 101 × 100 / 130 = 77.7 → 78.
-  assert.equal(before - ub.hp, 78);
+  // 35 + 0.9 × 90 = 116, converted to Mirri's magic type, mitigated by Valbrand's 30 MR: 116 × 100 / 130 = 89.2 → 89
+  // (Valbrand q1 20 → 35 in the balance pass).
+  assert.equal(before - ub.hp, 89);
 });
 
 test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and her Mirror stores it", () => {
@@ -84,8 +85,9 @@ test("passives listen to their own hero: Mirri copying Shardfall reads Prisms bu
   const before = target.hp;
   resolveSkill(w2, mirri, "lirien.r", "copied", []);
   assert.equal(target.stacks[PRISM], 2, "no Prism added by a borrowed Shardfall");
-  // 80 + 15 × 2 + 0.6 × max(62, 0) = 147.2 magic, mitigated by 30 MR → 113.2 → 113; no % HP bonus (Lirien's passive).
-  assert.equal(before - target.hp, 113);
+  // 95 + 15 × 2 + 0.6 × max(62, 0) = 162.2 magic, mitigated by 30 MR → 124.8 → 125; no % HP bonus (Lirien's passive).
+  // Lirien r1 80 → 95 in the balance pass.
+  assert.equal(before - target.hp, 125);
   assert.ok(world);
 });
 
@@ -124,8 +126,9 @@ test("Prisms: every skill hit adds one and each Prism adds 0.5% max HP to the ne
   valbrand.stacks[PRISM] = 30;
   const before = valbrand.hp;
   resolveSkill(world, lirien, "lirien.q", "own", [valbrand]);
-  // 3 shards of 20 magic (30 MR → 15.4 → 15 each) + bonuses 0.5% × 5000 × (30, 31, 32) = 750, 775, 800 → 577, 596, 615.
-  assert.equal(before - valbrand.hp, 3 * 15 + 577 + 596 + 615);
+  // 3 shards of 36 magic (30 MR → 27.7 → 28 each; q2 20 → 36 in the balance pass) + bonuses 0.5% × 5000 × (30, 31, 32)
+  // = 750, 775, 800 → 577, 596, 615.
+  assert.equal(before - valbrand.hp, 3 * 28 + 577 + 596 + 615);
   assert.equal(valbrand.stacks[PRISM], 33);
 });
 
@@ -226,9 +229,9 @@ test("Mirri's Mirror: her next Q releases 25% of the stored damage, then stores 
   mirri.stacks[MIRROR] = 228;
   const before = valbrand.hp;
   resolveSkill(world, mirri, "mirri.q", "own", [valbrand]);
-  // Q q0: 70 magic vs 30 MR = 53.8 → 54. Release: 25% of 228 = 57 magic → 43.8 → 44.
-  assert.equal(before - valbrand.hp, 54 + 44);
-  assert.equal(mirri.stacks[MIRROR], 54, "the released damage is not stored again");
+  // Q: 125 magic vs 30 MR = 96.2 → 96 (q1 70 → 125 in the balance pass). Release: 25% of 228 = 57 magic → 43.8 → 44.
+  assert.equal(before - valbrand.hp, 96 + 44);
+  assert.equal(mirri.stacks[MIRROR], 96, "the released damage is not stored again");
 });
 
 test("Mirri's Mirror is lost when she dies", () => {
@@ -285,8 +288,8 @@ test("Cinderclaw's Scrap: Flame Pipe adds 1 per skill card in his side's graveya
   assert.equal(scrapOf(world, "A"), 10);
   const before = valbrand.hp;
   resolveSkill(world, cinder, "cinderclaw.q", "own", [valbrand]);
-  // 20 + 10 = 30 magic vs 30 MR → 23.
-  assert.equal(before - valbrand.hp, 23);
+  // 40 + 10 = 50 magic vs 30 MR → 38.5 → 38 (q2 20 → 40 in the balance pass, docs/BALANCE.md).
+  assert.equal(before - valbrand.hp, 38);
 });
 
 test("Shell: once a turn Cinderclaw trades a hand skill for a graveyard skill and recasts it cheaper without crowd control", () => {
@@ -306,8 +309,8 @@ test("Shell: once a turn Cinderclaw trades a hand skill for a graveyard skill an
   pass(world, "B");
   pass(world, "A");
   assert.equal(player.mana, mana, "Silencing Strike costs 0, minus 15, floored at 0");
-  // 20 + 0.9 × max(60, 0) = 74, magic (Cinderclaw's type) vs 30 MR → 56.9 → 57.
-  assert.equal(before - valbrand.hp, 57);
+  // 35 + 0.9 × max(60, 0) = 89, magic (Cinderclaw's type) vs 30 MR → 68.5 → 68 (Valbrand q1 20 → 35 in the balance pass).
+  assert.equal(before - valbrand.hp, 68);
   assert.equal(valbrand.statuses.length, 0, "a recycled cast applies no silence");
   assert.ok(!player.grave.some((c) => c.cid === shell.cid), "the Shell melts instead of going to the graveyard");
 });
@@ -344,11 +347,11 @@ test("Magma Shell answers a skill aimed at Cinderclaw: shield on Scrap, and the 
   const vBefore = v.hp;
   pass(w, "A");
   pass(w, "B");
-  // The played Magma Shell card is already in the graveyard: 1 Scrap, shield 60 + 4 = 64.
-  // Verdict: (60 + 12% of 330) × 2 = 199.2 → 199 true; 64 absorbed by the shield, 135 HP lost.
-  assert.equal(cBefore - c.hp, 135);
-  // Burn: 30% of 64 = 19.2 magic vs Valbrand's 30 MR → 14.8 → 15.
-  assert.equal(vBefore - v.hp, 15);
+  // The played Magma Shell card is already in the graveyard: 1 Scrap, shield 85 + 4 = 89 (e1 60 → 85 in the balance pass).
+  // Verdict: (60 + 12% of 330) × 2 = 199.2 → 199 true; 89 absorbed by the shield, 110 HP lost.
+  assert.equal(cBefore - c.hp, 110);
+  // Burn: 30% of 89 = 26.7 magic vs Valbrand's 30 MR → 20.5 → 21.
+  assert.equal(vBefore - v.hp, 21);
   assert.ok(valbrand && world);
 });
 
@@ -738,4 +741,26 @@ test("attackSpeedBonus hooks add to base attack speed when a basic attack resolv
   assert.equal(hits(), single * 2);
   applyStatus(world, ub, "probe.haste", 2);
   assert.equal(attackSpeedOf(world, ua), 2, "a bonus filtered on its own carrier does not reach the enemy");
+});
+
+test("typed shields: a physical Shield only absorbs physical damage, a magic one only magic, before the plain Shield", () => {
+  const host = createHost();
+  for (const plugin of allPlugins) loadPlugin(host, plugin);
+  const world = createGame(host, { seed: 3, rosters: { A: ["valbrand"], B: ["lirien"] } });
+  const unit = {
+    uid: "t1", heroId: "valbrand", side: "B", lane: 2, role: "fighter", damageType: "physical",
+    base: { maxHp: 500, ad: 0, ap: 0, armor: 0, mr: 0 }, hp: 500, shield: 50, shieldPhysical: 100, shieldMagic: 100,
+    statuses: [], stacks: {}, respawnRound: null, cardlessUsed: false,
+  } as Unit;
+  world.state.units.push(unit);
+  const lostPhysical = dealDamage(world, null, unit, 120, "physical", null);
+  assert.equal(unit.shieldPhysical, 0);
+  assert.equal(unit.shield, 30);
+  assert.equal(lostPhysical, 0);
+  assert.equal(unit.shieldMagic, 100);
+  dealDamage(world, null, unit, 30, "true", null);
+  assert.equal(unit.shield, 0);
+  assert.equal(unit.shieldMagic, 100);
+  shieldUnit(world, null, unit, 40, "magic");
+  assert.equal(unit.shieldMagic, 140);
 });
