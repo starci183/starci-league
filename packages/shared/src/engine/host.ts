@@ -27,6 +27,8 @@ export type UnitHooks = {
   beforeHitTaken?: (world: World, carrier: Unit, hit: Hit) => void;
   /** Called before a hit the carrier deals lands. */
   beforeHitDealt?: (world: World, carrier: Unit, hit: Hit) => void;
+  /** Called when the carrier dies (it is already dead: `onEvent` no longer reaches it), e.g. to drop a stack it loses on death. */
+  onDeath?: (world: World, carrier: Unit) => void;
 };
 
 /** A status as content: its name, the generic flags the engine checks, and optional hooks. */

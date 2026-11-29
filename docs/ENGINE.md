@@ -18,11 +18,12 @@ The engine reaches content only through hooks:
 | `onEvent(world, carrier, event)` | a hero's `passive`, a status, an item | for every event while the carrier is alive (`skillResolved`, `damageDealt`, `basicAttack`, `unitDied`, `turnStart`) |
 | `beforeHitDealt(world, carrier, hit)` | same | before a hit the carrier deals lands; may change or cancel it |
 | `beforeHitTaken(world, carrier, hit)` | same | before a hit lands on the carrier (Crystal Ward reflects here) |
+| `onDeath(world, carrier)` | same | once when the carrier dies (`onEvent` no longer reaches a dead unit); Mirri drops her Mirror here |
 | status flags `blocksActions`, `blocksSkills`, `healingTaken` | a status | read by the engine when checking an action or a heal |
 
 | File | Owns |
 |---|---|
-| `engine/rules.ts` | every number of the rules (respawn 3 rounds, hand 10, 3 attacks, mana) |
+| `engine/rules.ts` | every number of the rules (respawn 3 rounds, hand 10, no attack limit, mana) |
 | `engine/types.ts` | the serialisable `GameState` |
 | `engine/host.ts` | `PluginHost`, the plugin and content types, `loadPlugin`, `loadPluginSource` |
 | `engine/rng.ts` | the seeded random generator kept in the state |
@@ -40,7 +41,7 @@ type SkillModule = {
   id: "mirri.q";            // globally unique
   slot: "Q" | "E" | "R";
   speed: "normal" | "quick";
-  cost: number | ((world, caster) => number | null); // from the side's shared mana pool; null = not playable now
+  cost: number | ((world, caster, targets) => number | null); // from the side's shared mana pool; null = not playable now
   target: TargetSpec;       // opposite | oneEnemy | upTo(n) | allEnemies | oneAlly | allAllies | self
   ranks?: RankSpec;         // optional q0/q1/q2 tiers
   resolve: (ctx: CastContext) => void;
@@ -77,7 +78,8 @@ exclusion list (the old `OWNER_BOUND`) is needed.
    Shardfall; Mirri's Afterimage does trigger, because Mirri cast a skill.
 5. **Stacks live on the target.** Marks such as Prism are stored on the unit that carries them, so any caster's Shardfall reads them.
 6. **Cost.** Mana is one pool per side (owner, 2026-11-29). A copied cast is paid by its carrier: Copycat costs the copied R's cost
-   + 20 and is always Quick; it cannot be played facing another Copycat (recursion block). A stolen card is paid from the thief's pool
+   + 20 and is always Quick; it cannot be played facing another Copycat (recursion block). From q1 it copies any chosen enemy's R and
+   passes `amp` 1.2 to `castCopied`, which scales every amount the copy deals, heals or shields. A stolen card is paid from the thief's pool
    at its own cost.
 
 ## Turn flow (V3 + owner's changes, 2026-11-29)

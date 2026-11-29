@@ -69,6 +69,7 @@ export const resolveSkill = (
   origin: Origin,
   chosen: Unit[],
   innerChosen: Unit[] = [],
+  amp = 1,
 ): number => {
   const skill = getSkill(world.host, skillId);
   const targets = pickTargets(world, caster, skill.target, chosen.filter(isAlive));
@@ -85,23 +86,23 @@ export const resolveSkill = (
     power: (formula, target = null) => evaluate(formula, caster, target, origin),
     deal: (target, amount, type) => {
       const converted = origin !== "own" && type !== "true" ? caster.damageType : type;
-      const lost = dealDamage(world, caster, target, amount, converted, skillId);
+      const lost = dealDamage(world, caster, target, amount * amp, converted, skillId);
       if (target.side !== caster.side) dealt += lost;
       return lost;
     },
-    heal: (target, amount) => healUnit(world, target, amount),
-    shield: (target, amount) => shieldUnit(world, target, amount),
+    heal: (target, amount) => healUnit(world, target, amount * amp),
+    shield: (target, amount) => shieldUnit(world, target, amount * amp),
     status: (target, id, turns) => applyStatus(world, target, id, turns, caster.uid),
     addStack: (target, key, amount) => addStack(target, key, amount),
     execute: (target) => kill(world, target, caster),
     opposite: (unit) => oppositeOf(world, unit),
-    castCopied: (innerId, innerTargets) => {
-      dealt += resolveSkill(world, caster, innerId, "copied", innerTargets);
+    castCopied: (innerId, innerTargets, innerAmp = 1) => {
+      dealt += resolveSkill(world, caster, innerId, "copied", innerTargets, [], innerAmp);
     },
     log: (text) => log(world, text),
   };
   skill.resolve(ctx);
   if (origin === "own") earnRank(caster, skill);
-  emit(world, { type: "skillResolved", caster, skillId, origin, damageDealt: dealt });
+  emit(world, { type: "skillResolved", caster, skillId, origin, targets, damageDealt: dealt });
   return dealt;
 };

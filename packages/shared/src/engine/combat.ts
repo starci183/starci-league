@@ -54,6 +54,7 @@ export const kill = (world: World, unit: Unit, killer: Unit | null): void => {
   unit.shield = 0;
   unit.statuses = [];
   unit.respawnRound = state.round + RULES.respawnRounds;
+  for (const hooks of hooksOf(world, unit)) hooks.onDeath?.(world, unit);
   const player = state.players[unit.side];
   player.livesLost++;
   log(world, `${unit.heroId} bị hạ, hồi sinh ở vòng ${unit.respawnRound}`);

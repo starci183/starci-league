@@ -6,6 +6,7 @@ import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost
 import { kill } from "./combat.ts";
 import { resolveSkill } from "./cast.ts";
 import { RULES } from "./rules.ts";
+import { MIRROR } from "../content/heroes/mirri.ts";
 import type { Side, Unit } from "./types.ts";
 
 const contentHost = (): PluginHost => {
@@ -51,7 +52,7 @@ test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and
   assert.equal(before - ub.hp, 78);
 });
 
-test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and her Afterimage counts it", () => {
+test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and her Mirror stores it", () => {
   const { world, ua, ub } = duel("mirri", "valbrand");
   const before = ub.hp;
   const cid = giveSkill(world, "A", "mirri.r", "mirri");
@@ -60,7 +61,7 @@ test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and 
   pass(world, "A");
   // Vanguard's Verdict: 60 + 12% of 450 = 114 true damage, doubled in the same lane = 228.
   assert.equal(before - ub.hp, 228);
-  assert.equal(ua.stacks["mirri.afterimage"], Math.round(228 * 0.3));
+  assert.equal(ua.stacks[MIRROR], 228, "the copy is stored once, by Copycat");
   // Copycat costs the copied R's cost (Verdict: 0) + 20, paid from A's shared pool.
   assert.equal(world.state.players.A.mana, RULES.mana.start - 20);
 });
@@ -212,4 +213,59 @@ test("no limit of attacks per turn, and attack speed adds hits", () => {
   for (let i = 0; i < 4; i++) assert.equal(hits(), single, "a fifth attack in the same turn still lands");
   ua.base.attackSpeed = 2;
   assert.equal(hits(), single * 2, "200% attack speed: two sure hits");
+});
+
+test("Mirri's Mirror: her next Q releases 25% of the stored damage, then stores only the Q's own damage", () => {
+  const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
+  mirri.stacks[MIRROR] = 228;
+  const before = valbrand.hp;
+  resolveSkill(world, mirri, "mirri.q", "own", [valbrand]);
+  // Q q0: 70 magic vs 30 MR = 53.8 → 54. Release: 25% of 228 = 57 magic → 43.8 → 44.
+  assert.equal(before - valbrand.hp, 54 + 44);
+  assert.equal(mirri.stacks[MIRROR], 54, "the released damage is not stored again");
+});
+
+test("Mirri's Mirror is lost when she dies", () => {
+  const { world, ua: mirri } = duel("mirri", "valbrand");
+  mirri.stacks[MIRROR] = 300;
+  kill(world, mirri, null);
+  assert.equal(mirri.stacks[MIRROR], 0);
+});
+
+test("owner rule: Mirri's Q is weaker than her E at every tier, even on a low-HP target", () => {
+  for (const rank of [0, 1, 2]) {
+    for (const ap of [0, 300]) {
+      const dealt = (skillId: string): number => {
+        const { world, ua: mirri, ub: target } = duel("mirri", "valbrand");
+        target.base.maxHp = target.hp = 300;
+        mirri.base.ap = ap;
+        mirri.skills[skillId] = { rank, points: 0 };
+        mirri.stacks[MIRROR] = 0;
+        const before = target.hp;
+        resolveSkill(world, mirri, skillId, "own", [target]);
+        return before - target.hp;
+      };
+      assert.ok(dealt("mirri.q") < dealt("mirri.e"), `q${rank}, AP ${ap}`);
+    }
+  }
+});
+
+test("Copycat q1: copies the R of any chosen enemy, not only the one opposite, at +20%", () => {
+  const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
+  valbrand.lane = 1; // no longer opposite Mirri
+  const q0 = giveSkill(world, "A", "mirri.r", "mirri");
+  assert.throws(() => playSkill(world, "A", q0, mirri.uid, [valbrand.uid], [valbrand.uid]), /chưa dùng được/, "q0 needs an enemy opposite");
+  mirri.skills["mirri.r"] = { rank: 1, points: 0 };
+  const before = valbrand.hp;
+  playSkill(world, "A", q0, mirri.uid, [valbrand.uid], [valbrand.uid]);
+  pass(world, "B");
+  pass(world, "A");
+  // Verdict off-lane: 60 + 12% of 450 = 114 true, not doubled; × 1.2 = 136.8 → 137.
+  assert.equal(before - valbrand.hp, 137);
+});
+
+test("Copycat earns q1 from its first own cast", () => {
+  const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
+  resolveSkill(world, mirri, "mirri.r", "own", [], [valbrand]);
+  assert.deepEqual(mirri.skills["mirri.r"], { rank: 1, points: 0 });
 });

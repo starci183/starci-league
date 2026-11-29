@@ -71,13 +71,10 @@ R không gây sát thương (Zephyra, Seluna, Clasp, Kaszhra) không nạp Gươ
 - **Bị vô hiệu:** Clasp E cướp và vô hiệu được Copycat. Choáng hoặc Câm Lặng Mirri lúc Chuỗi đang giải thì chiêu copy hụt, mana không hoàn lại. Hạ Mirri trước khi nàng xả thì Gương mất.
 - **Máu 340, không đồ thì Q/E yếu** (Phép 0): Mirri cần đồ Phép.
 
-## Khác với code hiện tại (`packages/shared/src/content/heroes/mirri.ts`)
+## Code
 
-Chưa code; khi thầy duyệt thì session engine sửa:
-- Afterimage: code nạp 30% sát thương chiêu vào **đòn đánh thường** kế tiếp. Bản chốt: nạp **tổng** sát thương vào Gương, **Q/E kế tiếp** xả 25%, lượng xả không nạp lại.
-- Q: code 20 mana {50 + 100% Công}; bản chốt 15 mana {70 + 50% Phép}, có bậc.
-- E: code 30 mana 8% Máu tối đa + 30% Công, hồi 50%; bản chốt {70 + 60% Phép} + 8% Máu tối đa, hồi 40%, có bậc.
-- R: thêm bậc q1 (chọn địch bất kỳ, +20%); cần engine cho chiêu copy một hệ số khuếch đại (ví dụ `ctx.amp`).
+Đã code đúng bản này (29/11/2026) trong `packages/shared/src/content/heroes/mirri.ts`: Gương là stack `mirri.mirror` trên Mirri,
+Q/E có bậc q0–q2, Copycat lên q1 sau lá đầu (chọn địch bất kỳ, `amp` 1.2). Test trong `engine/engine.test.ts` giữ luật Q yếu hơn E ở mọi bậc.
 
 ## Bài học từ bản cũ
 

@@ -1,5 +1,5 @@
 import type { Lane } from "../index.ts";
-import { aliveOf, oppositeOf, resolveSkill } from "./cast.ts";
+import { aliveOf, oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 import { dealDamage, emit, isAlive, log, statusFlag } from "./combat.ts";
 import { getHero, getSkill, type PluginHost, type World } from "./host.ts";
 import type { SkillModule } from "./skill.ts";
@@ -243,8 +243,8 @@ const pushLink = (world: World, link: ChainLink): void => {
 };
 
 /** A skill's mana cost for this caster now; null when the skill cannot be played (a computed cost found no valid use). */
-export const skillCost = (world: World, skill: SkillModule, caster: Unit): number | null =>
-  typeof skill.cost === "number" ? skill.cost : skill.cost(world, caster);
+export const skillCost = (world: World, skill: SkillModule, caster: Unit, targets: Unit[] = []): number | null =>
+  typeof skill.cost === "number" ? skill.cost : skill.cost(world, caster, targets);
 
 /** Plays a skill card from the hand: checks speed, caster, statuses and mana, pays, and adds the link to the chain. */
 export const playSkill = (
@@ -266,7 +266,8 @@ export const playSkill = (
   if (!isAlive(caster)) fail("Tướng đang chờ hồi sinh");
   if (statusFlag(world, caster, "blocksActions")) fail("Tướng đang bị khống chế");
   if (statusFlag(world, caster, "blocksSkills")) fail("Tướng đang bị Câm Lặng");
-  const cost = skillCost(world, skill, caster);
+  const chosen = targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
+  const cost = skillCost(world, skill, caster, pickTargets(world, caster, skill.target, chosen.filter(isAlive)));
   if (cost === null) fail(`${skill.name} chưa dùng được lúc này`);
   if (cost !== null) {
     if (player.mana < cost) fail(`Thiếu mana (cần ${cost}, còn ${player.mana})`);

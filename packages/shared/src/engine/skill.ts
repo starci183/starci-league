@@ -40,8 +40,11 @@ export type CastContext = {
   execute: (target: Unit) => void;
   /** Units on the board, for skills that look around (the enemy opposite, allies...). */
   opposite: (unit: Unit) => Unit | null;
-  /** Casts another skill from inside this one as a copied cast, at the owner's rank snapshot. */
-  castCopied: (skillId: string, targets: Unit[]) => void;
+  /**
+   * Casts another skill from inside this one as a copied cast, at the owner's rank snapshot. `amp` scales every amount
+   * the copy deals, heals or shields (1 = unchanged), for copy skills that strengthen what they copy.
+   */
+  castCopied: (skillId: string, targets: Unit[], amp?: number) => void;
   log: (text: string) => void;
 };
 
@@ -51,8 +54,11 @@ export type SkillModule = {
   slot: Slot;
   name: string;
   speed: "normal" | "quick";
-  /** Mana cost paid from the side's pool: a number, or computed when played (null = cannot be played now). */
-  cost: number | ((world: World, caster: Unit) => number | null);
+  /**
+   * Mana cost paid from the side's pool: a number, or computed when played from the caster and the chosen targets
+   * (null = cannot be played now).
+   */
+  cost: number | ((world: World, caster: Unit, targets: Unit[]) => number | null);
   target: TargetSpec;
   ranks?: RankSpec;
   resolve: (ctx: CastContext) => void;
