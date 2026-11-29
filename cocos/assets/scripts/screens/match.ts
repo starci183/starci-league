@@ -8,7 +8,7 @@
 //   bottom the hand
 // HP bars show HP and, after it, the plain Shield (white), the physical Shield (yellow) and the magic Shield (blue).
 // It knows no hero: every choice it offers comes from the legal actions of the shared bot module.
-import { Graphics, Node, tween } from "cc";
+import { Graphics, Node, tween, Vec3 } from "cc";
 import type { Action } from "../shared/bot/index";
 import type { HiddenPick } from "../shared/draft";
 import { recipeResult, RULES, TOKEN_LANE, type Card, type ChainLink, type GameState, type Side, type Unit } from "../shared/engine/index";
@@ -24,6 +24,13 @@ import { Color } from "cc";
 const VFX_MATCH_SPEED = 0.6;
 /** Pause after a change's effects before the next action (ms). */
 const PAUSE_AFTER_EFFECTS_MS = 1200;
+/** Width of a card in the hand. */
+const HAND_CARD_W = 130;
+/** x of the i-th of n cards in the hand. */
+const handX = (n: number, i: number): number => BOARD_X + (i - (n - 1) / 2) * Math.min(140, 900 / Math.max(1, n));
+/** Durations of the card animations (s). */
+const ANIM = { draw: 0.55, toShowcase: 0.45, hold: 0.55, toChain: 0.35, castGlow: 0.5 } as const;
+
 /** Pause after a change without effects (a card put on the chain, a summon) before the next action (ms). */
 const PAUSE_AFTER_PLAY_MS = 500;
 
@@ -44,6 +51,10 @@ const PILE_X = 560;
 const LEFT_X = -785;
 const RIGHT_X = 785;
 const HAND_Y = -438;
+/** Where a played card is shown big before it joins the chain, and where the chain's top link sits. */
+const SHOWCASE = { x: BOARD_X, y: BOARD_Y };
+const CHAIN_TOP = { x: RIGHT_X, y: 430 };
+
 
 const ROLE: Record<string, string> = { fighter: "Đấu sĩ", tank: "Đỡ đòn", assassin: "Sát thủ", marksman: "Xạ thủ", mage: "Pháp sư", support: "Hỗ trợ" };
 const DAMAGE: Record<string, string> = { physical: "Sát thương vật lý", magic: "Sát thương phép" };
@@ -761,11 +772,11 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     );
     text(board, `Tay ${hand.length}/${RULES.handLimit}`, -560, HAND_Y + 20, { size: 20, title: true, color: C.gold });
     text(board, `Bộ bài ${state.players[side].deck.length}`, -560, HAND_Y - 14, { size: 16, color: C.muted });
-    const w = 130;
+    const w = HAND_CARD_W;
     const h = w * 1.4;
-    const gap = Math.min(140, 900 / Math.max(1, hand.length));
     hand.forEach((card, i) => {
-      const x = BOARD_X + (i - (hand.length - 1) / 2) * gap;
+      if (flying.has(card.cid)) return;
+      const x = handX(hand.length, i);
       const selected = selection?.kind === "card" && selection.cardId === card.cid;
       const can = playable.has(card.cid);
       const y = selected ? HAND_Y + 24 : HAND_Y;
@@ -774,6 +785,12 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const node = hiddenHand ? drawCardBack(board, w, x, y) : drawCard(board, faceOf(card), w, x, y);
       if (can) onTap(node, () => ((selection = selected ? null : { kind: "card", cardId: card.cid }), (picks = []), (notice = ""), advance()));
     });
+  };
+
+  /** A dim veil over the board behind a modal (taps on it do nothing). */
+  const veil = (): void => {
+    const node = rect(board, 1920, 1080, 0, 0, alpha(C.bg, 150));
+    onTap(node, () => undefined);
   };
 
   const drawControls = (legal: Action[], cands: Action[], field: string | null, types: Set<string>): void => {
@@ -794,7 +811,9 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (passAction && state.chain.length > 0 && !selection) {
       const top = state.chain.at(-1);
       const theirs = top && top.side !== side;
-      const modal = skin(board, "panel", 640, 150, BOARD_X, BOARD_Y, 0.35);
+      veil();
+      const modal = skin(board, "panel", 640, 170, BOARD_X, BOARD_Y, 0.35);
+      rect(modal, 600, 130, 0, 0, alpha(C.bg, 235), undefined, 10);
       text(modal, theirs ? "Đối thủ nối chuỗi, bạn có muốn phản ứng?" : "Đối thủ đã bỏ qua: giải chuỗi?", 0, 34, { size: 24, title: true });
       text(modal, "Lá Quick dùng được đang sáng trên tay", -120, -30, { size: 14, color: C.teal });
       button(modal, theirs ? "Bỏ qua" : "Giải chuỗi", 180, 50, 180, -30, () => play(passAction), "gold");
@@ -835,13 +854,20 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
           if (!options.some((o) => o.label === label)) options.push({ label, picksTo: () => play(a) });
         }
       }
-      options.slice(0, 7).forEach((o, i) => button(board, o.label, 520, 46, BOARD_X, 220 - i * 54, o.picksTo, "gold"));
+      const shownOptions = options.slice(0, 7);
+      veil();
+      const h = 80 + shownOptions.length * 54;
+      const panel = skin(board, "panel", 600, h, BOARD_X, 220 - ((shownOptions.length - 1) * 54) / 2, 0.35);
+      rect(panel, 560, h - 40, 0, 0, alpha(C.bg, 235), undefined, 10);
+      shownOptions.forEach((o, i) => button(board, o.label, 520, 46, BOARD_X, 220 - i * 54, o.picksTo, "gold"));
     }
 
     // A chosen-cost skill: one button per amount.
     if (field === "spend") {
       const amounts = [...new Set(cands.map((a) => (a.type === "skill" ? (a.spend ?? 0) : 0)))].sort((p, q) => p - q);
-      const modal = skin(board, "panel", 640, 150, BOARD_X, BOARD_Y, 0.35);
+      veil();
+      const modal = skin(board, "panel", 640, 170, BOARD_X, BOARD_Y, 0.35);
+      rect(modal, 600, 130, 0, 0, alpha(C.bg, 235), undefined, 10);
       text(modal, "Chọn số mana chi", 0, 36, { size: 22, title: true });
       amounts.forEach((n, i) => button(modal, `${n}`, 100, 50, (i - (amounts.length - 1) / 2) * 112, -26, () => pick("spend", String(n)), "gold"));
     }
@@ -900,34 +926,95 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     });
   };
 
-  /** Plays a change's effects over the state before it, then shows the new state. */
+  /** Cards whose own node is hidden while a copy of them flies (drawn or played). */
+  const flying = new Set<string>();
+
+  /** Moves a node to a point and scale over `secs`, resolving when it lands. */
+  const glide = (node: Node, x: number, y: number, scale: number, secs: number): Promise<void> =>
+    new Promise((resolve) => {
+      tween(node)
+        .to(secs, { position: new Vec3(x, y, 0), scale: new Vec3(scale, scale, 1) }, { easing: "cubicOut" })
+        .call(() => resolve())
+        .start();
+    });
+
+  /**
+   * A card played from a hand (owner, 2026-11-30): it rises from the hand to the middle of the board, shows big for a
+   * moment, then shrinks into the chain panel. The opponent's card flies from its hand on top and turns face up.
+   */
+  const animatePlay = async (change: Change): Promise<void> => {
+    const { action, before, side } = change;
+    const cardId = action.type === "skill" || action.type === "spell" || action.type === "equip" ? action.cardId : action.type === "attack" ? action.cardId : null;
+    if (!cardId) return;
+    const hand = before.players[side].hand;
+    const index = hand.findIndex((c) => c.cid === cardId);
+    const card = hand[index];
+    if (!card) return;
+    const mine = side === bottomSide();
+    const from = mine ? { x: handX(hand.length, index), y: HAND_Y } : { x: BOARD_X, y: 522 };
+    flying.add(cardId);
+    render();
+    const node = drawCard(fx, faceOf(card), HAND_CARD_W, from.x, from.y);
+    node.setScale(mine ? 1 : 0.2, mine ? 1 : 0.2, 1);
+    await glide(node, SHOWCASE.x, SHOWCASE.y, 1.5, ANIM.toShowcase);
+    await new Promise((r) => setTimeout(r, ANIM.hold * 1000));
+    if (action.type === "equip") {
+      const unit = before.units.find((u) => u.uid === action.unitUid);
+      const to = unit ? slotOf(unit.side, unit.lane) : CHAIN_TOP;
+      await glide(node, to.x, to.y, 0.3, ANIM.toChain);
+    } else await glide(node, CHAIN_TOP.x, CHAIN_TOP.y, 0.45, ANIM.toChain);
+    node.destroy();
+    flying.delete(cardId);
+  };
+
+  /** Cards that entered the viewer's hand (drawn, rewards, a mage's card): each flies from the deck, one after another. */
+  const animateDraws = async (change: Change): Promise<void> => {
+    const me = bottomSide();
+    const hiddenHand = match.mode.kind === "bot" && me !== "A";
+    const old = new Set(change.before.players[me].hand.map((c) => c.cid));
+    const hand = match.world.state.players[me].hand;
+    const fresh = hand.filter((c) => !old.has(c.cid));
+    if (fresh.length === 0) return;
+    for (const c of fresh) flying.add(c.cid);
+    render();
+    for (const c of fresh) {
+      const i = hand.findIndex((h) => h.cid === c.cid);
+      const node = hiddenHand ? drawCardBack(fx, HAND_CARD_W, PILE_X, -230) : drawCard(fx, faceOf(c), HAND_CARD_W, PILE_X, -230);
+      node.setScale(0.55, 0.55, 1);
+      await glide(node, handX(hand.length, i), HAND_Y, 1, ANIM.draw);
+      node.destroy();
+      flying.delete(c.cid);
+      render();
+    }
+  };
+
+  /** Plays a change: the played card's flight, the effects over the state before it, then the new state and the draws. */
   const onChange = (change: Change): void => {
-    banner(change);
     // A change that made the selection impossible (a bot acted, a card left the hand) clears it.
     const hands = [...match.world.state.players.A.hand, ...match.world.state.players.B.hand];
     if (selection?.kind === "card" && !hands.some((c) => c.cid === (selection as { cardId: string }).cardId)) reset();
     const hits = change.events.some(
       (e) => e.type === "damageDealt" || e.type === "healed" || e.type === "shielded" || e.type === "skillResolved" || e.type === "basicAttack" || e.type === "spellResolved",
     );
-    if (!hits) {
-      locked = true;
-      render();
-      match.hold(pause(PAUSE_AFTER_PLAY_MS));
-      return;
-    }
-    shown = structuredClone(change.before);
     const after = match.world.state;
+    locked = true;
+    shown = structuredClone(change.before);
     render();
-    const done = playChangeFx({ host, layer: fx, shown, slot: slotOf, redraw: render }, change.events, after)
-      .catch((err) => console.warn("[vfx] change failed", err))
-      .then(() => {
-        // The new state shows, then the board holds still a moment before anyone may act.
-        shown = null;
-        locked = true;
+    const run = async (): Promise<void> => {
+      await animatePlay(change);
+      banner(change);
+      if (hits) {
         render();
-        return pause(PAUSE_AFTER_EFFECTS_MS);
-      });
-    match.hold(done);
+        await playChangeFx({ host, layer: fx, shown: shown as GameState, slot: slotOf, redraw: render }, change.events, after).catch((err) =>
+          console.warn("[vfx] change failed", err),
+        );
+      }
+      shown = null;
+      render();
+      await animateDraws(change);
+      await pause(hits ? PAUSE_AFTER_EFFECTS_MS : PAUSE_AFTER_PLAY_MS);
+    };
+    match.hold(run().catch((err) => console.warn("[anim] change failed", err)));
   };
   match.onChange(onChange);
   render();

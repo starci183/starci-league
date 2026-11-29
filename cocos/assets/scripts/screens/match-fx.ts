@@ -10,6 +10,7 @@ import { negated, quickRing, statusMark } from "../vfx/motifs";
 import { paletteOf } from "../vfx/palettes";
 import { engineOf, type Pt } from "../vfx/particles";
 import { basicKey, playSkill, skillKey } from "../vfx/registry";
+import { flash, ring, wait } from "../vfx/helpers";
 import type { Hop, Rows } from "../vfx/types";
 
 /** Engine status ids drawn with another motif name. */
@@ -96,6 +97,14 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
     const hops: Hop[] = group.hits.map((h) => ({ from: at(h.sourceUid) ?? from, to: at(h.targetUid) ?? from, kind: h.kind }));
     const to = [...new Map(group.hits.map((h) => [h.targetUid, at(h.targetUid)])).values()].filter((p): p is Pt => !!p);
     const heroId = caster?.heroId ?? "";
+    // The caster gathers its power first (owner, 2026-11-30: a skill should read as a whole cast): a ring in its palette
+    // closes on its card and flashes, then the skill plays. A basic attack skips it.
+    if (caster && group.key && !group.key.startsWith("basic_")) {
+      const pal = paletteOf(heroId);
+      ring(layer, from, [pal.main, pal.core], 170, 70, 0.45);
+      flash(layer, from, [pal.core, pal.main], 40, 120, 0.4, 0.8);
+      await wait(layer, 0.4);
+    }
     if (group.quick && caster) await quickRing(layer, from, paletteOf(heroId));
     // A link that resolved with no hit and no key (dodged, negated) shows the shared negate motif on its caster.
     if (!group.key && !group.hits.length) {
