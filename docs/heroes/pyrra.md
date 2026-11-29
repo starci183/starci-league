@@ -98,6 +98,25 @@ trong lượt (`Player.actsThisTurn === 0`): hành động `chooseGun` (`rattler
 Kẻ khác tung chiêu của Pyrra không cầm súng: Q bắn 1 phát thường, R không có phần theo súng. Test trong `engine/engine.test.ts`.
 
 
-## Art
+## Art (bộ hình chốt, 29/11/2026)
 
-Màu: cam, xanh ngọc, xám gấu mèo. Tai và đuôi gấu mèo, kính bảo hộ, pháo trống tự chế. Card: `art/pyrra/final/card.jpg`.
+Concept chung: nét anime sạch như Lirien (`art/STYLE.md`, "Concept chốt"). Pyrra là **người**, cô gái điên: cười toe nanh nhọn,
+nháy mắt, kẹo cao su hồng, quầng mắt lem, tóc bạc sọc đen buộc hai túm nơ cam và nơ xanh ngọc, kính bảo hộ đồng. Màu: **cam** (Pháo
+Trống), **xanh ngọc** (Súng Ráp), xám than. Không tai, không đuôi gấu mèo.
+
+**Bộ hình của Pyrra: 1 card, 2 hình súng, 6 icon.**
+
+| Hình | File (`art/pyrra/final/`) | Vẽ gì | Màu chủ đạo |
+|---|---|---|---|
+| Card | `card.png` | Bản v3: cầm súng máy chĩa vào người xem, vác pháo trống dán sticker | cam + xanh ngọc |
+| Súng Ráp (ô chọn ở Standby) | `gun-rattler.png` | Súng máy 6 nòng xanh ngọc, sticker ngôi sao và mặt cười | xanh ngọc |
+| Pháo Trống (ô chọn ở Standby) | `gun-cannon.png` | Pháo trống cam viền đồng, sticker đầu lâu, mặt cười chảy | cam |
+| Nội tại Điên | `p-frenzy.png` | **Mặt Pyrra** cười điên (nháy mắt, nanh, bong bóng kẹo), quanh mắt bùng tia lửa cam xanh: tích Điên | cam + xanh ngọc |
+| Q Rattle Burst (cầm Súng Ráp) | `q-rattle-burst.png` | Loạt đạn vạch sáng xanh ngọc bắn dày từ nòng súng máy, chéo góc, lửa đầu nòng | xanh ngọc |
+| Q Drum Shell (cầm Pháo Trống) | `q-drum-shell.png` | Một quả pháo cam bay chéo, nổ tung thành 1 vụ lớn và 2 vụ nhỏ hai bên (nổ lan) | cam |
+| E Double Barrel | `e-double-barrel.png` | Đòn bắn tới vỡ tan trên lớp chắn nhỏ cam xanh, cả hai khẩu súng bắn trả ngược về | cam + xanh ngọc |
+| R Grand Finale | `r-grand-finale.png` | Tên lửa lớn dán sticker (không mặt cá mập), đuôi lửa dài, sắp nổ: chiêu sáng nhất bộ | cam |
+
+Bỏ: `e-gun-swap` (E không còn là đổi súng), `q-loose-cannon` (Q giờ có 2 dạng riêng), mọi hình người gấu mèo.
+Ở thanh chiêu, ô Q đổi giữa `q-rattle-burst` và `q-drum-shell` theo súng đang cầm (key `pyrra.q.rattler` / `pyrra.q.cannon`);
+mockup: `art/pyrra/mockup-standby.png`.
