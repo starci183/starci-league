@@ -107,3 +107,4 @@ shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | Every hero drawn firing an effect, or none of them | Only heroes whose power is a shot fire one big effect on the card (Velothur's beam, Krillmaw's full water torrent, Cinderclaw's flame); heroes with a blade or staff just hold it, the weapon says it cuts |
 | A batch of new heroes all in the same standing low-angle pose | Give every hero a different pose and camera (charging, crawling, floating seen from above, side profile, leaping from above); never repeat one angle phrase across a batch |
 | A demon drawn handsome and muscular | Monsters look like monsters: gaunt, skull face, teeth, horns (owner: like Moloch) |
+| Two skills of a sword-and-shield hero both drawn as the shield | Spread a hero's icons over all their gear: one shield skill, one sword skill |
