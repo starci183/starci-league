@@ -88,4 +88,55 @@ export const BALANCE = {
     /** R Sunbeam: spend r0 to r1 mana in steps of r5; {r2 + r3 × AP} + r4 per mana spent. */
     r0: 40, r1: 120, r2: 70, r3: 0.7, r4: 1.6, r5: 10,
   },
+  kaszhra: {
+    stats: { maxHp: 320, ad: 80, ap: 0, armor: 28, mr: 28 },
+    /** Passive Isolated Prey: at the start of her side's turn the enemy opposite is Isolated p6 turns with chance p1, +p2 if it
+     *  has no shield and no buff, +p3 if it carries a debuff; her basic attack on an Isolated enemy deals +{p4 + p5 × AD}. */
+    p1: 0.25, p2: 0.3, p3: 0.3, p4: 15, p5: 0.2, p6: 1,
+    /** Q Leaf Reap: q0 mana, {q1 + q2 × AD} on the enemy opposite, +{q3 + q4 × AD} if it is Isolated. */
+    q0: 15, q1: 40, q2: 0.6, q3: 30, q4: 0.4,
+    /** E Pounce: e0 mana, Isolates one enemy e3 turns then {e1 + e2 × AD}; at most e4 times per turn. */
+    e0: 30, e1: 80, e2: 1, e3: 1, e4: 1,
+    /** R Leaf Veil, Quick when Kaszhra is targeted: r0 mana, dodges the link, Stealth r1 turns, Isolates the enemy opposite r2
+     *  turns, a temporary Leaf Reap costing r3 mana; her own R card goes back into the top r4 cards of her deck. */
+    r0: 50, r1: 1, r2: 1, r3: 0, r4: 5,
+  },
+  rinka: {
+    stats: { maxHp: 340, ad: 70, ap: 0, armor: 28, mr: 30 },
+    /** Passive Essence: +p1 Essence (X,Y) per basic attack card, per skill she casts and per lane change; every Essence +p2
+     *  damage on Q, E, R, +p3 magic damage on each basic hit and +p4 attack speed; dying loses p5 of it. */
+    p1: 1, p2: 2, p3: 1, p4: 0.03, p5: 0.5,
+    /** Q Fan Gust: q0 mana, {q1 + q2 × AP} magic, then q3 × target missing HP as true damage. */
+    q0: 15, q1: 45, q2: 0.5, q3: 0.05,
+    /** E Spirit Swap: e0 mana, swaps lanes with another ally, then {e1 + e2 × AP} magic on the enemy opposite her new lane. */
+    e0: 30, e1: 80, e2: 0.6,
+    /** R Enthrall: r0 mana, {r1 + r2 × AP} magic, then Charm (no expiry): the prey deals r3 less to its charmer, the charmer
+     *  heals r4 of the damage it deals to the prey. */
+    r0: 60, r1: 180, r2: 0.7, r3: 0.4, r4: 0.2,
+  },
+  velothur: {
+    stats: { maxHp: 330, ad: 60, ap: 0, armor: 28, mr: 30 },
+    /** Passive Unravel: every ray adds 1 Unravel to the enemy hit; at p1 it spends p1 and bursts {p2 + p3 × AP} + p4 × the
+     *  carrier's max HP true damage, then spreads p5 (X,Y, always < p1) to another random enemy; a dying carrier loses p6. */
+    p1: 3, p2: 40, p3: 0.3, p4: 0.05, p5: 1, p6: 1,
+    /** Q Splitting Ray: q0 mana, {q1 + q2 × AP} on the target, then q3 (X,Y) split rays on other enemies, {q4 + q5 × AP} each. */
+    q0: 15, q1: 30, q2: 0.4, q3: 2, q4: 60, q5: 0.5,
+    /** E Abyss Rift: e0 mana, up to e1 enemies; ray 1 {e2 + e3 × AP}, ray 2 e4 × missing HP (read after ray 1). */
+    e0: 30, e1: 3, e2: 70, e3: 0.6, e4: 0.25,
+    /** R Gaze of the Deep: r0 mana, r1 rays (X,Y) on random living enemies (repeats allowed), {r2 + r3 × AP} each. */
+    r0: 60, r1: 10, r2: 25, r3: 0.2,
+  },
+  krillmaw: {
+    stats: { maxHp: 340, ad: 77, ap: 0, armor: 28, mr: 28 },
+    /** Passive Endless Appetite: +p1 Hunger (X,Y) each start of his side's turn on the board, +p2 when another hero dies; each
+     *  Hunger: every basic attack hit deals p3 × target max HP + p4 more; Hunger gained × (1 + p5 × crit); dying: +p6, none lost. */
+    p1: 1, p2: 1, p3: 0.005, p4: 2, p5: 2, p6: 3,
+    /** Q Corroding Bubble: q0 mana, {q1 + q2 × AD}, Armor Shred q3 turns. */
+    q0: 15, q1: 40, q2: 0.6, q3: 2,
+    /** E Torrent Barrage: e0 mana, e1 turns of his side: every attack hit also hits every other enemy for e3 of it; each hit
+     *  adds e2 × that enemy's max HP. */
+    e0: 30, e1: 2, e2: 0.04, e3: 0.4,
+    /** R Depth Charge: r0 mana, {r1 + r2 × AD} + (r3 + r4 per Hunger) × target max HP; a kill gives r5 Hunger (X,Y). */
+    r0: 60, r1: 80, r2: 0.8, r3: 0.1, r4: 0.005, r5: 3,
+  },
 } as const;

@@ -117,17 +117,28 @@ Lập, nàng có lá Leaf Reap 0 mana. Lượt sau: Leaf Reap 150 + đánh thư�
 
 ## Code
 
-Chưa code. Engine cần:
-- Trạng thái chung `isolated` và `stealth` trong `content/base.ts`, có `sourceUnitId`. Cờ trạng thái mới: `blocksAllyHelp` (Cô Lập:
-  chọn mục tiêu `oneAlly`/`allAllies` bỏ qua kẻ mang; `heal`/`shield`/`status` có lợi từ đồng minh khác bị bỏ), `untargetableByEnemy`
-  (Tàng Hình: chọn mục tiêu đơn và đòn đánh thường của địch bỏ qua; `allEnemies` không), và nhãn `buff`/`debuff` cho mọi trạng thái
-  (nội tại cần biết "có buff", "có hiệu ứng xấu"). Tàng Hình tự gỡ trong `onEvent` khi kẻ mang gây sát thương (`damageDealt`).
-- R: `targetedNow` (Quick khi bị nhắm, có sẵn trong `content/targeting.ts`) và một kiểu trả lời mới, ví dụ `ctx.answer({ dropTarget:
-  ctx.caster })`: mắt xích bị trả lời bỏ người tung R khỏi mục tiêu (né cả hiệu ứng không phải sát thương, như Choáng).
-- Lá tạm có giá đè (`cost` {r3}) và hạn "hết lượt kế tiếp của phe người tung" (luật hiện tại cho lá tạm biến mất cuối lượt).
-- Lá R tự chọn nơi đến: lá R gốc (`origin: own`) không vào mộ; một lá R mới xáo vào {r4} lá trên cùng bộ (`insertTopN`).
-- E: đếm số lần mỗi lượt (stack tự xoá ở `turnStart`).
-- Nội tại: `onEvent` `turnStart` của phe mình, tung xác suất bằng `rng.ts` có seed; `beforeHitDealt` cho đòn đánh thường lên kẻ Cô Lập.
+Đã code: `packages/shared/src/content/heroes/kaszhra.ts`, số ở `BALANCE.kaszhra`, test ở `kaszhra.test.ts`.
+
+- Trạng thái `isolated` (Cô Lập, cờ `blocksAllyHelp`, không phải khống chế) và `stealth` (Tàng Hình, cờ `untargetable`, tự gỡ khi
+  kẻ mang gây sát thương: `onEvent` `damageDealt`) nằm trong file của Kaszhra, đăng ký ở `content/index.ts`. Nguồn lưu ở `sourceUid`.
+- Nội tại: `turnStart` phe mình, tung xác suất bằng `random` có seed; kẻ đối diện Tàng Hình thì bị lộ và chắc chắn Cô Lập;
+  `beforeHitDealt` cộng {p4 + p5 × Công} vào mỗi đòn đánh thường (hit không có `skillId`) lên kẻ Cô Lập.
+- Q chém kẻ đối diện, cộng thêm nếu nó Cô Lập (ai gắn cũng được). E chọn 1 địch, gắn Cô Lập rồi chém; giới hạn {e4} lần mỗi lượt
+  bằng stack trên người tung (`kaszhra.pounceTurn` = `turnsTaken`, `kaszhra.pounceCount`), hết lượt thì giá trả về null.
+- R: Quick, chỉ chơi được khi Kaszhra bị nhắm (`targetedNow`); người mượn (Mirri copy) tung lúc nào cũng được. Né bằng
+  `ctx.answer({ damageScale: 0, reflect: 0, negate: true })`, Tàng Hình {r1}, Cô Lập kẻ đối diện {r2} (không có thì 1 địch ngẫu
+  nhiên), lá Leaf Reap tạm (`temp`, `discount` = q0 − r3, nên giá {r3}). Lá tạm theo luật engine: biến mất cuối lượt phe người
+  tung, nên tung R trong lượt đối thủ thì lá sống qua lượt mình, đúng như sheet. Lá R tự tung (`origin: own`, Kaszhra) được lấy
+  khỏi mộ và chèn ngẫu nhiên vào {r4} lá trên cùng bộ.
+
+Lệch so với sheet (giới hạn engine hiện tại, không sửa engine):
+- **Né = huỷ cả mắt xích** (`negate`): mắt xích nhắm nhiều mục tiêu cũng bị huỷ với mọi người, không chỉ bỏ Kaszhra khỏi mục tiêu.
+- **Cô Lập chỉ chặn hồi máu và Khiên từ đồng minh** (engine đọc `blocksAllyHelp` ở `heal`/`shield`). Chọn `oneAlly`, buff (status) từ
+  đồng minh, hứng đòn thay, đổi chỗ chưa bị chặn.
+- **Chưa có nhãn buff/debuff trong engine:** nội tại coi một trạng thái là hiệu ứng xấu khi nó có cờ chặn/khống chế/`blocksAllyHelp`,
+  giảm hồi máu, hoặc là Rã Giáp; mọi trạng thái khác là buff.
+- **Mirri copy Leaf Veil:** copy không có mắt xích để trả lời nên không né được, kể cả khi đang bị nhắm. Lá Leaf Reap tạm của Mirri
+  tung như lá của chính Mirri (`origin: own`), nên đọc Công của Mirri (62) và gây vật lý, không theo luật mượn max(Công, Phép) → phép.
 
 Hình mẫu: `art/kaszhra/ref-owner.jpg`.
 

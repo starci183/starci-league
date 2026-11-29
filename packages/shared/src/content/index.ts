@@ -4,15 +4,19 @@ import { aurelle } from "./heroes/aurelle.ts";
 import { cinderclaw, magmaShell } from "./heroes/cinderclaw.ts";
 import { lirien } from "./heroes/lirien.ts";
 import { mirri } from "./heroes/mirri.ts";
+import { isolated, kaszhra, stealth } from "./heroes/kaszhra.ts";
+import { krillmaw, torrent } from "./heroes/krillmaw.ts";
 import { mordrek } from "./heroes/mordrek.ts";
 import { pyrra } from "./heroes/pyrra.ts";
+import { charm, rinka } from "./heroes/rinka.ts";
 import { valbrand } from "./heroes/valbrand.ts";
+import { velothur } from "./heroes/velothur.ts";
 
 /** The heroes written so far, as one plugin; the rest of the 20 join here as they are coded. */
 export const heroesPlugin: Plugin = {
   id: "heroes",
-  heroes: [mirri, lirien, valbrand, cinderclaw, mordrek, pyrra, aurelle],
-  statuses: [magmaShell],
+  heroes: [mirri, lirien, valbrand, cinderclaw, mordrek, pyrra, aurelle, velothur, krillmaw, rinka, kaszhra],
+  statuses: [magmaShell, torrent, charm, isolated, stealth],
 };
 
 /** Every content plugin of the game, in load order (base statuses first). */

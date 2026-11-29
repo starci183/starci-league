@@ -49,6 +49,13 @@ export const mitigate = (target: Unit, amount: number, type: DamageType): number
 /** Kills a unit: it stays grey in its lane, its side loses a life, and it respawns RULES.respawnRounds later. */
 export const kill = (world: World, unit: Unit, killer: Unit | null): void => {
   if (!isAlive(unit)) return;
+  for (const hooks of hooksOf(world, unit)) {
+    if (hooks.preventDeath?.(world, unit)) {
+      if (unit.hp <= 0) unit.hp = 1;
+      log(world, `${unit.heroId} thoát chết`);
+      return;
+    }
+  }
   const { state } = world;
   unit.hp = 0;
   unit.shield = 0;

@@ -99,15 +99,17 @@ lần nổ: R thành chiêu gieo tầng cho E kế tiếp.
 
 ## Code
 
-Chưa code. Engine cần:
-- Stack `velothur.unravel` trên **kẻ mang** (như `lirien.prism`), kẻ mang bị hạ thì xoá ({p6}).
-- Mỗi tia là **một lần gây sát thương riêng** có đánh dấu tia (tag `velothur.ray`); nội tại nghe `damageDealt` chỉ khi kẻ gây là
-  chính Velothur và có tag đó, nên chiêu mượn không gắn tầng.
-- Nổ: `deal` sát thương chuẩn với tag riêng (không phải tia, không gắn tầng). Lây: `otherEnemies` + `rollCount(p5)` từ `rng.ts`, chạy
-  ngay trong lúc giải tia; một test kiểm p5 < p1 để chuỗi luôn dừng.
-- Q: `oneEnemy`, rồi `otherEnemies` lấy {q3} kẻ khác không trùng. E: `upTo(3)`, tia 2 đọc Máu đã mất **sau** tia 1, bỏ kẻ đã bị hạ.
-  R: `allEnemies` không chọn, mỗi tia `rng` chọn lại trong các địch còn đứng (được trùng), dừng nếu không còn ai.
-- Test trong `engine/engine.test.ts`: nổ đúng {p1}, chuỗi lây, chiêu mượn không gắn tầng, R với 1 và 5 địch.
+Đã code (29/11): `packages/shared/src/content/heroes/velothur.ts`, số trong `BALANCE.velothur`, test ở
+`content/heroes/velothur.test.ts` (nổ đúng {p1} với R một địch, chuỗi lây qua lại trong E, Q tách không trùng, R 5 địch chuỗi luôn dừng,
+chiêu mượn không gắn tầng, kẻ mang bị hạ mất tầng).
+- Stack `velothur.unravel` nằm trên **kẻ mang**. Không cần engine mới: mỗi tia là một `ctx.deal` phép riêng, rồi module gắn tầng ngay
+  (chỉ khi `ctx.caster.heroId === "velothur"`, nên chiêu mượn chỉ gây sát thương), rồi nổ và lây, rồi mới tới tia kế.
+- Nổ: `dealDamage` sát thương **chuẩn** (skillId `velothur.burst`, không phải tia). Lây: `otherEnemies` chọn 1 địch khác ngẫu nhiên
+  (rng có hạt giống), nhận `rollCount(p5)` tầng.
+- Q `oneEnemy`, tách bằng `otherEnemies` (không trùng). E `upToEnemies` 3; tia 2 đọc Máu đã mất lúc nó tới (sau mọi tia 1 và các vụ nổ),
+  bỏ kẻ đã bị hạ. R `allEnemies`, mỗi tia chọn lại ngẫu nhiên trong địch còn đứng (được trùng, kể cả kẻ Tàng hình), dừng khi hết địch.
+- Sai khác nhỏ: kẻ mang bị hạ mất {p6} tầng do nội tại của Velothur nghe `unitDied`, nên nếu Velothur đã chết trước thì tầng trên
+  kẻ đó không bị xoá. Tia bị khiên nuốt hết vẫn gắn tầng (tia "trúng" khi mục tiêu còn sống sau đòn).
 
 Hình mẫu: `art/velothur/ref-owner.jpg`.
 

@@ -286,8 +286,8 @@ export const playSkill = (
   }
   player.hand = player.hand.filter((c) => c !== card);
   // Temporary cards and Shells vanish after use; every other skill card goes to the graveyard.
-  if (!card.temp && !card.shell) player.grave.push(card);
-  const origin = card.shell ? "recycled" : "own";
+  if (!card.temp && !card.shell && !card.stolen) player.grave.push(card);
+  const origin = card.shell ? "recycled" : card.stolen ? "stolen" : "own";
   if (world.state.turn === side) player.actsThisTurn++;
   pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids, spent });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
@@ -368,7 +368,15 @@ const resolveLink = (world: World, link: ChainLink): void => {
     log(world, `Một mắt xích bị hụt: người dùng không còn hành động được`);
     return;
   }
-  const targets = link.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
+  let targets = link.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
+  if (link.mod?.redirect) {
+    const guard = world.state.units.find((u) => u.uid === link.mod?.byUid);
+    if (guard && isAlive(guard)) {
+      targets = [guard];
+      // An "opposite" skill resolves its own targets: point the link at the guard by its uid list instead.
+      link.targetUids = [guard.uid];
+    }
+  }
   if (link.attack) {
     const target = targets[0];
     if (!target) return;

@@ -27,6 +27,11 @@ export type UnitHooks = {
   beforeHitTaken?: (world: World, carrier: Unit, hit: Hit) => void;
   /** Called before a hit the carrier deals lands. */
   beforeHitDealt?: (world: World, carrier: Unit, hit: Hit) => void;
+  /**
+   * Called when the carrier would die; return true to prevent the death (the hook sets the HP it comes back with). The unit does
+   * not die, its side loses no life and no killer gets credit.
+   */
+  preventDeath?: (world: World, carrier: Unit) => boolean;
   /** Called when the carrier dies (it is already dead: `onEvent` no longer reaches it), e.g. to drop a stack it loses on death. */
   onDeath?: (world: World, carrier: Unit) => void;
 };

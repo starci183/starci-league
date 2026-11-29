@@ -109,17 +109,20 @@ Một đòn đánh thường vòng 12 lên tank 500 Máu: 115,5 + 81 = **196,5**
 
 ## Code
 
-Chưa code. Engine cần:
-- **Chỉ số Chí mạng** trên tướng (từ đồ, 33,3% mỗi món theo luật cũ); hiện `packages/shared/src` chưa có `crit`. Krillmaw đánh không
-  chí mạng (cờ trên hero hoặc `beforeHitDealt` xoá chí mạng của đòn).
-- Stack `krillmaw.hunger` trên Krillmaw: `turnStart` của phe mình và `unitDied` (tướng khác, không phải token) cộng Đói, nhân
-  `1 + p5 × crit` rồi `rollCount`. `onDeath` cộng {p6} và **không** xoá stack (khác Pyrra, Aurelle, Mordrek mất một nửa).
-- Phần Đói của đòn đánh: `beforeHitDealt` (hoặc `onEvent` `basicAttack`) cộng `hunger × (p3 × targetMaxHp + p4)` vào mỗi phát
-  đòn đánh của Krillmaw (không vào Q/R).
-- E: trạng thái `krillmaw.torrent` trên người tung, {e1} lượt (đếm ở cuối lượt phe người tung). Khi có trạng thái, mỗi `basicAttack`
-  của người mang đánh thêm mọi địch khác với {e3} sát thương đòn đó (như nổ lan của Pháo Trống, nhưng `allEnemies` thay cho
-  `otherEnemies`), mỗi phát cộng {e2} × Máu tối đa của địch đó. Mỗi địch là một phát trúng riêng để phần Đói cộng trên từng người.
-- Q dùng `shred` có sẵn ở `content/base.ts`. R dùng term `targetMaxHp` và đọc Đói của `ctx.caster` (người mượn đọc ra 0).
+Đã code (`packages/shared/src/content/heroes/krillmaw.ts`, số ở `BALANCE.krillmaw`, test ở `krillmaw.test.ts`), đúng bảng tham số:
+- Stack `krillmaw.hunger` trên Krillmaw: `turnStart` của phe mình +{p1}, `unitDied` của tướng khác (phe nào cũng được) +{p2}; mọi lượng
+  nhân `1 + p5 × crit` (`unit.base.crit ?? 0`, chưa đồ nào cho Chí mạng) rồi `rollCount`. `onDeath` cộng {p6}, **không** xoá stack.
+  Krillmaw không chí mạng: engine chưa áp chí mạng vào đòn nào nên không cần chặn.
+- Phần Đói: `beforeHitDealt` cộng `Đói × (p3 × Máu tối đa mục tiêu + p4)` vào mỗi phát đòn đánh (skillId null) và mỗi phát lan của
+  E, không vào Q/R. Chỉ tướng có `heroId` `krillmaw` mới được Đói (chiêu mượn không tạo Đói).
+- E: trạng thái `krillmaw.torrent` trên người tung, {e1} lượt (lượt tung là lượt 1). Mỗi **phát** đòn đánh trúng (sự kiện
+  `damageDealt`, nên Tốc Đánh nhiều phát thì lan nhiều lần) lan lên mọi địch sống khác với {e3} × đòn đánh gốc (hệ số vai × Công),
+  mỗi phát trên mỗi địch cộng {e2} × Máu tối đa của địch đó. Clasp cướp E thì chạy y vậy trên Clasp, không có phần Đói.
+- Q dùng `shred` có sẵn. R dùng term `targetMaxHp` với hệ số `r3 + r4 × Đói của ctx.caster` (người mượn đọc ra 0); hạ gục +{r5}
+  (cộng thêm {p2} của nội tại).
+
+Lệch nhỏ so với thẻ: phần lan {e3} tính trên đòn đánh gốc trước Giáp (150% × Công, như Ví dụ), nên không theo hệ số `damageScale`
+khi đòn bị một Quick trả lời làm yếu đi.
 
 ## Art
 

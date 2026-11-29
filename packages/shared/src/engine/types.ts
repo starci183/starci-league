@@ -64,6 +64,8 @@ export type Card =
       temp?: boolean;
       /** A Shell: a graveyard card the hero recycled. Cast as `recycled` and vanishes after use. */
       shell?: boolean;
+      /** A card taken from an enemy hand (Clasp): `heroId` is the thief, the skill stays native, cast as `stolen`. */
+      stolen?: boolean;
       /** Mana this card costs less than its skill, floored at 0 (a Shell's discount, set by the hero that made it). */
       discount?: number;
     }
@@ -118,7 +120,16 @@ export type ChainLink = {
  * How an answer changes the link it answers: its damage is scaled, and once it has resolved a share of the damage it
  * would have dealt (before the scale) is dealt back to its caster by the answering unit, tagged with the answering skill.
  */
-export type LinkMod = { damageScale: number; reflect: number; byUid: string; bySkillId: string; negate?: boolean };
+export type LinkMod = {
+  damageScale: number;
+  reflect: number;
+  byUid: string;
+  bySkillId: string;
+  /** The link is dodged: it does nothing. */
+  negate?: boolean;
+  /** The link's targets are replaced by the answering unit (it takes the hit, at `damageScale`, in place of its ally). */
+  redirect?: boolean;
+};
 
 /** The phase of the game flow. */
 export type Phase = "summon" | "main" | "over";
