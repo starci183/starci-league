@@ -6,7 +6,7 @@ import type { Palette } from "./types";
 
 export const HERO_IDS = [
   "aurelle", "borvik", "clasp", "cinderclaw", "kaszhra", "krillmaw", "lirien", "malus", "mirri", "mordrek",
-  "noctua", "pyrra", "ravessa", "rinka", "sangrath", "seluna", "solenne", "valbrand", "velothur", "zephyra",
+  "noctua", "pyrra", "ravessa", "rinka", "sangrath", "seluna", "solenne", "valbrand", "velothur", "zephyra", "brannoch",
 ] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
@@ -37,6 +37,8 @@ export const PALETTES: Record<HeroId, Palette> = {
   pyrra: { core: 0xfff2d8, main: 0xff8a2a, deep: 0x1c2e30, accent: 0x3fd8c8, dust: [0xf2c088, 0x79aba6, 0xffffff] },
   // jade teal and silver
   ravessa: { core: 0xeefffa, main: 0x2fbf9a, deep: 0x0a2d24, accent: 0xd6dde0, dust: [0xded2c7, 0x7acaa2, 0xffffff] },
+  // Brannoch: forest green and ochre, red sap-blood accent.
+  brannoch: { core: 0xfff3d6, main: 0x3f8a3a, deep: 0x16281a, accent: 0xd0402a, dust: [0xc8913a, 0x6fa84a, 0xe0603a] },
   // vermilion, white, gold: fox fire
   rinka: { core: 0xfff3ec, main: 0xe8402e, deep: 0x5a0806, accent: 0xffd36a, dust: [0xf2bead, 0xffd36a, 0xffffff] },
   // crimson and black: living blood
