@@ -11,13 +11,14 @@
 import { Graphics, Node, tween, Vec3 } from "cc";
 import type { Action } from "../shared/bot/index";
 import type { HiddenPick } from "../shared/draft";
-import { recipeResult, RULES, TOKEN_LANE, type Card, type ChainLink, type GameState, type Side, type Unit } from "../shared/engine/index";
+import { recipeResult, RULES, TOKEN_LANE, type Stats, type Card, type ChainLink, type GameState, type Side, type Unit } from "../shared/engine/index";
 import type { Change, LocalMatch } from "../net/local-match";
 import { engineOf } from "../vfx/particles";
 import { playChangeFx } from "./match-fx";
 import { C, alpha, bar, box, button, clear, image, onTap, rect, skin, text } from "../ui/kit";
 import { drawCard, drawCardBack, type CardFace } from "../ui/card";
 import { SKILL_TEXT } from "../data/skill-text";
+import { explain } from "../ui/skill-text";
 import { Color } from "cc";
 
 /** Speed of effects in a match (1 = the gallery's speed; lower is slower). */
@@ -126,6 +127,8 @@ type Selection = { kind: "card"; cardId: string } | { kind: "unit"; uid: string 
 export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hidden: Record<Side, HiddenPick | null> = { A: null, B: null }): void => {
   /** The board is redrawn on every change; the VFX layer above it keeps playing across redraws. */
   const board = box("board", root, 1920, 1080);
+  /** The left detail panel (Yu-Gi-Oh Master Duel style): redrawn alone when the pointer moves over something. */
+  const detail = box("detail", root, 1920, 1080);
   const fx = box("fx", root, 1920, 1080);
   /** The state shown while a change's effects play (HP drops beat by beat); null shows the live state. */
   let shown: GameState | null = null;
@@ -157,6 +160,9 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   let onlyType: Action["type"] | null = null;
   /** The unit shown in the inspector. */
   let inspected: string | null = null;
+  /** What the pointer is over: shown in the left panel instead of the inspected unit while it lasts. */
+  type Peek = { kind: "card"; card: Card; side: Side } | { kind: "unit"; uid: string } | { kind: "hero"; heroId: string; side: Side };
+  let peek: Peek | null = null;
 
   const heroName = (heroId: string): string => host.heroes.get(heroId)?.name ?? heroId;
   const skillOf = (skillId: string) => host.skills.get(skillId);
@@ -172,6 +178,18 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (card.kind === "spell") return host.spells.get(card.spellId)?.name ?? card.spellId;
     return host.items.get(card.itemId)?.name ?? card.itemId;
   };
+  /** The stats a hero's skills read now: its unit on the board (items and all), else the hero's base stats. */
+  const statsOf = (heroId: string, side?: Side): Stats | null =>
+    S().units.find((u) => u.heroId === heroId && !u.token && (!side || u.side === side))?.base ?? host.heroes.get(heroId)?.stats ?? null;
+
+  /** Tooltip lines of a skill for a caster: name, cost and speed, then its text with the numbers worked out. */
+  const skillLines = (skillId: string, heroId: string, side?: Side): string[] => {
+    const skill = skillOf(skillId);
+    if (!skill) return [skillId];
+    const cost = typeof skill.cost === "number" ? `${skill.cost} mana` : "mana theo lúc dùng";
+    return [`${skill.slot} · ${skill.name}`, `${heroName(heroId)} · ${cost}${skill.speed === "quick" ? " · Quick" : ""}`, explain(SKILL_TEXT[skillId], statsOf(heroId, side))];
+  };
+
   /** The hero a skill belongs to (for its icon), from the content host. */
   const skillHero = (skillId: string): string => {
     for (const hero of host.heroes.values()) if (Object.values(hero.skills).some((s) => s.id === skillId)) return hero.id;
@@ -319,7 +337,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     }
 
     drawPiles(state, me, foe);
-    drawInspector(state);
+    drawDetail();
     drawLog(state);
     drawChain(state);
     drawBench(state, me, foe, legal);
@@ -383,11 +401,12 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const sh = unit.shield + (unit.shieldPhysical ?? 0) + (unit.shieldMagic ?? 0);
     text(board, `${Math.round(unit.hp)}/${unit.base.maxHp}${sh > 0 ? ` +${Math.round(sh)}` : ""}`, x, y - size / 2 - 34, { size: 14 });
     drawEffects(unit, x, y + size / 2 + 50);
+    peekAt(holder, () => ({ kind: "unit", uid: unit.uid }));
     onTap(holder, click ?? (() => ((inspected = unit.uid), render())));
   };
 
   /** One effect square: the icon of what caused it, a number, a name for the tooltip, and its kind (frame colour). */
-  type Effect = { icon: string | null; count: string; name: string; kind: "harmful" | "helpful" | "stack"; glyph?: string };
+  type Effect = { icon: string | null; count: string; name: string; kind: "harmful" | "helpful" | "stack"; glyph?: string; detail?: string };
 
   /** A unit's effects (owner, 2026-11-29): statuses with the icon of the skill that applied them, then declared stacks. */
   const effectsOf = (unit: Unit): Effect[] => {
@@ -398,12 +417,15 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const source = status.sourceUid ? S().units.find((u) => u.uid === status.sourceUid) : undefined;
       const icon = skill ? `art/heroes/${skillHero(skill.id)}/${skill.slot.toLowerCase()}` : source && !source.token ? `art/heroes/${source.heroId}/p` : null;
       const from = skill ? ` · từ ${skill.slot} ${skill.name}` : source ? ` · từ ${heroName(source.heroId)}` : "";
-      out.push({ glyph: STATUS_GLYPH[status.id], icon, count: status.turns > 99 ? "∞" : String(status.turns), name: `${def?.name ?? status.id}${status.turns > 99 ? "" : ` (${status.turns} lượt)`}${from}`, kind: def?.harmful ? "harmful" : "helpful" });
+      const detail = skill ? explain(SKILL_TEXT[skill.id], source && !source.token ? source.base : statsOf(skillHero(skill.id))) : undefined;
+      out.push({ detail, glyph: STATUS_GLYPH[status.id], icon, count: status.turns > 99 ? "∞" : String(status.turns), name: `${def?.name ?? status.id}${status.turns > 99 ? "" : ` (${status.turns} lượt)`}${from}`, kind: def?.harmful ? "harmful" : "helpful" });
     }
     for (const [key, n] of Object.entries(unit.stacks)) {
       const mark = host.marks.get(key);
       if (!mark || n <= 0) continue;
-      out.push({ icon: `art/heroes/${mark.heroId}/${mark.slot.toLowerCase()}`, count: String(Math.round(n)), name: `${mark.name}: ${Math.round(n)}`, kind: "stack" });
+      const markSkill = mark.slot === "P" ? `${mark.heroId}.p` : host.heroes.get(mark.heroId)?.skills[mark.slot].id;
+      const detail = markSkill ? explain(SKILL_TEXT[markSkill], statsOf(mark.heroId)) : undefined;
+      out.push({ detail, icon: `art/heroes/${mark.heroId}/${mark.slot.toLowerCase()}`, count: String(Math.round(n)), name: `${mark.name}: ${Math.round(n)}`, kind: "stack" });
     }
     return out;
   };
@@ -412,10 +434,18 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   let tooltip: Node | null = null;
   const showTooltip = (lines: string[], x: number, y: number): void => {
     tooltip?.destroy();
-    const w = 320;
-    const h = 20 + lines.length * 24;
-    tooltip = rect(fx, w, h, Math.min(x, 960 - w / 2), y + h / 2 + 24, alpha(C.bg, 240), C.gold, 8, 1.5);
-    lines.forEach((line, i) => text(tooltip as Node, line, 0, h / 2 - 22 - i * 24, { size: 14, width: w - 20, align: "left" }));
+    const w = 460;
+    const perLine = 58;
+    const rows = lines.map((line) => Math.max(1, Math.ceil(line.length / perLine)));
+    const h = 24 + rows.reduce((a, b) => a + b, 0) * 20;
+    const cy = Math.min(Math.max(y + h / 2 + 24, -540 + h / 2), 540 - h / 2);
+    tooltip = rect(fx, w, h, Math.min(Math.max(x, -960 + w / 2), 960 - w / 2), cy, alpha(C.bg, 245), C.gold, 8, 1.5);
+    let top = h / 2 - 12;
+    lines.forEach((line, i) => {
+      const height = (rows[i] ?? 1) * 20;
+      text(tooltip as Node, line, 0, top - height / 2, { size: 14, width: w - 24, align: "left", color: i === 0 ? C.gold : C.text });
+      top -= height;
+    });
   };
   const hideTooltip = (): void => {
     tooltip?.destroy();
@@ -551,12 +581,12 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         const corner = rect(cell, 18, 18, size / 2 - 2, size / 2 - 2, alpha(C.bg, 245), EFFECT_FRAME[e.kind], 9, 1);
         text(corner, e.glyph, 0, 0, { size: 12, color: EFFECT_FRAME[e.kind], system: true });
       }
-      hover(cell, () => [e.name], at(i), y);
+      hover(cell, () => (e.detail ? [e.name, e.detail] : [e.name]), at(i), y);
     });
     if (extra.length) {
       const cell = rect(board, size, size, at(cells - 1), y, alpha(C.bg, 235), C.line, 5, 2);
       text(cell, `+${extra.length}`, 0, 0, { size: 16, title: true });
-      hover(cell, () => list.map((e) => e.name), at(cells - 1), y);
+      hover(cell, () => list.map((e) => (e.detail ? `${e.name}: ${e.detail}` : e.name)), at(cells - 1), y);
     }
     if (unit.statuses.some((st) => SWIRL.has(st.id))) {
       const swirl = box("swirl", board, 120, 40, x, y + 36);
@@ -578,6 +608,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const holder = skin(board, "slot-steel", 84, 112, PILE_X, y, 0.3);
       if (back && count > 0) drawCardBack(holder, 72, 0, 0);
       else if (top) drawCard(holder, faceOf(top), 72, 0, 0);
+      if (top && !back) peekAt(holder, () => ({ kind: "card", card: top, side: label.includes("đối thủ") ? foe : me }));
       const badge = rect(holder, 44, 26, 0, -44, alpha(C.bg, 230), C.gold, 10, 1);
       text(badge, String(count), 0, 0, { size: 18, title: true, color: C.text });
       text(board, label, PILE_X, y - 70, { size: 13, color: C.muted });
@@ -588,11 +619,65 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     pile(-230, "Bộ bài bạn", state.players[me].deck.length, undefined, true);
   };
 
-  const drawInspector = (state: GameState): void => {
-    const panel = skin(board, "panel", 330, 760, LEFT_X, 120, 0.35);
-    const unit = inspected ? state.units.find((u) => u.uid === inspected) : undefined;
+  /** A hero that is not on the board (the bench, the draft) as a unit-shaped record for the detail panel. */
+  const heroAsUnit = (heroId: string, side: Side): Unit | null => {
+    const hero = host.heroes.get(heroId);
+    if (!hero) return null;
+    return {
+      uid: `peek-${heroId}`, heroId, side, lane: 0, role: hero.role, damageType: hero.damageType, base: { ...hero.stats },
+      hp: hero.stats.maxHp, shield: 0, statuses: [], stacks: {}, respawnRound: null, cardlessUsed: false,
+    } as Unit;
+  };
+
+  /** Redraws only the left panel: the peeked card or unit, else the inspected unit. */
+  const drawDetail = (): void => {
+    clear(detail);
+    const state = S();
+    if (peek?.kind === "card") return drawCardDetail(peek.card, peek.side);
+    const current = peek;
+    const unit =
+      current?.kind === "unit"
+        ? state.units.find((u) => u.uid === current.uid)
+        : current?.kind === "hero"
+          ? (heroAsUnit(current.heroId, current.side) ?? undefined)
+          : inspected
+            ? state.units.find((u) => u.uid === inspected)
+            : undefined;
+    drawInspector(unit);
+  };
+
+  /** Sets what the pointer is over (null when it leaves) and redraws the left panel. */
+  const peekAt = (node: Node, what: () => Peek): void => {
+    node.on(Node.EventType.MOUSE_ENTER, () => ((peek = what()), drawDetail()));
+    node.on(Node.EventType.MOUSE_LEAVE, () => ((peek = null), drawDetail()));
+  };
+
+  /** A card shown big in the left panel with its whole text, numbers worked out for its caster. */
+  const drawCardDetail = (card: Card, side: Side): void => {
+    const panel = skin(detail, "panel", 330, 760, LEFT_X, 120, 0.35);
+    const face = faceOf(card);
+    drawCard(panel, { ...face, desc: undefined }, 250, 0, 160);
+    let full = face.desc ?? "";
+    let header = face.type ?? "";
+    if (card.kind === "skill") {
+      const [title, sub, body] = skillLines(card.skillId, card.heroId, side);
+      header = `${title} · ${sub}`;
+      full = body ?? "";
+    } else if (card.kind === "spell") {
+      const spell = host.spells.get(card.spellId);
+      header = `${spell?.speed === "quick" ? "Phép Nhanh" : "Phép Thường"} · ${typeof spell?.cost === "number" ? `${spell.cost} mana` : "mana theo lúc dùng"}`;
+      full = SKILL_TEXT[`spell:${card.spellId}`] ?? "";
+    }
+    text(panel, header, 0, -70, { size: 15, title: true, color: C.gold, width: 290 });
+    const body = text(panel, full, 0, -100, { size: 15, width: 290, align: "left" });
+    body.setPosition(0, -100 - Math.max(0, Math.ceil(full.length / 34) - 1) * 10);
+    if (card.kind === "skill" && card.temp) text(panel, "Lá tạm: mất sau lượt kế của đối thủ", 0, -330, { size: 13, color: C.muted, width: 290 });
+  };
+
+  const drawInspector = (unit: Unit | undefined): void => {
+    const panel = skin(detail, "panel", 330, 760, LEFT_X, 120, 0.35);
     if (!unit) {
-      text(panel, "Chọn một tướng để xem", 0, 0, { size: 18, color: C.muted });
+      text(panel, "Rê chuột lên một lá hoặc một tướng để xem", 0, 0, { size: 18, color: C.muted, width: 280 });
       return;
     }
     const hero = host.heroes.get(unit.heroId);
@@ -626,6 +711,17 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       image(panel, `art/heroes/${unit.heroId}/${slot}`, 50, 50, -120, y);
       text(panel, title, 30, y + 10, { size: 16, title: true, align: "left", width: 210 });
       if (sub) text(panel, sub, 30, y - 14, { size: 13, color: C.muted, align: "left", width: 210 });
+      // Hovering a row explains the skill with this unit's numbers.
+      const row = rect(panel, 300, 60, 0, y, alpha(C.bg, 1), undefined, 4);
+      const skillId = slot === "p" ? `${unit.heroId}.p` : hero?.skills[slot.toUpperCase() as "Q" | "E" | "R"].id;
+      if (skillId) {
+        hover(
+          row,
+          () => (slot === "p" ? ["Nội tại", explain(SKILL_TEXT[skillId], unit.base)] : skillLines(skillId, unit.heroId, unit.side)),
+          LEFT_X + 200,
+          120 + y,
+        );
+      }
     });
     text(panel, "HIỆU ỨNG ĐANG CHỊU", -50, -268, { size: 16, title: true, color: C.gold });
     const effects = unit.statuses.map((s) => `${host.statuses.get(s.id)?.name ?? s.id}${s.turns > 99 ? "" : ` (${s.turns} lượt)`}`);
@@ -653,6 +749,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const y = 140 - i * 92;
       const mine = link.side === bottomSide();
       const card = rect(panel, 290, 84, 0, y, alpha(C.bg, 220), i === 0 ? C.teal : C.line, 8, i === 0 ? 2 : 1);
+      const played = link.cardCid ? state.players[link.side].grave.find((c) => c.cid === link.cardCid) : undefined;
+      if (played) peekAt(card, () => ({ kind: "card", card: played, side: link.side }));
       const caster = unitBy(link.casterUid);
       const spell = link.spell ? host.spells.get(link.skillId) : undefined;
       const skill = link.attack || link.spell ? null : skillOf(link.skillId);
@@ -687,7 +785,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     waiting(foe).forEach((w, i) => {
       const x = -120 + i * 60;
       const secret = hidden[foe]?.heroId === w.heroId && !w.unit;
-      skin(panel, "slot-enemy", 54, 54, x, 100, 0.25);
+      const foeSlot = skin(panel, "slot-enemy", 54, 54, x, 100, 0.25);
+      if (!secret) peekAt(foeSlot, () => (w.unit ? { kind: "unit", uid: w.unit.uid } : { kind: "hero", heroId: w.heroId, side: foe }));
       if (secret) drawCardBack(panel, 36, x, 100);
       else image(panel, `art/heroes/${w.heroId}/portrait`, 48, 48, x, 100);
       if (w.unit) text(panel, `V${w.unit.respawnRound}`, x, 100, { size: 16, title: true, color: C.pick });
@@ -707,6 +806,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       if (w.unit) text(holder, `V${w.unit.respawnRound}`, 0, 0, { size: 16, title: true, color: C.pick });
       text(panel, heroName(w.heroId), x, y - 42, { size: 11, title: true });
       text(panel, w.unit ? "chờ hồi" : "chưa gọi", x, y - 58, { size: 10, color: C.muted });
+      peekAt(holder, () => (w.unit ? { kind: "unit", uid: w.unit.uid } : { kind: "hero", heroId: w.heroId, side: me }));
       if (can) onTap(holder, () => ((selection = { kind: "summon" }), (picks = [{ field: "heroId", value: w.heroId }]), advance()));
     });
   };
@@ -723,7 +823,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         art: `art/heroes/${owner}/${(skill?.slot ?? "q").toLowerCase()}`,
         name: skill?.name ?? card.skillId,
         type: `${skill?.speed === "quick" ? "Chiêu Quick" : "Chiêu"} · ${heroName(card.heroId)}${extra}`,
-        desc: SKILL_TEXT[card.skillId],
+        desc: explain(SKILL_TEXT[card.skillId], statsOf(card.heroId), "short"),
         mana: cost,
         key: skill?.slot,
         quick: skill?.speed === "quick",
@@ -783,6 +883,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       // A glow behind a playable or selected card.
       if (selected || can) rect(board, w + 10, h + 10, x, y, alpha(selected ? C.pick : C.teal, selected ? 230 : 150), undefined, 14);
       const node = hiddenHand ? drawCardBack(board, w, x, y) : drawCard(board, faceOf(card), w, x, y);
+      if (!hiddenHand) peekAt(node, () => ({ kind: "card", card, side }));
       if (can) onTap(node, () => ((selection = selected ? null : { kind: "card", cardId: card.cid }), (picks = []), (notice = ""), advance()));
     });
   };

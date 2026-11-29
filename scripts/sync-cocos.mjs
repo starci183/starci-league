@@ -87,12 +87,13 @@ if (existsSync(kit)) {
   const text = {};
   const fill = (s, balance) =>
     String(s ?? '')
+      // Formulas keep their braces ({125 + 50% × Phép}) so the client can work them out with the caster's stats.
       .replace(/\{([^}]+)\}/g, (_, expr) =>
-        expr.replace(/\b([pqer]\d+)\b/g, (name) => {
+        '{' + expr.replace(/\b([pqer]\d+)\b/g, (name) => {
           const v = balance?.[name];
           if (typeof v !== 'number') return name;
           return v > 0 && v < 1 ? `${Math.round(v * 1000) / 10}%` : String(v);
-        }),
+        }) + '}',
       )
       .replace(/\*\*/g, '')
       .trim();
