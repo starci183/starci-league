@@ -13,12 +13,13 @@ Các dòng dưới đây đè lên đề xuất ở các mục sau nếu khác.
 | # | Câu hỏi | Thầy chốt | Hệ quả |
 |---|---|---|---|
 | 1 | Kiểu mana | **Bể mana chung cả đội** (như `heroGuides.ts`: tối đa 200, khởi đầu 80, +20 mỗi lượt, chờ chốt số) | A1 xong: Aurelle R "chi 40–120 từ bể chung", nội tại "mana phe mình tiêu", Borvik "chừa 25", Clasp "chừa 30", Valbrand và Sangrath "0 mana" đều **đúng**, giữ. A2 mở rộng: **mọi tướng** cần giá mana cho Q/E/R (0 là một giá hợp lệ). `ENGINE.md` phải đổi: `cost` không còn "mages only", lượt không còn "mages +10 mana", luật mượn 6 (kẻ cướp trả từ bể của phe mình) |
-| 2 | Tốc Đánh | **Có.** Gốc 100% = chắc chắn đánh 1 phát. Mỗi 100% vượt thêm là chắc thêm 1 phát; phần lẻ là tỉ lệ đánh thêm 1 phát. Ví dụ 160% = 1 phát + 60% có phát thứ 2; 230% = 2 phát + 30% có phát thứ 3 | A5 xong: Pyrra Súng Ráp +60%, Rinka, Zephyra giữ "Tốc Đánh". Phát thêm **không tính** vào giới hạn 3 đòn (thầy chốt 29/11), như đòn nằm trong chiêu. Còn hỏi: Tốc Đánh dưới 100% (bị làm chậm) có thành tỉ lệ đánh hụt không |
+| 2 | Tốc Đánh | **Có.** Gốc 100% = chắc chắn đánh 1 phát. Mỗi 100% vượt thêm là chắc thêm 1 phát; phần lẻ là tỉ lệ đánh thêm 1 phát. Ví dụ 160% = 1 phát + 60% có phát thứ 2; 230% = 2 phát + 30% có phát thứ 3 | A5 xong: Pyrra Súng Ráp +60%, Rinka, Zephyra giữ "Tốc Đánh". Thầy chốt thêm (29/11): **bỏ hẳn giới hạn 3 đòn mỗi lượt** (dòng 8). Còn hỏi: Tốc Đánh dưới 100% (bị làm chậm) có thành tỉ lệ đánh hụt không |
 | 3 | Mirri R | **Luôn Quick.** Giá = **giá mana R của tướng bị copy + 20** | Thay luật mượn 6 cho Copycat (chiêu copy không còn miễn phí). R gốc giá 0 thì Copycat tốn 20. Thiếu mana trong bể thì lá mờ, kể cả trong lượt đối thủ. Aurelle R khi bị copy: Mirri trả giá R của Aurelle + 20, lượng "đã chi" để tính sát thương = phần giá R của Aurelle (đề xuất mức thấp nhất 40) |
 | 4 | Lá bị cướp | **Để như hiện tại** (theo `ENGINE.md`: lá giữ chiêu gốc) | Câu chữ "thành Q/E của tướng mình" ở thẻ Clasp tạm để nguyên, chưa sửa. Clasp E chưa giảm |
 | 5 | Tên | **Clasp** | Thẻ Clasp đổi tiêu đề thành "Clasp, the Brass Golem". Tên chiêu (xích, móc trái ảnh) và "Soi" của Noctua chưa chốt |
 | 6 | Owl Eyes | Tính sau, để phản biện thêm | Giữ mở |
-| 7 | Ravessa dời đường | Tính sau | Giữ mở | Phần lớn lỗi là lỗi chung (mục A), mỗi lỗi lặp ở nhiều tướng; sửa mục A trước thì
+| 7 | Ravessa dời đường | Tính sau | Giữ mở |
+| 8 | Giới hạn 3 đòn mỗi lượt (luật V2 mục 6) | **Bỏ hẳn.** Số đòn mỗi lượt chỉ còn giới hạn bởi lá Đánh thường trên tay, nút Đánh không cần lá của Đấu sĩ (1 lần mỗi lượt) và Tốc Đánh | Mọi chỗ trong tài liệu này nhắc "giới hạn 3 đòn" không còn đúng. Cần theo dõi khi cân bằng: Tốc Đánh (Pyrra, Rinka, Zephyra) và lá Đánh thường tặng mỗi lượt giờ cộng thẳng vào sát thương; Owl Eyes của Noctua bớt nặng (đòn trượt không còn ăn mất suất); nhặt Dao của Ravessa và đòn trúng mọi địch của Krillmaw E không còn vướng giới hạn. `rules.ts` bỏ `attackLimit` | Phần lớn lỗi là lỗi chung (mục A), mỗi lỗi lặp ở nhiều tướng; sửa mục A trước thì
 phần riêng của từng tướng ngắn lại.
 
 ## A. Lỗi chung (áp cho nhiều tướng)
@@ -119,7 +120,7 @@ phần riêng của từng tướng ngắn lại.
 
 ### Noctua, the Moth Lantern · đấu sĩ · **cần thầy quyết**
 - **"Soi" trùng từ khoá bài.** Luật mục 6: "Soi N" = xem N lá trên cùng bộ bài. Dùng "Soi" làm trạng thái sẽ lẫn. Đề xuất đổi thành **"Bị Chiếu"** (hợp đèn lồng). Q5.
-- **Owl Eyes (mới, không có bản cũ):** 25% trượt mọi đòn nhắm Noctua. Không đụng bài, không làm cạn bài. Về nhịp thì nặng: mỗi bên chỉ 3 đòn mỗi lượt, đòn trượt vẫn tính vào giới hạn 3; nếu "đòn" gồm cả chiêu thì 1/4 chiêu cũng trượt. Cộng thêm R (mọi địch trượt đòn kế), Noctua né quá nhiều cho một đấu sĩ. Đề xuất: chỉ **đòn đánh thường**, 20%, chạy trên `rng.ts` có seed. Hoặc bỏ ngẫu nhiên: "đòn đánh thường đầu tiên nhắm Noctua mỗi lượt trượt". Thầy chọn (Q6).
+- **Owl Eyes (mới, không có bản cũ):** 25% trượt mọi đòn nhắm Noctua. Không đụng bài, không làm cạn bài. Về nhịp (trước khi bỏ giới hạn 3 đòn): đòn trượt ăn mất suất; nếu "đòn" gồm cả chiêu thì 1/4 chiêu cũng trượt. Cộng thêm R (mọi địch trượt đòn kế), Noctua né quá nhiều cho một đấu sĩ. Đề xuất: chỉ **đòn đánh thường**, 20%, chạy trên `rng.ts` có seed. Hoặc bỏ ngẫu nhiên: "đòn đánh thường đầu tiên nhắm Noctua mỗi lượt trượt". Thầy chọn (Q6).
 - E Lantern Lure "treo đèn vào 1 đường" (A3): đổi thành `oneEnemy` gắn "Bị Chiếu" 2 đơn vị (chịu thêm 20% sát thương từ người gắn).
 - R Moth Swarm "đòn đánh kế tiếp trượt" = **Mù** (trạng thái chung). Dùng Mù, ghi thời hạn: tới hết lượt kế của đối thủ.
 - Tên tiếng Anh: "Owl Eyes" hợp với cánh bướm có mắt cú; giữ được.
