@@ -1,4 +1,4 @@
-# Ravessa, the Crimson Blade
+# Ravessa, the Emerald Blade
 
 Sát thủ song dao, nhặt dao và nhảy đường liên tục. Thay cho tướng dao găm của source cũ (`starci-league-2`, hero `katarina`): giữ cơ chế, tên, hình và chiêu là của mình.
 
@@ -7,7 +7,7 @@ Sát thủ song dao, nhặt dao và nhảy đường liên tục. Thay cho tư�
 | Passive | Fallen Blades | Đầu mỗi lượt một Dao rơi ngẫu nhiên vào một đường đã mở phía Ravessa. Vào đường có Dao là nhặt Dao và chém kẻ đối diện |
 | Q | Blade Toss | Dịch tới đối diện một tướng địch bất kỳ, chém nó, rồi rơi thêm 1 Dao |
 | E | Shadow Step | Dịch tới một đường có Dao; không giới hạn số lần mỗi lượt. Quick khi bị nhắm: nhảy sang đường có Dao để né |
-| R | Crimson Lotus | Chỉ dùng khi lượt này đã nhặt Dao. Xoay dao chém 3 đường trước mặt, kẻ đối diện chịu 150% |
+| R | Emerald Lotus | Chỉ dùng khi lượt này đã nhặt Dao. Xoay dao chém 3 đường trước mặt, kẻ đối diện chịu 150% |
 
 Máu 320, Giáp 26 (theo source cũ): rất mỏng.
 
