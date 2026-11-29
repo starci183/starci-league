@@ -1,0 +1,22 @@
+schema: starci/application-stacks@1
+# This repository is not an app of the harness (no hfs.json): nothing here is enforced by `starci app check`.
+# The file declares what the game runs, for agents to read before they change it.
+# No harness fe or be side: the server is Colyseus and the client is Cocos Creator, checked by the repository's own `npm run typecheck`.
+sides: { be: false, fe: false, packages: true }
+components:
+  server:
+    role: process
+    purpose: "Colyseus game server (packages/server); decides every rule of a match, holds hidden cards"
+  client:
+    role: process
+    purpose: "Cocos Creator 3.8 client (cocos/); renders the board and sends player intents"
+environments:
+  local:
+    runtime: node
+    runbook: .starcistacks/local/README.md
+    components:
+      server: { command: "npm run dev:server", port: 2667 }
+      client: { command: "Cocos Creator preview" }
+    secrets: []
+gates:
+  note: "not a harness app; the repository's own checks are `npm run typecheck` and `npm test`, run by the pre-commit hook"

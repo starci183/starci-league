@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+.env.local
+*.log
+coverage/
+.claude/
+*.local.md
+# Cocos Creator sinh ra khi mở project
+cocos/library/
+cocos/temp/
+cocos/local/
+cocos/build/
+cocos/profiles/
+cocos/.creator/
