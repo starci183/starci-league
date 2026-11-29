@@ -82,21 +82,22 @@ test("Ravessa Fallen Blades: a Dagger card each own turn, no cap; a Dagger slash
   assert.ok(world.state.players.A.grave.some((c) => c.kind === "skill" && c.skillId === DAGGER), "a thrown Dagger goes to the graveyard");
 });
 
-test("Ravessa Q Blade Toss: 67 on any enemy (49 through 36 armor) and one more Dagger; Q stays weaker than E", () => {
+test("Ravessa Q Blade Toss: 77 on any enemy (56 through 36 armor) and one more Dagger; Q stays weaker than E", () => {
   const { world, ua, ub } = duel("ravessa", "valbrand");
   const far = addUnit(world, "B", "valbrand", 4);
   const daggers = daggersIn(world, "A").length;
   playSkill(world, "A", giveSkill(world, "A", "ravessa.q", "ravessa"), ua.uid, [far.uid]);
   resolveChain(world, "A");
-  // 25 + 0.55 × 76 = 66.8 → 66.8 × 100 / 136 = 49.1 → 49, on an enemy that is not opposite her.
-  assert.equal(far.base.maxHp - far.hp, 49);
+  // 35 + 0.55 × 76 = 76.8 → 76.8 × 100 / 136 = 56.5 → 56, on an enemy that is not opposite her (q1 25 → 35 in the
+  // balance pass, docs/BALANCE.md).
+  assert.equal(far.base.maxHp - far.hp, 56);
   assert.equal(ub.hp, ub.base.maxHp);
   assert.equal(daggersIn(world, "A").length, daggers + B.q3);
   const q = B.q1 + B.q2 * B.stats.ad + (B.p3 + B.p4 * B.stats.ad) * B.q3;
   assert.ok(q <= B.e1 + B.e2 * B.stats.ad, "Q plus its Dagger never beats E");
 });
 
-test("Ravessa E Shadow Step: Quick when targeted, swaps with the ally, dodges the link, then cuts 113 opposite her new lane", () => {
+test("Ravessa E Shadow Step: Quick when targeted, swaps with the ally, dodges the link, then cuts 138 opposite her new lane", () => {
   const { world, ua: ravessa, ub: valbrand } = duel("ravessa", "valbrand");
   const ally = addUnit(world, "A", "mordrek", 1);
   const facingAlly = addUnit(world, "B", "valbrand", 1);
@@ -109,8 +110,8 @@ test("Ravessa E Shadow Step: Quick when targeted, swaps with the ally, dodges th
   assert.equal(ravessa.hp, ravessa.base.maxHp, "Valbrand's Q was dodged");
   assert.equal(ravessa.lane, 1);
   assert.equal(ally.lane, 2);
-  // 45 + 0.9 × 76 = 113.4 → 113.4 × 100 / 136 = 83.4 → 83 on the Valbrand now opposite her.
-  assert.equal(facingAlly.base.maxHp - facingAlly.hp, 83);
+  // 70 + 0.9 × 76 = 138.4 → 138.4 × 100 / 136 = 101.8 → 102 on the Valbrand now opposite her (e1 45 → 70 in the balance pass).
+  assert.equal(facingAlly.base.maxHp - facingAlly.hp, 102);
   assert.equal(world.state.players.A.mana, mana - B.e0);
 });
 

@@ -50,8 +50,8 @@ test("Seluna Q Falling Star: magic star, then she heals herself, more with Holy 
   const { world, ua: seluna, ub: valbrand } = duel("seluna", "valbrand");
   seluna.hp = 300;
   resolveSkill(world, seluna, "seluna.q", "own", [valbrand]);
-  // 45 magic through 30 MR = 34.6 → 35; she heals 30.
-  assert.equal(valbrand.base.maxHp - valbrand.hp, 35);
+  // 75 magic through 30 MR = 57.7 → 58; she heals 30 (q1 45 → 75 in the balance pass, docs/BALANCE.md).
+  assert.equal(valbrand.base.maxHp - valbrand.hp, 58);
   assert.equal(seluna.hp, 330);
   seluna.stacks[LIGHT] = 10;
   resolveSkill(world, seluna, "seluna.q", "own", [valbrand]);

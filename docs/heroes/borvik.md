@@ -35,7 +35,7 @@ không phải luật của chiêu.
 | p4 | 1,5 | Giáp và Kháng mỗi Song Giáp |
 | p5 | 50% | Phần Song Giáp mất khi bị hạ |
 | q0 | 25 | Mana của Q |
-| q1, q2 | 60, 0,1 | Q: sát thương gốc, hệ số Máu tối đa |
+| q1, q2 | 65, 0,1 | Q: sát thương gốc, hệ số Máu tối đa (q1 60 → 65 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q3 | 2 | Q: số lượt Dấu Băng |
 | e0 | 25 | Mana của E |
 | e1 | 60% | E: phần sát thương Borvik chịu thay |
@@ -50,17 +50,17 @@ Khi code, các số này vào `BALANCE.borvik` trong `packages/shared/src/conten
 Số lấy theo `braum.data.ts` cũ. Đổi so với kit cũ: Máu 485 thành 500 (dải đỡ đòn); Choáng của dấu và R cũ là số lẻ theo Giáp
 (1 + 0,3% Giáp, 1 + 0,4% Giáp, 0,4 + 0,3% Giáp đơn vị), nay là số lượt tròn theo AUDIT (dấu 1, R kẻ đối diện 2, các địch khác 1).
 
-Q yếu hơn E: cùng 25 mana. Q 110 sát thương phép kèm một dấu. E xoá trọn một đòn khỏi đồng minh (cả sát thương lẫn khống chế), Borvik
+Q yếu hơn E: cùng 25 mana. Q 115 sát thương phép kèm một dấu. E xoá trọn một đòn khỏi đồng minh (cả sát thương lẫn khống chế), Borvik
 chỉ chịu 60% của nó sau Giáp và Khiên 89, thêm 2 Song Giáp.
 
 ## Ví dụ (chưa đồ)
 
 Borvik Máu 500, Giáp 35, chưa có Song Giáp.
 
-- **Q** lên Valbrand (Kháng 30): 60 + 0,1 × 500 = 110 phép, sau Kháng 110 × 100 / 130 = 84,6, **85**. Valbrand mang Dấu Băng 2 lượt.
+- **Q** lên Valbrand (Kháng 30): 65 + 0,1 × 500 = 115 phép, sau Kháng 115 × 100 / 130 = 88,5, **88**. Valbrand mang Dấu Băng 2 lượt.
   Pyrra phe Borvik bắn Valbrand một phát: Valbrand **Choáng 1 lượt**, dấu mất, Borvik +2 Song Giáp (Giáp 38, Kháng 37).
-- **E:** Mirri dùng Q Hex Palm (70 phép) vào Lirien. Borvik nối E: +2 Song Giáp trước (Giáp 38, Kháng 37), rồi Khiên
-  40 + 0,06 × 500 + 0,5 × 38 = **89**. Đòn chuyển sang Borvik: 70 × 60% = 42, qua Kháng 37: 42 × 100 / 137 = 30,7, **31**, Khiên đỡ
+- **E:** Mirri dùng Q Hex Palm (125 phép) vào Lirien. Borvik nối E: +2 Song Giáp trước (Giáp 38, Kháng 37), rồi Khiên
+  40 + 0,06 × 500 + 0,5 × 38 = **89**. Đòn chuyển sang Borvik: 125 × 60% = 75, qua Kháng 37: 75 × 100 / 137 = 54,7, **55**, Khiên đỡ
   hết. Lirien không mất gì. Nếu đòn bị kéo có Choáng hay Câm Lặng, Borvik chịu thay (xem Code).
 - **E đỡ đòn đánh thường:** Valbrand chém Lirien (75 vật lý). Borvik chịu 75 × 60% = 45, qua Giáp 38 còn **33**, và đòn đánh thường
   đó cũng cho +1 Song Giáp.

@@ -48,25 +48,25 @@ const giveAttack = (world: World, side: Side): string => {
   return cid;
 };
 
-test("Noctua Q Needle Thrust: 90 on a plain enemy, 126 when Lit by anyone, 152 when Lit by Noctua (Valbrand 36 armor)", () => {
+test("Noctua Q Needle Thrust: 115 on a plain enemy, 151 when Lit by anyone, 197 when Lit by Noctua (Valbrand 36 armor)", () => {
   const { world, ua, ub } = duel("noctua", "valbrand");
   let before = ub.hp;
   resolveSkill(world, ua, "noctua.q", "own", [ub]);
-  // 40 + 0.7 × 72 = 90.4 → 90.4 × 100 / 136 = 66.5 → 66.
-  assert.equal(before - ub.hp, 66);
+  // 65 + 0.7 × 72 = 115.4 → 115.4 × 100 / 136 = 84.9 → 85 (q1 40 → 65 in the balance pass, docs/BALANCE.md).
+  assert.equal(before - ub.hp, 85);
   ub.statuses.push({ id: LIT, turns: 2, sourceUid: "someone-else" });
   before = ub.hp;
   resolveSkill(world, ua, "noctua.q", "own", [ub]);
-  // 40 + 1.2 × 72 = 126.4 → 92.9 → 93 (Lit by another unit: no +20% for Noctua).
-  assert.equal(before - ub.hp, 93);
+  // 65 + 1.2 × 72 = 151.4 → 111.3 → 111 (Lit by another unit: no +30% for Noctua).
+  assert.equal(before - ub.hp, 111);
   ub.statuses = [{ id: LIT, turns: 2, sourceUid: ua.uid }];
   before = ub.hp;
   resolveSkill(world, ua, "noctua.q", "own", [ub]);
-  // 126.4 × 1.2 = 151.7 → 111.5 → 112.
-  assert.equal(before - ub.hp, 112);
+  // 151.4 × 1.3 = 196.8 → 144.7 → 145 (e1 20% → 30% in the balance pass).
+  assert.equal(before - ub.hp, 145);
 });
 
-test("Noctua E Lantern Lure: Lights one enemy for 2 of its turns, her cardless attack deals 20% more", () => {
+test("Noctua E Lantern Lure: Lights one enemy for 2 of its turns, her cardless attack deals 30% more", () => {
   const { world, ua, ub } = duel("noctua", "valbrand", hostWithoutOwlEyes());
   playSkill(world, "A", giveSkill(world, "A", "noctua.e", "noctua"), ua.uid, [ub.uid]);
   pass(world, "B");
@@ -77,8 +77,8 @@ test("Noctua E Lantern Lure: Lights one enemy for 2 of its turns, her cardless a
   attack(world, "A", ua.uid, ub.uid, null);
   pass(world, "B");
   pass(world, "A");
-  // 0.66 × 72 = 47.5 × 1.2 = 57.0 → 57.0 × 100 / 136 = 41.9 → 42 (35 without the lantern).
-  assert.equal(before - ub.hp, 42);
+  // 0.66 × 72 = 47.5 × 1.3 = 61.8 → 61.8 × 100 / 136 = 45.4 → 45 (35 without the lantern; e1 20% → 30% in the balance pass).
+  assert.equal(before - ub.hp, 45);
   // It ticks on Valbrand's side only: still there after his first turn, gone after his second (round 2 starts with B).
   endTurn(world, "A");
   endTurn(world, "B");

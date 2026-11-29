@@ -66,7 +66,7 @@ test("Krillmaw basic attack: each Hunger adds 0.5% of the target's max HP + 2 to
   assert.equal(before - ub.hp, 118);
 });
 
-test("Torrent Barrage: for 2 of his turns, attacks hit every enemy; others take 40% of the attack, all + 4% max HP", () => {
+test("Torrent Barrage: for 2 of his turns, attacks hit every enemy; others take 20% of the attack, all + 4% max HP", () => {
   const { world, ua, ub } = duel("krillmaw", "valbrand");
   const mordrek = addUnit(world, "B", "mordrek", 1);
   const pyrra = addUnit(world, "B", "pyrra", 3);
@@ -75,8 +75,9 @@ test("Torrent Barrage: for 2 of his turns, attacks hit every enemy; others take 
   const hp = [ub.hp, mordrek.hp, pyrra.hp];
   basicAttack(world, ua, ub);
   // Valbrand (chosen): 115.5 + 4% × 450 = 133.5, armor 36 → 98.2 → 98.
-  // Mordrek: 40% × 115.5 + 4% × 450 = 64.2, armor 34 → 47.9 → 48. Pyrra: 46.2 + 4% × 340 = 59.8, armor 28 → 46.7 → 47.
-  assert.deepEqual([hp[0]! - ub.hp, hp[1]! - mordrek.hp, hp[2]! - pyrra.hp], [99, 48, 47]); // Valbrand max HP 491 (Steadfast)
+  // Mordrek: 20% × 115.5 + 4% × 450 = 41.1, armor 34 → 30.7 → 31. Pyrra: 23.1 + 4% × 340 = 36.7, armor 28 → 28.7 → 29
+  // (e3 40% → 20% in the balance pass, docs/BALANCE.md).
+  assert.deepEqual([hp[0]! - ub.hp, hp[1]! - mordrek.hp, hp[2]! - pyrra.hp], [99, 31, 29]); // Valbrand max HP 491 (Steadfast)
   endTurn(world, "A");
   assert.equal(ua.statuses.find((s) => s.id === TORRENT)?.turns, 1, "the cast turn was the first of 2");
 });
@@ -85,23 +86,23 @@ test("Corroding Bubble shreds armor; Depth Charge grows with Hunger, feeds on a 
   const { world, ua, ub } = duel("krillmaw", "valbrand");
   const before = ub.hp;
   resolveSkill(world, ua, "krillmaw.q", "own", [ub]);
-  // 40 + 0.6 × 77 = 86.2, armor 36 → 63.4 → 63.
-  assert.equal(before - ub.hp, 63);
+  // 70 + 0.6 × 77 = 116.2, armor 36 → 85.4 → 85 (q1 40 → 70 in the balance pass, docs/BALANCE.md).
+  assert.equal(before - ub.hp, 85);
   assert.equal(ub.statuses.find((s) => s.id === "shred")?.turns, 2);
   ub.statuses = [];
   ub.hp = ub.base.maxHp;
   ua.stacks[HUNGER] = 10;
   resolveSkill(world, ua, "krillmaw.r", "own", [ub]);
-  // 80 + 0.8 × 77 + (10% + 10 × 0.5%) × 450 = 209.1, armor 36 → 153.75 → 154.
-  // Valbrand max HP 491 (Steadfast) → 158.
-  assert.equal(ub.base.maxHp - ub.hp, 158);
+  // 175 + 0.8 × 77 + (10% + 10 × 0.5%) × 491 (Valbrand with Steadfast) = 310.25, armor 36 → 228.1 → 228
+  // (r1 80 → 175 in the balance pass, docs/BALANCE.md).
+  assert.equal(ub.base.maxHp - ub.hp, 228);
   ub.hp = 1;
   resolveSkill(world, ua, "krillmaw.r", "own", [ub]);
   assert.equal(ua.stacks[HUNGER], 10 + 3 + 1, "the kill: +3 from Depth Charge and +1 from the passive");
 
   const { world: w2, ua: mirri, ub: target } = duel("mirri", "valbrand");
   resolveSkill(w2, mirri, "krillmaw.r", "copied", [target]);
-  // Mirri: 80 + 0.8 × max(62, 0) + 10% × 491 (Valbrand with Steadfast) = 178.7 magic, MR 30 → 137.5 → 137; no Hunger gained.
-  assert.equal(target.base.maxHp - target.hp, 137);
+  // Mirri: 175 + 0.8 × max(62, 0) + 10% × 491 (Valbrand with Steadfast) = 273.7 magic, MR 30 → 210.5 → 211; no Hunger gained.
+  assert.equal(target.base.maxHp - target.hp, 211);
   assert.equal(mirri.stacks[HUNGER], undefined);
 });

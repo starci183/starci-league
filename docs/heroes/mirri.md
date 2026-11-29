@@ -26,10 +26,10 @@ Luật chung thầy chốt: **Q luôn yếu hơn E**.
 | Kháng | 34 | Kháng phép gốc |
 | p1 | 0.25 | Phần Gương mà lá Q hoặc E kế tiếp xả ra (25%) |
 | q0 | 15 | Mana của Q |
-| q1 | 70 | Sát thương cơ bản của Q |
+| q1 | 125 | Sát thương cơ bản của Q (70 → 125 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q2 | 0.5 | Tỉ lệ Phép của Q (50%) |
 | e0 | 30 | Mana của E |
-| e1 | 70 | Sát thương cơ bản của E |
+| e1 | 140 | Sát thương cơ bản của E (70 → 140 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | e2 | 0.6 | Tỉ lệ Phép của E (60%) |
 | e3 | 0.08 | Sát thương thêm theo Máu tối đa mục tiêu (8%) |
 | e4 | 0.4 | Phần sát thương E gây ra mà Mirri hồi (40%) |
@@ -37,13 +37,13 @@ Luật chung thầy chốt: **Q luôn yếu hơn E**.
 
 Buff/nerf: chỉ sửa số trong `packages/shared/src/content/balance.ts`.
 
-Q và E chỉ đọc Phép (Phép gốc của Mirri là 0, lên từ đồ), để Q không bao giờ vượt E: cùng mức cơ bản (q1 = e1), E có tỉ lệ Phép
+Q và E chỉ đọc Phép (Phép gốc của Mirri là 0, lên từ đồ), để Q không bao giờ vượt E: E có mức cơ bản cao hơn (e1 > q1), tỉ lệ Phép
 cao hơn (e2 > q2) và thêm % Máu tối đa (e3). E ≥ Q kể cả khi E đánh mục tiêu máu thấp.
 
 Ví dụ không đồ (Phép 0):
-- Q = 70 (khoảng 1/5 máu một pháp sư). E lên Valbrand đầy máu (450) = 70 + 36 = 106, hồi 42.
-- Copycat copy Lirien Shardfall trúng 4 địch không có Lăng Kính. Chiêu mượn đọc max(Công, Phép) = 62: mỗi địch 80 + 0.6 × 62 = 117, tổng 468 vào Gương. Q kế tiếp lên pháp sư địch đã bị thương = 70 + 117 = 187.
-- Copycat copy Vanguard's Verdict lên Valbrand đối diện (450 máu) = (60 + 54) × 2 = 228 vào Gương; E kế tiếp = 106 + 57.
+- Q = 125 (khoảng 2/5 máu một pháp sư). E lên Valbrand đầy máu (450) = 140 + 36 = 176, hồi 70.
+- Copycat copy Lirien Shardfall trúng 4 địch không có Lăng Kính. Chiêu mượn đọc max(Công, Phép) = 62: mỗi địch 95 + 0.6 × 62 = 132, tổng 528 vào Gương. Q kế tiếp lên pháp sư địch đã bị thương = 125 + 132 = 257.
+- Copycat copy Vanguard's Verdict lên Valbrand đối diện (450 máu) = (60 + 54) × 2 = 228 vào Gương; E kế tiếp = 176 + 57.
 
 Copy R đánh cả bàn nạp Gương nhiều nhất: đó là lối chơi. Bot tự đấu cần đo tỉ lệ p1.
 

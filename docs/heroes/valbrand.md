@@ -23,12 +23,12 @@ Hiệp sĩ đấu sĩ trơn, mạnh nhất khi đấu tay đôi đầu trận. T
 | p3 | 3 | Số ô đồ (chưa có đồ, nên mọi ô đều trống) |
 | p4 | 0.03 | Sát thương Q, E cộng thêm cho mỗi đường địch không có tướng còn sống |
 | q0 | 0 | Mana của Q, trừ vào kho mana chung |
-| q1 | 20 | Sát thương gốc của Q |
+| q1 | 35 | Sát thương gốc của Q (20 → 35 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q2 | 0.9 | Hệ số Công của Q |
 | q3 | 1 | Số lượt Câm Lặng |
 | q4 | 2 | Số lần Q tối đa mỗi lượt |
 | e0 | 0 | Mana của E, trừ vào kho mana chung |
-| e1 | 25 | Sát thương gốc của E (từ 15: E phải mạnh hơn Q) |
+| e1 | 40 | Sát thương gốc của E (từ 15: E phải mạnh hơn Q; 25 → 40 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | e2 | 0.95 | Hệ số Công của E (từ 0,8) |
 | e3 | 0.4 | Tỉ lệ hồi máu theo tổng sát thương E gây ra |
 | e4 | 2 | Số địch khác tối đa bị E chém thêm (chọn ngẫu nhiên) |
@@ -49,7 +49,7 @@ Code (`packages/shared/src/content/heroes/valbrand.ts`) đọc số từ `BALANC
 - Steadfast: chưa có đồ nên cộng Máu một lần vào chỉ số gốc: 450 × (1 + p1 + p2 × p3) = 490.5, làm tròn thành 491. Khi có đồ, phần này phải tính lại theo số ô trống. Phần cộng sát thương Q/E đếm đường địch không có tướng còn sống trong cả 5 đường, và chỉ áp khi chính Valbrand dùng chiêu (Mirri sao chép hay lá bị cướp không được cộng).
 - Giới hạn mỗi lượt (Q {q4}, E {e6}, R {r4}) đếm bằng stacks trên Valbrand (`valbrand.castTurn` giữ tổng `turnsTaken` của hai bên, `valbrand.castsQ/E/R`). Chỉ đếm khi chiêu được giải quyết, nên chiêu bị huỷ (fizzle) không tính lượt. Chỉ Valbrand bị giới hạn, người mượn chiêu thì không.
 - E: dùng chủ động trên chuỗi trống ở lượt mình, hoặc Quick khi đòn đánh hay chiêu của địch ở đỉnh chuỗi nhắm vào Valbrand (`targetedNow`). Hai đường kề của kit cũ đổi thành tối đa {e4} địch khác chọn ngẫu nhiên (`otherEnemies`). Hồi máu tính theo tổng sát thương.
-- Lưu ý: Q gốc (20 + 0.9 Công) vẫn mạnh hơn E gốc (15 + 0.8 Công), giữ đúng số cũ của bảng; quy tắc "Q yếu hơn E" để chủ quyết khi cân bằng.
+- Lưu ý: với Công 75, Q gốc (35 + 0.9 Công = 103) yếu hơn E gốc (40 + 0.95 Công = 111), đúng quy tắc "Q yếu hơn E".
 
 ## Art
 

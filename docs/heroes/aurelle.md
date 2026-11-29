@@ -27,20 +27,21 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 | p2 | 1 | Sát thương mỗi Ánh Sáng cộng vào mọi chiêu |
 | p3 | 50% | Phần Ánh Sáng mất khi bị hạ |
 | q0 | 15 | Mana của Q |
-| q1, q2 | 40, 0,5 | Q: sát thương gốc, hệ số Phép |
+| q1, q2 | 50, 0,5 | Q: sát thương gốc, hệ số Phép |
 | q3, q4 | 50, 0,4 | Q: Khiên gốc, hệ số Phép |
 | e0 | 30 | Mana của E |
-| e1, e2 | 80, 0,6 | E: sát thương gốc, hệ số Phép |
+| e1, e2 | 135, 0,6 | E: sát thương gốc, hệ số Phép |
 | e3 | 40 | E: số Ánh Sáng để Choáng |
 | e4 | 1 | E: số lượt Choáng |
 | r0, r1, r5 | 40, 120, 10 | R: chi ít nhất, nhiều nhất, theo bước 10 mana |
-| r2, r3 | 70, 0,7 | R: sát thương gốc, hệ số Phép |
-| r4 | 1,6 | R: sát thương mỗi mana đã chi |
+| r2, r3 | 150, 0,7 | R: sát thương gốc, hệ số Phép |
+| r4 | 1,7 | R: sát thương mỗi mana đã chi |
 
 Khi code, các số này vào `BALANCE.aurelle` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
-Số đầu lấy theo file balance của Lux cũ (`lux.data.ts`), riêng p2 tăng từ 0,5 lên 1 vì bể mana giờ dùng chung cả đội.
+Số đầu lấy theo file balance của Lux cũ (`lux.data.ts`), riêng p2 tăng từ 0,5 lên 1 vì bể mana giờ dùng chung cả đội. Lượt cân bằng 29/11 (xem docs/BALANCE.md): q1 40 → 50, e1 80 → 135,
+r2 70 → 150, r4 1,6 → 1,7.
 
-Q yếu hơn E: Q 40 sát thương kèm Khiên 50 (phản ứng), E 80 và có Choáng từ 40 Ánh Sáng.
+Q yếu hơn E: Q 50 sát thương kèm Khiên 50 (phản ứng), E 135 và có Choáng từ 40 Ánh Sáng.
 
 ## Ví dụ (Phép 0, chưa tính Kháng)
 
@@ -48,9 +49,9 @@ Một ván 5v5: bể chung hồi 20 mana mỗi lượt, đội tiêu gần hết
 
 | Vòng | Ánh Sáng | Q | E | R chi 120 mana |
 |---|---|---|---|---|
-| 3 | 12 | 52 | 92 | 70 + 192 + 12 = 274 |
-| 8 | 32 | 72 | 112 | 294 |
-| 12 | 48 | 88 | 128, **Choáng** | 310, sau đó +24 Ánh Sáng |
+| 3 | 12 | 62 | 147 | 150 + 204 + 12 = 366 |
+| 8 | 32 | 82 | 167 | 386 |
+| 12 | 48 | 98 | 183, **Choáng** | 402, sau đó +24 Ánh Sáng |
 
 Đội có Mirri (Copycat = R bị copy + 20) hay Lirien (E 80 mana) đẩy Ánh Sáng nhanh hơn nhiều.
 

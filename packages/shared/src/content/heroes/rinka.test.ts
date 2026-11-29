@@ -54,8 +54,9 @@ test("Rinka Q Fan Gust: magic gust, then 5% of the missing HP as true damage; th
   valbrand.hp -= 200;
   const before = valbrand.hp;
   resolveSkill(world, rinka, "rinka.q", "own", [valbrand]);
-  // 45 magic through 30 MR = 34.6 → 35; then 5% of (200 + 35) missing = 11.75 → 12 true.
-  assert.equal(before - valbrand.hp, 47);
+  // 110 magic through 30 MR = 84.6 → 85; then 5% of (200 + 85) missing = 14.25 → 14 true (q1 45 → 110 in the balance
+  // pass, docs/BALANCE.md).
+  assert.equal(before - valbrand.hp, 99);
   assert.equal(rinka.stacks[ESSENCE], 1);
   // Essence speed is an engine `attackSpeedBonus` now: the base stays 100%.
   assert.equal(rinka.base.attackSpeed, 1);
@@ -90,8 +91,8 @@ test("Rinka E Spirit Swap: she swaps lanes with an ally and hits the enemy oppos
   pass(world, "A");
   assert.equal(rinka.lane, 1);
   assert.equal(mordrek.lane, 2, "Mordrek now faces Valbrand");
-  // 80 magic through Pyrra's 30 MR = 61.5 → 62.
-  assert.equal(before - pyrra.hp, 62);
+  // 150 magic through Pyrra's 30 MR = 115.4 → 115 (e1 80 → 150 in the balance pass).
+  assert.equal(before - pyrra.hp, 115);
   assert.equal(rinka.stacks[ESSENCE], 2, "one for the swap, one for the skill");
   assert.equal(valbrand.lane, 2);
 });
@@ -101,8 +102,8 @@ test("Rinka R Enthrall: the prey is pulled opposite her, deals 40% less to her a
   const pyrra = addUnit(world, "B", "pyrra", 1);
   const before = pyrra.hp;
   resolveSkill(world, rinka, "rinka.r", "own", [pyrra]);
-  // 180 magic through 30 MR = 138.5 → 138.
-  assert.equal(before - pyrra.hp, 138);
+  // 285 magic through 30 MR = 219.2 → 219 (r1 180 → 285 in the balance pass).
+  assert.equal(before - pyrra.hp, 219);
   assert.deepEqual(pyrra.statuses.map((s) => [s.id, s.sourceUid]), [[CHARM, rinka.uid]]);
   assert.equal(pyrra.lane, 2, "pulled opposite Rinka");
   assert.equal(valbrand.lane, 1, "the enemy standing there swapped out");
@@ -129,8 +130,8 @@ test("Mirri copying Enthrall charms for Mirri: the prey is pulled opposite Mirri
   playSkill(world, "A", giveSkill(world, "A", "mirri.r", "mirri"), mirri.uid, [], [valbrand.uid]);
   pass(world, "B");
   pass(world, "A");
-  // (180 + 0.7 × max(62, 0)) × 1 = 223.4 magic through 30 MR = 171.8 → 172; no Essence added.
-  assert.equal(before - valbrand.hp, 172);
+  // (285 + 0.7 × max(62, 0)) × 1 = 328.4 magic through 30 MR = 252.6 → 253; no Essence added (r1 180 → 285 in the balance pass).
+  assert.equal(before - valbrand.hp, 253);
   assert.deepEqual(valbrand.statuses.map((s) => [s.id, s.sourceUid]), [[CHARM, mirri.uid]]);
   assert.equal(valbrand.lane, 2, "pulled opposite Mirri");
   assert.equal(rinka.lane, 1, "Rinka was swapped out");

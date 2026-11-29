@@ -42,36 +42,36 @@ cũ, theo luật V3 "Quick chỉ cho chiêu phản ứng"). Trợ thủ nhận Q
 | q3 | 25% | Q: phần tổng Khiên của phe thành sát thương |
 | q4, q5 | 0,6, 0,002 | Q: số đơn vị Choáng (X,Y), hệ số Phép |
 | e0 | 25 | Mana của E |
-| e1, e2 | 70, 0,6 | E: Khiên gốc, hệ số Phép |
+| e1, e2 | 90, 0,6 | E: Khiên gốc, hệ số Phép (e1 70 → 90 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | e3 | 30% | Mắt Bão: phần Khiên đang có thành Công và Phép |
 | r0 | 60 | Mana của R |
 | r1, r2 | 60, 0,6 | R: Khiên gốc mỗi tướng, hệ số Phép |
 | r3 | 50% | R: phần Khiên thành Máu hồi |
 
 Khi code, các số này vào `BALANCE.zephyra` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
-Mọi số lấy nguyên từ `janna.data.ts` (thầy dặn bám kit cũ, cân bằng sau). Riêng p4 (mất một nửa khi bị hạ) là luật cũ viết cứng, nay
+Mọi số lấy nguyên từ `janna.data.ts` (thầy dặn bám kit cũ, cân bằng sau), trừ e1 (70 lên 90 ở lượt cân bằng 29/11). Riêng p4 (mất một nửa khi bị hạ) là luật cũ viết cứng, nay
 thành tham số.
 
-Q yếu hơn E: đầu ván Q chỉ 40 sát thương (phe chưa có Khiên) và Choáng 60% cơ hội, E là 70 Khiên cộng Mắt Bão, cùng giá 25. Q lớn dần
+Q yếu hơn E: đầu ván Q chỉ 40 sát thương (phe chưa có Khiên) và Choáng 60% cơ hội, E là 90 Khiên cộng Mắt Bão, cùng giá 25. Q lớn dần
 theo Khiên cả phe: phe có 300 Khiên thì Q 115, ngang một E. Cần xem lại khi cân bằng (xem cuối thẻ).
 
 ## Ví dụ (Phép 0, chưa tính Giáp và Kháng)
 
-**Gió Thuận tích thế nào.** Đội 3 tướng. Lượt 1, địch đánh xạ thủ phe mình: Zephyra E, xạ thủ nhận 70 Khiên (70 vào bộ đếm). Lượt 2,
-địch dồn cả đội: R, mỗi tướng 60 Khiên, 180 nữa: tổng 250, được **1 Gió Thuận**, dư 100. Mỗi lượt có một E hoặc R thì khoảng 1 Gió
+**Gió Thuận tích thế nào.** Đội 3 tướng. Lượt 1, địch đánh xạ thủ phe mình: Zephyra E, xạ thủ nhận 90 Khiên (90 vào bộ đếm). Lượt 2,
+địch dồn cả đội: R, mỗi tướng 60 Khiên, 180 nữa: tổng 270, được **1 Gió Thuận**, dư 120. Mỗi lượt có một E hoặc R thì khoảng 1 Gió
 Thuận mỗi lượt.
 
 | Gió Thuận | E (Khiên / Mắt Bão) | R mỗi tướng (Khiên / hồi) | Tốc Đánh tướng còn Khiên | Một lá Đánh thường của xạ thủ Công 80 |
 |---|---|---|---|---|
-| 0 | 70 / +21 Công, +21 Phép | 60 / 30 | 100% | 1 phát × 120 = 120 |
-| 5 | 91 / +27 | 78 / 30 | 140%: 1 phát chắc + 40% phát 2 | trung bình 168 |
-| 10 | 112 / +34 | 96 / 30 | 180%: 1 phát chắc + 80% phát 2 | trung bình 216 (thêm Mắt Bão +34 Công: 171 mỗi phát, trung bình 308) |
+| 0 | 90 / +27 Công, +27 Phép | 60 / 30 | 100% | 1 phát × 120 = 120 |
+| 5 | 117 / +35 | 78 / 30 | 140%: 1 phát chắc + 40% phát 2 | trung bình 168 |
+| 10 | 144 / +43 | 96 / 30 | 180%: 1 phát chắc + 80% phát 2 | trung bình 216 (thêm Mắt Bão +43 Công: 185 mỗi phát, trung bình 333) |
 
 R hồi theo Khiên gốc 60 (trước Gió Thuận), nên phần hồi không đổi.
 
 - **Gale Burst sau một lượt che:** phe mình còn 96 × 3 = 288 Khiên sau R ở 10 Gió Thuận. Q gây 40 + 0,25 × 288 = 112 sát thương phép
   và 60% Choáng kẻ đó 1 lượt. Khiên vẫn còn nguyên để đỡ đòn và nuôi Tốc Đánh.
-- **Mắt Bão mòn dần:** xạ thủ có 112 Khiên (+34 Công). Địch đánh vào 50, còn 62 Khiên: phần cộng còn 19. Khiên vỡ thì hết.
+- **Mắt Bão mòn dần:** xạ thủ có 144 Khiên (+43 Công). Địch đánh vào 50, còn 94 Khiên: phần cộng còn 28. Khiên vỡ thì hết.
 
 ## Khi bị copy hoặc bị cướp
 

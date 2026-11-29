@@ -78,20 +78,21 @@ test("Tailwind: 10 Tailwind make R's 60 Shields 96 each, and the 192 received ma
   assert.equal(zephyra.stacks[SHIELD_ACC], 42);
 });
 
-test("Zephyra E answers an attack on an ally: Shield 70 and Eye of the Storm (+30% of the Shield as AD and AP) until it breaks", () => {
+test("Zephyra E answers an attack on an ally: Shield 90 and Eye of the Storm (+30% of the Shield as AD and AP) until it breaks", () => {
   const { world, ua: mirri, ub: zephyra } = duel("mirri", "zephyra");
   const eye = giveSkill(world, "B", "zephyra.e", "zephyra");
   attack(world, "A", mirri.uid, zephyra.uid, giveAttack(world, "A"));
   playSkill(world, "B", eye, zephyra.uid, [zephyra.uid]);
   pass(world, "A");
   pass(world, "B");
-  // Mirri's 62 magic into 29 MR = 48.1 → 48, all absorbed: Shield 70 − 48 = 22, Eye = round(0.3 × 22) = 7.
+  // Mirri's 62 magic into 29 MR = 48.1 → 48, all absorbed: Shield 90 − 48 = 42, Eye = round(0.3 × 42) = 13 (e1 70 → 90 in
+  // the balance pass, docs/BALANCE.md).
   const hit = Math.round(mitigate(zephyra, BALANCE.mirri.stats.ad, "magic"));
   assert.equal(zephyra.hp, B.stats.maxHp);
   assert.equal(zephyra.shield, B.e1 - hit);
   assert.equal(zephyra.base.ad, B.stats.ad + Math.round(B.e3 * (B.e1 - hit)));
   assert.equal(zephyra.base.ap, Math.round(B.e3 * (B.e1 - hit)));
-  assert.equal(zephyra.base.ap, 7);
+  assert.equal(zephyra.base.ap, 13);
   // The Shield breaks: the Eye ends and the stats come back.
   dealDamage(world, mirri, zephyra, 100, "true", null);
   assert.equal(hasStatus(zephyra, EYE), false);

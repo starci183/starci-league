@@ -33,11 +33,11 @@ số đếm theo đơn vị X,Y.
 | p3 | 18 | Dao: sát thương gốc |
 | p4 | 0,35 | Dao: hệ số Công |
 | q0 | 20 | Mana của Q |
-| q1 | 25 | Q: sát thương gốc |
+| q1 | 35 | Q: sát thương gốc (25 → 35 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q2 | 0,55 | Q: hệ số Công |
 | q3 | 1 | Q: số lá Dao nhận thêm (X,Y) |
 | e0 | 25 | Mana của E |
-| e1 | 45 | E: sát thương gốc lên kẻ đối diện đường mới |
+| e1 | 70 | E: sát thương gốc lên kẻ đối diện đường mới (45 → 70 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | e2 | 0,9 | E: hệ số Công |
 | r0 | 60 | Mana của R |
 | r1 | 3 | R: số địch tối đa (số nguyên: số mục tiêu chọn tay không có phần lẻ) |
@@ -48,28 +48,29 @@ số đếm theo đơn vị X,Y.
 Khi code, các số này vào `BALANCE.ravessa` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 Nguồn số: mana và Dao theo `katarina.data.ts` cũ (q0 20, e0 25, r0 60, Dao 18 + 35% Công, R 150%). Sát thương Q/E/R theo bản
 cân bằng V2 của Katarina (Q 45 + 90%, E 25 + 60%, R 40 + 80% Công), nhưng **đổi số của Q và E cho nhau** để Q yếu hơn E, và hệ số
-Q về 0,55 (đúng q2 của file cũ) để Q cộng cả Dao nó cho vẫn dưới E.
+Q về 0,55 (đúng q2 của file cũ) để Q cộng cả Dao nó cho vẫn dưới E. Lượt cân bằng 29/11 nâng q1 25 → 35 và e1 45 → 70
+(xem docs/BALANCE.md).
 
-Q yếu hơn E: Q 67 sát thương và 1 Dao (45 nữa, phải tung thêm một lá: tổng 112); E 113 sát thương, đổi chỗ, và khi bị nhắm thì né cả
+Q yếu hơn E: Q 77 sát thương và 1 Dao (45 nữa, phải tung thêm một lá: tổng 122); E 138 sát thương, đổi chỗ, và khi bị nhắm thì né cả
 một chiêu (thường đáng 100 đến 250 sát thương). Sửa số thì giữ q1 + q2 × Công + (p3 + p4 × Công) × q3 không vượt e1 + e2 × Công.
 
 ## Ví dụ (Công 76, chưa đồ, chưa tính Giáp/Kháng)
 
 - Dao: 18 + 0,35 × 76 = **45** vật lý, 0 mana.
-- Q: 25 + 0,55 × 76 = **67**, rồi +1 Dao.
-- E: 45 + 0,9 × 76 = **113** lên kẻ đối diện đường mới.
+- Q: 35 + 0,55 × 76 = **77**, rồi +1 Dao.
+- E: 70 + 0,9 × 76 = **138** lên kẻ đối diện đường mới.
 - R: 40 + 0,8 × 76 = **101** phép mỗi mục tiêu, kẻ đối diện 101 × 1,5 = **151**. Đủ 3 mục tiêu: 101 + 101 + 151 = **353**.
 - Đánh thường: 200% × 76 = 152.
 
-**Lượt xả (đầu lượt có 1 Dao, 80 mana):** Q Blade Toss lên pháp sư hàng sau (67, +1 Dao, 20 mana) → 2 Dao lên chính nó (45 + 45)
+**Lượt xả (đầu lượt có 1 Dao, 80 mana):** Q Blade Toss lên pháp sư hàng sau (77, +1 Dao, 20 mana) → 2 Dao lên chính nó (45 + 45)
 → R chém nó, kẻ đối diện (151) và một địch nữa (101) (60 mana) → lá Đánh thường tặng lên kẻ đối diện (152). Pháp sư hàng sau ăn
-67 + 90 + 101 = 258; kẻ đối diện ăn 151 + 152 = 303. Tổng 80 mana.
+77 + 90 + 101 = 268; kẻ đối diện ăn 151 + 152 = 303. Tổng 80 mana.
 
 **Gom Dao:** giữ Dao 3 lượt không tung (3 Dao + 1 từ Q = 4 lá trên tay), lượt thứ tư tung 5 Dao lên một người: 225 sát thương,
 0 mana, rồi R vẫn còn 60 mana để dọn.
 
 **Né bằng E:** lượt đối thủ, Pyrra tung R Grand Finale (60 mana) nhắm Ravessa. Ravessa nối chuỗi Shadow Step (25 mana), chọn đồng
-minh ở đường 1: hai người đổi chỗ, mắt xích của Pyrra bị huỷ, rồi Ravessa chém kẻ đối diện đường 1 (113).
+minh ở đường 1: hai người đổi chỗ, mắt xích của Pyrra bị huỷ, rồi Ravessa chém kẻ đối diện đường 1 (138).
 
 ## Khi bị copy hoặc bị cướp
 

@@ -43,7 +43,7 @@ có thêm một.
 | p7 | 3 | Điên mỗi lần hạ gục (X,Y) |
 | p8 | 50% | Phần Điên mất khi Pyrra bị hạ |
 | q0 | 15 | Mana của Q |
-| q1 | 40 | Q: sát thương gốc |
+| q1 | 65 | Q: sát thương gốc |
 | q2 | 0,6 | Q: hệ số Công |
 | q3 | 3 | Q Súng Ráp: số viên (X,Y) |
 | q4 | 2 | Q Pháo Trống: số địch khác bị nổ lan (X,Y) |
@@ -52,7 +52,7 @@ có thêm một.
 | e1 | 60% | E: phần sát thương đòn bị bắn còn lại (giảm 40%) |
 | e2 | 50% | E: phần sát thương cả đòn Pyrra bắn trả |
 | r0 | 60 | Mana của R |
-| r1 | 100 | R: sát thương gốc |
+| r1 | 215 | R: sát thương gốc |
 | r2 | 0,8 | R: hệ số Công |
 | r3 | 20% | R: phần Máu đã mất của mục tiêu cộng vào |
 | r4 | 40% | R Súng Ráp: phần Máu đã mất thay cho r3 |
@@ -60,7 +60,7 @@ có thêm một.
 
 Khi code, các số này vào `BALANCE.pyrra` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 
-Q yếu hơn E: Q là chiêu gây sát thương rẻ (91 lên mục tiêu, Công 85). E là chiêu giữ mạng: một R 250 sát thương nhắm Pyrra còn 150, và kẻ bắn ăn lại 125. Sửa số thì giữ E đáng giá hơn Q.
+Q yếu hơn E: Q là chiêu gây sát thương rẻ (116 lên mục tiêu, Công 85). E là chiêu giữ mạng: một R 250 sát thương nhắm Pyrra còn 150, và kẻ bắn ăn lại 125. Sửa số thì giữ E đáng giá hơn Q.
 
 ## Ví dụ (số đề xuất, Công 85, chưa đồ, chưa tính Giáp)
 

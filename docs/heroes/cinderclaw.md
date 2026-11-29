@@ -38,11 +38,11 @@ Số đếm (lá, mục tiêu) tính theo đơn vị X,Y: phần nguyên chắc 
 | p1 | 15 | Vỏ rẻ hơn bấy nhiêu mana (sàn 0) |
 | q0 | 15 | Mana của Q |
 | q1 | 3 | Số địch tối đa của Q (X,Y) |
-| q2 | 20 | Sát thương gốc của Q mỗi địch |
+| q2 | 40 | Sát thương gốc của Q mỗi địch (20 → 40 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q3 | 0,25 | Tỉ lệ Phép của Q (25%) |
 | q4 | 1 | Sát thương Q cộng thêm mỗi Phế Liệu |
 | e0 | 30 | Mana của E |
-| e1 | 60 | Khiên gốc của E |
+| e1 | 85 | Khiên gốc của E (60 → 85 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | e2 | 0,6 | Tỉ lệ Phép của Khiên (60%) |
 | e3 | 4 | Khiên cộng thêm mỗi Phế Liệu |
 | e4 | 0,3 | Kẻ phá Khiên chịu bấy nhiêu phần lượng Khiên nó phá (30%) |
@@ -54,7 +54,7 @@ Số đếm (lá, mục tiêu) tính theo đơn vị X,Y: phần nguyên chắc 
 
 Buff/nerf: chỉ sửa số trong `packages/shared/src/content/balance.ts`.
 
-Q yếu hơn E: Q chia nhỏ ra tối đa {q1} mục tiêu (+{q4} mỗi Phế Liệu), E dày gấp 3 lần trên một người và đánh trả.
+Q yếu hơn E: Q chia nhỏ ra tối đa {q1} mục tiêu (+{q4} mỗi Phế Liệu), E dày gấp 2,5–3 lần trên một người và đánh trả.
 
 ## Ví dụ (không đồ, chưa tính Kháng)
 
@@ -62,9 +62,9 @@ Một ván 5v5, mỗi lượt hai bên dùng 1–2 lá chiêu: mộ phe mình c�
 
 | Vòng | Phế Liệu | Q mỗi mục tiêu (×3) | Khiên E | R mỗi địch (Phế Liệu +3 trước khi đánh) |
 |---|---|---|---|---|
-| 5 | 10 | 30 | 100 | 132 |
-| 10 | 20 | 40 | 140 | 172 |
-| 15 | 35 | 55 | 200 | 232 |
+| 5 | 10 | 50 | 125 | 132 |
+| 10 | 20 | 60 | 165 | 172 |
+| 15 | 35 | 75 | 225 | 232 |
 
 Sau R, Q và E của Cinderclaw cũng mạnh thêm (+3 Phế Liệu).
 
@@ -97,7 +97,7 @@ lại chiêu che Khiên và hồi cả đội, rẻ hơn 15 mana.
 
 ## Điểm yếu và cách khắc chế
 
-- **Yếu đầu ván:** mộ trống, Q chỉ 20 mỗi mục tiêu.
+- **Yếu đầu ván:** mộ trống, Q chỉ 40 mỗi mục tiêu.
 - **Vỏ không có khống chế:** dùng lại chiêu Choáng của đồng đội chỉ còn phần sát thương.
 - **R ăn vào bộ bài:** mỗi R bớt 3 lá của bộ phe mình (2 lá R: 6 lá trên 170). Ván dài, đội có Cinderclaw cạn bài sớm hơn;
   lá chiêu bị quăng là lá mình không còn rút được.

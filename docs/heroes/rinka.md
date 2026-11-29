@@ -42,21 +42,21 @@ cũng vậy (Rinka, Mirri copy R, kẻ cướp lá R):
 | p4 | 3% | Mỗi Tinh Hoa: Tốc Đánh cộng thêm |
 | p5 | 50% | Phần Tinh Hoa mất khi bị hạ |
 | q0 | 15 | Mana của Q |
-| q1, q2 | 45, 0,5 | Q: sát thương gốc, hệ số Phép |
+| q1, q2 | 110, 0,5 | Q: sát thương gốc, hệ số Phép (q1 45 → 110 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q3 | 5% | Q: phần Máu đã mất của mục tiêu thành sát thương chuẩn |
 | e0 | 30 | Mana của E |
-| e1, e2 | 80, 0,6 | E: sát thương gốc, hệ số Phép |
+| e1, e2 | 150, 0,6 | E: sát thương gốc, hệ số Phép (e1 80 → 150 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | r0 | 60 | Mana của R |
-| r1, r2 | 180, 0,7 | R: sát thương gốc, hệ số Phép |
+| r1, r2 | 285, 0,7 | R: sát thương gốc, hệ số Phép (r1 180 → 285 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | r3 | 40% | Say Mê: phần sát thương kẻ Say Mê gây lên người gắn bị giảm |
 | r4 | 20% | Say Mê: phần sát thương người gắn gây lên kẻ Say Mê được hồi lại |
 
 Khi code, các số này vào `BALANCE.rinka` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 Số đầu lấy từ `ahri.data.ts` và bản V3 của Ahri (Q gốc, % Máu đã mất, mana Q/E rẻ), hạ mỗi Tinh Hoa từ 6 xuống 2 vì Tinh Hoa không
-trần và nay cộng cả vào Tốc Đánh lẫn đòn đánh. R gốc nâng từ 70 lên 180 cho đúng dải chiêu cuối (50-70% Máu khi có Tinh Hoa).
+trần và nay cộng cả vào Tốc Đánh lẫn đòn đánh. R gốc nâng từ 70 lên 180 cho đúng dải chiêu cuối (50-70% Máu khi có Tinh Hoa), rồi lên 285 ở lượt cân bằng 29/11 (xem docs/BALANCE.md).
 Say Mê cũ (+25% sát thương từ Ahri, −25% lên Ahri) nằm trong nội tại nên Mirri copy không được gì; nay thành trạng thái có nguồn.
 
-Q yếu hơn E: Q 45 + {q3} Máu đã mất (lên tướng 550 Máu còn 1 Máu cũng chỉ 45 + 27 = 72), E 80. Tinh Hoa cộng như nhau vào cả hai.
+Q yếu hơn E: Q 110 + {q3} Máu đã mất (lên tướng 550 Máu còn 1 Máu cũng chỉ 110 + 27 = 137), E 150. Tinh Hoa cộng như nhau vào cả hai.
 
 ## Ví dụ (Phép 0, chưa tính Kháng)
 
@@ -64,20 +64,20 @@ Rinka tích khoảng **3 Tinh Hoa mỗi lượt** (1 Q, 1 E là 2 Tinh Hoa, 1 l�
 
 | Vòng | Tinh Hoa | Q (mục tiêu mất 200 Máu) | E | R | Một lá Đánh thường |
 |---|---|---|---|---|---|
-| 1 | 0 | 45 + 10 = 55 | 80 | 180 | 70 × 1 phát = 70 |
-| 8 | 24 | 45 + 48 + 10 = 103 | 128 | 228 | (70 + 24) = 94 mỗi phát, Tốc Đánh 172%: 1 phát chắc + 72% phát 2, trung bình 162 |
-| 12 | 36 | 127 | 152 | 252 | 106 mỗi phát, Tốc Đánh 208%: 2 phát chắc + 8% phát 3, khoảng 220 |
+| 1 | 0 | 110 + 10 = 120 | 150 | 285 | 70 × 1 phát = 70 |
+| 8 | 24 | 110 + 48 + 10 = 168 | 198 | 333 | (70 + 24) = 94 mỗi phát, Tốc Đánh 172%: 1 phát chắc + 72% phát 2, trung bình 162 |
+| 12 | 36 | 192 | 222 | 357 | 106 mỗi phát, Tốc Đánh 208%: 2 phát chắc + 8% phát 3, khoảng 220 |
 
 - **Hút hồn ở vòng 8:** R kéo xạ thủ địch (Công 85, đánh 150% = 128) về đối diện. Mỗi đòn nó đánh Rinka còn 128 × 0,6 = 77. Rinka
-  đánh nó trung bình 162 mỗi lá, hồi 32; Q 103 hồi thêm 21.
+  đánh nó trung bình 162 mỗi lá, hồi 32; Q 168 hồi thêm 34.
 - **Trao con mồi:** lượt sau Rinka E đổi chỗ với Mordrek. Kẻ Say Mê giờ đứng trước Mordrek (hắn chỉ đánh kẻ đối diện), Rinka đứng
-  trước kẻ mới và E đánh nó 128. Say Mê vẫn còn: Q của Rinka lên con mồi vẫn hút hồn.
+  trước kẻ mới và E đánh nó 198. Say Mê vẫn còn: Q của Rinka lên con mồi vẫn hút hồn.
 
 ## Khi bị copy hoặc bị cướp
 
 - **Tinh Hoa là nội tại của Rinka:** chiêu mượn không cộng Tinh Hoa, không cho Tinh Hoa, đòn đánh của kẻ khác không nhanh lên.
-- **Mirri copy Enthrall** (Rinka đứng đối diện Mirri): giá 60 + 20 = 80 mana. Chiêu đọc max(Công, Phép) của Mirri (62): (180 +
-  0,7 × 62) × 1,2 = 268, nạp vào Gương. **Say Mê ghi người gắn là Mirri**: kẻ đó đánh Mirri yếu đi {r3}, Mirri hút hồn {r4}, và nó bị
+- **Mirri copy Enthrall** (Rinka đứng đối diện Mirri): giá 60 + 20 = 80 mana. Chiêu đọc max(Công, Phép) của Mirri (62): (285 +
+  0,7 × 62) × 1,2 = 394, nạp vào Gương. **Say Mê ghi người gắn là Mirri**: kẻ đó đánh Mirri yếu đi {r3}, Mirri hút hồn {r4}, và nó bị
   kéo về **đối diện Mirri**. Vì Copycat chỉ copy kẻ đối diện, Mirri dùng cú kéo này để đưa tướng có R tốt nhất về trước mặt cho lần
   copy sau. Rinka bị đổi chỗ đi nơi khác nếu kẻ bị kéo không phải nàng.
 - **Clasp cướp Q:** Clasp tung Fan Gust theo luật mượn, trả từ bể phe Clasp. **Clasp cướp E:** Clasp đổi chỗ với đồng minh của hắn,

@@ -12,9 +12,9 @@ export const BALANCE = {
     /** p1: share of the Mirror a Q or E releases. */
     p1: 0.25,
     /** Q Hex Palm: q0 mana, damage {q1 + q2 × AP}. */
-    q0: 15, q1: 70, q2: 0.5,
+    q0: 15, q1: 125, q2: 0.5,
     /** E Mirror Feast: e0 mana, damage {e1 + e2 × AP} + e3 × target max HP, heals e4 of the damage dealt. */
-    e0: 30, e1: 70, e2: 0.6, e3: 0.08, e4: 0.4,
+    e0: 30, e1: 140, e2: 0.6, e3: 0.08, e4: 0.4,
     /** R Copycat: costs the copied R's mana + r0. */
     r0: 20,
   },
@@ -23,11 +23,11 @@ export const BALANCE = {
     /** p1: extra damage per Prism on each skill hit, as a share of the target's max HP. */
     p1: 0.005,
     /** Q Shard Bolt: q0 mana, q1 shards (X,Y), each {q2 + q3 × AP}. */
-    q0: 15, q1: 3, q2: 20, q3: 0.15,
+    q0: 15, q1: 3, q2: 36, q3: 0.15,
     /** E Crystal Ward: e0 mana, the answered skill deals e1 of its damage, Lirien reflects e2 of it. */
     e0: 80, e1: 0.7, e2: 0.6,
     /** R Shardfall: r0 mana, {r1 + r2 × AP} + r3 per Prism on each enemy. */
-    r0: 60, r1: 80, r2: 0.6, r3: 15,
+    r0: 60, r1: 95, r2: 0.6, r3: 15,
   },
   valbrand: {
     stats: { maxHp: 450, ad: 75, ap: 0, armor: 36, mr: 30 },
@@ -35,10 +35,10 @@ export const BALANCE = {
      *  without a living hero (all 5 lanes count, unopened and dead ones included). */
     p1: 0.03, p2: 0.02, p3: 3, p4: 0.03,
     /** Q Silencing Strike: q0 mana, {q1 + q2 × AD}, Silence q3 turns; at most q4 casts per turn. */
-    q0: 0, q1: 20, q2: 0.9, q3: 1, q4: 2,
+    q0: 0, q1: 35, q2: 0.9, q3: 1, q4: 2,
     /** E Iron Whirl: e0 mana, Quick when Valbrand is targeted, {e1 + e2 × AD} on the enemy opposite and e5 of it on up to e4
      *  other enemies, heals e3 of the total damage dealt; at most e6 casts per turn. */
-    e0: 0, e1: 25, e2: 0.95, e3: 0.4, e4: 2, e5: 0.3, e6: 1,
+    e0: 0, e1: 40, e2: 0.95, e3: 0.4, e4: 2, e5: 0.3, e6: 1,
     /** R Vanguard's Verdict: r0 mana, true {r1 + r2 × target max HP}, × r3 on the enemy opposite; at most r4 casts per turn. */
     r0: 0, r1: 60, r2: 0.12, r3: 2, r4: 1,
   },
@@ -47,9 +47,9 @@ export const BALANCE = {
     /** Passive Scrap Shell: a Shell costs p1 less mana (floored at 0). */
     p1: 15,
     /** Q Flame Pipe: q0 mana, up to q1 enemies, each {q2 + q3 × AP} + q4 per Scrap. */
-    q0: 15, q1: 3, q2: 20, q3: 0.25, q4: 1,
+    q0: 15, q1: 3, q2: 40, q3: 0.25, q4: 1,
     /** E Magma Shell: e0 mana, shield {e1 + e2 × AP} + e3 per Scrap, burns e4 of the shield an attacker breaks. */
-    e0: 30, e1: 60, e2: 0.6, e3: 4, e4: 0.3,
+    e0: 30, e1: 85, e2: 0.6, e3: 4, e4: 0.3,
     /** R Eruption: r0 mana, mills r1 skill cards (X,Y), then {r2 + r3 × AP} + r4 per Scrap on every enemy. */
     r0: 60, r1: 3, r2: 80, r3: 0.6, r4: 4,
   },
@@ -59,11 +59,11 @@ export const BALANCE = {
      *  each Soul +p4 AD and +p5 max HP; dying loses p6 of the Souls. */
     p1: 1, p2: 1, p3: 2, p4: 1, p5: 5, p6: 0.5,
     /** Q Shovel Strike: q0 mana, burns q1 cards (X,Y), {q2 + q3 × AD}, heals q4 per Soul gained. */
-    q0: 15, q1: 3, q2: 30, q3: 0.8, q4: 10,
+    q0: 15, q1: 3, q2: 60, q3: 0.8, q4: 10,
     /** E Bury: e0 mana, burns e1 cards (X,Y), {e2 + e3 × AD}, Armor Shred e4 turns, shield e5 + e6 per Soul. */
-    e0: 30, e1: 3.5, e2: 40, e3: 1, e4: 2, e5: 40, e6: 3,
+    e0: 30, e1: 3.5, e2: 75, e3: 1, e4: 2, e5: 40, e6: 3,
     /** R Last Rites: r0 mana, burns r1 cards (X,Y), {r2 + r3 × AD} + r4 true per Soul; one more R card every r5 Souls. */
-    r0: 60, r1: 5, r2: 80, r3: 1, r4: 3, r5: 25,
+    r0: 60, r1: 5, r2: 185, r3: 1, r4: 2.5, r5: 25,
   },
   pyrra: {
     stats: { maxHp: 340, ad: 85, ap: 0, armor: 28, mr: 30 },
@@ -73,24 +73,24 @@ export const BALANCE = {
     p1: 0.6, p2: 0.02, p3: 2, p4: 0.5, p5: 1, p6: 0.5, p7: 3, p8: 0.5,
     /** Q, two forms by gun: q0 mana, {q1 + q2 × AD}; Rattle Burst (Rattler) splits it into q3 shots (X,Y); Drum Shell (Drum
      *  Cannon) splashes q4 others for q5. */
-    q0: 15, q1: 40, q2: 0.6, q3: 3, q4: 2, q5: 0.5,
+    q0: 15, q1: 65, q2: 0.6, q3: 3, q4: 2, q5: 0.5,
     /** E Double Barrel, Quick when Pyrra is shot (an attack or a skill aimed at her): e0 mana, the hit deals e1 of its damage,
      *  Pyrra fires back e2 of the full hit at the shooter (a Pyrra hit: Frenzy applies). */
     e0: 30, e1: 0.6, e2: 0.5,
     /** R Grand Finale: r0 mana, {r1 + r2 × AD} + r3 × target missing HP; Rattler: r4 instead of r3; Drum Cannon: splashes
      *  every other enemy for r5. */
-    r0: 60, r1: 100, r2: 0.8, r3: 0.2, r4: 0.4, r5: 0.5,
+    r0: 60, r1: 215, r2: 0.8, r3: 0.2, r4: 0.4, r5: 0.5,
   },
   aurelle: {
     stats: { maxHp: 320, ad: 60, ap: 0, armor: 28, mr: 34 },
     /** Passive Lumen Study: 1 Light per p1 mana her side spends; every Light +p2 damage on her skills; dying loses p3 of it. */
     p1: 5, p2: 1, p3: 0.5,
     /** Q Light Bind, Quick when Aurelle is targeted: q0 mana, {q1 + q2 × AP} on the one targeting her, shield {q3 + q4 × AP}. */
-    q0: 15, q1: 40, q2: 0.5, q3: 50, q4: 0.4,
+    q0: 15, q1: 50, q2: 0.5, q3: 50, q4: 0.4,
     /** E Lucent Orb: e0 mana, {e1 + e2 × AP}; from e3 Light it stuns e4 turns. */
-    e0: 30, e1: 80, e2: 0.6, e3: 40, e4: 1,
+    e0: 30, e1: 135, e2: 0.6, e3: 40, e4: 1,
     /** R Sunbeam: spend r0 to r1 mana in steps of r5; {r2 + r3 × AP} + r4 per mana spent. */
-    r0: 40, r1: 120, r2: 70, r3: 0.7, r4: 1.6, r5: 10,
+    r0: 40, r1: 120, r2: 150, r3: 0.7, r4: 1.7, r5: 10,
   },
   kaszhra: {
     stats: { maxHp: 320, ad: 80, ap: 0, armor: 28, mr: 28 },
@@ -111,12 +111,12 @@ export const BALANCE = {
      *  damage on Q, E, R, +p3 magic damage on each basic hit and +p4 attack speed; dying loses p5 of it. */
     p1: 1, p2: 2, p3: 1, p4: 0.03, p5: 0.5,
     /** Q Fan Gust: q0 mana, {q1 + q2 × AP} magic, then q3 × target missing HP as true damage. */
-    q0: 15, q1: 45, q2: 0.5, q3: 0.05,
+    q0: 15, q1: 110, q2: 0.5, q3: 0.05,
     /** E Spirit Swap: e0 mana, swaps lanes with another ally, then {e1 + e2 × AP} magic on the enemy opposite her new lane. */
-    e0: 30, e1: 80, e2: 0.6,
+    e0: 30, e1: 150, e2: 0.6,
     /** R Enthrall: r0 mana, {r1 + r2 × AP} magic, then Charm (no expiry): the prey deals r3 less to its charmer, the charmer
      *  heals r4 of the damage it deals to the prey. */
-    r0: 60, r1: 180, r2: 0.7, r3: 0.4, r4: 0.2,
+    r0: 60, r1: 285, r2: 0.7, r3: 0.4, r4: 0.2,
   },
   velothur: {
     stats: { maxHp: 330, ad: 60, ap: 0, armor: 28, mr: 30 },
@@ -126,7 +126,7 @@ export const BALANCE = {
     /** Q Splitting Ray: q0 mana, {q1 + q2 × AP} on the target, then q3 (X,Y) split rays on other enemies, {q4 + q5 × AP} each. */
     q0: 15, q1: 30, q2: 0.4, q3: 2, q4: 60, q5: 0.5,
     /** E Abyss Rift: e0 mana, up to e1 enemies; ray 1 {e2 + e3 × AP}, ray 2 e4 × missing HP (read after ray 1). */
-    e0: 30, e1: 3, e2: 70, e3: 0.6, e4: 0.25,
+    e0: 30, e1: 3, e2: 60, e3: 0.6, e4: 0.25,
     /** R Gaze of the Deep: r0 mana, r1 rays (X,Y) on random living enemies (repeats allowed), {r2 + r3 × AP} each. */
     r0: 60, r1: 10, r2: 25, r3: 0.2,
   },
@@ -136,12 +136,12 @@ export const BALANCE = {
      *  Hunger: every basic attack hit deals p3 × target max HP + p4 more; Hunger gained × (1 + p5 × crit); dying: +p6, none lost. */
     p1: 1, p2: 1, p3: 0.005, p4: 2, p5: 2, p6: 3,
     /** Q Corroding Bubble: q0 mana, {q1 + q2 × AD}, Armor Shred q3 turns. */
-    q0: 15, q1: 40, q2: 0.6, q3: 2,
+    q0: 15, q1: 70, q2: 0.6, q3: 2,
     /** E Torrent Barrage: e0 mana, e1 turns of his side: every attack hit also hits every other enemy for e3 of it; each hit
      *  adds e2 × that enemy's max HP. */
-    e0: 30, e1: 2, e2: 0.04, e3: 0.4,
+    e0: 30, e1: 2, e2: 0.04, e3: 0.2,
     /** R Depth Charge: r0 mana, {r1 + r2 × AD} + (r3 + r4 per Hunger) × target max HP; a kill gives r5 Hunger (X,Y). */
-    r0: 60, r1: 80, r2: 0.8, r3: 0.1, r4: 0.005, r5: 3,
+    r0: 60, r1: 175, r2: 0.8, r3: 0.1, r4: 0.005, r5: 3,
   },
   zephyra: {
     stats: { maxHp: 350, ad: 67, ap: 0, armor: 28, mr: 29 },
@@ -152,7 +152,7 @@ export const BALANCE = {
     q0: 25, q1: 40, q2: 0.4, q3: 0.25, q4: 0.6, q5: 0.002,
     /** E Eye of the Storm (Quick when an ally is targeted): {e1 + e2 × AP} Shield on it, and Eye of the Storm: +AD and +AP equal
      *  to e3 × its current Shield while it has one. */
-    e0: 25, e1: 70, e2: 0.6, e3: 0.3,
+    e0: 25, e1: 90, e2: 0.6, e3: 0.3,
     /** R Sky Embrace (Quick when an ally is targeted): every ally gains {r1 + r2 × AP} Shield, then heals r3 of that Shield. */
     r0: 60, r1: 60, r2: 0.6, r3: 0.5,
   },
@@ -162,10 +162,10 @@ export const BALANCE = {
      *  side's basic attack, when the attacker still has more HP than its target, deals {p3 + p4 × AP} more; dying loses p5. */
     p1: 150, p2: 0.03, p3: 12, p4: 0.12, p5: 0.5,
     /** Q Falling Star: q0 mana, {q1 + q2 × AP} magic; if it dealt damage the caster heals {q3 + q4 × AP}. */
-    q0: 15, q1: 45, q2: 0.5, q3: 30, q4: 0.3,
+    q0: 15, q1: 75, q2: 0.5, q3: 30, q4: 0.3,
     /** E Life Exchange, Quick when an enemy targets exactly one other ally: e0 mana, the caster pays e1 HP (never below 1), the
      *  ally heals {e2 + e3 × AP}. */
-    e0: 20, e1: 40, e2: 100, e3: 0.7,
+    e0: 25, e1: 40, e2: 100, e3: 0.7,
     /** R Constellation Wish: r0 mana, every ally heals {r1 + r2 × AP}, × r4 for those under r3 of their max HP. */
     r0: 60, r1: 70, r2: 0.7, r3: 0.4, r4: 2,
   },
@@ -187,7 +187,7 @@ export const BALANCE = {
      *  Twin Armor (his own mark); each enemy basic attack on Borvik +p3 Twin Armor; each Twin Armor +p4 armor and MR; dying loses p5. */
     p1: 1, p2: 2, p3: 1, p4: 1.5, p5: 0.5,
     /** Q Glacier Toss: q0 mana, {q1 + q2 × max HP} magic, Frostmark q3 turns. */
-    q0: 25, q1: 60, q2: 0.1, q3: 2,
+    q0: 25, q1: 65, q2: 0.1, q3: 2,
     /** E Bulwark (Quick when exactly one other ally is targeted): e0 mana, the link moves onto Borvik at e1 of its damage,
      *  shield {e2 + e3 × max HP + e4 × armor}, e5 Twin Armor. */
     e0: 25, e1: 0.6, e2: 40, e3: 0.06, e4: 0.5, e5: 2,
@@ -212,11 +212,11 @@ export const BALANCE = {
     /** Passive Owl Eyes: each enemy basic hit on Noctua misses with chance p1 (seeded rng). Provisional ("tính sau"). */
     p1: 0.2,
     /** Q Needle Thrust: q0 mana, {q1 + q2 × AD} physical on one enemy; + q3 × AD more if it is Lit (by anyone). */
-    q0: 15, q1: 40, q2: 0.7, q3: 0.5,
+    q0: 15, q1: 65, q2: 0.7, q3: 0.5,
     /** E Lantern Lure: e0 mana, one enemy is Lit: takes e1 more damage from whoever lit it, for e2 turns of its side. */
-    e0: 25, e1: 0.2, e2: 2,
+    e0: 25, e1: 0.3, e2: 2,
     /** R Moth Swarm: r0 mana, every enemy is Blind (next basic attack misses) for r1 turn of its side. */
-    r0: 40, r1: 1,
+    r0: 50, r1: 1,
   },
   malus: {
     stats: { maxHp: 380, ad: 62, ap: 0, armor: 32, mr: 33 },
@@ -230,7 +230,7 @@ export const BALANCE = {
     e0: 25, e1: 80, e2: 0.6, e3: 60, e4: 0.5,
     /** R Orchard Guardian: r0 mana, a Guardian tree (a token in the summon slot, r4 HP, no armor or MR) strikes r1 times (X,Y),
      *  once at the start of each own turn, {r2 + r3 × AP} magic on the enemy opposite Malus (else a random enemy), then withers. */
-    r0: 60, r1: 2, r2: 110, r3: 0.6, r4: 120,
+    r0: 60, r1: 2, r2: 145, r3: 0.6, r4: 120,
   },
   clasp: {
     stats: { maxHp: 500, ad: 64, ap: 0, armor: 34, mr: 33 },
@@ -249,10 +249,10 @@ export const BALANCE = {
      *  A Dagger card: p2 mana, {p3 + p4 × AD} physical on one enemy; not a basic attack. */
     p1: 1, p2: 0, p3: 18, p4: 0.35,
     /** Q Blade Toss: q0 mana, {q1 + q2 × AD} physical on one enemy, then Ravessa gets q3 Dagger cards (X,Y). */
-    q0: 20, q1: 25, q2: 0.55, q3: 1,
+    q0: 20, q1: 35, q2: 0.55, q3: 1,
     /** E Shadow Step (Quick when the caster is targeted): e0 mana, swaps lanes with another ally, dodges the link aimed at her,
      *  then {e1 + e2 × AD} physical on the enemy opposite her new lane. */
-    e0: 25, e1: 45, e2: 0.9,
+    e0: 25, e1: 70, e2: 0.9,
     /** R Emerald Lotus (only after Ravessa played a Dagger this turn; borrowed casts skip it): r0 mana, up to r1 enemies,
      *  {r2 + r3 × AD} magic each, × r4 on the enemy opposite. */
     r0: 60, r1: 3, r2: 40, r3: 0.8, r4: 1.5,

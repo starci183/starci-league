@@ -39,26 +39,26 @@ Số lá của chiêu **đã tính** lá của nội tại (Q đốt đúng {q1}
 | p6 | 0,5 | Phần Hồn mất khi bị hạ (một nửa) |
 | q0 | 15 | Mana của Q |
 | q1 | 3,0 | Số lá Q đốt (X,Y) |
-| q2 | 30 | Sát thương gốc của Q |
+| q2 | 60 | Sát thương gốc của Q |
 | q3 | 0,8 | Hệ số Công của Q |
 | q4 | 10 | Máu Q hồi mỗi Hồn nhận được |
 | e0 | 30 | Mana của E |
 | e1 | 3,5 | Số lá E đốt (X,Y) |
-| e2 | 40 | Sát thương gốc của E |
+| e2 | 75 | Sát thương gốc của E |
 | e3 | 1,0 | Hệ số Công của E |
 | e4 | 2 | Số lượt Rã Giáp |
 | e5 | 40 | Khiên gốc |
 | e6 | 3 | Khiên thêm mỗi Hồn |
 | r0 | 60 | Mana của R |
 | r1 | 5,0 | Số lá R đốt (X,Y) |
-| r2 | 80 | Sát thương gốc của R |
+| r2 | 185 | Sát thương gốc của R |
 | r3 | 1,0 | Hệ số Công của R |
-| r4 | 3 | Sát thương chuẩn mỗi Hồn |
+| r4 | 2,5 | Sát thương chuẩn mỗi Hồn |
 | r5 | 25 | Mốc Hồn để nhận thêm 1 lá R |
 
 Khi code, các số này vào `BALANCE.mordrek` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 
-Q yếu hơn E: Q 86 sát thương (Công 70, 0 Hồn), E 110 kèm Rã Giáp và Khiên. E đốt nhiều lá hơn Q ({e1} > {q1}). Buff Q thì giữ q1 < e1 và q2 + q3 × Công < e2 + e3 × Công.
+Q yếu hơn E: Q 116 sát thương (Công 70, 0 Hồn), E 145 kèm Rã Giáp và Khiên. E đốt nhiều lá hơn Q ({e1} > {q1}). Buff Q thì giữ q1 < e1 và q2 + q3 × Công < e2 + e3 × Công.
 
 ## Ví dụ (chưa đồ, chưa tính Giáp)
 
@@ -66,9 +66,9 @@ Mỗi lượt Mordrek đánh 2 đòn (lá Đánh thường tặng + nút không 
 
 | Vòng | Hồn | Công | Máu tối đa | Q | R (một người) |
 |---|---|---|---|---|---|
-| 3 | 15 | 85 | 525 | 98 | 165 + 45 chuẩn |
-| 8 | 45 | 115 | 675 | 122 | 195 + 135 chuẩn |
-| 15 | 90 | 160 | 900 | 158 | 240 + 270 chuẩn |
+| 3 | 15 | 85 | 525 | 128 | 270 + 38 chuẩn |
+| 8 | 45 | 115 | 675 | 152 | 300 + 113 chuẩn |
+| 15 | 90 | 160 | 900 | 188 | 345 + 225 chuẩn |
 
 Bộ đối thủ: 170 lá, mỗi vòng rút 1 lá. Tới vòng 15 Mordrek đã đốt khoảng 75 lá, gần một nửa bộ. Không có Mordrek, bộ đối thủ chỉ
 hết sau khoảng 165 vòng (thực tế không bao giờ); Mordrek đốt đều từ đầu ván thì bộ hết vào khoảng vòng 28. Ván thường kết thúc

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T15:44:15.468Z",
+  "generated": "2026-11-29T16:34:06.882Z",
   "heroes": [
     {
       "id": "mirri",
@@ -84,10 +84,10 @@
         },
         "p1": 0.25,
         "q0": 15,
-        "q1": 70,
+        "q1": 125,
         "q2": 0.5,
         "e0": 30,
-        "e1": 70,
+        "e1": 140,
         "e2": 0.6,
         "e3": 0.08,
         "e4": 0.4,
@@ -96,10 +96,10 @@
       "paramMeanings": {
         "p1": "Phần Gương mà lá Q hoặc E kế tiếp xả ra (25%)",
         "q0": "Mana của Q",
-        "q1": "Sát thương cơ bản của Q",
+        "q1": "Sát thương cơ bản của Q (70 → 125 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "q2": "Tỉ lệ Phép của Q (50%)",
         "e0": "Mana của E",
-        "e1": "Sát thương cơ bản của E",
+        "e1": "Sát thương cơ bản của E (70 → 140 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "e2": "Tỉ lệ Phép của E (60%)",
         "e3": "Sát thương thêm theo Máu tối đa mục tiêu (8%)",
         "e4": "Phần sát thương E gây ra mà Mirri hồi (40%)",
@@ -204,13 +204,13 @@
         "p1": 0.005,
         "q0": 15,
         "q1": 3,
-        "q2": 20,
+        "q2": 36,
         "q3": 0.15,
         "e0": 80,
         "e1": 0.7,
         "e2": 0.6,
         "r0": 60,
-        "r1": 80,
+        "r1": 95,
         "r2": 0.6,
         "r3": 15
       },
@@ -218,13 +218,13 @@
         "p1": "Sát thương thêm mỗi Lăng Kính mỗi lần trúng, tính theo Máu tối đa của kẻ mang (0,5%)",
         "q0": "Mana của Q",
         "q1": "Số mảnh Q bắn (X,Y)",
-        "q2": "Sát thương gốc mỗi mảnh",
+        "q2": "Sát thương gốc mỗi mảnh (20 → 36 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "q3": "Tỉ lệ Phép mỗi mảnh",
         "e0": "Mana của E",
         "e1": "Phần sát thương chiêu gốc còn gây (giảm 30%)",
         "e2": "Phần sát thương chiêu gốc Lirien phản về kẻ tung (60%)",
         "r0": "Mana của R",
-        "r1": "Sát thương gốc lên mỗi địch",
+        "r1": "Sát thương gốc lên mỗi địch (80 → 95 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "r2": "Tỉ lệ Phép",
         "r3": "Sát thương thêm mỗi Lăng Kính kẻ đó mang"
       },
@@ -255,7 +255,13 @@
         "armor": 36,
         "mr": 30
       },
-      "passive": null,
+      "passive": {
+        "name": "Steadfast",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "+{p1} Máu tối đa, thêm {p2} cho mỗi ô đồ trống ({p3} ô). Q và E gây thêm {p4} cho mỗi đường địch không có tướng còn sống (tính cả 5 đường, kể cả đường chưa mở và đường có tướng đã chết)"
+      },
       "actions": [],
       "skills": [
         {
@@ -267,7 +273,13 @@
           "target": "opposite",
           "spend": null,
           "forms": null,
-          "sheet": null
+          "sheet": {
+            "name": "Silencing Strike",
+            "speed": "",
+            "mana": "",
+            "target": "",
+            "effect": "Tốn {q0} mana, tối đa {q4} lần mỗi lượt. Chém kẻ đối diện {q1 + q2 × Công}, Câm Lặng {q3} lượt"
+          }
         },
         {
           "slot": "E",
@@ -278,7 +290,13 @@
           "target": "opposite",
           "spend": null,
           "forms": null,
-          "sheet": null
+          "sheet": {
+            "name": "Iron Whirl",
+            "speed": "",
+            "mana": "",
+            "target": "",
+            "effect": "Tốn {e0} mana, tối đa {e6} lần mỗi lượt. Quick khi bị nhắm (dùng chủ động trong lượt mình cũng được): xoay kiếm chém kẻ đối diện {e1 + e2 × Công}, tối đa {e4} địch khác nhận {e5} mức đó, hồi {e3} tổng sát thương gây ra"
+          }
         },
         {
           "slot": "R",
@@ -289,7 +307,13 @@
           "target": "oneEnemy",
           "spend": null,
           "forms": null,
-          "sheet": null
+          "sheet": {
+            "name": "Vanguard's Verdict",
+            "speed": "",
+            "mana": "",
+            "target": "",
+            "effect": "Tốn {r0} mana, tối đa {r4} lần mỗi lượt. Sát thương chuẩn {r1 + r2 × Máu tối đa mục tiêu}, × {r3} nếu là kẻ đối diện"
+          }
         }
       ],
       "balance": {
@@ -305,12 +329,12 @@
         "p3": 3,
         "p4": 0.03,
         "q0": 0,
-        "q1": 20,
+        "q1": 35,
         "q2": 0.9,
         "q3": 1,
         "q4": 2,
         "e0": 0,
-        "e1": 25,
+        "e1": 40,
         "e2": 0.95,
         "e3": 0.4,
         "e4": 2,
@@ -328,12 +352,12 @@
         "p3": "Số ô đồ (chưa có đồ, nên mọi ô đều trống)",
         "p4": "Sát thương Q, E cộng thêm cho mỗi đường địch không có tướng còn sống",
         "q0": "Mana của Q, trừ vào kho mana chung",
-        "q1": "Sát thương gốc của Q",
+        "q1": "Sát thương gốc của Q (20 → 35 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "q2": "Hệ số Công của Q",
         "q3": "Số lượt Câm Lặng",
         "q4": "Số lần Q tối đa mỗi lượt",
         "e0": "Mana của E, trừ vào kho mana chung",
-        "e1": "Sát thương gốc của E (từ 15: E phải mạnh hơn Q)",
+        "e1": "Sát thương gốc của E (từ 15: E phải mạnh hơn Q; 25 → 40 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "e2": "Hệ số Công của E (từ 0,8)",
         "e3": "Tỉ lệ hồi máu theo tổng sát thương E gây ra",
         "e4": "Số địch khác tối đa bị E chém thêm (chọn ngẫu nhiên)",
@@ -449,11 +473,11 @@
         "p1": 15,
         "q0": 15,
         "q1": 3,
-        "q2": 20,
+        "q2": 40,
         "q3": 0.25,
         "q4": 1,
         "e0": 30,
-        "e1": 60,
+        "e1": 85,
         "e2": 0.6,
         "e3": 4,
         "e4": 0.3,
@@ -467,11 +491,11 @@
         "p1": "Vỏ rẻ hơn bấy nhiêu mana (sàn 0)",
         "q0": "Mana của Q",
         "q1": "Số địch tối đa của Q (X,Y)",
-        "q2": "Sát thương gốc của Q mỗi địch",
+        "q2": "Sát thương gốc của Q mỗi địch (20 → 40 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "q3": "Tỉ lệ Phép của Q (25%)",
         "q4": "Sát thương Q cộng thêm mỗi Phế Liệu",
         "e0": "Mana của E",
-        "e1": "Khiên gốc của E",
+        "e1": "Khiên gốc của E (60 → 85 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "e2": "Tỉ lệ Phép của Khiên (60%)",
         "e3": "Khiên cộng thêm mỗi Phế Liệu",
         "e4": "Kẻ phá Khiên chịu bấy nhiêu phần lượng Khiên nó phá (30%)",
@@ -585,21 +609,21 @@
         "p6": 0.5,
         "q0": 15,
         "q1": 3,
-        "q2": 30,
+        "q2": 60,
         "q3": 0.8,
         "q4": 10,
         "e0": 30,
         "e1": 3.5,
-        "e2": 40,
+        "e2": 75,
         "e3": 1,
         "e4": 2,
         "e5": 40,
         "e6": 3,
         "r0": 60,
         "r1": 5,
-        "r2": 80,
+        "r2": 185,
         "r3": 1,
-        "r4": 3,
+        "r4": 2.5,
         "r5": 25
       },
       "paramMeanings": {
@@ -654,7 +678,7 @@
         "ap": 0,
         "armor": 28,
         "mr": 30,
-        "attackSpeed": 1.6
+        "attackSpeed": 1
       },
       "passive": {
         "name": "Frenzy · Gun Swap",
@@ -748,7 +772,7 @@
         "p7": 3,
         "p8": 0.5,
         "q0": 15,
-        "q1": 40,
+        "q1": 65,
         "q2": 0.6,
         "q3": 3,
         "q4": 2,
@@ -757,7 +781,7 @@
         "e1": 0.6,
         "e2": 0.5,
         "r0": 60,
-        "r1": 100,
+        "r1": 215,
         "r2": 0.8,
         "r3": 0.2,
         "r4": 0.4,
@@ -896,20 +920,20 @@
         "p2": 1,
         "p3": 0.5,
         "q0": 15,
-        "q1": 40,
+        "q1": 50,
         "q2": 0.5,
         "q3": 50,
         "q4": 0.4,
         "e0": 30,
-        "e1": 80,
+        "e1": 135,
         "e2": 0.6,
         "e3": 40,
         "e4": 1,
         "r0": 40,
         "r1": 120,
-        "r2": 70,
+        "r2": 150,
         "r3": 0.7,
-        "r4": 1.6,
+        "r4": 1.7,
         "r5": 10
       },
       "paramMeanings": {
@@ -1032,7 +1056,7 @@
         "q5": 0.5,
         "e0": 30,
         "e1": 3,
-        "e2": 70,
+        "e2": 60,
         "e3": 0.6,
         "e4": 0.25,
         "r0": 60,
@@ -1156,15 +1180,15 @@
         "p5": 2,
         "p6": 3,
         "q0": 15,
-        "q1": 40,
+        "q1": 70,
         "q2": 0.6,
         "q3": 2,
         "e0": 30,
         "e1": 2,
         "e2": 0.04,
-        "e3": 0.4,
+        "e3": 0.2,
         "r0": 60,
-        "r1": 80,
+        "r1": 175,
         "r2": 0.8,
         "r3": 0.1,
         "r4": 0.005,
@@ -1182,7 +1206,7 @@
         "e0": "Mana của E",
         "e1": "E: số lượt của phe Krillmaw",
         "e2": "E: phần Máu tối đa mỗi phát trúng gây thêm",
-        "e3": "E: phần sát thương đòn đánh mỗi địch khác nhận",
+        "e3": "E: phần sát thương đòn đánh mỗi địch khác nhận (40% → 20% ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "r0": "Mana của R",
         "r3": "R: phần Máu tối đa mục tiêu gốc",
         "r4": "R: phần Máu tối đa mục tiêu thêm mỗi Đói",
@@ -1291,14 +1315,14 @@
         "p4": 0.03,
         "p5": 0.5,
         "q0": 15,
-        "q1": 45,
+        "q1": 110,
         "q2": 0.5,
         "q3": 0.05,
         "e0": 30,
-        "e1": 80,
+        "e1": 150,
         "e2": 0.6,
         "r0": 60,
-        "r1": 180,
+        "r1": 285,
         "r2": 0.7,
         "r3": 0.4,
         "r4": 0.2
@@ -1551,11 +1575,11 @@
         "p4": 0.12,
         "p5": 0.5,
         "q0": 15,
-        "q1": 45,
+        "q1": 75,
         "q2": 0.5,
         "q3": 30,
         "q4": 0.3,
-        "e0": 20,
+        "e0": 25,
         "e1": 40,
         "e2": 100,
         "e3": 0.7,
@@ -1570,7 +1594,7 @@
         "p2": "Mỗi Thánh Quang: hồi máu Seluna trao tăng thêm",
         "p5": "Phần Thánh Quang mất khi bị hạ",
         "q0": "Mana của Q",
-        "e0": "Mana của E",
+        "e0": "Mana của E (20 → 25 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "e1": "E: Máu người dùng mất",
         "r0": "Mana của R",
         "r3": "R: ngưỡng Máu để hồi gấp",
@@ -1622,11 +1646,11 @@
           "spend": null,
           "forms": null,
           "sheet": {
-            "name": "Sunrise Bash",
-            "speed": "thường",
-            "mana": "{q0}",
-            "target": "kẻ đối diện",
-            "effect": "Đập khiên: {q1 + q2 × Giáp} sát thương vật lý, **Choáng {q3 + q4 × Giáp} lượt**"
+            "name": "20 + 0,8 × 43,75 = 55 vật lý",
+            "speed": "",
+            "mana": "",
+            "target": "",
+            "effect": "55 × 100 / 136 = **40**"
           }
         },
         {
@@ -1639,11 +1663,11 @@
           "spend": null,
           "forms": null,
           "sheet": {
-            "name": "Dawn Riposte",
-            "speed": "**Quick khi Solenne bị nhắm**",
-            "mana": "{e0}",
-            "target": "kẻ đang nhắm",
-            "effect": "Đâm kiếm vào kẻ đang đánh hoặc dùng chiêu nhắm Solenne: {e1 + e2 × Giáp} sát thương phép, **Choáng {e3 + e4 × Giáp} lượt** (nên đòn của nó **hụt**). Solenne nhận **{e5 + e6 × Giáp} Giáp** trong **{e7} lượt**"
+            "name": "35 + 0,6 × 43,75 = 61,25 phép",
+            "speed": "",
+            "mana": "",
+            "target": "",
+            "effect": "61,25 × 100 / 130 = **47**, đòn của Valbrand hụt"
           }
         },
         {
@@ -1656,11 +1680,11 @@
           "spend": null,
           "forms": null,
           "sheet": {
-            "name": "Daybreak",
-            "speed": "thường",
-            "mana": "{r0}",
-            "target": "mọi địch",
-            "effect": "Cột nắng bình minh: mọi địch nhận {r1 + r2 × Giáp} sát thương phép. **Chỉ kẻ đối diện** bị **Choáng {r3 + r4 × Giáp} lượt**"
+            "name": "70 + 0,9 × 43,75 = 109,4 phép, mọi địch",
+            "speed": "",
+            "mana": "",
+            "target": "",
+            "effect": "**84** mỗi người (Kháng 30)"
           }
         }
       ],
@@ -1806,7 +1830,7 @@
         "q4": 0.6,
         "q5": 0.002,
         "e0": 25,
-        "e1": 70,
+        "e1": 90,
         "e2": 0.6,
         "e3": 0.3,
         "r0": 60,
@@ -1928,7 +1952,7 @@
         "p4": 1.5,
         "p5": 0.5,
         "q0": 25,
-        "q1": 60,
+        "q1": 65,
         "q2": 0.1,
         "q3": 2,
         "e0": 25,
@@ -2168,7 +2192,7 @@
           "id": "noctua.r",
           "name": "Moth Swarm",
           "speed": "normal",
-          "cost": 40,
+          "cost": 50,
           "target": "allEnemies",
           "spend": null,
           "forms": null,
@@ -2191,25 +2215,25 @@
         },
         "p1": 0.2,
         "q0": 15,
-        "q1": 40,
+        "q1": 65,
         "q2": 0.7,
         "q3": 0.5,
         "e0": 25,
-        "e1": 0.2,
+        "e1": 0.3,
         "e2": 2,
-        "r0": 40,
+        "r0": 50,
         "r1": 1
       },
       "paramMeanings": {
         "p1": "Owl Eyes: tỉ lệ mỗi phát đòn đánh thường của địch trượt Noctua. **Số tạm: thầy nói \"tính sau\"**",
         "q0": "Mana của Q",
-        "q1": "Q: sát thương gốc",
+        "q1": "Q: sát thương gốc (40 → 65 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "q2": "Q: hệ số Công",
         "q3": "Q: hệ số Công thêm khi mục tiêu Bị Chiếu",
         "e0": "Mana của E",
-        "e1": "E: sát thương thêm mục tiêu chịu từ người chiếu",
+        "e1": "E: sát thương thêm mục tiêu chịu từ người chiếu (20% → 30% ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "e2": "E: số lượt Bị Chiếu (lượt của phe mục tiêu)",
-        "r0": "Mana của R",
+        "r0": "Mana của R (40 → 50 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "r1": "R: số lượt Mù (lượt của phe mục tiêu)"
       },
       "art": {
@@ -2229,7 +2253,7 @@
     },
     {
       "id": "malus",
-      "title": "Malus, the Orchard Warden\r",
+      "title": "Malus, the Orchard Warden",
       "role": "support",
       "damageType": "magic",
       "stats": {
@@ -2301,7 +2325,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "bản thân",
-            "effect": "Trồng **Cây Hộ Vệ** (trạng thái trên Malus): đánh **{r1} lần** (X,Y), mỗi lần ở đầu một lượt của phe Malus, {r2 + r3 × Phép} sát thương phép lên **kẻ đối diện Malus** (không có thì 1 địch ngẫu nhiên). Malus bị hạ thì cây mất theo"
+            "effect": "Trồng **Cây Hộ Vệ** vào **ô triệu hồi phụ** của phe mình ({r4} Máu, không Giáp, không Kháng; thay vật triệu hồi đang có): đánh **{r1} lần** (X,Y), mỗi lần ở đầu một lượt của phe Malus, {r2 + r3 × Phép} sát thương phép lên **kẻ đối diện Malus** (không có thì 1 địch ngẫu nhiên), hết lần đánh thì cây tàn. Đòn đánh thường của mọi vai và chiêu \"mọi tướng địch\" đánh được cây; Malus bị hạ thì cây vẫn đứng"
           }
         }
       ],
@@ -2329,8 +2353,9 @@
         "e4": 0.5,
         "r0": 60,
         "r1": 2,
-        "r2": 110,
-        "r3": 0.6
+        "r2": 145,
+        "r3": 0.6,
+        "r4": 120
       },
       "paramMeanings": {
         "p1": "Táo kết mỗi lượt của phe mình (X,Y)",
@@ -2340,7 +2365,8 @@
         "q0": "Mana của Q",
         "e0": "Mana của E",
         "r0": "Mana của R",
-        "r1": "R: số lần cây đánh (X,Y)"
+        "r1": "R: số lần cây đánh (X,Y)",
+        "r4": "R: Máu của cây (đề xuất, chưa cân bằng)"
       },
       "art": {
         "card": "art/malus/final/card.jpg",
@@ -2488,7 +2514,7 @@
     },
     {
       "id": "ravessa",
-      "title": "Ravessa, the Emerald Blade\r",
+      "title": "Ravessa, the Emerald Blade",
       "role": "assassin",
       "damageType": "physical",
       "stats": {
@@ -2572,11 +2598,11 @@
         "p3": 18,
         "p4": 0.35,
         "q0": 20,
-        "q1": 25,
+        "q1": 35,
         "q2": 0.55,
         "q3": 1,
         "e0": 25,
-        "e1": 45,
+        "e1": 70,
         "e2": 0.9,
         "r0": 60,
         "r1": 3,
@@ -2590,11 +2616,11 @@
         "p3": "Dao: sát thương gốc",
         "p4": "Dao: hệ số Công",
         "q0": "Mana của Q",
-        "q1": "Q: sát thương gốc",
+        "q1": "Q: sát thương gốc (25 → 35 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "q2": "Q: hệ số Công",
         "q3": "Q: số lá Dao nhận thêm (X,Y)",
         "e0": "Mana của E",
-        "e1": "E: sát thương gốc lên kẻ đối diện đường mới",
+        "e1": "E: sát thương gốc lên kẻ đối diện đường mới (45 → 70 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
         "e2": "E: hệ số Công",
         "r0": "Mana của R",
         "r1": "R: số địch tối đa (số nguyên: số mục tiêu chọn tay không có phần lẻ)",

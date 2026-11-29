@@ -35,13 +35,13 @@ Số đếm (mảnh) tính theo đơn vị X,Y: phần nguyên là chắc chắn
 | p1 | 0,005 | Sát thương thêm mỗi Lăng Kính mỗi lần trúng, tính theo Máu tối đa của kẻ mang (0,5%) |
 | q0 | 15 | Mana của Q |
 | q1 | 3 | Số mảnh Q bắn (X,Y) |
-| q2 | 20 | Sát thương gốc mỗi mảnh |
+| q2 | 36 | Sát thương gốc mỗi mảnh (20 → 36 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q3 | 0,15 | Tỉ lệ Phép mỗi mảnh |
 | e0 | 80 | Mana của E |
 | e1 | 0,7 | Phần sát thương chiêu gốc còn gây (giảm 30%) |
 | e2 | 0,6 | Phần sát thương chiêu gốc Lirien phản về kẻ tung (60%) |
 | r0 | 60 | Mana của R |
-| r1 | 80 | Sát thương gốc lên mỗi địch |
+| r1 | 95 | Sát thương gốc lên mỗi địch (80 → 95 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | r2 | 0,6 | Tỉ lệ Phép |
 | r3 | 15 | Sát thương thêm mỗi Lăng Kính kẻ đó mang |
 
@@ -50,10 +50,10 @@ Q yếu hơn E: Q là vài mảnh nhỏ để tích dấu; E trả lại nguyên
 ## Ví dụ (số hiện tại, không đồ, chưa tính Kháng phép)
 
 Mục tiêu đấu sĩ 450 Máu (0,5% = 2,25 mỗi Lăng Kính mỗi lần trúng):
-- Q đầu tiên: 3 mảnh × 20 = 60, cộng 0 + 2,25 + 4,5 = 67. Mục tiêu mang 3 Lăng Kính.
-- Q thứ ba (đang mang 6): 60 + (6 + 7 + 8) × 2,25 = 107. Mục tiêu mang 9.
-- Mang 10 Lăng Kính: Q = 60 + (10 + 11 + 12) × 2,25 = 134 (khoảng 30% Máu). R lên kẻ đó = 80 + 150 + 22,5 = 252 (khoảng 56%).
-- Mang 20 Lăng Kính (khoảng 7 lá Q): Q = 60 + (20 + 21 + 22) × 2,25 = 202 (45%). R = 80 + 300 + 45 = 425: **một R hạ gọn** đấu sĩ đầy máu.
+- Q đầu tiên: 3 mảnh × 36 = 108, cộng 0 + 2,25 + 4,5 = 115. Mục tiêu mang 3 Lăng Kính.
+- Q thứ ba (đang mang 6): 108 + (6 + 7 + 8) × 2,25 = 155. Mục tiêu mang 9.
+- Mang 10 Lăng Kính: Q = 108 + (10 + 11 + 12) × 2,25 = 182 (khoảng 40% Máu). R lên kẻ đó = 95 + 150 + 22,5 = 268 (khoảng 60%).
+- Mang 20 Lăng Kính (khoảng 7 lá Q): Q = 108 + (20 + 21 + 22) × 2,25 = 250 (56%). R = 95 + 300 + 45 = 440 (98%): **một R gần hạ gọn** đấu sĩ đầy máu.
 
 Không có trần nên sát thương mỗi lần trúng tăng đều theo số Lăng Kính, và mỗi lá Q tăng nhanh dần: đó là đồng hồ đếm ngược của
 Lirien. Cách giải duy nhất của đối thủ là hạ Lirien sớm, hoặc để kẻ mang chết rồi hồi sinh sạch dấu. Số p1 cần đo bằng bot tự đấu.

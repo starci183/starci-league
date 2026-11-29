@@ -33,9 +33,9 @@ Người dùng là `ctx.caster` (AUDIT A9): Clasp cướp E thì Clasp trả 40 
 | p3, p4 | 12, 0,12 | Đòn đánh thường của tướng mình (nhiều Máu hơn mục tiêu): sát thương thêm gốc, hệ số Phép của Seluna |
 | p5 | 50% | Phần Thánh Quang mất khi bị hạ |
 | q0 | 15 | Mana của Q |
-| q1, q2 | 45, 0,5 | Q: sát thương gốc, hệ số Phép |
+| q1, q2 | 75, 0,5 | Q: sát thương gốc, hệ số Phép (q1 45 → 75 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q3, q4 | 30, 0,3 | Q: tự hồi gốc, hệ số Phép |
-| e0 | 20 | Mana của E |
+| e0 | 25 | Mana của E (20 → 25 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | e1 | 40 | E: Máu người dùng mất |
 | e2, e3 | 100, 0,7 | E: hồi gốc cho đồng minh, hệ số Phép |
 | r0 | 60 | Mana của R |
@@ -48,7 +48,7 @@ Số lấy từ `soraka.data.ts`, trừ ba chỗ đụng luật đã chốt: Gi�
 100 (Q phải yếu hơn E: cũ E chỉ hồi 60 cho 40 Máu bỏ ra). Thánh Quang không trần (thầy chốt 10). p5 là số mới ghi ra từ luật cũ
 "mất một nửa khi bị hạ".
 
-Q yếu hơn E: Q 45 sát thương + tự hồi 30. E hồi 100 cho đồng minh đúng lúc nó bị đánh (lời ròng cho đội 60 Máu), rẻ hơn Q.
+Q yếu hơn E: Q 75 sát thương + tự hồi 30. E hồi 100 cho đồng minh đúng lúc nó bị đánh (lời ròng cho đội 60 Máu), đắt hơn Q (25 so với 15 mana).
 
 ## Ví dụ (Phép 0)
 
@@ -56,9 +56,9 @@ Thánh Quang nhân mọi lần hồi của Seluna: 10 Thánh Quang = ×1,3; 30 T
 
 | Thánh Quang | Q (lên Valbrand, Kháng 30) | E | R (trên 40%) | R (dưới 40%) |
 |---|---|---|---|---|
-| 0 | 45 × 100/130 = 35 sát thương, tự hồi 30 | 100 | 70 | 140 |
-| 10 | 35, tự hồi 39 | 130 | 91 | 182 |
-| 30 | 35, tự hồi 57 | 190 | 133 | 266 |
+| 0 | 75 × 100/130 = 58 sát thương, tự hồi 30 | 100 | 70 | 140 |
+| 10 | 58, tự hồi 39 | 130 | 91 | 182 |
+| 30 | 58, tự hồi 57 | 190 | 133 | 266 |
 
 R cứu đội 5 người, 2 người dưới 40% Máu, 0 Thánh Quang: 3 × 70 + 2 × 140 = 490 Máu, tức 3 Thánh Quang (dư 40). Bị Vết Thương Sâu thì
 mọi con số hồi trên còn một nửa.
@@ -70,7 +70,7 @@ mọi con số hồi trên còn một nửa.
 - **Thánh Quang là nội tại của Seluna:** chỉ Seluna tích Thánh Quang. Nhưng hệ số Thánh Quang đọc theo **phe được hồi**: Mirri cùng phe
   Seluna copy R thì đội vẫn được nhân Thánh Quang của Seluna; Mirri phe địch copy thì không.
 - **Mirri copy Constellation Wish:** hồi cả phe Mirri, ×1,2 (khuếch đại Copycat), gấp đôi cho tướng dưới 40%. Giá = {r0} + 20.
-- **Clasp cướp Q:** Clasp gây 45 sát thương (đổi sang loại sát thương của Clasp), tự hồi 30. **Cướp E:** Clasp phải chờ một đồng
+- **Clasp cướp Q:** Clasp gây 75 sát thương (đổi sang loại sát thương của Clasp), tự hồi 30. **Cướp E:** Clasp phải chờ một đồng
   minh của mình bị nhắm, và trả 40 Máu của Clasp.
 - **Cinderclaw tái chế:** Q, E, R đều không có khống chế nên chạy đủ.
 - **Đòn đánh thường thêm sát thương** là nội tại: chỉ chạy khi Seluna còn sống trên sân.
@@ -79,7 +79,7 @@ mọi con số hồi trên còn một nửa.
 
 1. **Hồi lớn nhất bàn.** R gấp đôi cho tướng sắp gục cứu được nhiều người một lúc.
 2. **Không trần.** Thánh Quang chỉ tăng, trận dài thì mỗi E hồi gần gấp đôi.
-3. **E Quick rẻ.** 20 mana, đúng lúc địch dồn sát thủ vào một đồng minh: hồi trước khi đòn rơi.
+3. **E Quick rẻ.** 25 mana, đúng lúc địch dồn sát thủ vào một đồng minh: hồi trước khi đòn rơi.
 4. **Đội trâu càng mạnh.** Đỡ đòn và Đấu sĩ nhiều Máu hơn mục tiêu thì mỗi đòn đánh đều đau thêm.
 
 ## Điểm yếu và cách khắc chế

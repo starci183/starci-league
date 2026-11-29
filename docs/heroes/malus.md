@@ -41,7 +41,7 @@ Tướng bị **Cô Lập** (Kaszhra) không nhận Táo và không nhận Khiê
 | e3, e4 | 60, 0,5 | E: sát thương nổ gốc, hệ số Phép |
 | r0 | 60 | Mana của R |
 | r1 | 2 | R: số lần cây đánh (X,Y) |
-| r2, r3 | 110, 0,6 | R: sát thương mỗi lần gốc, hệ số Phép |
+| r2, r3 | 145, 0,6 | R: sát thương mỗi lần gốc, hệ số Phép (r2 110 → 145 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | r4 | 120 | R: Máu của cây (đề xuất, chưa cân bằng) |
 
 Khi code, các số này vào `BALANCE.malus` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
@@ -54,7 +54,7 @@ Q yếu hơn E: Q gây 40 và 40% Choáng 1 lượt (6 Táo mới chắc Choáng
 - **Táo:** Valbrand (500 Máu) bị Choáng, còn 260 Máu. Malus trao 1 Táo: hồi 25 + 4% × 500 = 45, Choáng bị gỡ, Valbrand đánh được ngay lượt này.
 - **Giữ Táo:** Malus giữ 4 Táo, tung Q lên Mirri: 40 sát thương, Choáng 0,4 + 0,1 × 4 = 0,8 lượt (80% Choáng 1 lượt). Giữ 6 Táo: 1,0, chắc chắn Choáng.
 - **Khiên hoa:** Pyrra bắn Seluna. Malus Quick E: Seluna có Khiên hoa 80. Phát bắn 128 vỡ Khiên, Seluna mất 48 Máu, Pyrra ăn 60 sát thương nổ.
-- **Cây Hộ Vệ:** Malus tung R (60 mana). Đầu hai lượt sau của phe Malus, cây đánh kẻ đối diện 110 mỗi lần: 220 tổng, khoảng 55% Máu một tướng 400.
+- **Cây Hộ Vệ:** Malus tung R (60 mana). Đầu hai lượt sau của phe Malus, cây đánh kẻ đối diện 145 mỗi lần: 290 tổng, khoảng 73% Máu một tướng 400.
 
 ## Khi bị copy hoặc bị cướp
 

@@ -38,7 +38,7 @@ không tính là trúng, không gây sát thương riêng. Vì mỗi lần nổ 
 | q4, q5 | 60, 0,5 | Q mỗi tia tách: sát thương gốc, hệ số Phép |
 | e0 | 30 | Mana của E |
 | e1 | 3 | E: số địch chọn tối đa |
-| e2, e3 | 70, 0,6 | E tia 1: sát thương gốc, hệ số Phép |
+| e2, e3 | 60, 0,6 | E tia 1: sát thương gốc, hệ số Phép |
 | e4 | 0,25 | E tia 2: phần Máu đã mất của mục tiêu (25%) |
 | r0 | 60 | Mana của R |
 | r1 | 10,0 | R: số tia (X,Y) |
@@ -46,9 +46,9 @@ không tính là trúng, không gây sát thương riêng. Vì mỗi lần nổ 
 
 Khi code, các số này vào `BALANCE.velothur` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 Số đầu lấy theo file balance của Vel'Koz cũ (`velkoz.data.ts`). Đổi: Q tia chính 40 → 30 và tia tách 100 → 60 (giữ Q yếu hơn E),
-R mỗi tia 22 → 25, thêm p5 (lây) và p6.
+R mỗi tia 22 → 25, thêm p5 (lây) và p6. E tia 1 70 → 60 ở lượt cân bằng 29/11 (xem docs/BALANCE.md).
 
-Q yếu hơn E: Q tổng 30 + 2 × 60 = 150 rải trên 3 người, 3 Phân Rã, không chọn được người nhận đòn nặng. E ít nhất 3 × 70 = 210 cộng
+Q yếu hơn E: Q tổng 30 + 2 × 60 = 150 rải trên 3 người, 3 Phân Rã, không chọn được người nhận đòn nặng. E ít nhất 3 × 60 = 180 cộng
 phần Máu đã mất, 6 Phân Rã, và chọn đúng người. Buff Q thì giữ q1 + q3 × q4 < e1 × e2.
 
 ## Ví dụ (Phép 0, chưa tính Kháng; sát thương chuẩn không bị Kháng giảm)
@@ -60,12 +60,12 @@ Nổ: kẻ 330 Máu ăn 40 + 16,5 = **56,5**; kẻ 400 Máu ăn 40 + 20 = **60**
 | Bước | A | B | C |
 |---|---|---|---|
 | Q nhắm A, tách sang B và C | 30 (1 tầng) | 60 (1) | 60 (1) |
-| E tia 1 lên cả ba | 70 (2) | 70 (2) | 70 (2) |
-| E tia 2 lên A: 25% × 100 đã mất = 25 | 25 (3): **nổ 60**, lây sang C | | C lên 3: **nổ 56,5**, lây sang B |
+| E tia 1 lên cả ba | 60 (2) | 60 (2) | 60 (2) |
+| E tia 2 lên A: 25% × 90 đã mất = 22,5 | 22,5 (3): **nổ 60**, lây sang C | | C lên 3: **nổ 56,5**, lây sang B |
 | (chuỗi tiếp) | | B lên 3: **nổ 67,5**, lây sang A | |
-| E tia 2 lên B: 25% × 197,5 = 49,4 | A còn 1 tầng | 49,4 (1) | |
-| E tia 2 lên C: 25% × 186,5 = 46,6 | | | 46,6 (1) |
-| **Tổng** | **185 (46%)** | **246,9 (45%)** | **233,1 (71%)** |
+| E tia 2 lên B: 25% × 187,5 = 46,9 | A còn 1 tầng | 46,9 (1) | |
+| E tia 2 lên C: 25% × 176,5 = 44,1 | | | 44,1 (1) |
+| **Tổng** | **172,5 (43%)** | **234,4 (43%)** | **220,6 (67%)** |
 
 Chuỗi này là may: lây trúng đúng kẻ đã có 2 tầng. Không lây trúng thì mỗi người chỉ nổ một lần khi tia 2 của chính họ tới.
 

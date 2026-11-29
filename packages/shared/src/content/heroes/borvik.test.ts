@@ -54,8 +54,8 @@ test("Borvik Q Glacier Toss: max-HP magic damage and a Frostmark; an ally's hit 
   const lirien = addUnit(world, "A", "lirien", 1);
   const before = valbrand.hp;
   resolveSkill(world, borvik, "borvik.q", "own", [valbrand]);
-  // 60 + 10% × 500 = 110 magic through 30 MR = 84.6 → 85.
-  assert.equal(before - valbrand.hp, 85);
+  // 65 + 10% × 500 = 115 magic through 30 MR = 88.5 → 88 (q1 60 → 65 in the balance pass, docs/BALANCE.md).
+  assert.equal(before - valbrand.hp, 88);
   assert.deepEqual(valbrand.statuses.map((s) => [s.id, s.turns, s.sourceUid]), [[FROSTMARK, B.q3, borvik.uid]]);
   dealDamage(world, borvik, valbrand, 10, "true", null);
   assert.equal(hasStatus(valbrand, "stun"), false, "the placer's own hit keeps the mark");
@@ -94,9 +94,10 @@ test("Borvik E Bulwark: the single-target link aimed at another ally moves onto 
   pass(world, "B");
   assert.equal(lirien.hp, lirien.base.maxHp, "Lirien takes nothing");
   assert.equal(borvik.stacks[TWIN_ARMOR], B.e5);
-  // Shield 40 + 6% × 500 + 50% × 38 armor = 89. Hex Palm 70 × 60% = 42 magic through 34 + 3 = 37 MR = 30.7 → 31.
+  // Shield 40 + 6% × 500 + 50% × 38 armor = 89. Hex Palm 125 × 60% = 75 magic through 34 + 3 = 37 MR = 54.7 → 55
+  // (Mirri q1 70 → 125 in the balance pass, docs/BALANCE.md).
   assert.equal(borvik.hp, borvik.base.maxHp);
-  assert.equal(borvik.shield, 89 - 31);
+  assert.equal(borvik.shield, 89 - 55);
 });
 
 test("Bulwark on a basic attack: Borvik takes it at 60% and the redirected attack also counts for Twin Armor", () => {

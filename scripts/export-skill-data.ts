@@ -25,6 +25,9 @@ const sheetRows = (id: string) => {
     const slot = cells[1];
     if (slot && ["Passive", "Q", "E", "R"].includes(slot) && cells.length >= 7) {
       rows[slot] = { name: cells[2] ?? "", speed: cells[3] ?? "", mana: cells[4] ?? "", target: cells[5] ?? "", effect: cells[6] ?? "" };
+    } else if (slot && ["Passive", "Q", "E", "R"].includes(slot) && cells.length >= 4) {
+      // Short tables (Ô | Tên | Hiệu ứng): speed, mana and target come from the code.
+      rows[slot] = { name: cells[2] ?? "", speed: "", mana: "", target: "", effect: cells[3] ?? "" };
     }
     const key = cells[1];
     if (key && /^[pqer]\d+$/.test(key) && cells[3]) params[key] = cells[3];

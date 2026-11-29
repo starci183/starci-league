@@ -32,27 +32,27 @@ Trạng thái mới:
 | Máu / Công / Phép / Giáp / Kháng | 440 / 72 / 0 / 32 / 30 | Chỉ số gốc |
 | p1 | 20% | Owl Eyes: tỉ lệ mỗi phát đòn đánh thường của địch trượt Noctua. **Số tạm: thầy nói "tính sau"** |
 | q0 | 15 | Mana của Q |
-| q1 | 40 | Q: sát thương gốc |
+| q1 | 65 | Q: sát thương gốc (40 → 65 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q2 | 0,7 | Q: hệ số Công |
 | q3 | 0,5 | Q: hệ số Công thêm khi mục tiêu Bị Chiếu |
 | e0 | 25 | Mana của E |
-| e1 | 20% | E: sát thương thêm mục tiêu chịu từ người chiếu |
+| e1 | 30% | E: sát thương thêm mục tiêu chịu từ người chiếu (20% → 30% ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | e2 | 2 | E: số lượt Bị Chiếu (lượt của phe mục tiêu) |
-| r0 | 40 | Mana của R |
+| r0 | 50 | Mana của R (40 → 50 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | r1 | 1 | R: số lượt Mù (lượt của phe mục tiêu) |
 
 Khi code, các số này vào `BALANCE.noctua` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 
-Q yếu hơn E: Q là một nhát 90 (Công 72). E không tự gây sát thương nhưng nhân mọi thứ Noctua đánh vào mục tiêu trong 2 lượt: một
-lượt "Q + nút Đánh không cần lá + 1 lá Đánh thường" là 90 + 48 + 72 = 210 khi chưa chiếu, 152 + 57 + 86 = 295 khi đã chiếu, tức E
-cho thêm khoảng 85 mỗi lượt, 170 nếu kéo đủ 2 lượt. Sửa số thì giữ phần E cho thêm (q3 và e1) lớn hơn một nhát Q.
+Q yếu hơn E: Q là một nhát 115 (Công 72). E không tự gây sát thương nhưng nhân mọi thứ Noctua đánh vào mục tiêu trong 2 lượt: một
+lượt "Q + nút Đánh không cần lá + 1 lá Đánh thường" là 115 + 48 + 72 = 235 khi chưa chiếu, 197 + 62 + 94 = 353 khi đã chiếu, tức E
+cho thêm khoảng 118 mỗi lượt, 236 nếu kéo đủ 2 lượt. Sửa số thì giữ phần E cho thêm (q3 và e1) lớn hơn một nhát Q.
 
 ## Ví dụ (số đề xuất, Công 72, chưa đồ, chưa tính Giáp)
 
-- **Q thường:** 40 + 0,7 × 72 = 90.
-- **Q lên kẻ Bị Chiếu bởi đồng đội:** 40 + 1,2 × 72 = 126 (không có 20% vì không phải Noctua chiếu).
-- **Combo một lượt, 40 mana:** E lên Valbrand, rồi Q: 126 × 1,2 = 152; nút Đánh không cần lá 0,66 × 72 × 1,2 = 57; một lá Đánh
-  thường 72 × 1,2 = 86. Tổng 295, khoảng 74% Máu một tướng 400. Qua Giáp 36 của Valbrand (× 100/136): 112 + 42 + 63 = 217.
+- **Q thường:** 65 + 0,7 × 72 = 115.
+- **Q lên kẻ Bị Chiếu bởi đồng đội:** 65 + 1,2 × 72 = 151 (không có 30% vì không phải Noctua chiếu).
+- **Combo một lượt, 40 mana:** E lên Valbrand, rồi Q: 151,4 × 1,3 = 197; nút Đánh không cần lá 0,66 × 72 × 1,3 = 62; một lá Đánh
+  thường 72 × 1,3 = 94. Tổng 353, khoảng 88% Máu một tướng 400. Qua Giáp 36 của Valbrand (× 100/136): 145 + 45 + 69 = 259.
 - **Owl Eyes:** Pyrra Súng Ráp bắn 2 phát 128 vào Noctua: mỗi phát 20% trượt, trung bình mất 205 thay vì 256.
 - **R lúc địch sắp dồn:** đối thủ có Pyrra, Valbrand, Kaszhra. Moth Swarm: lá Đánh thường đầu tiên của mỗi người trong lượt tới
   trượt hết (Pyrra mất 1–2 phát 128, Kaszhra mất 1 đòn 200% Công). Chiêu của chúng vẫn trúng.
@@ -62,7 +62,7 @@ cho thêm khoảng 85 mỗi lượt, 170 nếu kéo đủ 2 lượt. Sửa số 
 - **Mirri copy R:** mọi địch của Mirri bị Mù như thường. Copycat luôn Quick, nên tung trong lượt đối thủ thì Mù hết ở cuối chính
   lượt đó (đòn kế tiếp trong lượt đó vẫn trượt).
 - **Clasp cướp Q:** đọc dấu Bị Chiếu của bất kỳ ai, nên Q cướp được vẫn có phần thêm. **Clasp cướp E:** mục tiêu Bị Chiếu **bởi
-  Clasp**, chịu thêm 20% từ Clasp, không phải từ Noctua. Dấu của Noctua (nếu có) giữ nguyên bên cạnh.
+  Clasp**, chịu thêm 30% từ Clasp, không phải từ Noctua. Dấu của Noctua (nếu có) giữ nguyên bên cạnh.
 - **Cinderclaw (Vỏ, không khống chế):** Q và E chạy đủ (Bị Chiếu không phải khống chế); R tái chế không gắn Mù, nên không làm gì.
 - **Owl Eyes là nội tại:** chỉ Noctua có, kẻ mượn chiêu không né được.
 - Chiêu mượn đọc Công theo luật mượn 1 (max(Công, Phép) của người tung) và đổi loại sát thương theo người tung.
@@ -72,10 +72,10 @@ cho thêm khoảng 85 mỗi lượt, 170 nếu kéo đủ 2 lượt. Sửa số 
 1. **Đấu sĩ khó đánh trúng.** Đấu sĩ, sát thủ, xạ thủ sống bằng đòn đánh thường: trước Noctua, cứ 5 phát thì trung bình 1 phát
    trượt, cộng R làm cả đội địch trượt thêm một đòn.
 2. **Soi một người, cả đội cùng đâm.** Bị Chiếu cho Q của mọi người (Clasp cướp Q, Mirri) phần thêm; với chính Noctua thì mọi đòn
-   và chiêu đau thêm 20%.
-3. **R phòng thủ cả đội rẻ:** 40 mana, xoá một lượt đòn đánh thường của cả bàn đúng lúc địch định dồn. Hợp với đồng đội ít Máu
+   và chiêu đau thêm 30%.
+3. **R phòng thủ cả đội rẻ:** 50 mana, xoá một lượt đòn đánh thường của cả bàn đúng lúc địch định dồn. Hợp với đồng đội ít Máu
    (Pyrra, Aurelle) đứng gần.
-4. **Combo dễ hiểu, dễ đo:** E rồi Q rồi đánh, gần 3/4 Máu một tướng trong một lượt.
+4. **Combo dễ hiểu, dễ đo:** E rồi Q rồi đánh, gần 90% Máu một tướng trong một lượt.
 
 ## Điểm yếu và cách khắc chế
 

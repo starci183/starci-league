@@ -35,14 +35,14 @@ Một **lượt** ở thẻ này là một lượt của bên chịu hiệu ứn
 | p5 | 2 | Hệ số Chí mạng nhân lượng Đói nhận |
 | p6 | 3 | Đói nhận khi Krillmaw bị hạ (X,Y) |
 | q0 | 15 | Mana của Q |
-| q1, q2 | 40, 0,6 | Q: sát thương gốc, hệ số Công |
+| q1, q2 | 70, 0,6 | Q: sát thương gốc, hệ số Công (q1 40 → 70 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | q3 | 2 | Q: số lượt Rã Giáp |
 | e0 | 30 | Mana của E |
 | e1 | 2 | E: số lượt của phe Krillmaw |
 | e2 | 4% | E: phần Máu tối đa mỗi phát trúng gây thêm |
-| e3 | 40% | E: phần sát thương đòn đánh mỗi địch khác nhận |
+| e3 | 20% | E: phần sát thương đòn đánh mỗi địch khác nhận (40% → 20% ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | r0 | 60 | Mana của R |
-| r1, r2 | 80, 0,8 | R: sát thương gốc, hệ số Công |
+| r1, r2 | 175, 0,8 | R: sát thương gốc, hệ số Công (r1 80 → 175 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
 | r3 | 10% | R: phần Máu tối đa mục tiêu gốc |
 | r4 | 0,5% | R: phần Máu tối đa mục tiêu thêm mỗi Đói |
 | r5 | 3 | R: Đói nhận khi hạ gục (X,Y) |
@@ -53,12 +53,12 @@ r0, r1, r4 cũ thành r5. Đổi: Giáp 25 lên 28 và Kháng 27 lên 28 (dải 
 Đánh (Súng Ráp của Pyrra đã giữ kiểu đó) và thêm sát thương lan {e3} thay vì đủ đòn lên mọi địch (không còn giới hạn 3 đòn mỗi lượt);
 R bỏ % Máu đã mất, thay bằng % Máu tối đa tăng theo Đói (AUDIT mục C).
 
-Q yếu hơn E: Q 86 lên một người kèm Rã Giáp. E là 2 lượt mọi đòn đánh trúng cả đội địch: một lá Đánh thường lúc 12 Đói gây gần 400
+Q yếu hơn E: Q 116 lên một người kèm Rã Giáp. E là 2 lượt mọi đòn đánh trúng cả đội địch: một lá Đánh thường lúc 12 Đói gây hơn 350
 lên 3 địch (xem Ví dụ). Buff Q thì giữ Q dưới tổng sát thương một đòn E.
 
 ## Ví dụ (Công 77, chưa đồ, chưa tính Giáp)
 
-Đòn đánh thường = 150% × 77 = 115,5. Q = 40 + 0,6 × 77 = 86,2.
+Đòn đánh thường = 150% × 77 = 115,5. Q = 70 + 0,6 × 77 = 116,2.
 
 **Đói theo vòng** (Krillmaw ra sân vòng 1, không chết, mỗi 2 vòng có khoảng 1 tướng chết):
 
@@ -73,13 +73,13 @@ Một đòn đánh thường vòng 12 lên tank 500 Máu: 115,5 + 81 = **196,5**
 
 **E lúc 12 Đói**, chọn tank 500 Máu, còn 2 xạ thủ 340 Máu:
 - Tank: 115,5 + 4% × 500 (20) + 54 = **189,5**.
-- Mỗi xạ thủ: 40% × 115,5 (46,2) + 4% × 340 (13,6) + 44,4 = **104,2**.
-- Một lá Đánh thường: 189,5 + 2 × 104,2 = **397,9** cả bàn. Hai lượt E thường là 3 đến 4 đòn.
+- Mỗi xạ thủ: 20% × 115,5 (23,1) + 4% × 340 (13,6) + 44,4 = **81,1**.
+- Một lá Đánh thường: 189,5 + 2 × 81,1 = **351,7** cả bàn. Hai lượt E thường là 3 đến 4 đòn.
 
-**R:** 80 + 0,8 × 77 = 141,6, cộng (10% + 0,5% × Đói) Máu tối đa.
-- 0 Đói, địch 400 Máu: 141,6 + 40 = **181,6** (45%).
-- 18 Đói, tank 500 Máu: 19% × 500 = 95, tổng **236,6**; xạ thủ 340 Máu: 64,6, tổng **206,2** (61%).
-- 30 Đói, tank 500 Máu: 25% × 500 = 125, tổng **266,6**. Hạ gục: +3 Đói của R và +1 Đói của nội tại (một tướng khác chết).
+**R:** 175 + 0,8 × 77 = 236,6, cộng (10% + 0,5% × Đói) Máu tối đa.
+- 0 Đói, địch 400 Máu: 236,6 + 40 = **276,6** (69%).
+- 18 Đói, tank 500 Máu: 19% × 500 = 95, tổng **331,6**; xạ thủ 340 Máu: 64,6, tổng **301,2** (89%).
+- 30 Đói, tank 500 Máu: 25% × 500 = 125, tổng **361,6**. Hạ gục: +3 Đói của R và +1 Đói của nội tại (một tướng khác chết).
 
 **Rã Giáp:** tank Giáp 39 bị Q thì Giáp tính như 27,3: đòn vật lý sau đó đau thêm khoảng 139 / 127,3 = **+9%**, cho cả đội.
 

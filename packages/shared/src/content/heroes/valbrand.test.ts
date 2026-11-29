@@ -57,18 +57,19 @@ test("Steadfast: +3% max HP and +2% per empty item slot (491), Q +3% per enemy l
   assert.equal(valbrand.base.maxHp, 491);
   assert.equal(valbrand.hp, 491);
   const q = B.q1 + B.q2 * B.stats.ad;
-  // One enemy hero on the board: 4 of the 5 lanes are empty (unopened ones count) → × 1.12: 98 into 30 armor = 75.
+  // One enemy hero on the board: 4 of the 5 lanes are empty (unopened ones count) → × 1.12: 114.8 into 30 armor = 88
+  // (q1 20 → 35 in the balance pass, docs/BALANCE.md).
   let before = mirri.hp;
   cast(world, "A", "valbrand.q", valbrand, [mirri]);
   assert.equal(before - mirri.hp, hit(mirri, q * (1 + 4 * B.p4)));
-  assert.equal(before - mirri.hp, 75);
+  assert.equal(before - mirri.hp, 88);
   // A second enemy in lane 1, and a dead one in lane 3 (a dead hero's lane counts as empty): 3 empty lanes → × 1.09.
   addUnit(world, "B", "mirri", 1);
   kill(world, addUnit(world, "B", "mirri", 3), valbrand);
   before = mirri.hp;
   cast(world, "A", "valbrand.q", valbrand, [mirri]);
   assert.equal(before - mirri.hp, hit(mirri, q * (1 + 3 * B.p4)));
-  assert.equal(before - mirri.hp, 73);
+  assert.equal(before - mirri.hp, 86); // 102.5 × 1.09 = 111.7 into 30 armor (q1 20 → 35 in the balance pass)
 });
 
 test("Q at most twice per turn and R once per turn; R true damage is doubled only on the enemy opposite", () => {
@@ -99,11 +100,12 @@ test("E Iron Whirl on his own turn: the enemy opposite takes it in full, up to 2
   valbrand.hp = 200;
   const hpBefore = [mirri, left, right, far].map((u) => u.hp);
   cast(world, "A", "valbrand.e", valbrand, [mirri]);
-  // 4 enemy lanes held: 1 empty → × 1.03. 25 + 0.95 × 75 = 96.25 × 1.03 = 99.1 → 76 into 30 armor; others 30% = 29.7 → 23.
+  // 4 enemy lanes held: 1 empty → × 1.03. 40 + 0.95 × 75 = 111.25 × 1.03 = 114.6 → 88 into 30 armor; others 30% = 34.4 → 26
+  // (e1 25 → 40 in the balance pass).
   const full = (B.e1 + B.e2 * B.stats.ad) * (1 + B.p4);
   const lost = [mirri, left, right, far].map((u, i) => (hpBefore[i] ?? 0) - u.hp);
   assert.equal(lost[0], hit(mirri, full));
-  assert.equal(lost[0], 76);
+  assert.equal(lost[0], 88);
   const splashed = lost.slice(1).filter((l) => l > 0);
   assert.equal(splashed.length, B.e4, "exactly 2 of the 3 other enemies are hit");
   for (const l of splashed) assert.equal(l, hit(mirri, full * B.e5));
