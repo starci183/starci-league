@@ -71,6 +71,8 @@ export const cinderclaw: HeroDef = {
         if (!discard || discard.kind !== "skill" || discard.temp || discard.shell) throw new RuleError("Cần vứt 1 lá chiêu trên tay");
         const picked = player.grave.find((c) => c.cid === graveCid);
         if (!picked || picked.kind !== "skill") throw new RuleError("Cần chọn 1 lá chiêu khác trong mộ");
+        // Owner, 2026-11-30: a Shell can never be an ultimate.
+        if (world.host.skills.get(picked.skillId)?.slot === "R") throw new RuleError("Không nhặt được chiêu cuối (R)");
         player.hand = player.hand.filter((c) => c !== discard);
         player.grave = player.grave.filter((c) => c !== picked);
         player.grave.push(discard);

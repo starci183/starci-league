@@ -19,7 +19,7 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Scrap Shell | | | | **Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn {p1} mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ) |
+| Passive | Scrap Shell | | | | **Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** (Q hoặc E, **không lấy R**) trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn {p1} mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ) |
 | Q | Flame Pipe | thường | {q0} | tối đa {q1} địch | Ống đồng phun lửa: tối đa {q1} địch, mỗi địch {q2 + q3 × Phép} + **{q4} mỗi Phế Liệu**, sát thương phép |
 | E | Magma Shell | Quick khi Cinderclaw bị nhắm | {e0} | bản thân | Rụt vào vỏ dung nham tới hết lượt đối thủ: Khiên {e1 + e2 × Phép} + **{e3} mỗi Phế Liệu**. Kẻ nào đánh vỡ Khiên bị bỏng {e4}: chịu {e4} lượng Khiên nó phá, sát thương phép |
 | R | Eruption | thường | {r0} | mọi địch | Trước tiên quăng **{r1} lá chiêu từ bộ bài** phe mình xuống mộ (mỗi lá +1 Phế Liệu): chọn ngẫu nhiên trong các lá chiêu **chưa có trong mộ** (chiêu khác tên với mọi lá đang nằm trong mộ); không đủ thì lấy ngẫu nhiên các lá chiêu còn lại; bộ hết lá chiêu thì quăng bao nhiêu có bấy nhiêu. Rồi ống khói phun dung nham: mỗi địch {r2 + r3 × Phép} + **{r4} mỗi Phế Liệu** |
@@ -68,18 +68,17 @@ Một ván 5v5, mỗi lượt hai bên dùng 1–2 lá chiêu: mộ phe mình c�
 
 Sau R, Q và E của Cinderclaw cũng mạnh thêm (+3 Phế Liệu).
 
-Vỏ: vứt lá Q của Valbrand đã chết (lá chết, vô dụng) xuống mộ, nhặt lá R Sky Embrace của Zephyra đã dùng lúc trước: Cinderclaw tung
-lại chiêu che Khiên và hồi cả đội, rẻ hơn 15 mana.
+Vỏ: vứt lá Q của Valbrand đã chết (lá chết, vô dụng) xuống mộ, nhặt lá E Eye of the Storm của Zephyra đã dùng lúc trước: Cinderclaw
+tung lại chiêu che Khiên cho đồng đội, rẻ hơn 15 mana. Lá R thì không nhặt được.
 
 ## Luật của Vỏ
 
-- Chỉ lấy **lá chiêu** (Q, E, R của bất kỳ tướng nào phe mình) trong mộ **phe mình**; không lấy lá chính vừa vứt.
+- Chỉ lấy **lá chiêu Q hoặc E** của bất kỳ tướng nào phe mình, **không bao giờ lấy R** (thầy chốt 30/11) trong mộ **phe mình**; không lấy lá chính vừa vứt.
 - Vỏ là lá đặc biệt trên tay: tính vào tay 10 lá, **không** biến mất cuối lượt (khác lá tạm), không bỏ xuống mộ được, bị Clasp cướp thì
   biến mất.
 - Tung Vỏ: `origin: recycled` (engine cần thêm). Theo luật mượn: đọc max(Công, Phép) của Cinderclaw, sát thương thành phép, dùng số
   của chiêu gốc, nội tại của tướng gốc không chạy. **Bỏ mọi khống chế** (Choáng, Câm Lặng, Mù, Khiêu Khích, Say Mê...):
   engine bỏ qua khi `origin === "recycled"`, module không cần biết. Giá = giá gốc − {p1}, sàn 0.
-- Vỏ là lá Copycat của Mirri (đồng đội): Cinderclaw copy R của kẻ đối diện mình.
 
 ## Khi bị copy hoặc bị cướp
 
@@ -91,7 +90,7 @@ lại chiêu che Khiên và hồi cả đội, rẻ hơn 15 mana.
 
 1. **Mạnh dần, không trần.** Mộ chỉ đầy thêm; cuối ván một R đánh cả bàn 200+, Khiên E dày như tướng đỡ đòn.
 2. **Lá chết thành lá sống.** Đồng đội chết, lá của họ trên tay vô dụng 3 vòng: Cinderclaw đổi chúng thành chiêu dùng được ngay.
-3. **Dùng lại chiêu hay nhất đội.** R của đồng minh đã dùng (chỉ có 2 lá) quay lại thêm lần nữa, rẻ hơn 15 mana.
+3. **Dùng lại Q, E hay của đồng đội.** Lá Q, E đồng minh đã dùng quay lại thêm lần nữa, rẻ hơn 15 mana (không lấy được R).
 4. **R tự nạp mộ.** Mộ còn trống cũng không sao: R quăng 3 lá chiêu từ bộ xuống rồi mới đánh, ưu tiên chiêu mộ chưa có, nên mỗi lá
    quăng xuống là một lựa chọn Vỏ mới.
 

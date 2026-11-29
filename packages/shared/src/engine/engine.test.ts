@@ -813,3 +813,11 @@ test("summon rounds: only rounds 1, 3, 6, 10, 15 summon and open a lane; the oth
   assert.equal(lanesAt[5], 2);
   assert.equal(lanesAt[6], 3);
 });
+
+test("Cinderclaw cannot pick an ultimate (R) as a Shell (owner)", () => {
+  const { world, ua: cinder } = duel("cinderclaw", "valbrand");
+  const junk = giveSkill(world, "A", "mirri.e", "mirri");
+  const cid = `g-${world.state.nextId++}`;
+  world.state.players.A.grave.push({ cid, kind: "skill", skillId: "lirien.r", heroId: "lirien" });
+  assert.throws(() => heroAction(world, "A", cinder.uid, "pickShell", [junk, cid]), /chiêu cuối/);
+});
