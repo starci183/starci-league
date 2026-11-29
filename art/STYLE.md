@@ -4,6 +4,16 @@ How a hero and its skills are drawn. The conventions come from a study of 50 Lea
 arts and all 250 passive and Q/W/E/R icons, read from Riot's public Data Dragon on 2026-11-29) and are applied to our own anime
 look. Only the conventions are borrowed: every character, name and design is our own, and no Riot image is kept in this repository.
 
+## Concept chốt (owner, 2026-11-29): một nét vẽ cho cả game
+
+- **Loài giữ nguyên.** Tướng là người, thú, máy, cây... đều được (cua vẫn là cua, gấu vẫn là gấu). Thứ phải thống nhất là **nét vẽ**.
+- **Card tướng:** nét anime sạch như `art/lirien/final/card.jpg`: line sạch, cel shading mềm, chuyển màu nhẹ, khối đơn giản, ít chi tiết
+  bẩn, rỉ, sần; không tả thực. Sinh vật thì vẽ như linh vật anime có biểu cảm. Nền: một màu tối của tướng, một quầng sáng sau lưng, vài
+  tia; không khói, không cảnh.
+- **Icon chiêu và đồ:** một nét chung (như bộ icon đồ): chủ thể phát sáng đậm, cel shading bóng, nền đen, chéo góc, màu theo tướng.
+- **Khi vẽ:** luôn đính card Lirien làm ảnh mẫu nét (chỉ lấy nét, không lấy nhân vật); ảnh mẫu nội dung chỉ để giữ dáng, đạo cụ, màu.
+  Mẫu đã duyệt nét cho sinh vật: `art/crab/v2/card.png`.
+
 ## Hero card art
 
 1. **Three-quarter crop, the character fills the card.** Head in the upper third, the body cut at the thighs or hips, the prop or
