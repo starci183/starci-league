@@ -20,6 +20,13 @@ import { drawCard, drawCardBack, type CardFace } from "../ui/card";
 import { SKILL_TEXT } from "../data/skill-text";
 import { Color } from "cc";
 
+/** Speed of effects in a match (1 = the gallery's speed; lower is slower). */
+const VFX_MATCH_SPEED = 0.6;
+/** Pause after a change's effects before the next action (ms). */
+const PAUSE_AFTER_EFFECTS_MS = 1200;
+/** Pause after a change without effects (a card put on the chain, a summon) before the next action (ms). */
+const PAUSE_AFTER_PLAY_MS = 500;
+
 /** Lane centres on the board, 0–4 from left to right. */
 const LANE_X = [-453, -243, -33, 177, 387];
 /** x of a lane's centre. */
@@ -112,6 +119,19 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   /** The state shown while a change's effects play (HP drops beat by beat); null shows the live state. */
   let shown: GameState | null = null;
   const S = (): GameState => shown ?? match.world.state;
+  /** Input stays locked a moment after every change (owner, 2026-11-30: things moved too fast to follow). */
+  let locked = false;
+  /** Waits, then unlocks input and redraws. */
+  const pause = (ms: number): Promise<void> =>
+    new Promise((resolve) =>
+      setTimeout(() => {
+        locked = false;
+        render();
+        resolve();
+      }, ms),
+    );
+  // Effects play slower in a match than in the gallery, so a whole skill can be followed (VfxEngine reads __vfxScale).
+  (globalThis as Record<string, unknown>).__vfxScale = VFX_MATCH_SPEED;
   const leave = (): void => {
     match.stop();
     engineOf(fx).clearAll();
@@ -231,8 +251,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const state = S();
     const me = bottomSide();
     const foe: Side = me === "A" ? "B" : "A";
-    // While effects play, nothing is clickable.
-    const legal = shown ? [] : match.legal();
+    // While effects play, and a moment after, nothing is clickable.
+    const legal = shown || locked ? [] : match.legal();
     if (!selection && state.phase === "summon" && legal.some((a) => a.type === "summon")) selection = { kind: "summon" };
     const cands = narrow(baseCandidates(legal), picks);
     const types = new Set(cands.map((a) => a.type));
@@ -886,9 +906,13 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     // A change that made the selection impossible (a bot acted, a card left the hand) clears it.
     const hands = [...match.world.state.players.A.hand, ...match.world.state.players.B.hand];
     if (selection?.kind === "card" && !hands.some((c) => c.cid === (selection as { cardId: string }).cardId)) reset();
-    const hits = change.events.some((e) => e.type === "damageDealt" || e.type === "healed" || e.type === "shielded" || e.type === "skillResolved" || e.type === "basicAttack");
+    const hits = change.events.some(
+      (e) => e.type === "damageDealt" || e.type === "healed" || e.type === "shielded" || e.type === "skillResolved" || e.type === "basicAttack" || e.type === "spellResolved",
+    );
     if (!hits) {
+      locked = true;
       render();
+      match.hold(pause(PAUSE_AFTER_PLAY_MS));
       return;
     }
     shown = structuredClone(change.before);
@@ -897,8 +921,11 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const done = playChangeFx({ host, layer: fx, shown, slot: slotOf, redraw: render }, change.events, after)
       .catch((err) => console.warn("[vfx] change failed", err))
       .then(() => {
+        // The new state shows, then the board holds still a moment before anyone may act.
         shown = null;
+        locked = true;
         render();
+        return pause(PAUSE_AFTER_EFFECTS_MS);
       });
     match.hold(done);
   };

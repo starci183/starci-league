@@ -179,6 +179,10 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
   };
 
   render();
+  // `&autoplay` in the URL plays every key of the hero once (for recording a review video); sets __vfxDone when finished.
+  if (typeof location !== "undefined" && new URLSearchParams(location.search).has("autoplay")) {
+    void playAll().then(() => ((globalThis as Record<string, unknown>).__vfxDone = true));
+  }
   return () => {
     alive = false;
     token++;

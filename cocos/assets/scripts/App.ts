@@ -6,8 +6,10 @@ import { buildDraft, type Drafters } from "./screens/draft";
 import { buildMatch } from "./screens/match";
 import { buildVfxGallery } from "./screens/vfx-gallery";
 import { C, alpha, box, button, clear, image, loadFonts, rect, skin, text } from "./ui/kit";
-// every hero's VFX registers itself on import
+// every hero's VFX registers itself on import; variants under review register their installers
 import "./vfx/all";
+import "./vfx/variants/all";
+import { VARIANTS } from "./vfx/variants/index";
 
 const { ccclass } = _decorator;
 
@@ -23,6 +25,9 @@ export class App extends Component {
     // `?vfx` (optionally `&hero=<id>`) in the preview URL opens the VFX gallery directly; `?watch` (optionally
     // `&level=easy|normal|hard`) starts a bot-against-bot match at once, for recording.
     const query = typeof location === "undefined" ? null : new URLSearchParams(location.search);
+    // `?variant=<id>` installs a VFX variant under review over its hero's current effects.
+    const variant = query?.get("variant");
+    if (variant) VARIANTS.get(variant)?.install();
     void loadFonts().then(() => {
       if (query?.has("vfx")) this.showGallery(query.get("hero") ?? undefined);
       else if (query?.has("watch")) this.play({ kind: "watch", level: (query.get("level") as "easy" | "normal" | "hard" | null) ?? "hard" });
