@@ -110,7 +110,7 @@ Borvik Máu 500, Giáp 35, chưa có Song Giáp.
   (Khiên tới trước đòn vì câu trả lời giải trước).
 - **Khác kit cũ (do engine):** `redirect` chuyển **cả** mắt xích sang Borvik, nên Choáng hay Câm Lặng của đòn đó rơi vào Borvik thay vì
   bị huỷ hẳn như Braum cũ và AUDIT. Muốn huỷ khống chế thì engine cần cờ "redirect chỉ sát thương". Luật Khiêu khích của vai Đỡ đòn
-  (lá đánh thường của xạ thủ địch phải đánh đỡ đòn) chưa có trong engine.
+  (lá đánh thường của xạ thủ địch phải đánh đỡ đòn sống, nhắm được) nay có trong engine (`attackTargets`).
 - **Lỗi engine đang chặn một phần E:** với chiêu `opposite` (Valbrand Q, Mordrek Q/E/R, Mirri E...), `resolveLink` đổi `targetUids`
   sang Borvik nhưng `resolveSkill` lại gọi `pickTargets` và chọn lại kẻ đối diện, nên đòn vẫn trúng đồng minh (chỉ còn 60%, Borvik vẫn
   có Khiên). Đòn đánh thường và chiêu `oneEnemy` thì chuyển đúng (có test). Cần sửa trong `engine/` (không thuộc phần việc này): khi

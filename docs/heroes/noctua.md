@@ -93,8 +93,9 @@ cho thêm khoảng 85 mỗi lượt, 170 nếu kéo đủ 2 lượt. Sửa số 
 `noctua.test.ts` (Q thường / Bị Chiếu bởi người khác / bởi Noctua, E và thời hạn, Owl Eyes 500 phát, R Mù rồi hết).
 - **Owl Eyes:** `beforeHitTaken` trên Noctua: mỗi phát không có id chiêu (đòn đánh thường) từ địch, tung `random` của state < p1
   thì huỷ phát đó. Tính **theo từng phát** (đòn nhiều phát của Tốc Đánh thì mỗi phát tung riêng), không theo cả lá.
-- **Bị Chiếu** (`lit`): trạng thái của Noctua, mỗi người chiếu một dấu riêng (`sourceUid`), `beforeHitTaken` nhân e1 khi nguồn
-  là người chiếu. E tung lại thì làm mới dấu của chính người tung.
+- **Bị Chiếu** (`lit`, `harmful`, `perSource`): trạng thái của Noctua, engine giữ một dấu riêng cho mỗi người chiếu (`sourceUid`) và
+  chạy hook một lần mỗi kẻ mang; `beforeHitTaken` nhân e1 khi nguồn là người chiếu. E tung lại thì làm mới dấu của chính người tung
+  (`removeStatus` theo nguồn rồi `applyStatus`).
 - **Mù** (`blind`) thêm vào `content/base.ts` như trạng thái chung (`crowdControl`): `beforeHitDealt` huỷ mọi phát đánh thường của
   kẻ mang, hết khi có sự kiện `basicAttack` của nó, hoặc hết thời hạn.
 - Không cần sửa engine. Lệch so với thẻ cũ: "treo đèn vào 1 đường" thành 1 địch (luật Yu-Gi-Oh), 25% mọi đòn thành 20% chỉ đòn

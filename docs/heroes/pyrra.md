@@ -92,11 +92,12 @@ Q yếu hơn E: Q là chiêu gây sát thương rẻ (91 lên mục tiêu, Công
 ## Code
 
 Đã code (29/11/2026) trong `packages/shared/src/content/heroes/pyrra.ts`, mọi số đọc từ `BALANCE.pyrra`. Súng (`pyrra.gun`) và Điên
-(`pyrra.frenzy`) là stack trên Pyrra; Tốc Đánh tính lại mỗi khi đổi súng hay Điên đổi. **Standby** = phe chưa đánh lá hay đòn nào
-trong lượt (`Player.actsThisTurn === 0`): hành động `chooseGun` (`rattler` hoặc `cannon`) chỉ chạy lúc đó. Q có `form` theo súng
-(`pyrra.q.rattler` Rattle Burst, `pyrra.q.cannon` Drum Shell) để client đổi tên và icon. Pháo Trống nổ lan đòn đánh thường qua nội tại.
-Kẻ khác tung chiêu của Pyrra không cầm súng: Q bắn 1 phát thường, R không có phần theo súng. Test trong `engine/engine.test.ts`.
-
+(`pyrra.frenzy`) là stack trên Pyrra. Tốc Đánh: `base.attackSpeed` là 100% gốc; hook `attackSpeedBonus` của nội tại cộng {p1} vào đòn
+của chính Pyrra khi cầm Súng Ráp (engine cộng mọi nguồn khi đòn giải quyết, nên Gió Thuận của Zephyra cộng dồn được). **Standby** = phe
+chưa đánh lá hay đòn nào trong lượt (`Player.actsThisTurn === 0`): hành động `chooseGun` (`rattler` hoặc `cannon`) chỉ chạy lúc đó. Q có
+`form` theo súng (`pyrra.q.rattler` Rattle Burst, `pyrra.q.cannon` Drum Shell) để client đổi tên và icon. Pháo Trống nổ lan đòn đánh
+thường qua nội tại. Kẻ khác tung chiêu của Pyrra không cầm súng: Q bắn 1 phát thường, R không có phần theo súng. Vai Xạ thủ: còn đỡ
+đòn địch sống và nhắm được thì đòn đánh thường phải đánh đỡ đòn (Khiêu khích, luật engine). Test trong `engine/engine.test.ts`.
 
 ## Art (bộ hình chốt, 29/11/2026)
 

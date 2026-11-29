@@ -100,8 +100,8 @@ export const ravessa: HeroDef = {
         const ally = ctx.targets[0];
         if (!ally || ally === ctx.caster) return ctx.log("Shadow Step hụt: không có đồng minh để đổi chỗ");
         if (!swapLanes(ctx.world, ctx.caster, ally)) return;
-        // Dodge: the link aimed at her does not resolve at all (no-op on an empty chain).
-        ctx.answer({ damageScale: 0, reflect: 0, negate: true });
+        // Dodge: she leaves the targets of the link she answers, anyone else it aims at is still hit (no-op on an empty chain).
+        ctx.answer({ damageScale: 1, reflect: 0, exclude: [ctx.caster.uid] });
         const foe = ctx.opposite(ctx.caster);
         if (foe) ctx.deal(foe, ctx.power({ base: B.e1, terms: [{ stat: "ad", ratio: B.e2 }] }), "physical");
       },

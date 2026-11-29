@@ -10,4 +10,10 @@ export type GameEvent =
   /** A unit changed lane (a swap or a pull). */
   | { type: "unitMoved"; unit: Unit; from: number; to: number }
   /** A side paid mana from its shared pool (Aurelle learns from it). */
-  | { type: "manaSpent"; side: GameState["turn"]; amount: number };
+  | { type: "manaSpent"; side: GameState["turn"]; amount: number }
+  /** A unit got HP back (`amount` is what it really restored, after every modifier and the max HP cap). */
+  | { type: "healed"; source: Unit | null; target: Unit; amount: number }
+  /** A unit got a Shield (`amount` is what was really added, after every modifier). */
+  | { type: "shielded"; source: Unit | null; target: Unit; amount: number }
+  /** A token left the board: killed (`killer`), expired or replaced (null). Tokens never send `unitDied`. */
+  | { type: "tokenGone"; unit: Unit; killer: Unit | null };

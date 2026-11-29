@@ -1,9 +1,8 @@
-import { healUnit, isAlive, pullToLane, statusFlag, swapLanes } from "../../engine/combat.ts";
-import type { HeroDef, Hit, StatusDef, World } from "../../engine/host.ts";
+import { healUnit, isAlive, pullToLane, removeStatus, statusFlag, swapLanes } from "../../engine/combat.ts";
+import type { HeroDef, StatusDef, World } from "../../engine/host.ts";
 import { rollCount } from "../../engine/rng.ts";
 import { RULES } from "../../engine/rules.ts";
 import type { Unit } from "../../engine/types.ts";
-import type { GameEvent } from "../../engine/events.ts";
 import { BALANCE } from "../balance.ts";
 
 const B = BALANCE.rinka;
@@ -20,25 +19,14 @@ const essenceOf = (unit: Unit): number => (unit.heroId === "rinka" ? (unit.stack
 /** Extra damage Essence adds to Rinka's Q, E and R. */
 const skillBonus = (caster: Unit): number => B.p2 * essenceOf(caster);
 
-/** Attack speed follows Essence: +p4 per Essence on top of the base 100%. */
-const syncSpeed = (unit: Unit): void => {
-  unit.base.attackSpeed = RULES.baseAttackSpeed + B.p4 * essenceOf(unit);
-};
-
 const gainEssence = (world: World, unit: Unit): void => {
   const amount = rollCount(world.state, B.p1);
   if (amount <= 0) return;
   unit.stacks[ESSENCE] = (unit.stacks[ESSENCE] ?? 0) + amount;
-  syncSpeed(unit);
 };
 
 /** Whether `source` holds a Charm on `prey`. */
 const charmedBy = (prey: Unit, source: Unit): boolean => prey.statuses.some((s) => s.id === CHARM && s.sourceUid === source.uid);
-
-// A unit charmed by two charmers carries two Charm entries, so the engine calls the Charm hooks once per entry. Each hit and
-// each event is handled once: at most one of the entries can name the unit on the other end.
-const reducedHits = new WeakSet<Hit>();
-const drainedEvents = new WeakSet<GameEvent>();
 
 /**
  * Say Mê (docs/heroes/rinka.md). It sits on the prey and names its charmer (`sourceUid`); every part of it works for whoever
@@ -49,35 +37,27 @@ export const charm: StatusDef = {
   id: CHARM,
   name: "Say Mê",
   crowdControl: true,
+  harmful: true,
+  // Two charmers (Rinka and Mirri) keep two separate Charms on one prey; the hooks run once per prey and read the entries.
+  perSource: true,
   beforeHitDealt: (_world, carrier, hit) => {
-    if (reducedHits.has(hit) || !charmedBy(carrier, hit.target)) return;
-    reducedHits.add(hit);
-    hit.amount *= 1 - B.r3;
+    if (charmedBy(carrier, hit.target)) hit.amount *= 1 - B.r3;
   },
   onEvent: (world, carrier, event) => {
     if (event.type === "damageDealt" && event.target === carrier && event.source && event.amount > 0) {
-      if (drainedEvents.has(event) || !charmedBy(carrier, event.source)) return;
-      drainedEvents.add(event);
-      healUnit(world, event.source, event.amount * B.r4);
+      if (charmedBy(carrier, event.source)) healUnit(world, event.source, event.source, event.amount * B.r4);
     }
     // The charmer is down: its Charm ends.
-    if (event.type === "unitDied" && event.unit !== carrier) {
-      carrier.statuses = carrier.statuses.filter((s) => !(s.id === CHARM && s.sourceUid === event.unit.uid));
-    }
+    if (event.type === "unitDied" && event.unit !== carrier) removeStatus(world, carrier, CHARM, event.unit.uid);
   },
 };
 
 /**
- * Charms `prey` for `source`, then pulls the prey into the lane opposite its charmer (a living occupant swaps with it, a lane
- * held by a dead unit cannot be entered). A charmer holds one prey: charming a new one frees the old one.
- * Not `applyStatus`: that merges statuses by id, and two charmers (Rinka and Mirri) keep two separate Charms on one prey.
+ * After `source` has charmed `prey`: a charmer holds one prey (its Charm on any other unit ends), and the prey is pulled into
+ * the lane opposite its charmer (a living occupant swaps with it, a lane held by a dead unit cannot be entered).
  */
-export const applyCharm = (world: World, source: Unit, prey: Unit): void => {
-  if (!isAlive(prey)) return;
-  for (const unit of world.state.units) {
-    if (unit !== prey) unit.statuses = unit.statuses.filter((s) => !(s.id === CHARM && s.sourceUid === source.uid));
-  }
-  if (!charmedBy(prey, source)) prey.statuses.push({ id: CHARM, turns: FOREVER, sourceUid: source.uid });
+const holdPrey = (world: World, source: Unit, prey: Unit): void => {
+  for (const unit of world.state.units) if (unit !== prey) removeStatus(world, unit, CHARM, source.uid);
   pullToLane(world, prey, source.lane);
 };
 
@@ -98,6 +78,8 @@ export const rinka: HeroDef = {
       if (event.type === "skillResolved" && event.caster === carrier) gainEssence(world, carrier);
       if (event.type === "unitMoved" && event.unit === carrier) gainEssence(world, carrier);
     },
+    // Attack speed follows Essence: +p4 per Essence on top of her base 100% (only her own attacks).
+    attackSpeedBonus: (_world, carrier, attacker) => (attacker === carrier ? B.p4 * essenceOf(carrier) : 0),
     // Every Essence adds p3 magic damage to each basic hit (a basic hit is the one without a skill id).
     beforeHitDealt: (_world, carrier, hit) => {
       if (hit.skillId === null) hit.amount += B.p3 * essenceOf(carrier);
@@ -105,7 +87,6 @@ export const rinka: HeroDef = {
     onDeath: (_world, carrier) => {
       const essence = carrier.stacks[ESSENCE] ?? 0;
       carrier.stacks[ESSENCE] = essence - Math.floor(essence * B.p5);
-      syncSpeed(carrier);
     },
   },
   skills: {
@@ -152,9 +133,9 @@ export const rinka: HeroDef = {
       resolve: (ctx) => {
         for (const target of ctx.targets) {
           ctx.deal(target, ctx.power({ base: B.r1, terms: [{ stat: "ap", ratio: B.r2 }] }) + skillBonus(ctx.caster), "magic");
-          // A recycled cast (Cinderclaw's Shell) keeps the damage but not the crowd control: no Charm, no pull.
-          if (ctx.origin === "recycled" && charm.crowdControl) continue;
-          applyCharm(ctx.world, ctx.caster, target);
+          // A recycled cast (Cinderclaw's Shell) keeps the damage but not the crowd control: `ctx.status` puts no Charm, so no pull.
+          ctx.status(target, CHARM, FOREVER);
+          if (charmedBy(target, ctx.caster)) holdPrey(ctx.world, ctx.caster, target);
         }
       },
     },

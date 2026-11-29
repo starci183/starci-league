@@ -19,6 +19,7 @@ const B = BALANCE.cinderclaw;
 export const magmaShell: StatusDef = {
   id: "cinderclaw.magma",
   name: "Magma Shell",
+  harmful: false,
   beforeHitTaken: (world, carrier, hit) => {
     if (!hit.source || hit.source.side === carrier.side || hit.skillId === BURN_HIT || carrier.shield <= 0) return;
     const broken = Math.min(carrier.shield, Math.round(mitigate(carrier, hit.amount, hit.type)));

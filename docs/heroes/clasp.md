@@ -110,10 +110,10 @@ Lirien (trả 60 mana của bể mình), rồi Q hút thêm 1 lá.
 - Lá chiêu cướp vào tay người tung với `heroId` = người tung, `stolen: true` (engine tung nó với `origin: stolen`, dùng xong biến mất).
   Lá thường vào tay như cũ; lá tạm biến mất. Tay đầy thì lá về mộ chủ cũ.
 - Q: `oneEnemy`, giá là null khi tay đối thủ trống. Kéo bằng `pullToLane` về đường của người tung; lần tung `recycled` không kéo.
-- E: Quick khi mắt xích trên cùng là chiêu của địch (không phải đòn đánh). Trả lời bằng `ctx.answer({ negate: true })`, rồi lấy lá
-  chiêu mới nhất cùng `skillId` trong mộ của kẻ dùng về tay người tung, rồi Choáng kẻ dùng. Mắt xích đến từ lá tạm, Vỏ hay lá đã cướp
-  thì lá không có trong mộ: vô hiệu và Choáng vẫn chạy, không cướp được gì. Chỗ còn thiếu của engine: `ChainLink` không ghi id lá, nên
-  nếu mắt xích là lá tạm của pháp sư mà mộ có sẵn một lá cùng chiêu từ trước, E sẽ lấy lá cũ đó.
+- E: Quick khi mắt xích trên cùng là chiêu của địch (không phải đòn đánh). Trả lời bằng `ctx.answer({ negate: true })`, rồi lấy
+  **đúng lá đã đánh** ra mắt xích đó (`ChainLink.cardCid`, engine ghi khi `playSkill`) khỏi mộ của kẻ dùng về tay người tung, rồi
+  Choáng kẻ dùng. Mắt xích đến từ lá tạm, Vỏ hay lá đã cướp thì lá không có trong mộ: vô hiệu và Choáng vẫn chạy, không cướp được gì
+  (kể cả khi mộ có sẵn một lá cùng chiêu từ trước).
 - R: bỏ bài là lá không tạm, chọn ngẫu nhiên bằng bộ sinh số của ván. Thời gian Choáng, Câm Lặng và số lá bỏ theo X,Y bằng `rollCount`.
 - Chưa có: giới hạn "E 1 lần mỗi lượt" của bản cũ (bản mới không giới hạn số lá mỗi lượt).
 

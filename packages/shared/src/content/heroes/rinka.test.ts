@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
-import { dealDamage, kill } from "../../engine/combat.ts";
+import { attackSpeedOf, dealDamage, kill } from "../../engine/combat.ts";
 import { attack, chooseSummon, createGame, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import type { Side, Unit } from "../../engine/types.ts";
@@ -57,12 +57,16 @@ test("Rinka Q Fan Gust: magic gust, then 5% of the missing HP as true damage; th
   // 45 magic through 30 MR = 34.6 → 35; then 5% of (200 + 35) missing = 11.75 → 12 true.
   assert.equal(before - valbrand.hp, 47);
   assert.equal(rinka.stacks[ESSENCE], 1);
-  assert.equal(rinka.base.attackSpeed, 1 + B.p4);
+  // Essence speed is an engine `attackSpeedBonus` now: the base stays 100%.
+  assert.equal(rinka.base.attackSpeed, 1);
+  assert.equal(attackSpeedOf(world, rinka), 1 + B.p4);
 });
 
 test("Essence: each basic hit gets +1 magic damage per Essence, the attack card adds 1 Essence, dying loses half", () => {
   const { world, ua: rinka, ub: valbrand } = duel("rinka", "valbrand");
-  rinka.stacks[ESSENCE] = 10; // attack speed is still 100% here: one hit
+  rinka.stacks[ESSENCE] = 10;
+  // Essence now adds its speed at once (+30%); a 70% base keeps this attack at exactly 100%: one hit.
+  rinka.base.attackSpeed = 1 - 10 * B.p4;
   const before = valbrand.hp;
   attack(world, "A", rinka.uid, valbrand.uid, giveAttack(world, "A"));
   pass(world, "B");
@@ -70,7 +74,7 @@ test("Essence: each basic hit gets +1 magic damage per Essence, the attack card 
   // (70 + 10 × 1) magic through 30 MR = 61.5 → 62.
   assert.equal(before - valbrand.hp, 62);
   assert.equal(rinka.stacks[ESSENCE], 11);
-  assert.ok(Math.abs((rinka.base.attackSpeed ?? 0) - 1.33) < 1e-9, "11 Essence × 3% attack speed");
+  assert.ok(Math.abs(attackSpeedOf(world, rinka) - (rinka.base.attackSpeed ?? 0) - 0.33) < 1e-9, "11 Essence × 3% attack speed");
   kill(world, rinka, valbrand);
   assert.equal(rinka.stacks[ESSENCE], 6, "11 - floor(11 × 50%)");
 });
@@ -133,4 +137,28 @@ test("Mirri copying Enthrall charms for Mirri: the prey is pulled opposite Mirri
   assert.equal(rinka.stacks[ESSENCE], 21, "Rinka's lane change still gives her 1 Essence");
   kill(world, mirri, null);
   assert.equal(valbrand.statuses.some((s) => s.id === CHARM), false, "the Charm ends with its charmer");
+});
+
+test("Charm is a perSource status: Rinka's and Mirri's Charms live side by side on one prey, each hook runs once", () => {
+  const { world, ua: rinka, ub: valbrand } = duel("rinka", "valbrand");
+  const mirri = addUnit(world, "A", "mirri", 1);
+  resolveSkill(world, rinka, "rinka.r", "own", [valbrand]);
+  resolveSkill(world, mirri, "rinka.r", "copied", [valbrand]);
+  assert.deepEqual(valbrand.statuses.filter((s) => s.id === CHARM).map((s) => s.sourceUid), [rinka.uid, mirri.uid]);
+  const before = rinka.hp;
+  dealDamage(world, valbrand, rinka, 100, "true", "test");
+  assert.equal(before - rinka.hp, 100 * (1 - B.r3), "reduced once, not once per Charm entry");
+  // Mirri's Charm ends with her; Rinka's stays.
+  kill(world, mirri, null);
+  assert.deepEqual(valbrand.statuses.filter((s) => s.id === CHARM).map((s) => s.sourceUid), [rinka.uid]);
+});
+
+test("a recycled Enthrall (Cinderclaw's Shell) deals its damage but puts no Charm and pulls no one", () => {
+  const { world, ua: rinka, ub: valbrand } = duel("rinka", "valbrand");
+  const pyrra = addUnit(world, "B", "pyrra", 1);
+  resolveSkill(world, rinka, "rinka.r", "recycled", [pyrra]);
+  assert.ok(pyrra.hp < pyrra.base.maxHp);
+  assert.equal(pyrra.statuses.some((s) => s.id === CHARM), false);
+  assert.equal(pyrra.lane, 1);
+  assert.equal(valbrand.lane, 2);
 });

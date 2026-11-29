@@ -15,18 +15,27 @@ The engine reaches content only through hooks:
 
 | Hook | Where it is declared | Called |
 |---|---|---|
-| `onEvent(world, carrier, event)` | a hero's `passive`, a status, an item | for every event while the carrier is alive (`skillResolved`, `damageDealt`, `basicAttack`, `unitDied`, `turnStart`) |
+| `onEvent(world, carrier, event)` | a hero's `passive`, a status, an item | for every event while the carrier is alive (`skillResolved`, `damageDealt`, `basicAttack`, `unitDied`, `turnStart`, `unitMoved`, `manaSpent`, `healed`, `shielded`, `tokenGone`) |
 | `beforeHitDealt(world, carrier, hit)` | same | before a hit the carrier deals lands; may change or cancel it |
 | `beforeHitTaken(world, carrier, hit)` | same | before a hit lands on the carrier (Crystal Ward reflects here) |
 | `onDeath(world, carrier)` | same | once when the carrier dies (`onEvent` no longer reaches a dead unit); Mirri drops her Mirror here |
+| `beforeHeal(world, carrier, h)` / `beforeShield(world, carrier, s)` | same | on **every living unit** before any heal / Shield lands (`h`/`s` = `{ source, target, amount }`, change `amount`; filter on the target yourself). Then the target's `healingTaken` multiplier, then the event `healed` / `shielded` `{ source, target, amount }` with what really landed. `healUnit(world, source, target, amount)` / `shieldUnit(...)` take the source and refuse an ally's help to an Isolated unit (`blocksAllyHelp`). Seluna's Holy Light boosts and counts every heal her side receives; Zephyra's Tailwind thickens and counts every Shield |
+| `attackSpeedBonus(world, carrier, attacker)` | same | on every living unit when a basic attack resolves; the sum is added to `attacker.base.attackSpeed` (`attackSpeedOf`) before the hit count is rolled. `base.attackSpeed` stays the hero's base. Pyrra's Rattler and Rinka's Essence (self: `attacker === carrier`), Zephyra's Tailwind (shielded allies) |
+| `StatusDef.onRemove(world, carrier, status)` | a status | whenever an entry leaves its carrier: expiry at the end of its side's turn, death (statuses leave before `onDeath`), or `removeStatus(world, unit, id, sourceUid?)` / `removeStatusWhere`, which every removal in engine and content goes through (Zephyra's Eye takes its AD/AP back here) |
+| `StatusDef.harmful` | a status | the debuff label (every content status says `true` or `false`): cleanses (Malus's Apple) and Kaszhra's passive read it |
+| `StatusDef.perSource` | a status | `applyStatus` keeps one entry per `(id, sourceUid)` instead of refreshing the one entry of that id (Rinka's Charm, Noctua's Lit). Hooks still run once per carrier: `hooksOf` lists each status definition once |
 | `ctx.answer({ damageScale, reflect })` | a Quick skill module | marks the link it answers (`ChainLink.answers`, the top of the chain when it was played): that link deals `damageScale` of its damage, then the answering unit deals back `reflect` of what it would have dealt (Lirien Crystal Ward: 0.7 and 0.6) |
+| `ctx.answer({ ..., exclude: [uid] })` | a Quick skill module | a partial dodge (`LinkMod.excludeUids`): at resolution the answered link's targets are resolved from its target spec (auto specs like `allEnemies` too), the excluded units are taken out, and the rest is passed as fixed targets; a basic attack on an excluded unit hits nothing (Kaszhra R, Ravessa E) |
+| `ChainLink.cardCid` | the engine | the card `playSkill` played for the link (absent for an attack); Clasp's Overload Clamp takes exactly that card from the graveyard |
+| `summonToken(world, owner, { kind, maxHp, armor?, mr?, expiresTurns? })` | content | the side's summon slot (law: "Ô triệu hồi phụ"): one token per side (`token: true`, `lane: TOKEN_LANE` = -1, no passive, never acts), a new one replaces the old. Every role's basic attack may hit it, `oneEnemy` / `upToEnemies` may not unless the skill sets `targetsTokens`, `allEnemies` hits it, `allAllies` / `oneAlly` / `opposite` never see it, `aliveOf` lists heroes only (`tokenOf` finds the token). It never counts for lives: killed, expired (`expiresTurns` of its side's turn ends) or replaced, it leaves the board (`removeToken`, event `tokenGone`, no `unitDied`). Malus's Orchard Guardian tree |
+| role rules in `game.ts` | the engine | Taunt: while the enemy has a living, targetable tank, a marksman's basic attack must hit a tank (`attackTargets`). A support's first summon (not a respawn) brings 1 Q and 1 E card of its own into the hand, taken from the deck if there, else created; a full hand burns them |
 | `HeroDef.actions` + `heroAction(world, side, unitUid, actionId, args)` | a hero | a hero action besides cards, in the side's main phase with no open chain (Cinderclaw's `pickShell`) |
 | `StatusDef.crowdControl` | a status | a `recycled` cast (a Shell card, `origin: "recycled"`, cost − the card's `discount`) does not apply it |
 | `Player.actsThisTurn` | the engine | cards and attacks a side played this turn; 0 = still in its Standby (Pyrra swaps guns only then) |
 | `SkillModule.spend` + `playSkill(..., spend)` | a skill | a chosen mana cost (Aurelle's Sunbeam); the module reads `ctx.spent`; a copy spends the minimum |
 | event `manaSpent` | the engine | emitted whenever a side pays mana from its pool (Aurelle learns Light from it) |
 | `content/targeting.ts` | content helpers | `targetedNow` ("Quick khi bị nhắm") and `otherEnemies` (random splash targets) |
-| status flags `blocksActions`, `blocksSkills`, `healingTaken` | a status | read by the engine when checking an action or a heal |
+| status flags `blocksActions`, `blocksSkills`, `healingTaken`, `untargetable`, `blocksAllyHelp` | a status | read by the engine when checking an action, a target or a heal |
 
 | File | Owns |
 |---|---|
@@ -38,7 +47,7 @@ The engine reaches content only through hooks:
 | `engine/combat.ts` | damage, heal, shield, status, stacks, death, and the hook dispatch |
 | `engine/cast.ts` | target picking, building the `CastContext`, resolving a skill |
 | `engine/game.ts` | game flow: create, hidden summon, draw, play, attack, chain, end turn, respawn, win |
-| `content/base.ts` | the shared statuses (stun, silence, grievous) |
+| `content/base.ts` | the shared statuses (stun, silence, grievous, blind, shred), each labelled `harmful` |
 | `content/balance.ts` | every number of every hero (`BALANCE[heroId]`: stats, `p1...` passive, `q0`/`e0`/`r0` mana, then `q1...` each number of the skill text); buff or nerf here only |
 | `content/heroes/<id>.ts` | one hero: passive hooks, Q/E/R modules, its own statuses; reads its numbers from `BALANCE[id]` |
 
@@ -92,7 +101,8 @@ Round start: open the next lane, respawn units whose wait is over, both sides pi
 first side alternates (A on odd rounds, B on even). Each turn: draw 1 (not on a side's first turn), from a side's second turn **+1 basic-attack card every
 turn** and **+1 item component or gold card every 3 turns** (components come from the loaded item plugins), the shared mana pool
 regenerates (200 max, 80 start, +20 per turn, still to tune), each living mage gets one temporary Q or E card, then the main phase,
-then end of turn (that side's statuses tick, temporary cards vanish). **There is no limit of attacks per turn**: a basic attack makes
+then end of turn (that side's statuses tick, its token's `expiresTurns` ticks, temporary cards vanish). A support summoned for the
+first time brings 1 Q and 1 E card of its own into the hand; a marksman facing a living, targetable tank must basic-attack a tank (Taunt). **There is no limit of attacks per turn**: a basic attack makes
 one hit per full 100% attack speed plus one more with the chance of the remainder. A dead unit stays grey in its lane, cannot be
 targeted, and respawns full HP in the same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
 
@@ -100,4 +110,4 @@ targeted, and respawns full HP in the same lane **3 rounds** later. 7 lives each
 
 Playing a card opens a chain link. Priority passes to the other side, which may answer with a Quick card; answers stack. When both
 sides pass in a row, links resolve last-in first-out. A link whose caster is dead or stunned at resolution fizzles; its targets are
-re-checked and dead or untargetable ones are dropped.
+re-checked and dead or untargetable ones are dropped. A link with `mod.excludeUids` (a partial dodge) resolves without those units.

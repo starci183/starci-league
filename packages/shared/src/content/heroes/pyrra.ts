@@ -20,15 +20,9 @@ const SPLASH = "pyrra.splash";
 /** The gun a caster holds: only Pyrra holds guns; anyone else casting her skills fires a plain shot. */
 const gunOf = (unit: Unit): number | null => (unit.heroId === "pyrra" ? (unit.stacks[GUN] ?? RATTLER) : null);
 
-/** Attack speed follows the gun: the Rattler adds p1. */
-const syncSpeed = (unit: Unit): void => {
-  unit.base.attackSpeed = RULES.baseAttackSpeed + (gunOf(unit) === RATTLER ? B.p1 : 0);
-};
-
 const addFrenzy = (unit: Unit, amount: number): void => {
   if (amount <= 0) return;
   unit.stacks[FRENZY] = (unit.stacks[FRENZY] ?? 0) + amount;
-  syncSpeed(unit);
 };
 
 /** The two guns a Standby choice may name. */
@@ -44,8 +38,8 @@ export const pyrra: HeroDef = {
   name: "Pyrra",
   role: "marksman",
   damageType: "physical",
-  // She enters holding the Rattler.
-  stats: { ...B.stats, attackSpeed: RULES.baseAttackSpeed + B.p1 },
+  // Her base speed is 100%; the Rattler she enters with adds p1 through `attackSpeedBonus`.
+  stats: { ...B.stats, attackSpeed: RULES.baseAttackSpeed },
   actions: [
     {
       id: "chooseGun",
@@ -56,7 +50,6 @@ export const pyrra: HeroDef = {
         const gun = GUN_BY_NAME[name ?? ""];
         if (gun === undefined) throw new RuleError("Chọn Súng Ráp hoặc Pháo Trống");
         unit.stacks[GUN] = gun;
-        syncSpeed(unit);
         world.state.log.push(`Pyrra đổi sang ${unit.stacks[GUN] === CANNON ? "Pháo Trống" : "Súng Ráp"}`);
       },
     },
@@ -78,6 +71,8 @@ export const pyrra: HeroDef = {
         }
       }
     },
+    // The Rattler shoots faster: +p1 attack speed on her own attacks.
+    attackSpeedBonus: (_world, carrier, attacker) => (attacker === carrier && gunOf(carrier) === RATTLER ? B.p1 : 0),
     // Every Frenzy makes every hit Pyrra deals hurt more (attacks, skills, splashes; any gun).
     beforeHitDealt: (_world, carrier, hit) => {
       hit.amount *= 1 + B.p2 * (carrier.stacks[FRENZY] ?? 0);
@@ -85,7 +80,6 @@ export const pyrra: HeroDef = {
     onDeath: (_world, carrier) => {
       const frenzy = carrier.stacks[FRENZY] ?? 0;
       carrier.stacks[FRENZY] = frenzy - Math.floor(frenzy * B.p8);
-      syncSpeed(carrier);
     },
   },
   skills: {

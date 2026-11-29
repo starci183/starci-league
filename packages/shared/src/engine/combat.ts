@@ -1,7 +1,8 @@
 import type { GameEvent } from "./events.ts";
-import { getHero, getStatus, type Hit, type UnitHooks, type World } from "./host.ts";
+import { getHero, getStatus, type Hit, type Restore, type StatusDef, type UnitHooks, type World } from "./host.ts";
+import { nextId } from "./rng.ts";
 import { RULES } from "./rules.ts";
-import { otherSide, type DamageType, type StatusId, type Unit } from "./types.ts";
+import { otherSide, TOKEN_LANE, type DamageType, type Status, type StatusId, type Unit } from "./types.ts";
 
 /** Whether a unit is on the board and alive. Dead units stay in their lane but are never targeted. */
 export const isAlive = (unit: Unit): boolean => unit.respawnRound === null;
@@ -22,14 +23,51 @@ export const log = (world: World, text: string): void => {
   world.state.log.push(text);
 };
 
-/** Every set of hooks attached to a unit: its hero's passive, then its statuses (items join here once worn). */
+/**
+ * Every set of hooks attached to a unit: its hero's passive (a token has none), then its statuses (items join here once worn).
+ * A status the unit carries twice (a `perSource` one from two sources) is listed once: hooks receive the carrier, not the
+ * entry, and read the entries themselves.
+ */
 export const hooksOf = (world: World, unit: Unit): UnitHooks[] => {
   const list: UnitHooks[] = [];
-  const passive = getHero(world.host, unit.heroId).passive;
+  const passive = unit.token ? undefined : getHero(world.host, unit.heroId).passive;
   if (passive) list.push(passive);
-  for (const status of unit.statuses) list.push(getStatus(world.host, status.id));
+  const seen = new Set<StatusDef>();
+  for (const status of unit.statuses) {
+    const def = getStatus(world.host, status.id);
+    if (seen.has(def)) continue;
+    seen.add(def);
+    list.push(def);
+  }
   return list;
 };
+
+/** Every hook set of every living unit, for hooks that see all heals, Shields or attacks (they filter themselves). */
+const livingHooks = (world: World): [Unit, UnitHooks][] =>
+  world.state.units.filter(isAlive).flatMap((unit) => hooksOf(world, unit).map((hooks): [Unit, UnitHooks] => [unit, hooks]));
+
+/**
+ * Takes the status entries matching `match` off a unit, then calls each removed entry's `onRemove`. Every removal of the
+ * engine and the content goes through here (or `removeStatus`). Returns how many entries left.
+ */
+export const removeStatusWhere = (world: World, unit: Unit, match: (status: Status) => boolean): number => {
+  const removed = unit.statuses.filter(match);
+  if (removed.length === 0) return 0;
+  unit.statuses = unit.statuses.filter((s) => !removed.includes(s));
+  for (const status of removed) getStatus(world.host, status.id).onRemove?.(world, unit, status);
+  return removed.length;
+};
+
+/** Removes a status from a unit (only the entry of `sourceUid` when given), calling its `onRemove`. Returns how many left. */
+export const removeStatus = (world: World, unit: Unit, id: StatusId, sourceUid?: string): number =>
+  removeStatusWhere(world, unit, (s) => s.id === id && (sourceUid === undefined || s.sourceUid === sourceUid));
+
+/** Attack speed of a unit's basic attacks now: its base (RULES.baseAttackSpeed when missing) plus every `attackSpeedBonus`. */
+export const attackSpeedOf = (world: World, attacker: Unit): number =>
+  livingHooks(world).reduce(
+    (speed, [carrier, hooks]) => speed + (hooks.attackSpeedBonus?.(world, carrier, attacker) ?? 0),
+    attacker.base.attackSpeed ?? RULES.baseAttackSpeed,
+  );
 
 /** Sends an event to the hooks of every living unit. Listeners filter for their own carrier. */
 export const emit = (world: World, event: GameEvent): void => {
@@ -46,9 +84,69 @@ export const mitigate = (target: Unit, amount: number, type: DamageType): number
   return (amount * 100) / (100 + Math.max(0, defense));
 };
 
-/** Kills a unit: it stays grey in its lane, its side loses a life, and it respawns RULES.respawnRounds later. */
+/** The token in a side's summon slot, if any. */
+export const tokenOf = (world: World, side: Unit["side"]): Unit | null =>
+  world.state.units.find((u) => u.token && u.side === side && isAlive(u)) ?? null;
+
+/** Takes a token off the board (killed, expired or replaced): its statuses leave first, then `tokenGone`. */
+export const removeToken = (world: World, token: Unit, killer: Unit | null): void => {
+  if (!world.state.units.includes(token)) return;
+  removeStatusWhere(world, token, () => true);
+  token.hp = 0;
+  token.shield = 0;
+  world.state.units = world.state.units.filter((u) => u !== token);
+  log(world, `${token.heroId} rời ô triệu hồi`);
+  emit(world, { type: "tokenGone", unit: token, killer });
+};
+
+/** What a token is: its kind (log and art key), its stats and how long it lasts. */
+export type TokenSpec = {
+  kind: string;
+  maxHp: number;
+  armor?: number;
+  mr?: number;
+  /** The token's own turns (its side's turn ends) before it leaves; absent = until it dies. */
+  expiresTurns?: number;
+};
+
+/**
+ * Puts a token in the summon slot of `owner`'s side (law: "Ô triệu hồi phụ", one slot per side outside the five lanes). A
+ * token already there leaves first. Every role's basic attack may hit a token, single-target skills may not (unless the skill
+ * says `targetsTokens`), all-enemy skills hit it. It never acts and never counts for lives. Returns the new token.
+ */
+export const summonToken = (world: World, owner: Unit, spec: TokenSpec): Unit => {
+  const old = tokenOf(world, owner.side);
+  if (old) removeToken(world, old, null);
+  const token: Unit = {
+    uid: nextId(world.state, "u"),
+    heroId: spec.kind,
+    side: owner.side,
+    lane: TOKEN_LANE,
+    role: owner.role,
+    damageType: owner.damageType,
+    base: { maxHp: spec.maxHp, ad: 0, ap: 0, armor: spec.armor ?? 0, mr: spec.mr ?? 0 },
+    hp: spec.maxHp,
+    shield: 0,
+    statuses: [],
+    stacks: {},
+    respawnRound: null,
+    cardlessUsed: true,
+    token: true,
+    ownerUid: owner.uid,
+    ...(spec.expiresTurns === undefined ? {} : { expiresTurns: spec.expiresTurns }),
+  };
+  world.state.units.push(token);
+  log(world, `${owner.heroId} triệu hồi ${spec.kind}`);
+  return token;
+};
+
+/**
+ * Kills a unit: it stays grey in its lane, its side loses a life, and it respawns RULES.respawnRounds later. Its statuses
+ * leave (each `onRemove` runs), then its `onDeath` hooks. A token is not killed but leaves the board (no life lost).
+ */
 export const kill = (world: World, unit: Unit, killer: Unit | null): void => {
   if (!isAlive(unit)) return;
+  if (unit.token) return removeToken(world, unit, killer);
   for (const hooks of hooksOf(world, unit)) {
     if (hooks.preventDeath?.(world, unit)) {
       if (unit.hp <= 0) unit.hp = 1;
@@ -59,8 +157,8 @@ export const kill = (world: World, unit: Unit, killer: Unit | null): void => {
   const { state } = world;
   unit.hp = 0;
   unit.shield = 0;
-  unit.statuses = [];
   unit.respawnRound = state.round + RULES.respawnRounds;
+  removeStatusWhere(world, unit, () => true);
   for (const hooks of hooksOf(world, unit)) hooks.onDeath?.(world, unit);
   const player = state.players[unit.side];
   player.livesLost++;
@@ -100,26 +198,48 @@ export const dealDamage = (
   return lost;
 };
 
-/** Heals a unit up to its max HP, scaled by its statuses' healing multiplier. Returns the HP restored. */
-export const healUnit = (world: World, target: Unit, amount: number): number => {
-  if (!isAlive(target)) return 0;
-  const value = Math.round(amount * healingTaken(world, target));
+/** An Isolated unit gets no heal or Shield from its allies; its own and its enemies' still land. */
+const blockedHelp = (world: World, source: Unit | null, target: Unit): boolean =>
+  !!source && source !== target && source.side === target.side && statusFlag(world, target, "blocksAllyHelp");
+
+/** Runs a heal or Shield through every living unit's `beforeHeal` / `beforeShield`, then the target's healing multiplier. */
+const restoreAmount = (world: World, r: Restore, hook: "beforeHeal" | "beforeShield"): number => {
+  for (const [carrier, hooks] of livingHooks(world)) hooks[hook]?.(world, carrier, r);
+  return Math.max(0, Math.round(r.amount * healingTaken(world, r.target)));
+};
+
+/**
+ * Heals a unit up to its max HP. `source` is who heals (null for no one); every living unit's `beforeHeal` may change the
+ * amount, then the target's statuses' healing multiplier applies. Emits `healed` with the HP really restored and returns it.
+ */
+export const healUnit = (world: World, source: Unit | null, target: Unit, amount: number): number => {
+  if (!isAlive(target) || amount <= 0 || blockedHelp(world, source, target)) return 0;
+  const value = restoreAmount(world, { source, target, amount }, "beforeHeal");
   const restored = Math.min(target.base.maxHp - target.hp, value);
+  if (restored <= 0) return 0;
   target.hp += restored;
+  emit(world, { type: "healed", source, target, amount: restored });
   return restored;
 };
 
-/** Adds a shield to a unit, scaled like healing. */
-export const shieldUnit = (world: World, target: Unit, amount: number): void => {
-  if (!isAlive(target)) return;
-  target.shield += Math.round(amount * healingTaken(world, target));
+/** Adds a Shield to a unit, through `beforeShield` and the healing multiplier like a heal. Emits `shielded`; returns the Shield added. */
+export const shieldUnit = (world: World, source: Unit | null, target: Unit, amount: number): number => {
+  if (!isAlive(target) || amount <= 0 || blockedHelp(world, source, target)) return 0;
+  const value = restoreAmount(world, { source, target, amount }, "beforeShield");
+  if (value <= 0) return 0;
+  target.shield += value;
+  emit(world, { type: "shielded", source, target, amount: value });
+  return value;
 };
 
-/** Puts a status on a unit, refreshing its duration if it is already there. The status must be registered. */
+/**
+ * Puts a status on a unit, refreshing its duration if it is already there (for a `perSource` status: already there from the
+ * same source). The status must be registered.
+ */
 export const applyStatus = (world: World, target: Unit, id: StatusId, turns: number, sourceUid?: string): void => {
   if (!isAlive(target)) return;
-  getStatus(world.host, id);
-  const existing = target.statuses.find((s) => s.id === id);
+  const def = getStatus(world.host, id);
+  const existing = target.statuses.find((s) => s.id === id && (!def.perSource || s.sourceUid === sourceUid));
   if (existing) existing.turns = Math.max(existing.turns, turns);
   else target.statuses.push({ id, turns, sourceUid });
 };
@@ -132,7 +252,7 @@ export const addStack = (target: Unit, key: string, amount: number): number => {
 
 /** Swaps the lanes of two living units of the same side (Rinka's Spirit Swap). Returns false when the swap is not allowed. */
 export const swapLanes = (world: World, a: Unit, b: Unit): boolean => {
-  if (a === b || a.side !== b.side || !isAlive(a) || !isAlive(b)) return false;
+  if (a === b || a.side !== b.side || !isAlive(a) || !isAlive(b) || a.token || b.token) return false;
   const [la, lb] = [a.lane, b.lane];
   a.lane = lb;
   b.lane = la;
@@ -146,7 +266,7 @@ export const swapLanes = (world: World, a: Unit, b: Unit): boolean => {
  * already stands there, the two swap lanes; a lane held by a dead unit cannot be entered. Returns false when nothing moved.
  */
 export const pullToLane = (world: World, unit: Unit, lane: Unit["lane"]): boolean => {
-  if (!isAlive(unit) || unit.lane === lane) return false;
+  if (!isAlive(unit) || unit.token || lane === TOKEN_LANE || unit.lane === lane) return false;
   const occupant = world.state.units.find((u) => u.side === unit.side && u.lane === lane);
   if (occupant && !isAlive(occupant)) return false;
   if (occupant) return swapLanes(world, unit, occupant);

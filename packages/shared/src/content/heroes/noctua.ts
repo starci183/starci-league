@@ -1,5 +1,5 @@
-import { isAlive, log } from "../../engine/combat.ts";
-import type { HeroDef, Hit, StatusDef, World } from "../../engine/host.ts";
+import { applyStatus, isAlive, log, removeStatus } from "../../engine/combat.ts";
+import type { HeroDef, StatusDef, World } from "../../engine/host.ts";
 import { random } from "../../engine/rng.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BLIND } from "../base.ts";
@@ -15,9 +15,6 @@ const litBy = (target: Unit, source: Unit): boolean => target.statuses.some((s) 
 /** Whether the unit is Lit by anyone (Needle Thrust reads the mark whoever put it there). */
 export const isLit = (unit: Unit): boolean => unit.statuses.some((s) => s.id === LIT);
 
-// A target lit by two lighters carries two entries, so the engine calls the hook once per entry: amplify each hit once.
-const ampedHits = new WeakSet<Hit>();
-
 /**
  * Bị Chiếu (docs/heroes/noctua.md). It sits on the target and names its lighter (`sourceUid`): the target takes e1 more from
  * that lighter only. Each lighter keeps its own entry, so Noctua and a thief of the E card both get their bonus.
@@ -25,9 +22,11 @@ const ampedHits = new WeakSet<Hit>();
 export const lit: StatusDef = {
   id: LIT,
   name: "Bị Chiếu",
+  harmful: true,
+  // One entry per lighter; the engine runs this hook once per carrier however many entries it holds.
+  perSource: true,
   beforeHitTaken: (_world, carrier, hit) => {
-    if (!hit.source || ampedHits.has(hit) || !litBy(carrier, hit.source)) return;
-    ampedHits.add(hit);
+    if (!hit.source || !litBy(carrier, hit.source)) return;
     hit.amount *= 1 + B.e1;
   },
 };
@@ -35,8 +34,8 @@ export const lit: StatusDef = {
 /** Lights `target` for `source` for `turns` of the target's side; refreshes the lighter's own entry, keeps the others. */
 const applyLit = (world: World, source: Unit, target: Unit, turns: number): void => {
   if (!isAlive(target)) return;
-  target.statuses = target.statuses.filter((s) => !(s.id === LIT && s.sourceUid === source.uid));
-  target.statuses.push({ id: LIT, turns, sourceUid: source.uid });
+  removeStatus(world, target, LIT, source.uid);
+  applyStatus(world, target, LIT, turns, source.uid);
   log(world, `${target.heroId} bị Chiếu bởi ${source.heroId}`);
 };
 

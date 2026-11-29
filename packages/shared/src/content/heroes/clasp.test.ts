@@ -148,3 +148,20 @@ test("Spare Parts: only Clasp gains them, dying loses half; a borrowed Magnet Gr
   assert.deepEqual(world.state.players.B.hand, [{ cid: "cq", kind: "skill", skillId: "clasp.e", heroId: "valbrand", stolen: true }]);
   assert.equal(thief.stacks[PARTS], undefined);
 });
+
+test("Overload Clamp takes exactly the played card (ChainLink.cardCid): a temp card's link takes nothing, even with an older copy in the graveyard", () => {
+  const { world, ua: clasp, ub: lirien } = duel("clasp", "lirien");
+  endTurn(world, "A");
+  world.state.players.A.hand = [];
+  const old = { cid: "old-q", kind: "skill" as const, skillId: "lirien.q", heroId: "lirien" };
+  world.state.players.B.grave.push(old);
+  const temp = `temp-${world.state.nextId++}`;
+  world.state.players.B.hand.push({ cid: temp, kind: "skill", skillId: "lirien.q", heroId: "lirien", temp: true });
+  playSkill(world, "B", temp, lirien.uid, [clasp.uid]);
+  playSkill(world, "A", giveSkill(world, "A", "clasp.e", "clasp"), clasp.uid);
+  pass(world, "B");
+  pass(world, "A");
+  assert.deepEqual(world.state.players.A.hand, [], "nothing taken (was: the older Shardfall in the graveyard)");
+  assert.ok(world.state.players.B.grave.includes(old));
+  assert.ok(hasStatus(lirien, "stun"), "the caster is still stunned");
+});

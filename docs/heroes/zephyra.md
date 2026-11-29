@@ -105,27 +105,23 @@ R hồi theo Khiên gốc 60 (trước Gió Thuận), nên phần hồi không �
 
 ## Code
 
-Đã code: `packages/shared/src/content/heroes/zephyra.ts`, số trong `BALANCE.zephyra`, test ở `zephyra.test.ts` (5 test: Q đọc Khiên
-không tiêu, Gió Thuận làm dày Khiên và tích tầng, E Quick với Mắt Bão mòn và hết khi Khiên vỡ, R Quick cứu cả đội, Tốc Đánh theo Gió
-Thuận).
-- **Gió Thuận** là stack `zephyra.tailwind` trên Zephyra, phần dư dưới {p1} ở `zephyra.shieldAcc`. Engine không có sự kiện "nhận Khiên",
-  nên nội tại so Khiên mỗi đồng minh với lần nhìn trước (`zephyra.seen.<uid>` trên đồng minh) ở **mọi sự kiện**: Khiên tăng là Khiên
-  nhận, được cộng ngay {p2} mỗi Gió Thuận rồi tính vào bộ đếm. Vì vậy phần dày thêm vào ngay sau chiêu (sự kiện `skillResolved`), không
-  phải trong lúc chiêu chạy. Tướng mình đang Cô Lập không được phần dày thêm.
-- **Tốc Đánh {p3} mỗi Gió Thuận:** engine đọc `base.attackSpeed`, mà Rinka và Pyrra ghi đè chỉ số này, nên phần thêm được tung
-  **riêng** thành phát đánh thêm (X,Y) ngay sau đòn đánh của tướng mình còn Khiên (sự kiện `basicAttack`). Trung bình số phát như
-  cộng thẳng vào Tốc Đánh, nhưng không gộp phần lẻ (130% gốc + 80% không thành 2 phát chắc + 10%). Mỗi phát thêm = Công × hệ số vai,
-  không tính hệ số 66% của đòn không lá của Đấu sĩ và không tính `damageScale` của câu trả lời Quick trên đòn đó.
-- Nội tại chỉ chạy khi Zephyra **còn sống** (engine chỉ gọi `onEvent` cho tướng sống): Khiên nhận lúc nàng chờ hồi sinh không tính,
-  Tốc Đánh tạm tắt.
+Đã code: `packages/shared/src/content/heroes/zephyra.ts`, số trong `BALANCE.zephyra`, test ở `zephyra.test.ts`.
+- **Gió Thuận** là stack `zephyra.tailwind` trên Zephyra, phần dư dưới {p1} ở `zephyra.shieldAcc`. Hook `beforeShield` của nội tại làm
+  dày **mọi** Khiên phe mình nhận thêm {p2} mỗi Gió Thuận (người cho nào cũng được); sự kiện `shielded` cộng lượng Khiên thật (đã gồm phần
+  dày thêm) vào bộ đếm. Không còn so Khiên ở mọi sự kiện: phần dày thêm vào ngay trong lúc chiêu chạy. Tướng mình đang Cô Lập chỉ nhận
+  Khiên của chính nó, không được dày thêm.
+- **Tốc Đánh {p3} mỗi Gió Thuận:** hook `attackSpeedBonus` của nội tại cộng vào Tốc Đánh của mọi đòn đánh thường của tướng phe mình còn
+  Khiên lúc đòn giải quyết; engine cộng với Tốc Đánh gốc và các nguồn khác (Pyrra, Rinka) rồi mới tung số phát, nên phần lẻ được gộp
+  (130% + 80% = 2 phát chắc + 10%).
+- Nội tại chỉ chạy khi Zephyra **còn sống** (engine chỉ gọi hook của tướng sống): Khiên nhận lúc nàng chờ hồi sinh không tính, Tốc Đánh
+  tạm tắt.
 - **Q** `oneEnemy`: cộng Khiên mọi tướng sống phe người tung, không tiêu. Choáng `rollCount(q4 + q5 × Phép)` lượt; ra 0 thì không Choáng.
 - **E** `oneAlly`, giá `null` (lá mờ) trừ khi đồng minh được chọn nằm trong `aimedAtSide`: mọi đòn đánh hoặc chiêu của địch nhắm nó
   (kit cũ chỉ cho "nhắm đúng 1 tướng"; nay chiêu nhắm nhiều tướng cũng được, mỗi lần một người).
 - **Mắt Bão** là trạng thái `zephyra.eye` (đăng ký trong plugin `heroes`). Phần cộng Công/Phép = round({e3} × Khiên) nằm thẳng trên
-  `base.ad`/`base.ap` dưới dạng phần chênh có ghi lại (`zephyra.eyeBonus`, như Linh Hồn của Mordrek), tính lại ở mọi sự kiện bởi Mắt
-  Bão và nội tại. **Cần engine:** `kill` xoá trạng thái mà không gọi hook của chúng, nên nếu tướng mang Mắt Bão chết lúc không còn
-  Zephyra sống và không còn ai mang Mắt Bão, phần cộng nằm lại tới khi một trong hai thấy nó (tướng hồi sinh có thể giữ Công thừa vài
-  lượt). Một hook `onRemove` của trạng thái, hoặc chỉ số cộng thêm do engine tính (không ghi vào `base`), sẽ bỏ được chỗ hở này.
+  `base.ad`/`base.ap` dưới dạng phần chênh có ghi lại (`zephyra.eyeBonus`, như Linh Hồn của Mordrek), tính lại ở mọi sự kiện bởi chính
+  Mắt Bão. Hết Khiên thì gỡ trạng thái (`removeStatus`); hook `onRemove` trả lại phần cộng, nên trạng thái rời tướng kiểu gì (Khiên vỡ,
+  tướng chết, bị gỡ) cũng không để Công thừa.
 - **R** `allAllies`, giá `null` trừ khi `aimedAtSide` có ít nhất một tướng phe người tung. Hồi = {r3} × Khiên gốc (trước Gió Thuận và
   trước Vết Thương Sâu, như kit cũ). Mirri copy R cũng phải chờ điều kiện này (Copycat đọc giá R).
 - Lệch kit cũ: Giáp 26 thành 28 (dải V3); E và R bỏ "dùng chủ động"; R đổi điều kiện Quick từ "chiêu nhắm nhiều tướng" thành "địch

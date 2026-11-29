@@ -1,21 +1,28 @@
-import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, shieldUnit, statusFlag } from "./combat.ts";
+import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
 import { evaluate } from "./formula.ts";
 import { getSkill, getStatus, heroOfSkill, type World } from "./host.ts";
 import type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
 import type { ChainLink, Origin, Unit } from "./types.ts";
 
-/** The living enemy standing in the unit's lane, if any. */
+/** The living enemy hero standing in the unit's lane, if any (a token stands in no lane: it has no opposite). */
 export const oppositeOf = (world: World, unit: Unit): Unit | null =>
-  world.state.units.find((u) => u.side !== unit.side && u.lane === unit.lane && isAlive(u)) ?? null;
+  unit.token ? null : (world.state.units.find((u) => !u.token && u.side !== unit.side && u.lane === unit.lane && isAlive(u)) ?? null);
 
-/** Living units of a side. */
-export const aliveOf = (world: World, side: Unit["side"]): Unit[] => world.state.units.filter((u) => u.side === side && isAlive(u));
+/** Living heroes of a side (tokens in the summon slot are left out: see `tokenOf`). */
+export const aliveOf = (world: World, side: Unit["side"]): Unit[] =>
+  world.state.units.filter((u) => u.side === side && isAlive(u) && !u.token);
 
-/** Keeps the chosen targets that a spec allows; fills automatic specs (self, opposite, all). */
-export const pickTargets = (world: World, caster: Unit, spec: TargetSpec, chosen: Unit[]): Unit[] => {
-  const enemies = aliveOf(world, caster.side === "A" ? "B" : "A");
+/**
+ * Keeps the chosen targets that a spec allows; fills automatic specs (self, opposite, all). An enemy token is hit by
+ * `allEnemies` and may be chosen by `oneEnemy` / `upToEnemies` only when the skill `targetsTokens`.
+ */
+export const pickTargets = (world: World, caster: Unit, spec: TargetSpec, chosen: Unit[], targetsTokens = false): Unit[] => {
+  const foeSide = caster.side === "A" ? "B" : "A";
+  const heroes = aliveOf(world, foeSide);
+  const token = tokenOf(world, foeSide);
+  const enemies = token ? [...heroes, token] : heroes;
   // Stealthed enemies cannot be picked one by one (all-enemy skills still hit them).
-  const pickable = enemies.filter((u) => !statusFlag(world, u, "untargetable"));
+  const pickable = (targetsTokens ? enemies : heroes).filter((u) => !statusFlag(world, u, "untargetable"));
   const allies = aliveOf(world, caster.side);
   switch (spec.kind) {
     case "self":
@@ -55,7 +62,7 @@ export const resolveSkill = (
   const answered = opts.answered ?? null;
   const skill = getSkill(world.host, skillId);
   // A redirected link (Borvik's Bulwark) keeps the guard as its target, whatever its target spec would pick.
-  const targets = opts.fixedTargets ? chosen.filter(isAlive) : pickTargets(world, caster, skill.target, chosen.filter(isAlive));
+  const targets = opts.fixedTargets ? chosen.filter(isAlive) : pickTargets(world, caster, skill.target, chosen.filter(isAlive), skill.targetsTokens);
   let dealt = 0;
   const ctx: CastContext = {
     world,
@@ -72,13 +79,9 @@ export const resolveSkill = (
       if (target.side !== caster.side) dealt += lost;
       return lost;
     },
-    // An Isolated unit gets no heal or shield from its allies (its own still work).
-    heal: (target, amount) =>
-      target !== caster && target.side === caster.side && statusFlag(world, target, "blocksAllyHelp") ? 0 : healUnit(world, target, amount * amp),
-    shield: (target, amount) => {
-      if (target !== caster && target.side === caster.side && statusFlag(world, target, "blocksAllyHelp")) return;
-      shieldUnit(world, target, amount * amp);
-    },
+    // healUnit / shieldUnit refuse an ally's help to an Isolated unit (its own still works).
+    heal: (target, amount) => healUnit(world, caster, target, amount * amp),
+    shield: (target, amount) => shieldUnit(world, caster, target, amount * amp),
     status: (target, id, turns) => {
       // A recycled cast keeps its damage but loses its crowd control (Cinderclaw's Shell).
       if (origin === "recycled" && getStatus(world.host, id).crowdControl) return;
@@ -93,8 +96,10 @@ export const resolveSkill = (
     // A copied `spend` skill (Mirri copying Sunbeam) resolves at its minimum spend.
     spent: opts.spent ?? (origin === "copied" ? (skill.spend?.min ?? 0) : 0),
     answered,
-    answer: (mod) => {
-      if (answered) answered.mod = { ...mod, byUid: caster.uid, bySkillId: skillId };
+    answer: ({ exclude, ...mod }) => {
+      if (!answered) return;
+      answered.mod = { ...mod, byUid: caster.uid, bySkillId: skillId };
+      if (exclude && exclude.length > 0) answered.mod.excludeUids = exclude;
     },
     log: (text) => log(world, text),
   };

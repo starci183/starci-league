@@ -18,7 +18,7 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 | Passive | Harvest | | | | Đầu mỗi lượt của phe mình: Malus kết **{p1} Táo** (X,Y). Không trần. **Một lần mỗi lượt của phe mình** (hành động của tướng, không tốn lá, không tốn mana): trao 1 Táo cho **1 đồng minh khác** còn sống. Đồng minh hồi **{p2} + {p3} Máu tối đa của nó** và được **gỡ 1 hiệu ứng xấu** (khống chế trước). Bị hạ mất **{p4}** số Táo |
 | Q | Rootgrasp | thường | {q0} | 1 địch | Rễ trói: {q1 + q2 × Phép} sát thương phép, **Choáng {q3 + q4 × Táo} lượt** (X,Y). Q chỉ đọc số Táo, không tiêu Táo |
 | E | Blossom Ward | **Quick khi đồng minh bị nhắm** | {e0} | đồng minh đang bị nhắm | **Khiên hoa** {e1 + e2 × Phép} lên đồng minh đó. Khiên hoa chịu đòn trước các Khiên khác và còn tới khi vỡ. **Vỡ thì nổ**: kẻ làm vỡ chịu {e3 + e4 × Phép} sát thương phép |
-| R | Orchard Guardian | thường | {r0} | bản thân | Trồng **Cây Hộ Vệ** (trạng thái trên Malus): đánh **{r1} lần** (X,Y), mỗi lần ở đầu một lượt của phe Malus, {r2 + r3 × Phép} sát thương phép lên **kẻ đối diện Malus** (không có thì 1 địch ngẫu nhiên). Malus bị hạ thì cây mất theo |
+| R | Orchard Guardian | thường | {r0} | bản thân | Trồng **Cây Hộ Vệ** vào **ô triệu hồi phụ** của phe mình ({r4} Máu, không Giáp, không Kháng; thay vật triệu hồi đang có): đánh **{r1} lần** (X,Y), mỗi lần ở đầu một lượt của phe Malus, {r2 + r3 × Phép} sát thương phép lên **kẻ đối diện Malus** (không có thì 1 địch ngẫu nhiên), hết lần đánh thì cây tàn. Đòn đánh thường của mọi vai và chiêu "mọi tướng địch" đánh được cây; Malus bị hạ thì cây vẫn đứng |
 
 **Hiệu ứng xấu** (Táo gỡ được): trạng thái do địch đặt lên (Choáng, Câm Lặng, Vết Thương Sâu, Rã Giáp, Dấu Băng, Mê Hoặc...) hoặc
 trạng thái chặn hành động, chặn chiêu, giảm hồi, Cô Lập. Có nhiều thì gỡ khống chế (Choáng, Câm Lặng) trước.
@@ -42,6 +42,7 @@ Tướng bị **Cô Lập** (Kaszhra) không nhận Táo và không nhận Khiê
 | r0 | 60 | Mana của R |
 | r1 | 2 | R: số lần cây đánh (X,Y) |
 | r2, r3 | 110, 0,6 | R: sát thương mỗi lần gốc, hệ số Phép |
+| r4 | 120 | R: Máu của cây (đề xuất, chưa cân bằng) |
 
 Khi code, các số này vào `BALANCE.malus` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 
@@ -57,7 +58,7 @@ Q yếu hơn E: Q gây 40 và 40% Choáng 1 lượt (6 Táo mới chắc Choáng
 
 ## Khi bị copy hoặc bị cướp
 
-- **Mirri copy R:** cây là trạng thái trên Mirri, đánh kẻ đối diện Mirri ở đầu các lượt sau của phe Mirri. Sát thương theo sức mạnh
+- **Mirri copy R:** cây vào ô triệu hồi của phe Mirri, đánh kẻ đối diện Mirri ở đầu các lượt sau của phe Mirri. Sát thương theo sức mạnh
   thích ứng của Mirri. Phần tăng 1,2 của Copycat chưa áp vào cây (xem mục Code).
 - **Clasp cướp Q:** rễ đọc Táo của **người dùng** (Clasp không có Táo): Choáng {q3} lượt. **Clasp cướp E:** Khiên hoa và vụ nổ như
   thường, nổ theo loại sát thương của Clasp.
@@ -75,7 +76,7 @@ Q yếu hơn E: Q gây 40 và 40% Choáng 1 lượt (6 Táo mới chắc Choáng
 
 - **Hồi nhỏ:** Táo không cứu được đồng minh trước một đợt dồn lớn. Gặp đội dồn sát thương, Malus cần Seluna đi cùng.
 - **Táo mất hết khi bị hạ:** sát thủ hạ Malus trước là xoá cả kho Táo, rễ Q quay về {q3}.
-- **R chậm:** cây chỉ đánh từ đầu lượt sau. Hạ Malus trước đó thì cây mất. Đổi chỗ kẻ đối diện thì cây đánh người khác.
+- **R chậm:** cây chỉ đánh từ đầu lượt sau, và có {r4} Máu: một đòn đánh thường hay chiêu "mọi tướng địch" chặt được nó trước. Đổi chỗ kẻ đối diện thì cây đánh người khác.
 - **Câm Lặng và Choáng lên Malus:** Choáng chặn cả việc trao Táo (hành động của tướng).
 - **Cô Lập** (Kaszhra) chặn cả Táo lẫn Khiên hoa lên người bị Cô Lập.
 
@@ -87,16 +88,18 @@ Q yếu hơn E: Q gây 40 và 40% Choáng 1 lượt (6 Táo mới chắc Choáng
 - **Táo** là stack `malus.apples` trên Malus, +{p1} (X,Y) ở sự kiện `turnStart` của phe mình. Bị hạ mất {p4} (làm tròn xuống).
 - **Trao Táo** là hành động của tướng `giveApple` (args: uid đồng minh), qua `heroAction`: chỉ trong lượt mình, chuỗi trống, Malus
   không bị Choáng. Một lần mỗi lượt (stack `malus.gaveOn` = `turnsTaken`). Không trao cho chính Malus, tướng chết, tướng bị Cô Lập.
-  Hồi qua `healUnit` (Vết Thương Sâu vẫn giảm). **Hiệu ứng xấu** = trạng thái có `sourceUid` là tướng địch, hoặc có cờ
-  `blocksActions` / `blocksSkills` / `crowdControl` / `blocksAllyHelp` / `healingTaken` dưới 1; gỡ cái có `crowdControl` trước.
+  Hồi qua `healUnit` (nguồn là Malus; Vết Thương Sâu vẫn giảm). **Hiệu ứng xấu** = trạng thái có nhãn `harmful: true` của engine
+  (mọi trạng thái của content đều ghi nhãn); gỡ cái có `crowdControl` trước, bằng `removeStatus`.
 - **Q** đọc Táo của người dùng (`ctx.caster`), không tiêu.
 - **E** dùng `cost` theo mục tiêu như Zephyra E (`aimedAtSide`). Khiên hoa là trạng thái `malus.bloom` (không hết hạn). Engine chỉ có
   một số Khiên, nên phần hoa giữ ở stack `malus.bloomHp`: trạng thái ghi Khiên trước mỗi đòn (`beforeHitTaken`), sau `damageDealt` trừ
   phần bị hút vào hoa trước. Hoa về 0 do một đòn của địch thì nổ {e3 + e4 × Phép} vào `source` của đòn đó, người gây là tướng đã bọc
   Khiên (loại sát thương của người đó). Khiên mất vì lý do khác (không phải đòn) thì hoa tàn, không nổ.
-- **R: chưa có ô triệu hồi**, nên Cây Hộ Vệ là trạng thái `malus.guardian` trên người dùng, đếm lần đánh ở stack
-  `malus.guardianStrikes`. Sát thương mỗi lần tính một lần lúc tung (`ctx.power`, theo luật mượn). Cây chết theo người dùng. Khi có ô
-  triệu hồi phụ (AUDIT), đổi thành vật triệu hồi.
+- **R** gọi `summonToken`: Cây Hộ Vệ là vật triệu hồi (`token: true`, `lane: TOKEN_LANE`, loại `malus.tree`) ở ô triệu hồi phụ của phe
+  người tung, {r4} Máu, không Giáp/Kháng, thay vật triệu hồi đang có. Trạng thái `malus.guardian` trên cây (`sourceUid` = người trồng)
+  đánh ở `turnStart` của phe mình, kẻ đối diện người trồng (đường của người trồng, kể cả khi người trồng đang chờ hồi sinh), không có thì
+  1 địch ngẫu nhiên; đếm lần ở stack `malus.guardianStrikes` trên cây, hết lần thì `removeToken`. Sát thương mỗi lần tính một lần lúc
+  tung (`ctx.power`, theo luật mượn), nguồn sát thương là cây (loại sát thương của người trồng). Cây không bao giờ tính mạng.
 
 **Lệch so với thẻ (engine chưa có):** cây đánh qua `dealDamage` từ hook của trạng thái, ngoài `CastContext`, nên phần tăng `amp` 1,2 khi
 Mirri copy không áp vào cây (`CastContext` không cho đọc `amp`). Cần engine đưa `amp` ra `ctx` nếu thầy muốn giữ.

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pickTargets, resolveSkill } from "../../engine/cast.ts";
 import { emit, hasStatus } from "../../engine/combat.ts";
+import { random } from "../../engine/rng.ts";
+import { DAWNGUARD } from "./solenne.ts";
 import { attack, chooseSummon, createGame, endTurn, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import { RULES } from "../../engine/rules.ts";
@@ -117,4 +119,44 @@ test("Isolated Prey: a stealthed enemy opposite is revealed and surely Isolated 
   emit(world, { type: "turnStart", side: ua.side });
   assert.ok(!hasStatus(ub, "stealth"));
   assert.ok(hasStatus(ub, "isolated"));
+});
+
+const addUnit = (world: World, side: Side, heroId: string, lane: 0 | 1 | 3 | 4): Unit => {
+  const hero = world.host.heroes.get(heroId);
+  if (!hero) throw new Error(heroId);
+  const unit: Unit = {
+    uid: `t-${world.state.nextId++}`, heroId, side, lane, role: hero.role, damageType: hero.damageType, base: { ...hero.stats },
+    hp: hero.stats.maxHp, shield: 0, statuses: [], stacks: {}, respawnRound: null, cardlessUsed: false,
+  };
+  world.state.units.push(unit);
+  return unit;
+};
+
+test("Leaf Veil is a partial dodge: an all-enemy skill on her side still hits her allies, only Kaszhra leaves it", () => {
+  const { world, ua: kaszhra, ub: lirien } = duel("kaszhra", "lirien");
+  const ally = addUnit(world, "A", "valbrand", 1);
+  ally.statuses = [];
+  endTurn(world, "A");
+  playSkill(world, "B", giveSkill(world, "B", "lirien.r", "lirien"), lirien.uid);
+  playSkill(world, "A", giveSkill(world, "A", "kaszhra.r", "kaszhra"), kaszhra.uid);
+  pass(world, "B");
+  pass(world, "A");
+  assert.equal(kaszhra.hp, kaszhra.base.maxHp, "she dodged");
+  assert.ok(ally.hp < ally.base.maxHp, "her ally was still hit (was: the whole link was negated)");
+});
+
+test("Isolated Prey reads the harmful label: a harmful status adds p3 (and keeps p2), a harmless one counts as a buff", () => {
+  const { world, ub: valbrand } = duel("kaszhra", "valbrand");
+  // A seed whose next roll lands between the buffed chance (p1) and the debuffed one (p1 + p2 + p3).
+  const peek = (seed: number) => random({ ...world.state, rngSeed: seed });
+  let seed = 1;
+  while (!(peek(seed) >= B.p1 && peek(seed) < B.p1 + B.p2 + B.p3)) seed++;
+  const tryIsolate = (status: string): boolean => {
+    valbrand.statuses = [{ id: status, turns: 3 }];
+    world.state.rngSeed = seed;
+    emit(world, { type: "turnStart", side: "A" });
+    return hasStatus(valbrand, "isolated");
+  };
+  assert.equal(tryIsolate("grievous"), true, "grievous is harmful: a debuffed prey");
+  assert.equal(tryIsolate(DAWNGUARD), false, "Dawnguard is harmless: a buffed prey, only p1");
 });

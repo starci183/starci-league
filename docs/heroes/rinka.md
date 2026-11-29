@@ -105,15 +105,18 @@ Rinka tích khoảng **3 Tinh Hoa mỗi lượt** (1 Q, 1 E là 2 Tinh Hoa, 1 l�
 
 Đã code: `packages/shared/src/content/heroes/rinka.ts`, số trong `BALANCE.rinka`, test ở `rinka.test.ts`.
 - **Tinh Hoa** là stack `rinka.essence` trên Rinka: +{p1} (X,Y) mỗi sự kiện `basicAttack` của nàng, mỗi `skillResolved` nàng tung và
-  mỗi `unitMoved` của nàng (E, bị đồng đội hay địch đổi chỗ). `base.attackSpeed` = 100% + {p4} × Tinh Hoa, tính lại mỗi lần đổi.
+  mỗi `unitMoved` của nàng (E, bị đồng đội hay địch đổi chỗ). Tốc Đánh: hook `attackSpeedBonus` của nội tại cộng {p4} × Tinh Hoa vào đòn
+  của chính nàng; `base.attackSpeed` giữ 100% gốc (engine cộng mọi nguồn khi đòn giải quyết, nên Gió Thuận của Zephyra cộng dồn được).
   +{p3} mỗi phát đánh thường ở `beforeHitDealt` (`skillId === null`). Bị hạ mất floor({p5} × Tinh Hoa). Chiêu mượn không được cộng.
 - **Q** `oneEnemy`: phép, rồi {q3} Máu đã mất **đọc sau luồng gió** thành sát thương chuẩn.
 - **E** `oneAlly`, chọn chính mình thì không dùng được (`swapLanes`). Sát thương tính Tinh Hoa **trước** lần đổi chỗ (Tinh Hoa của
   lần đổi tính từ chiêu sau). Kẻ đối diện đang Tàng Hình thì không trúng.
-- **Say Mê** là trạng thái `charm` (`crowdControl: true`), đăng ký trong plugin `heroes`, mọi phần đọc `sourceUid`. Gắn bằng
-  `applyCharm` trong module R, không qua `ctx.status`, vì `applyStatus` gộp trạng thái theo id nên Rinka và Mirri không giữ được hai
-  Say Mê riêng trên một kẻ; vì thế R tự bỏ qua Say Mê khi tung `recycled`. Kéo bằng `pullToLane` ngay lúc gắn (engine không có
-  `onApply`). "Không hết hạn" là `turns = Number.MAX_SAFE_INTEGER` (Infinity không qua được JSON).
+- **Say Mê** là trạng thái `charm` (`crowdControl`, `harmful`, `perSource`), đăng ký trong plugin `heroes`, mọi phần đọc `sourceUid`. R
+  gắn bằng `ctx.status`: engine giữ một bản cho mỗi người gắn, nên Rinka và Mirri giữ được hai Say Mê riêng trên một kẻ, và hook chỉ
+  chạy một lần mỗi kẻ mang (bỏ được hai bộ chặn trùng cũ). Lần tung `recycled` không gắn (engine bỏ trạng thái `crowdControl`) nên cũng
+  không kéo. Gắn xong thì người gắn bỏ con mồi cũ (`removeStatus` theo nguồn) và kéo con mồi bằng `pullToLane` (engine không có
+  `onApply`). Người gắn chết thì Say Mê của người đó hết (`removeStatus`). "Không hết hạn" là `turns = Number.MAX_SAFE_INTEGER`
+  (Infinity không qua được JSON).
 - Không lệch số nào so với bảng.
 
 ## Art

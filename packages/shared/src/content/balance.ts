@@ -228,9 +228,9 @@ export const BALANCE = {
     /** E Blossom Ward (Quick when an ally is targeted): e0 mana, Bloom Shield {e1 + e2 × AP} on it; when it breaks, the one who
      *  broke it takes {e3 + e4 × AP} magic. */
     e0: 25, e1: 80, e2: 0.6, e3: 60, e4: 0.5,
-    /** R Orchard Guardian: r0 mana, a Guardian status on the caster strikes r1 times (X,Y), once at the start of each own turn,
-     *  {r2 + r3 × AP} magic on the enemy opposite (else a random enemy). */
-    r0: 60, r1: 2, r2: 110, r3: 0.6,
+    /** R Orchard Guardian: r0 mana, a Guardian tree (a token in the summon slot, r4 HP, no armor or MR) strikes r1 times (X,Y),
+     *  once at the start of each own turn, {r2 + r3 × AP} magic on the enemy opposite Malus (else a random enemy), then withers. */
+    r0: 60, r1: 2, r2: 110, r3: 0.6, r4: 120,
   },
   clasp: {
     stats: { maxHp: 500, ad: 64, ap: 0, armor: 34, mr: 33 },

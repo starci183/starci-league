@@ -1,7 +1,7 @@
 import type { GameEvent } from "./events.ts";
 import type { Role } from "./rules.ts";
 import type { SkillModule } from "./skill.ts";
-import type { DamageType, GameState, Stats, Unit } from "./types.ts";
+import type { DamageType, GameState, Stats, Status, Unit } from "./types.ts";
 
 /**
  * A hit on its way to a target, before mitigation. Hooks may change the amount, the type, or cancel it,
@@ -15,6 +15,9 @@ export type Hit = {
   skillId: string | null;
   cancelled: boolean;
 };
+
+/** A heal or a Shield on its way to a target: `beforeHeal` / `beforeShield` hooks may change the amount. */
+export type Restore = { source: Unit | null; target: Unit; amount: number };
 
 /** The game state together with the plugin host it runs on. Every engine function takes a world. */
 export type World = { host: PluginHost; state: GameState };
@@ -34,6 +37,19 @@ export type UnitHooks = {
   preventDeath?: (world: World, carrier: Unit) => boolean;
   /** Called when the carrier dies (it is already dead: `onEvent` no longer reaches it), e.g. to drop a stack it loses on death. */
   onDeath?: (world: World, carrier: Unit) => void;
+  /**
+   * Called on every living unit before any heal lands (like `onEvent`, filter yourself: `h.target` is who gets it). Change
+   * `h.amount` to boost or cut it (Seluna's Holy Light boosts every heal her side receives).
+   */
+  beforeHeal?: (world: World, carrier: Unit, h: Restore) => void;
+  /** Same for a Shield (Zephyra's Tailwind thickens every Shield her side receives). */
+  beforeShield?: (world: World, carrier: Unit, s: Restore) => void;
+  /**
+   * Attack speed added to `attacker`'s basic attacks (1 = +100%), summed over every living unit's hooks when the attack
+   * resolves, on top of `base.attackSpeed`. Filter yourself: a self bonus checks `attacker === carrier` (Pyrra's Rattler,
+   * Rinka's Essence), a team bonus checks the side (Zephyra's Tailwind on shielded allies).
+   */
+  attackSpeedBonus?: (world: World, carrier: Unit, attacker: Unit) => number;
 };
 
 /** A status as content: its name, the generic flags the engine checks, and optional hooks. */
@@ -52,6 +68,15 @@ export type StatusDef = UnitHooks & {
   untargetable?: boolean;
   /** The carrier's allies cannot heal or shield it (Isolation); its own heals and shields still work. */
   blocksAllyHelp?: boolean;
+  /** A debuff (hiệu ứng xấu): cleanses remove it, Kaszhra's passive reads it. Every status should say true or false. */
+  harmful?: boolean;
+  /**
+   * One instance per source: `applyStatus` keeps a separate entry for each `sourceUid` (Rinka's and Mirri's Charms on one prey)
+   * instead of refreshing the one entry of that id. The hooks still run once per carrier, not once per entry.
+   */
+  perSource?: boolean;
+  /** Called whenever an entry of this status leaves the carrier: expiry, death, a cleanse or any `removeStatus`. */
+  onRemove?: (world: World, carrier: Unit, status: Status) => void;
 };
 
 /**

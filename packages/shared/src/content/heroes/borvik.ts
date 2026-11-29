@@ -1,4 +1,4 @@
-import { applyStatus, isAlive } from "../../engine/combat.ts";
+import { applyStatus, isAlive, removeStatus } from "../../engine/combat.ts";
 import type { HeroDef, StatusDef } from "../../engine/host.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -27,13 +27,14 @@ export const frostmark: StatusDef = {
   id: FROSTMARK,
   name: "Dấu Băng",
   crowdControl: true,
+  harmful: true,
   onEvent: (world, carrier, event) => {
     if (event.type !== "damageDealt" || event.target !== carrier || !event.source) return;
     const mark = carrier.statuses.find((s) => s.id === FROSTMARK);
     if (!mark) return;
     const placer = world.state.units.find((u) => u.uid === mark.sourceUid);
     if (!placer || event.source === placer || event.source.side !== placer.side) return;
-    carrier.statuses = carrier.statuses.filter((s) => s !== mark);
+    removeStatus(world, carrier, FROSTMARK, mark.sourceUid);
     if (isAlive(carrier)) applyStatus(world, carrier, "stun", B.p1, event.source.uid);
     gainTwinArmor(placer, B.p2);
     world.state.log.push(`Dấu Băng vỡ: ${carrier.heroId} bị Choáng`);

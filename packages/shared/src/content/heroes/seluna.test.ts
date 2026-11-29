@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
-import { applyStatus, kill } from "../../engine/combat.ts";
+import { applyStatus, healUnit, kill } from "../../engine/combat.ts";
 import { attack, chooseSummon, createGame, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import type { Side, Unit } from "../../engine/types.ts";
@@ -121,4 +121,22 @@ test("Starlight Grace: an ally's basic attack deals 12 more when the attacker st
   pass(world, "A");
   // 75 through 28 armor = 58.6 → 59, no bonus: Valbrand has less HP than Pyrra.
   assert.equal(before - pyrra.hp, 59);
+});
+
+test("Holy Light counts and boosts every heal her side receives, from any healer (old kit); enemies' heals are untouched", () => {
+  const { world, ua: seluna, ub: valbrand } = duel("seluna", "valbrand");
+  const mordrek = addUnit(world, "A", "mordrek", 1);
+  mordrek.hp = 100;
+  seluna.stacks[LIGHT] = 10;
+  // Another healer (Mordrek healing himself): 100 × (1 + 10 × 3%) = 130, and the 130 restored feed her counter.
+  assert.equal(healUnit(world, mordrek, mordrek, 100), 130);
+  assert.equal(seluna.stacks[HEAL_ACC], 130);
+  // 150 more restored: 280 → one Holy Light, 130 kept.
+  mordrek.hp = 100;
+  healUnit(world, null, mordrek, 150 / 1.3);
+  assert.equal(seluna.stacks[LIGHT], 11);
+  assert.equal(seluna.stacks[HEAL_ACC], 130);
+  valbrand.hp = 100;
+  assert.equal(healUnit(world, valbrand, valbrand, 100), 100, "an enemy's heal gets no Light");
+  assert.equal(seluna.stacks[HEAL_ACC], 130, "and is not counted");
 });

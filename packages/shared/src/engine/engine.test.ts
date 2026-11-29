@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
-import { attack, chooseSummon, createGame, endTurn, heroAction, pass, playSkill } from "./game.ts";
+import { attack, attackTargets, chooseSummon, createGame, endTurn, heroAction, pass, playSkill } from "./game.ts";
 import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost, type World } from "./host.ts";
-import { kill } from "./combat.ts";
-import { resolveSkill } from "./cast.ts";
+import { applyStatus, attackSpeedOf, dealDamage, hasStatus, healUnit, kill, removeStatus, shieldUnit, summonToken, tokenOf } from "./combat.ts";
+import { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 import { RULES } from "./rules.ts";
 import { rollCount } from "./rng.ts";
 import { BALANCE } from "../content/balance.ts";
@@ -14,7 +14,7 @@ import { scrapOf } from "../content/heroes/cinderclaw.ts";
 import { SOULS } from "../content/heroes/mordrek.ts";
 import { CANNON, FRENZY, GUN } from "../content/heroes/pyrra.ts";
 import { LIGHT } from "../content/heroes/aurelle.ts";
-import type { Side, Unit } from "./types.ts";
+import { TOKEN_LANE, type Side, type Unit } from "./types.ts";
 
 const contentHost = (): PluginHost => {
   const host = createHost();
@@ -416,11 +416,13 @@ test("Pyrra picks one of two guns at Standby; her Q changes form; Frenzy comes f
   const { world, ua: pyrra, ub: valbrand } = duel("pyrra", "valbrand");
   const B = BALANCE.pyrra;
   const q = world.host.skills.get("pyrra.q");
-  assert.equal(pyrra.base.attackSpeed, 1 + B.p1, "she enters with the Rattler");
+  // The gun's speed is an engine `attackSpeedBonus` now: her base stays 100%.
+  assert.equal(pyrra.base.attackSpeed, 1);
+  assert.equal(attackSpeedOf(world, pyrra), 1 + B.p1, "she enters with the Rattler");
   assert.equal(q?.form?.(pyrra).name, "Rattle Burst");
   heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]);
   assert.equal(pyrra.stacks[GUN], CANNON);
-  assert.equal(pyrra.base.attackSpeed, 1, "the Drum Cannon adds no speed");
+  assert.equal(attackSpeedOf(world, pyrra), 1, "the Drum Cannon adds no speed");
   assert.equal(q?.form?.(pyrra).name, "Drum Shell");
   assert.throws(() => heroAction(world, "A", pyrra.uid, "chooseGun", ["laser"]), /Súng Ráp hoặc Pháo Trống/);
   heroAction(world, "A", pyrra.uid, "chooseGun", ["rattler"]);
@@ -504,4 +506,236 @@ test("Sunbeam: the player chooses r0 to r1 mana in steps of r5, and the damage f
   pass(world, "A");
   // 70 + 1.6 × 120 = 262, + 24 Light = 286 magic vs 30 MR → 220.
   assert.equal(before - valbrand.hp, Math.round(((B.r2 + B.r4 * 120 + 24 * B.p2) * 100) / 130));
+});
+
+// ---- Engine gaps closed for the hero agents (heal/shield events, onRemove, harmful, perSource, partial dodge, cardCid,
+// ---- role rules, the summon slot, attack speed bonuses).
+
+/** A test-only plugin: a status that records its hooks, and a Quick self skill that dodges the link it answers. */
+const probe = { removed: [] as string[], healed: [] as number[], shielded: [] as number[], hitsSeen: 0 };
+const probeHost = (): PluginHost => {
+  const host = contentHost();
+  probe.removed = [];
+  probe.healed = [];
+  probe.shielded = [];
+  probe.hitsSeen = 0;
+  loadPlugin(host, {
+    id: "engine-probe",
+    statuses: [
+      {
+        id: "probe.mark",
+        name: "Probe",
+        harmful: false,
+        perSource: true,
+        onRemove: (_world, carrier, status) => void probe.removed.push(`${carrier.heroId}:${status.sourceUid ?? "-"}`),
+        beforeHeal: (_world, carrier, h) => {
+          if (h.target === carrier) h.amount += 10;
+        },
+        beforeShield: (_world, carrier, s) => {
+          if (s.target === carrier) s.amount *= 2;
+        },
+        beforeHitTaken: () => void probe.hitsSeen++,
+        onEvent: (_world, carrier, event) => {
+          if (event.type === "healed" && event.target === carrier) probe.healed.push(event.amount);
+          if (event.type === "shielded" && event.target === carrier) probe.shielded.push(event.amount);
+        },
+      },
+      { id: "probe.haste", name: "Haste", harmful: false, attackSpeedBonus: (_world, carrier, attacker) => (attacker === carrier ? 1 : 0) },
+    ],
+    skills: [
+      {
+        id: "probe.dodge",
+        slot: "E",
+        name: "Dodge",
+        speed: "quick",
+        cost: 0,
+        target: { kind: "self" },
+        resolve: (ctx) => ctx.answer({ damageScale: 1, reflect: 0, exclude: [ctx.caster.uid] }),
+      },
+    ],
+  });
+  return host;
+};
+
+const addHero = (world: World, side: Side, heroId: string, lane: 0 | 1 | 3 | 4): Unit => {
+  const hero = world.host.heroes.get(heroId);
+  if (!hero) throw new Error(heroId);
+  const unit: Unit = {
+    uid: `t-${world.state.nextId++}`, heroId, side, lane, role: hero.role, damageType: hero.damageType, base: { ...hero.stats },
+    hp: hero.stats.maxHp, shield: 0, statuses: [], stacks: {}, respawnRound: null, cardlessUsed: false,
+  };
+  world.state.units.push(unit);
+  return unit;
+};
+
+test("healUnit / shieldUnit: every living unit's beforeHeal / beforeShield changes the amount, then healed / shielded report what landed", () => {
+  const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien", probeHost());
+  applyStatus(world, valbrand, "probe.mark", 2);
+  valbrand.hp = 100;
+  // 20 + 10 from the hook; grievous halves after the hooks: round(30 × 0.5) = 15.
+  applyStatus(world, valbrand, "grievous", 2);
+  assert.equal(healUnit(world, null, valbrand, 20), 15);
+  assert.deepEqual(probe.healed, [15]);
+  // Capped at max HP: the event carries the HP really restored.
+  valbrand.hp = valbrand.base.maxHp - 3;
+  assert.equal(healUnit(world, null, valbrand, 50), 3);
+  assert.deepEqual(probe.healed, [15, 3]);
+  // Shield 40 doubled by the hook, halved by grievous: 40.
+  assert.equal(shieldUnit(world, lirien, valbrand, 40), 40);
+  assert.equal(valbrand.shield, 40);
+  assert.deepEqual(probe.shielded, [40]);
+  // Isolation is checked by the engine for every heal and Shield from an ally (its own and an enemy's still land).
+  const ally = addHero(world, "A", "mordrek", 1);
+  ally.hp = 100;
+  applyStatus(world, ally, "isolated", 2);
+  assert.equal(healUnit(world, valbrand, ally, 50), 0);
+  assert.equal(shieldUnit(world, valbrand, ally, 50), 0);
+  assert.equal(healUnit(world, ally, ally, 50), 50);
+});
+
+test("onRemove runs whenever a status leaves: expiry at the end of its side's turn, removeStatus, and death", () => {
+  const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien", probeHost());
+  applyStatus(world, valbrand, "probe.mark", 1, "x");
+  applyStatus(world, valbrand, "probe.mark", 5, "y");
+  applyStatus(world, lirien, "probe.mark", 5, "z");
+  endTurn(world, "A");
+  assert.deepEqual(probe.removed, ["valbrand:x"], "the 1-turn entry expired, the 5-turn one stays");
+  assert.equal(removeStatus(world, valbrand, "probe.mark", "nobody"), 0);
+  assert.equal(removeStatus(world, valbrand, "probe.mark"), 1);
+  assert.deepEqual(probe.removed, ["valbrand:x", "valbrand:y"]);
+  kill(world, lirien, null);
+  assert.deepEqual(probe.removed, ["valbrand:x", "valbrand:y", "lirien:z"]);
+  assert.deepEqual(lirien.statuses, []);
+});
+
+test("perSource statuses keep one entry per source, other statuses one per id; the hooks run once per carrier", () => {
+  const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien", probeHost());
+  applyStatus(world, lirien, "probe.mark", 1, "a");
+  applyStatus(world, lirien, "probe.mark", 2, "b");
+  applyStatus(world, lirien, "probe.mark", 3, "a");
+  assert.deepEqual(lirien.statuses.map((s) => [s.sourceUid, s.turns]), [["a", 3], ["b", 2]]);
+  applyStatus(world, lirien, "stun", 1, "a");
+  applyStatus(world, lirien, "stun", 2, "b");
+  assert.equal(lirien.statuses.filter((s) => s.id === "stun").length, 1, "stun is not perSource: one entry, refreshed");
+  dealDamage(world, valbrand, lirien, 10, "true", null);
+  assert.equal(probe.hitsSeen, 1, "two entries, one hook call");
+});
+
+test("every status of the content says whether it is harmful", () => {
+  for (const def of contentHost().statuses.values()) assert.equal(typeof def.harmful, "boolean", `${def.id} has no harmful label`);
+});
+
+test("partial dodge: an answer may exclude its caster from an all-enemy skill; everyone else is still hit", () => {
+  const { world, ua: clasp, ub: lirien } = duel("clasp", "lirien", probeHost());
+  const valbrand = addHero(world, "B", "valbrand", 1);
+  playSkill(world, "A", giveSkill(world, "A", "clasp.r", "clasp"), clasp.uid);
+  playSkill(world, "B", giveSkill(world, "B", "probe.dodge", "lirien"), lirien.uid);
+  pass(world, "A");
+  pass(world, "B");
+  assert.equal(lirien.hp, lirien.base.maxHp, "the dodger is out of the link");
+  assert.equal(hasStatus(lirien, "silence"), false);
+  assert.ok(valbrand.hp < valbrand.base.maxHp, "its ally is still hit");
+  assert.ok(hasStatus(valbrand, "silence"));
+});
+
+test("a link records the card it was played from (cardCid)", () => {
+  const { world, ua, ub } = duel("lirien", "valbrand");
+  const cid = giveSkill(world, "A", "lirien.q", "lirien");
+  playSkill(world, "A", cid, ua.uid, [ub.uid]);
+  assert.equal(world.state.chain.at(-1)?.cardCid, cid);
+  const atk = { cid: `atk-${world.state.nextId++}`, kind: "attack" as const };
+  pass(world, "B");
+  pass(world, "A");
+  world.state.players.A.hand.push(atk);
+  attack(world, "A", ua.uid, ub.uid, atk.cid);
+  assert.equal(world.state.chain.at(-1)?.cardCid, undefined, "a basic attack is no skill card");
+});
+
+test("Taunt: a marksman's basic attack must hit a living, targetable enemy tank when there is one", () => {
+  const { world, ua: pyrra, ub: mirri } = duel("pyrra", "mirri");
+  assert.deepEqual(attackTargets(world, pyrra), [mirri]);
+  const clasp = addHero(world, "B", "clasp", 1);
+  assert.deepEqual(attackTargets(world, pyrra), [clasp]);
+  const atk = { cid: `atk-${world.state.nextId++}`, kind: "attack" as const };
+  world.state.players.A.hand.push(atk);
+  assert.throws(() => attack(world, "A", pyrra.uid, mirri.uid, atk.cid), /Không đánh được/);
+  // A stealthed tank taunts no one.
+  applyStatus(world, clasp, "stealth", 1);
+  assert.deepEqual(attackTargets(world, pyrra), [mirri]);
+  // Other roles are not taunted.
+  const valbrand = addHero(world, "A", "valbrand", 1);
+  removeStatus(world, clasp, "stealth");
+  assert.deepEqual(attackTargets(world, valbrand), [clasp], "a fighter hits the enemy opposite, the tank here");
+});
+
+test("a support's first summon brings 1 Q and 1 E card of its own: from the deck, else new; a full hand burns them; respawn brings none", () => {
+  const count = (world: World, skillId: string) =>
+    (["deck", "hand", "grave"] as const).reduce((n, zone) => n + world.state.players.A[zone].filter((c) => c.kind === "skill" && c.skillId === skillId).length, 0);
+  // From the deck: the 8 copies stay 8, one of each is now in the hand.
+  const { world, ua: seluna } = duel("seluna", "valbrand");
+  assert.equal(count(world, "seluna.q"), RULES.skillCopies.Q);
+  assert.equal(count(world, "seluna.e"), RULES.skillCopies.E);
+  const inHand = (w: World, id: string) => w.state.players.A.hand.filter((c) => c.kind === "skill" && c.skillId === id).length;
+  assert.ok(inHand(world, "seluna.q") >= 1 && inHand(world, "seluna.e") >= 1);
+  // A respawn is no summon.
+  kill(world, seluna, null);
+  for (let i = 0; i < 2 * RULES.respawnRounds; i++) endTurn(world, world.state.turn);
+  assert.equal(seluna.respawnRound, null);
+  assert.equal(count(world, "seluna.q") + count(world, "seluna.e"), RULES.skillCopies.Q + RULES.skillCopies.E, "no card was created");
+  // No copy left in the deck: new cards; a full hand: they burn to the graveyard.
+  const fresh = createGame(contentHost(), { seed: 7, rosters: { A: ["seluna"], B: ["valbrand"] } });
+  const a = fresh.state.players.A;
+  a.deck = a.deck.filter((c) => !(c.kind === "skill" && c.heroId === "seluna" && c.skillId !== "seluna.r"));
+  a.hand = Array.from({ length: RULES.handLimit }, (_, i) => ({ cid: `fill-${i}`, kind: "attack" as const }));
+  chooseSummon(fresh, "A", { heroId: "seluna", lane: 2 });
+  chooseSummon(fresh, "B", { heroId: "valbrand", lane: 2 });
+  assert.deepEqual(a.grave.map((c) => (c.kind === "skill" ? c.skillId : c.kind)), ["seluna.q", "seluna.e"]);
+});
+
+test("summon slot: one token per side, hit by every role's basic attack and all-enemy skills, never by single-target skills; it expires and costs no life", () => {
+  const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
+  const first = summonToken(world, lirien, { kind: "test.wisp", maxHp: 50, expiresTurns: 2 });
+  assert.equal(tokenOf(world, "B"), first);
+  const token = summonToken(world, lirien, { kind: "test.wisp", maxHp: 80, expiresTurns: 2 });
+  assert.equal(world.state.units.includes(first), false, "one slot: the new token replaces the old");
+  assert.equal(token.lane, TOKEN_LANE);
+  assert.equal(oppositeOf(world, valbrand), lirien, "a token stands in no lane");
+  assert.deepEqual(attackTargets(world, valbrand), [lirien, token], "a fighter may hit the token besides the enemy opposite");
+  assert.deepEqual(pickTargets(world, valbrand, { kind: "oneEnemy" }, [token]), []);
+  assert.deepEqual(pickTargets(world, valbrand, { kind: "oneEnemy" }, [token], true), [token], "unless the skill targetsTokens");
+  assert.deepEqual(pickTargets(world, valbrand, { kind: "allEnemies" }, []), [lirien, token]);
+  // It counts down on its own side's turn ends only.
+  endTurn(world, "A");
+  assert.equal(token.expiresTurns, 2);
+  endTurn(world, "B");
+  assert.equal(token.expiresTurns, 1);
+  for (let i = 0; i < 2; i++) endTurn(world, world.state.turn);
+  assert.equal(tokenOf(world, "B"), null, "expired after 2 of its side's turns");
+  // Killed: it leaves the board and no life is lost.
+  const third = summonToken(world, lirien, { kind: "test.wisp", maxHp: 30 });
+  const before = world.state.players.B.livesLost;
+  dealDamage(world, valbrand, third, 100, "true", null);
+  assert.equal(world.state.units.includes(third), false);
+  assert.equal(world.state.players.B.livesLost, before);
+});
+
+test("attackSpeedBonus hooks add to base attack speed when a basic attack resolves", () => {
+  const { world, ua, ub } = duel("valbrand", "lirien", probeHost());
+  ub.base.maxHp = ub.hp = 5000;
+  const hits = () => {
+    const card = { cid: `atk-${world.state.nextId++}`, kind: "attack" as const };
+    world.state.players.A.hand.push(card);
+    const before = ub.hp;
+    attack(world, "A", ua.uid, ub.uid, card.cid);
+    pass(world, "B");
+    pass(world, "A");
+    return before - ub.hp;
+  };
+  const single = hits();
+  applyStatus(world, ua, "probe.haste", 2);
+  assert.equal(attackSpeedOf(world, ua), 2);
+  assert.equal(ua.base.attackSpeed, undefined, "the base is not written");
+  assert.equal(hits(), single * 2);
+  applyStatus(world, ub, "probe.haste", 2);
+  assert.equal(attackSpeedOf(world, ua), 2, "a bonus filtered on its own carrier does not reach the enemy");
 });

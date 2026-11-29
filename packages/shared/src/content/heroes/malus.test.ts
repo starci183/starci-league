@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolveSkill } from "../../engine/cast.ts";
-import { applyStatus, dealDamage, emit, hasStatus, kill, mitigate } from "../../engine/combat.ts";
-import { attack, chooseSummon, createGame, heroAction, pass, playSkill } from "../../engine/game.ts";
+import { pickTargets, resolveSkill } from "../../engine/cast.ts";
+import { applyStatus, dealDamage, emit, hasStatus, kill, mitigate, tokenOf } from "../../engine/combat.ts";
+import { attack, chooseSummon, createGame, endTurn, heroAction, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
-import type { Side, Unit } from "../../engine/types.ts";
+import { TOKEN_LANE, type Side, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 import { allPlugins } from "../index.ts";
-import { APPLES, BLOOM, BLOOM_HP, GUARDIAN, GUARDIAN_STRIKES } from "./malus.ts";
+import { DAWNGUARD } from "./solenne.ts";
+import { APPLES, BLOOM, BLOOM_HP, GUARDIAN, GUARDIAN_STRIKES, TREE } from "./malus.ts";
 
 const B = BALANCE.malus;
 
@@ -103,11 +104,16 @@ test("Blossom Ward answers an attack on an ally: Bloom Shield 80; when a hit bre
   assert.throws(() => playSkill(world, "B", spare, malus.uid, [malus.uid]), /chưa dùng được|Chưa tới/, "nothing aims at an ally");
 });
 
-test("Orchard Guardian: strikes 110 magic on the enemy opposite at the start of the next 2 own turns, then a random enemy, then ends", () => {
+test("Orchard Guardian: a tree in the summon slot strikes 110 magic on the enemy opposite Malus at his next 2 own turn starts, then a random enemy, then withers", () => {
   const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
   const other = addUnit(world, "B", "valbrand", 4);
   resolveSkill(world, malus, "malus.r", "own", []);
-  assert.equal(malus.stacks[GUARDIAN_STRIKES], B.r1);
+  // The Guardian is a token now (was a status on Malus before the engine had a summon slot).
+  const tree = tokenOf(world, "A");
+  assert.ok(tree && tree.token && tree.lane === TOKEN_LANE && tree.heroId === TREE);
+  assert.equal(tree.hp, B.r4);
+  assert.equal(tree.stacks[GUARDIAN_STRIKES], B.r1);
+  assert.equal(hasStatus(malus, GUARDIAN), false);
   const before = mirri.hp;
   emit(world, { type: "turnStart", side: "B" });
   assert.equal(mirri.hp, before, "the enemy's turn start does nothing");
@@ -118,7 +124,44 @@ test("Orchard Guardian: strikes 110 magic on the enemy opposite at the start of 
   const otherHp = other.hp;
   emit(world, { type: "turnStart", side: "A" });
   assert.equal(otherHp - other.hp, Math.round(mitigate(other, B.r2, "magic")));
-  assert.equal(hasStatus(malus, GUARDIAN), false);
+  assert.equal(tokenOf(world, "A"), null, "out of strikes: the tree leaves the board");
+  assert.equal(world.state.players.A.livesLost, 0, "a token never costs a life");
   emit(world, { type: "turnStart", side: "A" });
   assert.equal(otherHp - other.hp, Math.round(mitigate(other, B.r2, "magic")), "no third strike");
+});
+
+test("Orchard Guardian tree: any basic attack may hit it, single-target skills may not, all-enemy skills do; it outlives Malus", () => {
+  const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
+  resolveSkill(world, malus, "malus.r", "own", []);
+  const tree = tokenOf(world, "A");
+  assert.ok(tree);
+  assert.deepEqual(pickTargets(world, mirri, { kind: "oneEnemy" }, [tree]), [], "a single-target skill cannot pick the tree");
+  assert.ok(pickTargets(world, mirri, { kind: "allEnemies" }, []).includes(tree), "an all-enemy skill hits it");
+  endTurn(world, "A");
+  // Mirri is a mage (basic attack: the enemy opposite), yet she may hit the tree.
+  attack(world, "B", mirri.uid, tree.uid, giveAttack(world, "B"));
+  pass(world, "A");
+  pass(world, "B");
+  assert.equal(tree.hp, B.r4 - Math.round(BALANCE.mirri.stats.ad), "no MR: Mirri's 62 magic lands whole");
+  // Malus falls, the tree stays and strikes opposite his lane.
+  kill(world, malus, mirri);
+  assert.equal(tokenOf(world, "A"), tree);
+  emit(world, { type: "turnStart", side: "A" });
+  assert.equal(mirri.base.maxHp - mirri.hp, Math.round(mitigate(mirri, B.r2, "magic")));
+  // Cut down: it leaves the board and A loses only Malus's life.
+  dealDamage(world, mirri, tree, 1000, "true", null);
+  assert.equal(tokenOf(world, "A"), null);
+  assert.equal(world.state.units.includes(tree), false);
+  assert.equal(world.state.players.A.livesLost, 1);
+});
+
+test("Trao Táo cleanses by the harmful label: a harmless status placed by an enemy stays, a harmful one goes", () => {
+  const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
+  const ally = addUnit(world, "A", "valbrand", 1);
+  malus.stacks[APPLES] = 1;
+  applyStatus(world, ally, DAWNGUARD, 2, mirri.uid);
+  applyStatus(world, ally, "shred", 2, mirri.uid);
+  heroAction(world, "A", malus.uid, "giveApple", [ally.uid]);
+  assert.equal(hasStatus(ally, "shred"), false, "Rã Giáp is harmful");
+  assert.equal(hasStatus(ally, DAWNGUARD), true, "Dawnguard is a buff, whoever placed it");
 });

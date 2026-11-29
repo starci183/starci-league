@@ -145,3 +145,16 @@ test("Ravessa R Emerald Lotus: locked until she throws a Dagger this turn; 101 m
   // Mirri: adaptive max(62, 0) = 62 → 40 + 0.8 × 62 = 89.6 magic, Valbrand is not opposite Mirri → 68.9 → 69.
   assert.equal(before - valbrand.hp, 69);
 });
+
+test("Shadow Step is a partial dodge: an all-enemy skill still hits the ally she swapped with, not her", () => {
+  const { world, ua: ravessa, ub: lirien } = duel("ravessa", "lirien");
+  const ally = addUnit(world, "A", "mordrek", 1);
+  const eCard = giveSkill(world, "A", "ravessa.e", "ravessa");
+  endTurn(world, "A");
+  playSkill(world, "B", giveSkill(world, "B", "lirien.r", "lirien"), lirien.uid);
+  playSkill(world, "A", eCard, ravessa.uid, [ally.uid]);
+  resolveChain(world, "A");
+  assert.equal(ravessa.hp, ravessa.base.maxHp, "she dodged");
+  assert.equal(ravessa.lane, 1);
+  assert.ok(ally.hp < ally.base.maxHp, "her ally was still hit (was: the whole link was negated)");
+});

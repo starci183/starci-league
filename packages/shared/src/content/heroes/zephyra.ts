@@ -1,7 +1,6 @@
-import { dealDamage, hasStatus, isAlive, statusFlag } from "../../engine/combat.ts";
+import { hasStatus, isAlive, removeStatus, statusFlag } from "../../engine/combat.ts";
 import type { HeroDef, StatusDef, World } from "../../engine/host.ts";
 import { rollCount } from "../../engine/rng.ts";
-import { RULES } from "../../engine/rules.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 import { aimedAtSide } from "../targeting.ts";
@@ -18,77 +17,47 @@ export const EYE_BONUS = "zephyra.eyeBonus";
 /** The Eye lasts until the Shield breaks: a turn count that never runs out and still survives JSON. */
 const FOREVER = Number.MAX_SAFE_INTEGER;
 
-/** Per ally, the Shield this Zephyra last saw on it: a rise is Shield received, a drop is Shield spent. */
-const seenKey = (zephyra: Unit): string => `zephyra.seen.${zephyra.uid}`;
+/** Takes the Eye's AD/AP bonus back off the base stats. */
+const clearEyeBonus = (unit: Unit): void => {
+  const applied = unit.stacks[EYE_BONUS] ?? 0;
+  unit.base.ad -= applied;
+  unit.base.ap -= applied;
+  delete unit.stacks[EYE_BONUS];
+};
 
 /**
  * Keeps the Eye's AD/AP bonus equal to e3 × the carrier's current Shield. The bonus lives on the base stats as a tracked delta
- * (like Mordrek's Souls), so it adds up with other stat changes. No Shield, no Eye, or dead: the bonus is taken back and the
- * Eye ends.
+ * (like Mordrek's Souls), so it adds up with other stat changes. No Shield or dead: the Eye ends, and its `onRemove` takes the
+ * bonus back.
  */
-export const syncEye = (unit: Unit): void => {
-  const active = isAlive(unit) && hasStatus(unit, EYE) && unit.shield > 0;
-  const bonus = active ? Math.round(B.e3 * unit.shield) : 0;
+export const syncEye = (world: World, unit: Unit): void => {
+  if (!hasStatus(unit, EYE)) return;
+  if (!isAlive(unit) || unit.shield <= 0) {
+    removeStatus(world, unit, EYE);
+    return;
+  }
+  const bonus = Math.round(B.e3 * unit.shield);
   const applied = unit.stacks[EYE_BONUS] ?? 0;
-  if (bonus !== applied) {
-    unit.base.ad += bonus - applied;
-    unit.base.ap += bonus - applied;
-    unit.stacks[EYE_BONUS] = bonus;
-  }
-  if (!active && hasStatus(unit, EYE)) unit.statuses = unit.statuses.filter((s) => s.id !== EYE);
-};
-
-/** Syncs every Eye on the board, dead carriers included (a death clears statuses without calling their hooks). */
-const syncEyes = (world: World): void => {
-  for (const unit of world.state.units) if (unit.stacks[EYE_BONUS] || hasStatus(unit, EYE)) syncEye(unit);
-};
-
-/**
- * Watches the Shields of Zephyra's side. The engine has no "shield given" event, so the passive compares each ally's Shield
- * with the last value it saw, on every event: a rise is Shield received. Tailwind thickens it right away (+p2 per Tailwind),
- * and every p1 received, bonus included, makes one more Tailwind.
- */
-const trackShields = (world: World, zephyra: Unit): void => {
-  const key = seenKey(zephyra);
-  for (const ally of world.state.units) {
-    if (ally.side !== zephyra.side || !isAlive(ally)) continue;
-    const seen = ally.stacks[key] ?? 0;
-    if (ally.shield > seen) {
-      const gained = ally.shield - seen;
-      const isolated = ally !== zephyra && statusFlag(world, ally, "blocksAllyHelp");
-      const bonus = isolated ? 0 : Math.round(gained * B.p2 * (zephyra.stacks[TAILWIND] ?? 0));
-      ally.shield += bonus;
-      const acc = (zephyra.stacks[SHIELD_ACC] ?? 0) + gained + bonus;
-      const made = Math.floor(acc / B.p1);
-      zephyra.stacks[SHIELD_ACC] = acc - made * B.p1;
-      if (made > 0) zephyra.stacks[TAILWIND] = (zephyra.stacks[TAILWIND] ?? 0) + made;
-    }
-    ally.stacks[key] = ally.shield;
-  }
-};
-
-/**
- * Tailwind's attack speed: an ally that still has a Shield attacks p3 faster per Tailwind. The engine reads `base.attackSpeed`,
- * which Rinka and Pyrra overwrite, so the bonus is rolled as its own extra hits right after the attack (same average hits).
- */
-const tailwindHits = (world: World, zephyra: Unit, attacker: Unit, target: Unit): void => {
-  if (attacker.side !== zephyra.side || !isAlive(attacker) || attacker.shield <= 0) return;
-  const hits = rollCount(world.state, B.p3 * (zephyra.stacks[TAILWIND] ?? 0));
-  for (let i = 0; i < hits && isAlive(target) && isAlive(attacker); i++) {
-    dealDamage(world, attacker, target, attacker.base.ad * RULES.roleAttack[attacker.role], attacker.damageType, null);
-  }
+  if (bonus === applied) return;
+  unit.base.ad += bonus - applied;
+  unit.base.ap += bonus - applied;
+  unit.stacks[EYE_BONUS] = bonus;
 };
 
 /** Eye of the Storm (docs/heroes/zephyra.md): +AD and +AP equal to e3 × the carrier's current Shield, until the Shield breaks. */
 export const eyeOfTheStorm: StatusDef = {
   id: EYE,
   name: "Mắt Bão",
-  onEvent: (world) => syncEyes(world),
+  harmful: false,
+  // Every event may have moved the Shield (a hit, a new Shield): follow it.
+  onEvent: (world, carrier) => syncEye(world, carrier),
+  // However the Eye ends (the Shield breaks, the carrier dies, a cleanse), the bonus goes with it.
+  onRemove: (_world, carrier) => clearEyeBonus(carrier),
 };
 
 /**
  * Zephyra, the Gale Sylph (docs/heroes/zephyra.md). Every Shield her side receives feeds Tailwind, which makes later Shields
- * thicker and shielded allies attack faster. Q turns her side's Shields into damage and a Stun, E answers an enemy aiming at an
+ * thicker and shielded allies attack faster (engine hooks `beforeShield`, `shielded` and `attackSpeedBonus`). Q turns her side's Shields into damage and a Stun, E answers an enemy aiming at an
  * ally with a Shield and Eye of the Storm, R answers it with a Shield and a heal on the whole team.
  */
 export const zephyra: HeroDef = {
@@ -98,15 +67,26 @@ export const zephyra: HeroDef = {
   damageType: "magic",
   stats: { ...B.stats },
   passive: {
-    onEvent: (world, carrier, event) => {
-      if (event.type === "basicAttack") tailwindHits(world, carrier, event.attacker, event.target);
-      trackShields(world, carrier);
-      syncEyes(world);
+    // Tailwind thickens every Shield her side receives by p2 per Tailwind (an Isolated ally only gets its own Shields, plain).
+    beforeShield: (world, carrier, s) => {
+      const { target } = s;
+      if (target.side !== carrier.side || (target !== carrier && statusFlag(world, target, "blocksAllyHelp"))) return;
+      s.amount *= 1 + B.p2 * (carrier.stacks[TAILWIND] ?? 0);
     },
-    onDeath: (world, carrier) => {
+    // Every p1 of Shield her side receives, the Tailwind bonus included, makes one more Tailwind.
+    onEvent: (_world, carrier, event) => {
+      if (event.type !== "shielded" || event.target.side !== carrier.side) return;
+      const acc = (carrier.stacks[SHIELD_ACC] ?? 0) + event.amount;
+      const made = Math.floor(acc / B.p1);
+      carrier.stacks[SHIELD_ACC] = acc - made * B.p1;
+      if (made > 0) carrier.stacks[TAILWIND] = (carrier.stacks[TAILWIND] ?? 0) + made;
+    },
+    // A shielded ally attacks p3 faster per Tailwind.
+    attackSpeedBonus: (_world, carrier, attacker) =>
+      attacker.side === carrier.side && attacker.shield > 0 ? B.p3 * (carrier.stacks[TAILWIND] ?? 0) : 0,
+    onDeath: (_world, carrier) => {
       const wind = carrier.stacks[TAILWIND] ?? 0;
       carrier.stacks[TAILWIND] = wind - Math.floor(wind * B.p4);
-      syncEyes(world);
     },
   },
   skills: {
@@ -143,7 +123,7 @@ export const zephyra: HeroDef = {
           ctx.shield(target, ctx.power({ base: B.e1, terms: [{ stat: "ap", ratio: B.e2 }] }));
           if (target.shield <= 0) continue;
           ctx.status(target, EYE, FOREVER);
-          syncEye(target);
+          syncEye(ctx.world, target);
         }
       },
     },

@@ -27,6 +27,7 @@ const stun = (ctx: CastContext, target: Unit, turns: number): void => {
 export const dawnguard: StatusDef = {
   id: DAWNGUARD,
   name: "Giáp Bình Minh",
+  harmful: false,
   beforeHitTaken: (_world, carrier, hit) => {
     if (hit.type !== "physical") return;
     const armor = Math.max(0, carrier.base.armor);

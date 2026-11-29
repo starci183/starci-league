@@ -112,7 +112,8 @@ Q kế tiếp (trả 42, còn 168): Công 74 + 44,4 + 55,5 = 173,9, Q = 20 + 156
 - **Đòn đánh thường** trả Máu ở `beforeHitDealt` (mỗi phát trúng trả một lần: với Tốc Đánh 100% là một lần mỗi đòn) và hút máu ở
   sự kiện `damageDealt` có `skillId === null`. Hút máu tính trên Máu mất của mục tiêu, không tính phần Khiên đỡ.
 - **Dạng quỷ** là trạng thái `sangrath.demon` (2 lượt) trên người tung, Công thêm lưu ở stack `sangrath.demonAd`; thoát chết dùng
-  `preventDeath`, đặt Máu {r4} Máu tối đa và gỡ trạng thái.
+  `preventDeath`, đặt Máu {r4} Máu tối đa và gỡ trạng thái (`removeStatus`). Trạng thái rời đi kiểu gì (hết hạn, thoát chết, bị gỡ)
+  thì `onRemove` cũng xoá stack Công thêm.
 - **E** chém kẻ của mắt xích nó trả lời (`ctx.answered`), không có thì kẻ đối diện (theo AUDIT A6, thay "kẻ đối diện" của kit cũ).
 
 ## Art

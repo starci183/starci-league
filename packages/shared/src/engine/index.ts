@@ -8,12 +8,31 @@ export * from "./host.ts";
 export * from "./formula.ts";
 export type { GameEvent } from "./events.ts";
 export type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
-export { addStack, applyStatus, dealDamage, healUnit, isAlive, kill, mitigate, pullToLane, shieldUnit, swapLanes } from "./combat.ts";
+export {
+  addStack,
+  applyStatus,
+  attackSpeedOf,
+  dealDamage,
+  healUnit,
+  isAlive,
+  kill,
+  mitigate,
+  pullToLane,
+  removeStatus,
+  removeStatusWhere,
+  removeToken,
+  shieldUnit,
+  summonToken,
+  swapLanes,
+  tokenOf,
+  type TokenSpec,
+} from "./combat.ts";
 export { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 export { rollCount } from "./rng.ts";
 export {
   RuleError,
   attack,
+  attackTargets,
   chooseSummon,
   createGame,
   endTurn,

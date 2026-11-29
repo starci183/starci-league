@@ -32,12 +32,20 @@ export type StatusId = string;
 /** A skill slot on a card. */
 export type Slot = "Q" | "E" | "R";
 
-/** A hero on the board: alive in a lane, or dead and waiting to respawn in the same lane. */
+/** The lane of a token: the side's summon slot, outside the five lanes (no lane-based lookup ever finds it). */
+export const TOKEN_LANE = -1;
+
+/**
+ * A hero on the board: alive in a lane, or dead and waiting to respawn in the same lane. A token (a summon in the side's extra
+ * summon slot, `token: true`, `lane: TOKEN_LANE`) is a unit too, but no hero: it has no passive, never acts, never counts for
+ * lives, leaves the board when it dies, and may expire after `expiresTurns` of its side's turns.
+ */
 export type Unit = {
   uid: string;
+  /** The hero id, or for a token the token kind (for log text and art only). */
   heroId: string;
   side: Side;
-  lane: Lane;
+  lane: Lane | typeof TOKEN_LANE;
   role: Role;
   /** Native damage type of the hero's own attacks and the type borrowed skills convert to. */
   damageType: Exclude<DamageType, "true">;
@@ -51,6 +59,12 @@ export type Unit = {
   respawnRound: number | null;
   /** Whether the fighter's cardless attack was used this turn. */
   cardlessUsed: boolean;
+  /** A summon in the side's extra summon slot (see `summonToken`). */
+  token?: boolean;
+  /** A token's own turns left: its side's turn ends count down, at 0 it leaves the board. Absent = until it dies. */
+  expiresTurns?: number;
+  /** The unit that summoned the token. */
+  ownerUid?: string;
 };
 
 /** A card in a deck, hand or graveyard. */
@@ -114,6 +128,8 @@ export type ChainLink = {
   answers?: number;
   /** Changes a Quick answer put on this link before it resolves (see `LinkMod`). */
   mod?: LinkMod;
+  /** The card played for this link (absent for a cardless attack); Clasp's Overload Clamp takes exactly that card. */
+  cardCid?: string;
 };
 
 /**
@@ -129,6 +145,11 @@ export type LinkMod = {
   negate?: boolean;
   /** The link's targets are replaced by the answering unit (it takes the hit, at `damageScale`, in place of its ally). */
   redirect?: boolean;
+  /**
+   * A partial dodge: these units are taken out of the link's targets (resolved from its target spec at resolution, so an
+   * all-enemy skill still hits everyone else); the rest of the link resolves normally.
+   */
+  excludeUids?: string[];
 };
 
 /** The phase of the game flow. */

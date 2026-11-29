@@ -1,5 +1,5 @@
 import { oppositeOf } from "../../engine/cast.ts";
-import { applyStatus, hasStatus, isAlive } from "../../engine/combat.ts";
+import { applyStatus, hasStatus, isAlive, removeStatus } from "../../engine/combat.ts";
 import { getStatus, type HeroDef, type StatusDef, type World } from "../../engine/host.ts";
 import { nextId, random } from "../../engine/rng.ts";
 import { BALANCE } from "../balance.ts";
@@ -11,24 +11,22 @@ const POUNCE_TURN = "kaszhra.pounceTurn";
 const POUNCE_COUNT = "kaszhra.pounceCount";
 
 /** Cô Lập: the carrier gets no heal or shield from its allies (engine flag). A debuff, not crowd control. */
-export const isolated: StatusDef = { id: "isolated", name: "Cô Lập", blocksAllyHelp: true };
+export const isolated: StatusDef = { id: "isolated", name: "Cô Lập", blocksAllyHelp: true, harmful: true };
 
 /** Tàng Hình: enemies cannot single-target or basic-attack the carrier; it ends as soon as the carrier deals damage. */
 export const stealth: StatusDef = {
   id: "stealth",
   name: "Tàng Hình",
   untargetable: true,
-  onEvent: (_world, carrier, event) => {
+  harmful: false,
+  onEvent: (world, carrier, event) => {
     if (event.type !== "damageDealt" || event.source !== carrier) return;
-    carrier.statuses = carrier.statuses.filter((s) => s.id !== "stealth");
+    removeStatus(world, carrier, "stealth");
   },
 };
 
-/** Debuffs have no engine label yet: a status counts as one when it hinders its carrier (a flag, a heal cut, or Rã Giáp). */
-const isDebuff = (world: World, id: string): boolean => {
-  const def = getStatus(world.host, id);
-  return !!(def.blocksActions || def.blocksSkills || def.crowdControl || def.blocksAllyHelp || (def.healingTaken ?? 1) < 1 || id === "shred");
-};
+/** A debuff is a status its content labels `harmful`; every other status is a buff. */
+const isDebuff = (world: World, id: string): boolean => getStatus(world.host, id).harmful === true;
 
 const LEAF_REAP = "kaszhra.q";
 
@@ -50,7 +48,7 @@ export const kaszhra: HeroDef = {
       if (!prey) return;
       if (hasStatus(prey, stealth.id)) {
         // A stealthed prey is revealed and surely Isolated.
-        prey.statuses = prey.statuses.filter((s) => s.id !== stealth.id);
+        removeStatus(world, prey, stealth.id);
         applyStatus(world, prey, isolated.id, B.p6, carrier.uid);
         return;
       }
@@ -116,8 +114,8 @@ export const kaszhra: HeroDef = {
       target: { kind: "self" },
       resolve: (ctx) => {
         const { world, caster } = ctx;
-        // Dodge: the link aimed at her does not resolve at all.
-        ctx.answer({ damageScale: 0, reflect: 0, negate: true });
+        // Dodge: she leaves the targets of the link she answers; anyone else it aims at is still hit.
+        ctx.answer({ damageScale: 1, reflect: 0, exclude: [caster.uid] });
         ctx.status(caster, stealth.id, B.r1);
         const prey = ctx.opposite(caster) ?? otherEnemies(world, caster, caster, 1)[0] ?? null;
         if (prey && isAlive(prey)) ctx.status(prey, isolated.id, B.r2);

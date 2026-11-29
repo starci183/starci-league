@@ -27,8 +27,10 @@ export type CastContext = {
   power: (formula: Formula, target?: Unit | null) => number;
   /** Deals damage; on a borrowed cast physical and magic become the caster's damage type. Returns the HP lost. */
   deal: (target: Unit, amount: number, type: DamageType) => number;
+  /** Heals through `healUnit` (every `beforeHeal`, then the `healed` event). Returns the HP restored. */
   heal: (target: Unit, amount: number) => number;
-  shield: (target: Unit, amount: number) => void;
+  /** Shields through `shieldUnit` (every `beforeShield`, then the `shielded` event). Returns the Shield added. */
+  shield: (target: Unit, amount: number) => number;
   status: (target: Unit, id: StatusId, turns: number) => void;
   addStack: (target: Unit, key: string, amount: number) => number;
   /** Kills a unit outright (executes). */
@@ -44,8 +46,11 @@ export type CastContext = {
   spent: number;
   /** The chain link this cast answers (a Quick answer), or null. */
   answered: ChainLink | null;
-  /** Puts a modifier on the answered link: scale its damage, reflect a share back at its caster. No-op without one. */
-  answer: (mod: Pick<LinkMod, "damageScale" | "reflect"> & { negate?: boolean; redirect?: boolean }) => void;
+  /**
+   * Puts a modifier on the answered link: scale its damage, reflect a share back at its caster, negate it, redirect it, or
+   * `exclude` some units from its targets (a partial dodge: the rest of the link still lands). No-op without one.
+   */
+  answer: (mod: Pick<LinkMod, "damageScale" | "reflect"> & { negate?: boolean; redirect?: boolean; exclude?: string[] }) => void;
   log: (text: string) => void;
 };
 
@@ -61,6 +66,8 @@ export type SkillModule = {
    */
   cost: number | ((world: World, caster: Unit, targets: Unit[]) => number | null);
   target: TargetSpec;
+  /** A single-target skill (`oneEnemy`, `upToEnemies`) that may also pick the enemy token in the summon slot. */
+  targetsTokens?: boolean;
   /**
    * A chosen mana cost (Aurelle's Sunbeam): the player picks how much to spend, from `min` to `max` in steps of `step`; the
    * module reads it as `ctx.spent`. A copy (Mirri) spends `min`.

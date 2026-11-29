@@ -113,18 +113,12 @@ export const clasp: HeroDef = {
         const link = ctx.answered;
         if (!link || link.attack) return;
         ctx.answer({ damageScale: 0, reflect: 0, negate: true });
-        // The played card already lies in its owner's graveyard (temp cards, Shells and stolen cards vanished instead).
-        if (link.origin === "own") {
-          const grave = world.state.players[link.side].grave;
-          for (let i = grave.length - 1; i >= 0; i--) {
-            const card = grave[i];
-            if (card?.kind === "skill" && card.skillId === link.skillId) {
-              grave.splice(i, 1);
-              takeCard(world, caster, card, link.side);
-              break;
-            }
-          }
-        }
+        // The played card itself (`cardCid`) already lies in its owner's graveyard; temp cards, Shells and stolen cards
+        // vanished instead, so there is nothing to take.
+        const grave = world.state.players[link.side].grave;
+        const index = link.cardCid === undefined ? -1 : grave.findIndex((c) => c.cid === link.cardCid);
+        const [card] = index >= 0 ? grave.splice(index, 1) : [];
+        if (card) takeCard(world, caster, card, link.side);
         const enemy = world.state.units.find((u) => u.uid === link.casterUid);
         if (enemy) timed(ctx, enemy, "stun", ctx.power({ base: B.e1, terms: [{ stat: "maxHp", ratio: B.e2 }] }));
       },

@@ -111,12 +111,15 @@ minh ở đường 1: hai người đổi chỗ, mắt xích của Pyrra bị hu
 - R mở khi stack `ravessa.daggerTurn` bằng `turnsTaken` của phe: nội tại ghi stack khi một Dao do chính Ravessa tung **giải quyết**
   (`skillResolved`). Dao bị né thì không tính. Người mượn (Mirri copy) bỏ qua điều kiện.
 - E: `speed: "quick"`, mục tiêu `oneAlly` (phải là đồng minh khác). Chuỗi trống thì dùng trong lượt mình; chuỗi đang mở thì chỉ khi
-  người tung bị nhắm (`targetedNow`, mọi người tung, kể cả kẻ cướp). Né bằng `ctx.answer({ damageScale: 0, reflect: 0, negate: true })`,
-  đổi chỗ bằng `swapLanes`, rồi chém `ctx.opposite`.
+  người tung bị nhắm (`targetedNow`, mọi người tung, kể cả kẻ cướp). Đổi chỗ bằng `swapLanes`, né bằng
+  `ctx.answer({ damageScale: 1, reflect: 0, exclude: [người tung] })`: **chỉ người tung rời khỏi mục tiêu**, phần còn lại của mắt xích
+  vẫn giải quyết (chiêu "mọi tướng địch" vẫn trúng đồng minh), rồi chém `ctx.opposite`.
 - Q cho Dao chỉ khi người tung là Ravessa.
 
-Lệch so với sheet (giới hạn engine hiện tại, không sửa engine):
-- **Né = huỷ cả mắt xích** (`negate`): mắt xích nhắm nhiều người (R tối đa 3 địch) cũng bị huỷ với mọi người.
+Lệch so với sheet (giới hạn engine hiện tại):
+- **Mục tiêu tính lại lúc giải quyết:** mục tiêu của mắt xích bị né được tính từ kiểu mục tiêu của nó **lúc giải quyết**, sau lần đổi
+  chỗ. Một chiêu `opposite` nhắm Ravessa vì thế trúng đồng minh vừa vào đường của nàng (đồng minh đứng ra đỡ). Đòn đánh thường và chiêu
+  chọn 1 địch thì chỉ trượt.
 - **Số mục tiêu R là số nguyên** ({r1}): `upToEnemies` không có phần lẻ.
 
 ## Art

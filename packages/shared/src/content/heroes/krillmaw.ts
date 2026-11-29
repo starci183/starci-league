@@ -30,6 +30,7 @@ const isAttackHit = (skillId: string | null): boolean => skillId === null || ski
 export const torrent: StatusDef = {
   id: TORRENT,
   name: "Torrent Barrage",
+  harmful: false,
   beforeHitDealt: (_world, carrier, hit) => {
     if (isAttackHit(hit.skillId) && hit.target.side !== carrier.side) hit.amount += B.e2 * hit.target.base.maxHp;
   },

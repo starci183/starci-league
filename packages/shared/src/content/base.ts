@@ -1,4 +1,4 @@
-import { log } from "../engine/combat.ts";
+import { log, removeStatus } from "../engine/combat.ts";
 import type { Plugin } from "../engine/host.ts";
 
 /** Rã Giáp: the carrier's armor counts this much less against physical hits. */
@@ -13,13 +13,14 @@ export const BLIND = "blind";
 export const basePlugin: Plugin = {
   id: "base",
   statuses: [
-    { id: "stun", name: "Choáng", blocksActions: true, crowdControl: true },
-    { id: "silence", name: "Câm Lặng", blocksSkills: true, crowdControl: true },
-    { id: "grievous", name: "Vết Thương Sâu", healingTaken: 0.5 },
+    { id: "stun", name: "Choáng", blocksActions: true, crowdControl: true, harmful: true },
+    { id: "silence", name: "Câm Lặng", blocksSkills: true, crowdControl: true, harmful: true },
+    { id: "grievous", name: "Vết Thương Sâu", healingTaken: 0.5, harmful: true },
     {
       id: BLIND,
       name: "Mù",
       crowdControl: true,
+      harmful: true,
       // A basic hit carries no skill id: every hit of the carrier's basic attack on an enemy misses.
       beforeHitDealt: (world, carrier, hit) => {
         if (hit.skillId !== null || hit.target.side === carrier.side || hit.cancelled) return;
@@ -27,13 +28,14 @@ export const basePlugin: Plugin = {
         log(world, `${carrier.heroId} bị Mù, đánh trượt`);
       },
       // The attack is over (all its hits missed): Mù ends.
-      onEvent: (_world, carrier, event) => {
-        if (event.type === "basicAttack" && event.attacker === carrier) carrier.statuses = carrier.statuses.filter((s) => s.id !== BLIND);
+      onEvent: (world, carrier, event) => {
+        if (event.type === "basicAttack" && event.attacker === carrier) removeStatus(world, carrier, BLIND);
       },
     },
     {
       id: "shred",
       name: "Rã Giáp",
+      harmful: true,
       // Mitigation reads base armor, so the hit is scaled up as if the armor were ARMOR_SHRED lower.
       beforeHitTaken: (_world, carrier, hit) => {
         if (hit.type !== "physical") return;

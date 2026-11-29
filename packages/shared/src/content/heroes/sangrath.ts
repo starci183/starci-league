@@ -1,4 +1,4 @@
-import { hasStatus, healUnit, log } from "../../engine/combat.ts";
+import { hasStatus, healUnit, log, removeStatus } from "../../engine/combat.ts";
 import type { HeroDef, Hit, StatusDef, World } from "../../engine/host.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -56,13 +56,17 @@ const answeredEnemy = (world: World, caster: Unit, casterUid: string | undefined
 export const demonForm: StatusDef = {
   id: DEMON,
   name: "Dạng Quỷ",
+  harmful: false,
   beforeHitDealt: (_world, carrier, hit) => {
     if (ownBasicHit(carrier, hit)) scaleBasic(carrier, hit);
   },
+  // However the form ends (expiry, the saved death, a cleanse), its extra AD goes with it.
+  onRemove: (_world, carrier) => {
+    delete carrier.stacks[DEMON_AD];
+  },
   preventDeath: (world, carrier) => {
     carrier.hp = Math.max(1, Math.round(carrier.base.maxHp * B.r4));
-    carrier.statuses = carrier.statuses.filter((s) => s.id !== DEMON);
-    delete carrier.stacks[DEMON_AD];
+    removeStatus(world, carrier, DEMON);
     log(world, `${carrier.heroId} hồi sinh từ dạng quỷ với ${carrier.hp} Máu`);
     return true;
   },
@@ -88,7 +92,7 @@ export const sangrath: HeroDef = {
     onEvent: (world, carrier, event) => {
       if (event.type !== "damageDealt" || event.source !== carrier || event.skillId !== null) return;
       if (event.target.side === carrier.side || event.amount <= 0) return;
-      healUnit(world, carrier, event.amount * lifestealFrac(carrier));
+      healUnit(world, carrier, carrier, event.amount * lifestealFrac(carrier));
     },
   },
   skills: {

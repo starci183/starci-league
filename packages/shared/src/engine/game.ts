@@ -1,6 +1,6 @@
 import type { Lane } from "../index.ts";
 import { aliveOf, oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
-import { dealDamage, emit, isAlive, log, statusFlag } from "./combat.ts";
+import { attackSpeedOf, dealDamage, emit, isAlive, log, removeStatusWhere, removeToken, statusFlag, tokenOf } from "./combat.ts";
 import { getHero, getSkill, type PluginHost, type World } from "./host.ts";
 import type { SkillModule } from "./skill.ts";
 import { nextId, random, shuffle } from "./rng.ts";
@@ -183,6 +183,23 @@ const placeUnit = (world: World, side: Side, heroId: string, lane: Lane): void =
   };
   world.state.units.push(unit);
   log(world, `${side} gọi ${heroId} vào đường ${lane}`);
+  if (unit.role === "support") supportCards(world, side, heroId);
+};
+
+/**
+ * Support privilege (law V2, owner's version): a support summoned for the first time (a respawn is no summon) brings 1 Q and
+ * 1 E card of its own into the hand: taken from the deck when one is there, else created. A full hand burns it as usual.
+ */
+const supportCards = (world: World, side: Side, heroId: string): void => {
+  const player = world.state.players[side];
+  const hero = getHero(world.host, heroId);
+  for (const slot of ["Q", "E"] as const) {
+    const skillId = hero.skills[slot].id;
+    const index = player.deck.findIndex((c) => c.kind === "skill" && c.skillId === skillId && c.heroId === heroId && !c.temp);
+    const [card] = index >= 0 ? player.deck.splice(index, 1) : [{ cid: nextId(world.state, "c"), kind: "skill" as const, skillId, heroId }];
+    if (card) giveCard(world, player, card);
+  }
+  log(world, `${heroId} (Trợ thủ) mang 1 lá Q và 1 lá E lên tay`);
 };
 
 /** A reward card every RULES.rewardItemEvery turns: an item component from the loaded content, or gold. */
@@ -270,7 +287,7 @@ export const playSkill = (
   if (statusFlag(world, caster, "blocksActions")) fail("Tướng đang bị khống chế");
   if (statusFlag(world, caster, "blocksSkills")) fail("Tướng đang bị Câm Lặng");
   const chosen = targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
-  const cost = skillCost(world, skill, caster, pickTargets(world, caster, skill.target, chosen.filter(isAlive)));
+  const cost = skillCost(world, skill, caster, pickTargets(world, caster, skill.target, chosen.filter(isAlive), skill.targetsTokens));
   if (cost === null) fail(`${skill.name} chưa dùng được lúc này`);
   let spent = 0;
   if (skill.spend) {
@@ -289,7 +306,7 @@ export const playSkill = (
   if (!card.temp && !card.shell && !card.stolen) player.grave.push(card);
   const origin = card.shell ? "recycled" : card.stolen ? "stolen" : "own";
   if (world.state.turn === side) player.actsThisTurn++;
-  pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids, spent });
+  pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids, spent, cardCid: card.cid });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
 };
 
@@ -305,12 +322,23 @@ export const heroAction = (world: World, side: Side, unitUid: string, actionId: 
   action.run(world, unit, args);
 };
 
-/** Who a basic attack may hit, by role: marksmen any enemy, everyone else the enemy opposite. */
-const attackTargets = (world: World, attacker: Unit): Unit[] => {
-  const enemies = aliveOf(world, otherSide(attacker.side)).filter((u) => !statusFlag(world, u, "untargetable"));
-  if (attacker.role === "marksman") return enemies;
+/**
+ * Who a basic attack may hit, by role: marksmen any enemy, everyone else the enemy opposite; every role may also hit the enemy
+ * token in the summon slot. Taunt (law V2, tank row): while the enemy has a living, targetable tank, a marksman's basic attack
+ * must hit a tank.
+ */
+export const attackTargets = (world: World, attacker: Unit): Unit[] => {
+  const foeSide = otherSide(attacker.side);
+  const targetable = (u: Unit) => !statusFlag(world, u, "untargetable");
+  const enemies = aliveOf(world, foeSide).filter(targetable);
+  const token = tokenOf(world, foeSide);
+  const tokens = token && targetable(token) ? [token] : [];
+  if (attacker.role === "marksman") {
+    const tanks = enemies.filter((u) => u.role === "tank");
+    return tanks.length > 0 ? tanks : [...enemies, ...tokens];
+  }
   const opposite = oppositeOf(world, attacker);
-  return opposite && enemies.includes(opposite) ? [opposite] : [];
+  return [...(opposite && enemies.includes(opposite) ? [opposite] : []), ...tokens];
 };
 
 /**
@@ -321,7 +349,7 @@ export const attack = (world: World, side: Side, attackerUid: string, targetUid:
   mayAct(world, side, false);
   const player = world.state.players[side];
   const attacker = findUnit(world, attackerUid);
-  if (attacker.side !== side || !isAlive(attacker)) fail("Tướng này không đánh được");
+  if (attacker.side !== side || !isAlive(attacker) || attacker.token) fail("Tướng này không đánh được");
   if (statusFlag(world, attacker, "blocksActions")) fail("Tướng đang bị khống chế");
   const target = findUnit(world, targetUid);
   if (!attackTargets(world, attacker).includes(target)) fail("Không đánh được mục tiêu này");
@@ -373,11 +401,23 @@ const resolveLink = (world: World, link: ChainLink): void => {
     const guard = world.state.units.find((u) => u.uid === link.mod?.byUid);
     if (guard && isAlive(guard)) targets = [guard];
   }
+  // A partial dodge: the skill's targets are resolved from its spec now, the dodgers are taken out, the rest stay fixed.
+  const excluded = link.mod?.excludeUids ?? [];
+  let fixedTargets = !!link.mod?.redirect;
+  if (excluded.length > 0) {
+    if (!link.attack && !fixedTargets) {
+      const skill = getSkill(world.host, link.skillId);
+      targets = pickTargets(world, caster, skill.target, targets, skill.targetsTokens);
+    }
+    targets = targets.filter((u) => !excluded.includes(u.uid));
+    fixedTargets = true;
+    log(world, `Mắt xích bỏ qua ${excluded.length} mục tiêu đã né`);
+  }
   if (link.attack) {
     const target = targets[0];
     if (!target) return;
     const mult = RULES.roleAttack[caster.role] * (link.attack.cardless ? RULES.fighterCardlessMult : 1);
-    const hits = hitCount(world, caster.base.attackSpeed ?? RULES.baseAttackSpeed);
+    const hits = hitCount(world, attackSpeedOf(world, caster));
     let lost = 0;
     const scale = link.mod?.damageScale ?? 1;
     for (let i = 0; i < hits && isAlive(target) && isAlive(caster); i++) {
@@ -394,7 +434,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   const inner = (link.innerTargetUids ?? []).map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
   const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
   const damageScale = link.mod?.damageScale ?? 1;
-  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered, spent: link.spent, fixedTargets: !!link.mod?.redirect });
+  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered, spent: link.spent, fixedTargets });
   reflectBack(world, link, caster, dealt);
 };
 
@@ -414,15 +454,19 @@ export const pass = (world: World, side: Side): void => {
   state.passes = 0;
 };
 
-/** Ends a side's turn: its units' statuses count down, its temporary cards vanish, then the next turn or round starts. */
+/**
+ * Ends a side's turn: its units' statuses count down (an expired one leaves through `onRemove`), its token's own turns count
+ * down (at 0 it leaves the board), its temporary cards vanish, then the next turn or round starts.
+ */
 export const endTurn = (world: World, side: Side): void => {
   const { state } = world;
   if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
   if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
-  for (const unit of state.units) {
+  for (const unit of [...state.units]) {
     if (unit.side !== side) continue;
     for (const status of unit.statuses) status.turns--;
-    unit.statuses = unit.statuses.filter((s) => s.turns > 0);
+    removeStatusWhere(world, unit, (s) => s.turns <= 0);
+    if (unit.token && unit.expiresTurns !== undefined && --unit.expiresTurns <= 0) removeToken(world, unit, null);
   }
   const player = state.players[side];
   player.hand = player.hand.filter((c) => !(c.kind === "skill" && c.temp));

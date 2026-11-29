@@ -95,17 +95,16 @@ mọi con số hồi trên còn một nửa.
 `packages/shared/src/content/heroes/seluna.test.ts`.
 
 - Thánh Quang là stack `seluna.light` trên Seluna, phần Máu lẻ chưa đủ {p1} ở `seluna.healAcc`. Bị hạ mất {p5} (làm tròn xuống).
+- **Như kit cũ:** nội tại nghe sự kiện `healed` của engine (mọi lần hồi, người hồi nào cũng được: Valbrand E, Mirri E, Rinka R, Táo
+  của Malus...) và cộng lượng Máu thật được hồi của tướng phe mình vào bộ đếm; hook `beforeHeal` nhân **mọi** lần hồi phe mình nhận
+  thêm {p2} mỗi Thánh Quang (mỗi Seluna sống trên phe nhân riêng). Hồi của phe địch không được nhân, không được đếm. Nội tại chỉ chạy
+  khi Seluna còn sống.
 - E dùng `cost` tính theo mục tiêu: chỉ chơi được khi mắt xích địch trên đỉnh chuỗi nhắm đúng một tướng (`topLinkIsSingleTarget`), mục
   tiêu nằm trong `aimedAtSide`, khác người dùng, và không bị Cô Lập (`blocksAllyHelp`). Trừ Máu trực tiếp (không phải sát thương, không
   qua Khiên).
 - Đòn đánh thường thêm sát thương: nội tại nghe sự kiện `basicAttack` của tướng phe mình, so Máu sau đòn, rồi gây
   {p3 + p4 × Phép} (loại sát thương của người đánh) với nguồn là Seluna (`seluna.passive`), nên công hạ gục tính cho Seluna.
-
-**Lệch so với kit cũ (engine chưa có):** engine không phát sự kiện khi hồi máu và `healingTaken` chỉ là hằng số của trạng thái. Vì vậy
-Thánh Quang hiện chỉ **tích từ hồi máu của chính chiêu Seluna** (Q, E, R, kể cả bản Mirri copy cùng phe khi tính hệ số) và chỉ **nhân
-lượng hồi của chiêu Seluna**. Bản cũ tính mọi lần hồi của phe (Valbrand E, Mirri E, Rinka R...) và nhân mọi lần hồi phe nhận. Để đúng
-bản cũ, engine cần: một sự kiện `healed` (người hồi, người nhận, lượng thật) phát từ `healUnit`, và một hook nhân hồi máu động (ví
-dụ `healingTakenMult(world, carrier, target)` hoặc `beforeHeal`) để nội tại của Seluna nhân lượng hồi cho mọi tướng phe mình.
+- Vai Trợ thủ: lần đầu được gọi ra sân, Seluna mang 1 lá Q và 1 lá E của mình lên tay (luật engine).
 
 ## Art
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
-import { dealDamage, hasStatus, mitigate } from "../../engine/combat.ts";
+import { dealDamage, hasStatus, kill, mitigate, shieldUnit } from "../../engine/combat.ts";
 import { attack, chooseSummon, createGame, endTurn, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import type { Side, Unit } from "../../engine/types.ts";
@@ -122,7 +122,6 @@ test("Zephyra R is a team save: only while an enemy aims at an ally; Shield 60 a
 test("Tailwind attack speed: with 25 Tailwind (+200%) a shielded ally's attack card makes 3 hits", () => {
   const { world, ua: zephyra, ub: mirri } = duel("zephyra", "mirri");
   zephyra.shield = 500;
-  zephyra.stacks[`zephyra.seen.${zephyra.uid}`] = 500;
   zephyra.stacks[TAILWIND] = 25;
   const before = mirri.hp;
   attack(world, "A", zephyra.uid, mirri.uid, giveAttack(world, "A"));
@@ -131,4 +130,30 @@ test("Tailwind attack speed: with 25 Tailwind (+200%) a shielded ally's attack c
   // 100% base + 8% × 25 = 300%: 3 hits of 67 magic into 34 MR = 50.
   assert.equal(before - mirri.hp, 3 * Math.round(mitigate(mirri, B.stats.ad, "magic")));
   assert.equal(before - mirri.hp, 150);
+});
+
+test("Tailwind thickens and counts a Shield from any source on her side (no polling); an enemy's Shield is untouched", () => {
+  const { world, ua: zephyra, ub: mirri } = duel("zephyra", "mirri");
+  const ally = addUnit(world, "A", "valbrand", 1);
+  zephyra.stacks[TAILWIND] = 5;
+  // 100 from another giver × (1 + 6% × 5) = 130, counted right away.
+  assert.equal(shieldUnit(world, ally, ally, 100), 130);
+  assert.equal(zephyra.stacks[SHIELD_ACC], 130);
+  shieldUnit(world, null, ally, 20 / 1.3);
+  assert.equal(zephyra.stacks[TAILWIND], 6, "150 received: one more Tailwind");
+  assert.equal(zephyra.stacks[SHIELD_ACC], 0);
+  assert.equal(shieldUnit(world, mirri, mirri, 100), 100, "an enemy's Shield gets nothing");
+  assert.equal(zephyra.stacks[SHIELD_ACC], 0);
+});
+
+test("Eye of the Storm cleans its bonus in onRemove: a carrier that dies with no Zephyra alive keeps no extra AD or AP", () => {
+  const { world, ua: zephyra, ub: mirri } = duel("zephyra", "mirri");
+  const ally = addUnit(world, "A", "valbrand", 1);
+  resolveSkill(world, zephyra, "zephyra.e", "own", [ally]);
+  assert.ok(hasStatus(ally, EYE));
+  assert.ok(ally.base.ad > BALANCE.valbrand.stats.ad);
+  kill(world, zephyra, mirri);
+  kill(world, ally, mirri);
+  assert.equal(ally.base.ad, BALANCE.valbrand.stats.ad);
+  assert.equal(ally.base.ap, 0);
 });
