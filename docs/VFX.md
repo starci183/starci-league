@@ -6,6 +6,27 @@ khoá phụ của tướng. Mục tiêu: **nhìn hiệu ứng là biết engine 
 Tài liệu này gộp và viết lại cho game mới ba file của game cũ (`starci-league-2/docs/VFX_RULES.md`, `VFX_EXAMPLES.md`,
 `VFX_ACTION_MAPPING.md`). Chỗ nào khác game cũ thì tài liệu này thắng.
 
+## Phong cách chốt (thầy duyệt 30/11/2026)
+
+Thầy duyệt hướng **"pha lê điện ảnh"** của Lirien (`cocos/assets/scripts/vfx/heroes/lirien.ts`) làm chuẩn cho cả 20 tướng. Mỗi
+tướng dịch hướng này sang **chất liệu của mình** (lửa, nước, lá, bóng tối, máy móc...), nhưng giữ đủ các luật sau:
+
+1. **Viền mảnh:** nét viền và đường sáng khoảng 1 px (0,8 đến 1,2 px). Không vẽ viền dày.
+2. **Không vòng tròn hình học.** Bỏ vòng tròn to dần và quầng tròn. Gợn chạm, vùng hiệu ứng, dấu mục tiêu phải là **hình của
+   chất liệu**: tấm băng lục giác, lưỡi lửa, vũng nước bắn, lá xoáy, khói tan, bánh răng, chữ rune... Chỉ motif dùng chung của
+   bên gọi (`quickRing`, `reflectBack`) được giữ vòng của nó.
+3. **Vẽ có chi tiết:** mỗi khối chính có 2 đến 3 tông (tối, thân, sáng), một mặt sáng, một đường gờ mảnh, một điểm loé bên trong
+   và viền sáng mảnh. Các mảnh khác nhau về cỡ, góc, nhịp, không có hai mảnh giống hệt.
+4. **Lấp lánh sáng tạo thay cho vòng tròn:** tia sao 4 cánh loé lệch nhịp, vệt sáng chạy dọc mép khối, điểm sáng nhấp nháy ở đầu
+   khối, bụi sáng nhấp nháy rồi trôi hoặc rơi. Mỗi tướng chọn loại lấp lánh hợp chất liệu (tàn lửa, giọt nước, phấn hoa...).
+5. **Đủ bốn pha, đủ chậm để xem trọn:** dồn lực (khối hình thành dần) → căng (giữ, rung, ánh sáng chạy) → phóng / bay → chạm lớn
+   → dư âm lắng chậm. Thời lượng ở tốc độ 1: đánh thường ~1,0 s, nội tại ~0,8 s, Q ~1,8 s, E ~2,0 s, R ~3,0 s. Trong trận game
+   còn chạy chậm 0,6.
+6. **Hợp đồng mục 5 giữ nguyên:** một nhịp `onBeat` mỗi cú theo `ctx.hops`, promise xong 0,3 s sau nhịp cuối, dư âm chạy nền.
+
+Lấy `heroes/lirien.ts` làm mẫu: các hàm vẽ khối nhiều mặt, `hexBloom`, sương giá phân nhánh, tia sao, bụi nhấp nháy, `payoff`.
+Hàm dùng được cho nhiều tướng thì chép vào file tướng mình (không sửa file chung).
+
 ## 0. Phạm vi của agent một tướng
 
 - Chỉ sửa **một file**: `cocos/assets/scripts/vfx/heroes/<id>.ts`. File đó đã có sẵn (đang `export {}`) và đã được
