@@ -1,6 +1,6 @@
-# Lirien, the Crystal Princess
+# Lirien, the Crystal Queen
 
-Công chúa pha lê, pháp sư. Tích Lăng Kính lên địch qua từng chiêu, đủ thì hạ gục; E tự bọc mình trong pha lê và phản đòn.
+Nữ hoàng pha lê, pháp sư. Tích Lăng Kính lên địch qua từng chiêu, đủ thì hạ gục; E tự bọc mình trong pha lê và phản đòn.
 
 | Ô | Tên | Hiệu ứng |
 |---|---|---|
@@ -15,4 +15,4 @@ Công chúa pha lê, pháp sư. Tích Lăng Kính lên địch qua từng chiêu
 
 ## Art
 
-Màu: xanh pha lê và bạc. Lirien là pháp sư điều khiển pha lê: không cầm vũ khí, không cầm khiên; mọi pha lê bay quanh cô và tụ lại theo tay cô. Card 3/4, hai tay đang điều khiển pha lê; Passive lăng kính bẻ tia sáng ngược; Q tay búng mảnh pha lê bay chéo; E các mảnh pha lê bay tụ thành bức chắn trước đồng minh; R Lirien từ sau lưng giơ tay, pha lê khổng lồ giáng xuống cả đội địch.
+Màu: xanh pha lê, bạc và trắng. Nữ hoàng pha lê (owner 2026-11-29): vương miện gai pha lê, váy pha lê dài, áo choàng bạc trắng, cầm quyền trượng pha lê (một trục thẳng, viên pha lê ở đầu trượng); tay kia điều khiển vài mảnh pha lê. Card và 4 icon vẽ bằng `gpt-image-2.5-sunburst`: `art/lirien/final/`.

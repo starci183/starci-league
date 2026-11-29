@@ -12,3 +12,5 @@ thing in the square, and the geometry is logical. Like Q: ONE single eye-catchin
 | R | Shardfall | A volley of ice-blue shards flying diagonally from the upper left into a group of small dark enemy soldiers at the lower right (owner, 2026-11-29: hits every enemy) |
 
 **Locked 2026-11-29 (owner).** All four icons are Leonardo Seedream 5.5: E as first picked, R as a shard volley into soldiers, P and Q redrawn with plain facets and no decorative bits. Finals live in `final/`, the contact sheet is `final/lirien-final.jpg`.
+
+**Queen set 2026-11-29 (owner).** Lirien is now the Crystal Queen: card and all four icons redrawn on `gpt-image-2.5-sunburst`, each icon from its approved layout (image 2) with the queen card as image 1; E shows the queen's crowned silhouette.
