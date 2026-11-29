@@ -281,7 +281,7 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 |---|---|---|---|
 | Giáp Gai (`ao_choang_gai`) | Giáp Lưới + Giáp Lưới + 1 Vàng | +90 Giáp | Gai Nhọn: khi bị đòn đánh trúng, kẻ đánh nhận {p1} + {p2} × Giáp sát thương phép. |
 | Thú Tượng Thạch Giáp (`giap_gargoyle`) | Giáp Lưới + Áo Choàng Bạc + 1 Vàng | +50 Giáp, +50 Kháng phép | Vây Hãm: mỗi tướng địch khác nhau gây sát thương lên người đeo trong lượt, +{p1} Giáp và +{p1} Kháng phép tới hết lượt đó. |
-| Áo Choàng Lửa (`ao_choang_lua`) | Giáp Lưới + Đai Khổng Lồ + 1 Vàng | +200 Máu, +40 Giáp | Hỏa Quyển: đầu lượt của bạn, tướng địch ở đường của người đeo và 2 đường kề nhận sát thương phép bằng {p1} máu tối đa của người đeo. |
+| Áo Choàng Lửa (`ao_choang_lua`) | Giáp Lưới + Đai Khổng Lồ + 1 Vàng | +200 Máu, +40 Giáp | Hỏa Quyển: đầu lượt của bạn, kẻ đối diện người đeo nhận sát thương phép bằng {p1} máu tối đa của người đeo. |
 | Lời Thề Hiệp Sĩ (`loi_the_ho_ve`) | Giáp Lưới + Nước Mắt Nữ Thần + 1 Vàng | +60 Giáp | Tiếp Sức: đầu lượt của bạn, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo. |
 
 ### Giáp Gai (`ao_choang_gai`)

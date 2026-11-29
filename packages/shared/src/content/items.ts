@@ -404,10 +404,10 @@ const finished: ItemDef[] = [
   }),
   item("ao_choang_lua", "Áo Choàng Lửa", {
     onEvent: (world, me, e) => {
-      if (e.type !== "turnStart" || e.side !== me.side) return;
-      for (const foe of world.state.units.filter((u) => foeHero(me, u) && Math.abs(u.lane - me.lane) <= 1)) {
-        dealDamage(world, me, foe, B.ao_choang_lua.p1 * me.base.maxHp, "magic", PROC("ao_choang_lua"));
-      }
+      // Owner, 2026-11-30: burns only the enemy opposite (no lane geometry).
+      if (e.type !== "turnStart" || e.side !== me.side || !isAlive(me)) return;
+      const foe = oppositeOf(world, me);
+      if (foe) dealDamage(world, me, foe, B.ao_choang_lua.p1 * me.base.maxHp, "magic", PROC("ao_choang_lua"));
     },
   }),
   item("loi_the_ho_ve", "Lời Thề Hiệp Sĩ", {
