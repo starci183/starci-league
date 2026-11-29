@@ -79,3 +79,10 @@ the hero's palette. No frame, no border, no text.
 | Rune circles and sigils around an open-palm skill | One plain shockwave from the palm; nothing else around the hand |
 | A mage holding a shield or a weapon | A hero holds only what their kit and role allow; a mage casts: Lirien controls floating crystals with her hands |
 | A hero with empty hands and no weapon | Every hero holds a signature weapon that fits the role: a mage a wand, staff, scepter or tome (never a shield); Mirri the hand mirror |
+
+## OpenAI image API (tested 2026-11-29)
+
+The owner's OpenAI key (user env `OPENAI_API_KEY`) reaches `gpt-image-2.6-sunburst` (also `2.6-flare`, `2.5-*`, `gpt-image-2`). Call
+`POST /v1/images/edits` with `model=gpt-image-2.6-sunburst`, the hero card as `image[]`, `size=1024x1024`, `quality=medium`; the result is
+`data[0].b64_json`. It follows layout and character well. Billed per call on the API, not the ChatGPT plan. Female heroes: say "camera at
+shoulder height, modest, no low angle, no upskirt" or it may frame from below.
