@@ -86,3 +86,4 @@ The owner's OpenAI key (user env `OPENAI_API_KEY`) reaches `gpt-image-2.6-sunbur
 `POST /v1/images/edits` with `model=gpt-image-2.6-sunburst`, the hero card as `image[]`, `size=1024x1024`, `quality=medium`; the result is
 `data[0].b64_json`. It follows layout and character well. Billed per call on the API, not the ChatGPT plan. Female heroes: say "camera at
 shoulder height, modest, no low angle, no upskirt" or it may frame from below.
+| Skill art as a scene with the hero and targets | Skill art is a LoL-style icon: only the effect itself (beam, orb, shard, burst), one bold subject, glowing core, dark corners; no character, no scene |
