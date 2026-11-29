@@ -21,7 +21,7 @@ The engine reaches content only through hooks:
 | `onDeath(world, carrier)` | same | once when the carrier dies (`onEvent` no longer reaches a dead unit); Mirri drops her Mirror here |
 | `ctx.answer({ damageScale, reflect })` | a Quick skill module | marks the link it answers (`ChainLink.answers`, the top of the chain when it was played): that link deals `damageScale` of its damage, then the answering unit deals back `reflect` of what it would have dealt (Lirien Crystal Ward: 0.7 and 0.6) |
 | `HeroDef.actions` + `heroAction(world, side, unitUid, actionId, args)` | a hero | a hero action besides cards, in the side's main phase with no open chain (Cinderclaw's `pickShell`) |
-| `StatusDef.crowdControl` | a status | a `recycled` cast (a Shell card, `origin: "recycled"`, cost − `RULES.shellDiscount`) does not apply it |
+| `StatusDef.crowdControl` | a status | a `recycled` cast (a Shell card, `origin: "recycled"`, cost − the card's `discount`) does not apply it |
 | status flags `blocksActions`, `blocksSkills`, `healingTaken` | a status | read by the engine when checking an action or a heal |
 
 | File | Owns |
@@ -29,13 +29,14 @@ The engine reaches content only through hooks:
 | `engine/rules.ts` | every number of the rules (respawn 3 rounds, hand 10, no attack limit, mana) |
 | `engine/types.ts` | the serialisable `GameState` |
 | `engine/host.ts` | `PluginHost`, the plugin and content types, `loadPlugin`, `loadPluginSource` |
-| `engine/rng.ts` | the seeded random generator kept in the state |
+| `engine/rng.ts` | the seeded random generator kept in the state, and `rollCount` for X,Y counts (whole part sure, fraction = chance of one more) |
 | `engine/formula.ts` | scaling formulas and the borrow rules for AD and AP |
 | `engine/combat.ts` | damage, heal, shield, status, stacks, death, and the hook dispatch |
-| `engine/cast.ts` | target picking, rank snapshot, building the `CastContext`, resolving a skill |
+| `engine/cast.ts` | target picking, building the `CastContext`, resolving a skill |
 | `engine/game.ts` | game flow: create, hidden summon, draw, play, attack, chain, end turn, respawn, win |
 | `content/base.ts` | the shared statuses (stun, silence, grievous) |
-| `content/heroes/<id>.ts` | one hero: stats, passive hooks, Q/E/R modules, its own statuses |
+| `content/balance.ts` | every number of every hero (`BALANCE[heroId]`: stats, `p1...` passive, `q0`/`e0`/`r0` mana, then `q1...` each number of the skill text); buff or nerf here only |
+| `content/heroes/<id>.ts` | one hero: passive hooks, Q/E/R modules, its own statuses; reads its numbers from `BALANCE[id]` |
 
 ## A skill is a self-contained module
 
@@ -46,7 +47,6 @@ type SkillModule = {
   speed: "normal" | "quick";
   cost: number | ((world, caster, targets) => number | null); // from the side's shared mana pool; null = not playable now
   target: TargetSpec;       // opposite | oneEnemy | upTo(n) | allEnemies | oneAlly | allAllies | self
-  ranks?: RankSpec;         // optional q0/q1/q2 tiers
   resolve: (ctx: CastContext) => void;
 };
 ```
@@ -58,7 +58,6 @@ A module never looks up "its hero". Everything it needs arrives in the `CastCont
 | `caster` | the unit casting now (Mirri, when Mirri copies) |
 | `origin` | `own`, `copied` (cast through another skill, Mirri R) or `stolen` (a card taken from a hand) |
 | `nativeHeroId` | the hero the skill belongs to (for log text and art only) |
-| `rank` | the tier to resolve at |
 | `targets` | the units chosen when the card was played, re-checked at resolution |
 | `power(formula)` | evaluates a formula against the caster, applying the borrow rules below |
 | `deal / heal / shield / status / stack` | the combat primitives, already bound to the caster |
@@ -74,9 +73,7 @@ exclusion list (the old `OWNER_BOUND`) is needed.
    items) = `20 + 0.9 × 62`.
 2. **Damage type follows the caster.** Physical or magic damage of a borrowed skill becomes the caster's native type (Mirri is a mage:
    magic). True damage stays true.
-3. **Rank is a snapshot of the owner.** q0, q1, q2 belong to the hero who owns the skill (`unit.skillState[skillId]`). A copy resolves at
-   the rank the original holder has at that moment (q0 if nobody on the board holds it), and a borrowed cast never adds rank points to
-   anyone.
+3. **No skill tiers.** Skills do not level up; q0, q1... are parameters in `content/balance.ts`, not ranks (owner, 2026-11-29).
 4. **Passives listen to their own hero.** A passive subscribes with `caster === me`. Lirien's Prism is not added when Mirri casts a stolen
    Shardfall; Mirri's Afterimage does trigger, because Mirri cast a skill.
 5. **Stacks live on the target.** Marks such as Prism are stored on the unit that carries them, so any caster's Shardfall reads them.
