@@ -51,11 +51,6 @@
  ],
  [
   "art/items/combined",
-  "nanh_nashor",
-  "Item: Fang Dagger, ivory fang blade with a jade grip and a jade gem. Hue: jade green glow."
- ],
- [
-  "art/items/combined",
   "gang_bao_thach",
   "Item: Gem Gauntlet, gold-and-silver gauntlet with a big violet gem and red, blue, green gems on the fingers; exactly four fingers and one thumb. Hue: violet glow from the gem."
  ],
@@ -171,12 +166,17 @@
  ],
  [
   "art/items/combined",
-  "bua_lam",
-  "Item: Mana Charm, blue spirit flame in a small silver cage on a cord. Hue: deep blue glow."
+  "giap_warmog",
+  "Item: Blood Armour, a massive rounded heavy breastplate seen straight from the front, smooth bulging crimson plates with huge round dome-shaped shoulder pauldrons, NO spikes and NO thorns, one very large round ruby set in the middle of the chest glowing like a beating core, dark gold rims. Hue: deep blood red glow; no green anywhere. This is not a thorn armour."
  ],
  [
   "art/items/combined",
-  "giap_warmog",
-  "Item: Blood Armour, a massive rounded heavy breastplate seen straight from the front, smooth bulging crimson plates with huge round dome-shaped shoulder pauldrons, NO spikes and NO thorns, one very large round ruby set in the middle of the chest glowing like a beating core, dark gold rims. Hue: deep blood red glow; no green anywhere. This is not a thorn armour."
+  "nanh_nashor",
+  "Item: Fang Dagger, one large curved ivory beast fang made into a dagger pointing to the upper right, a dark violet leather grip with silver bands, a silver guard shaped like two small curled horns, one amethyst in the guard, small crackles of violet magic along the fang. Hue: deep violet glow; no green anywhere."
+ ],
+ [
+  "art/items/combined",
+  "bua_lam",
+  "Item: Blue Charm, one tall pointed blue spirit FLAME rising straight up like a candle flame, burning on top of a small round silver talisman with a sapphire at its centre; the silhouette is a tall upward flame, not a ball or a drop. Hue: bright azure-blue flame with a white core."
  ]
 ]

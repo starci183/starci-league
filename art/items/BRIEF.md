@@ -97,3 +97,4 @@ Bùa Xanh keeps the blue. Giáp Máu Warmog was green like Giáp Gai and the own
 Scripts: `combined/to_hero_look.py` (design reference = the item itself, style = Clasp passive + Crab Q),
 `components/run_components.py` (style = three converted items). Prompts: `combined/prompts-hero-look.json`,
 `components/prompts.json`.
+Same fix for Nanh Nashor (green like Diệt Khổng Lồ: now violet) and Bùa Xanh (a round blue swirl like Nước Mắt: now a tall blue flame on a silver talisman).
