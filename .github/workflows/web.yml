@@ -16,9 +16,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Art lands every few minutes and a build takes longer: a running build finishes, and only the newest waiting push
+# replaces an older waiting one, so the web always moves forward.
 concurrency:
   group: web-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 env:
   COCOS_VERSION: 3.8.8
   COCOS_ZIP_URL: https://download.cocos.com/CocosCreator/v3.8.8/CocosCreator-v3.8.8-win-121518.zip
