@@ -102,3 +102,4 @@ shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | A weapon drawn shorter or stubbier in one icon (many kunai squeezed into a ring) | The hero's weapon keeps the same proportions in every icon; draw fewer copies at full length |
 | A hero holding two weapons in a skill when the card shows one | Count the weapons: the hero holds exactly what the card shows |
 | An effect built from layered swirls, ghost copies and glow on glow | One clean effect shape (one slash ring, one trail); if the icon needs explaining at 64 px it is too busy |
+| A staff or wand whose head sits off the line of the shaft (looks broken) | A staff is one straight rigid line: the shaft runs straight through the fist and the head sits on the same line at its tip; check it before showing |
