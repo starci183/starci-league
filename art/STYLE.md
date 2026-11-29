@@ -10,7 +10,8 @@ look. Only the conventions are borrowed: every character, name and design is our
 - **Card tướng:** nét anime sạch như `art/lirien/final/card.jpg`: line sạch, cel shading mềm, chuyển màu nhẹ, khối đơn giản, ít chi tiết
   bẩn, rỉ, sần; không tả thực. Sinh vật thì vẽ như linh vật anime có biểu cảm. Nền: một màu tối của tướng, một quầng sáng sau lưng, vài
   tia; không khói, không cảnh.
-- **Icon chiêu và đồ:** một nét chung (như bộ icon đồ): chủ thể phát sáng đậm, cel shading bóng, nền đen, chéo góc, màu theo tướng.
+- **Icon chiêu và đồ:** cùng nét anime với 4 icon của Lirien (`art/lirien/final/*.png`): khối sạch, cel shading mềm, ánh sáng dịu
+  hơi sương, nền tối một màu, chủ thể chéo góc, màu theo tướng (đồ: màu của món). Không bóng đậm kiểu kim loại, không tả thực.
 - **Khi vẽ:** luôn đính card Lirien làm ảnh mẫu nét (chỉ lấy nét, không lấy nhân vật); ảnh mẫu nội dung chỉ để giữ dáng, đạo cụ, màu.
   Mẫu đã duyệt nét cho sinh vật: `art/crab/v2/card.png`.
 
