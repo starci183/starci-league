@@ -56,7 +56,7 @@ The file name is the id. The 8 old ids keep their current names; their art in th
 
 ## Art rules
 
-- Use the one clean anime concept of the hero cards (`art/STYLE.md`, Lirien-style). Spells are scenes or symbols, not items, so they can show effects, hands and silhouettes. A silhouette is a nameless shadow, never a hero's face.
+- Use the one clean anime concept of the hero cards (`art/STYLE.md`, Lirien-style). The owner chose: every spell is an anime action scene with generic nameless soldiers or mages casting or taking the effect (8ce89ae). Never a specific hero.
 - Each card needs its own main colour and a silhouette readable at 48 px. Opposite pairs must not look alike: Tàng Hình vs Ẩn Thân, Thanh Tẩy vs Thánh Quang, Lá Chắn vs Hóa Đá.
 - Our own designs. Nothing from Riot's summoner spell icons or names.
 - Output `<id>.png` (1024) and `<id>-256.png` in this folder, plus a contact sheet `sheet-spells.jpg` with Vietnamese names under each card.
