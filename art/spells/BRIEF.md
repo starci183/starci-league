@@ -1,21 +1,21 @@
 # Spell cards: 30 phép (brief for the art)
 
-The owner's request, in short: spells are their own card type, like the Spell and Trap cards in Yu-Gi-Oh.
+The owner's request, in short: spells are their own card type, a little like Yu-Gi-Oh spell cards.
 
 - **The deck:** the 8 old summoner spells plus 22 new ones, 30 cards in all.
-- **Status:** the list was approved for drawing on 29/11. The engine has not coded the mechanics yet; card costs and copy limits come later.
+- **Status:** the list was approved for drawing on 29/11.
+- **Owner correction:** spells have only two kinds, Thường and Nhanh. The first draft had continuous, field and trap spells; those cards were reworked into the two kinds below. Card costs and copy limits come later.
 
-## Five spell types
+## Two spell types
 
-Each type gets its own frame colour or corner badge on the card. The art in the middle is the same anime look as the heroes.
+Each type gets its own badge on the card. The art in the middle is the same anime look as the heroes.
 
-| Type | Rule | Badge colour (suggestion) |
+| Type | Rule | Badge (suggestion) |
 |---|---|---|
 | Thường | used on your own turn, gone after use | green |
-| Nhanh | can answer in the chain, even on the enemy's turn | yellow, lightning bolt |
-| Duy trì | stays on the field for N turns | blue, infinity loop |
-| Sân đấu | affects both sides; only one at a time, a new one replaces the old | teal, compass |
-| Bẫy | set face-down, flips when its trigger happens | magenta |
+| Nhanh | can answer in the chain, even on the enemy's turn; gone after use | yellow, lightning bolt |
+
+An effect that lasts several turns is a status the card leaves on a hero. It is not a card that stays on the field.
 
 ## The 30 cards and art ideas
 
@@ -32,7 +32,7 @@ The file name is the id. The 8 old ids keep their current names; their art in th
 | 7 | smite | Trừng Phạt | Thường | 150 sát thương chuẩn lên vật triệu hồi địch | tia sét vàng giáng xuống từ trên |
 | 8 | teleport | Dịch Chuyển | Thường | tướng chết quay lại ngay với 50% máu | cổng tròn tím, bóng người bước ra |
 | 9 | stealth | Tàng Hình | Nhanh | 1 chiêu đơn mục tiêu nhắm vào tướng mình trượt | mũi tên xuyên qua một bóng người trong suốt |
-| 10 | shroud | Ẩn Thân | Duy trì 2 lượt | 1 tướng mình không bị chọn làm mục tiêu đơn; lộ khi đánh hoặc dùng chiêu | áo choàng mù tím tan vào bóng tối, chỉ còn đôi mắt |
+| 10 | shroud | Ẩn Thân | Thường | 1 tướng mình không bị chọn làm mục tiêu đơn trong 2 lượt; lộ khi đánh hoặc dùng chiêu | áo choàng mù tím tan vào bóng tối, chỉ còn đôi mắt |
 | 11 | true-sight | Mắt Thần | Nhanh | lật mọi thứ úp của địch, gỡ Ẩn Thân | con mắt vàng mở giữa vòng ánh sáng |
 | 12 | counterspell | Phá Phép | Nhanh | vô hiệu 1 phép địch trong chuỗi | lá bài phép bị chém nứt đôi |
 | 13 | silence | Câm Lặng | Nhanh | 1 tướng địch bị Câm Lặng tới hết lượt kế | dải băng ấn phù quấn miệng mặt nạ |
@@ -49,10 +49,10 @@ The file name is the id. The 8 old ids keep their current names; their art in th
 | 24 | foresight | Tiên Tri | Thường | xem 3 lá trên cùng, lấy 1, xếp lại 2 | ba lá bài bay quanh quả cầu tiên tri |
 | 25 | switcheroo | Đánh Tráo | Thường | 2 tướng địch đổi đường | hai mũi tên cong đảo chiều, màu cam |
 | 26 | sacrifice | Hiến Tế | Thường | hủy 1 vật triệu hồi mình, rút 2 lá | dao nghi lễ trên bàn thờ, hai lá bài bay lên |
-| 27 | spike-trap | Bẫy Gai | Bẫy | khi tướng địch đánh thường tướng mình: kẻ đánh nhận 60 sát thương | gai sắt bật lên từ mặt đất |
-| 28 | net-trap | Lưới Bắt | Bẫy | khi địch gọi tướng ra đường: tướng đó Choáng 1 lượt | tấm lưới phát sáng sụp xuống |
-| 29 | sanctuary | Sân: Thánh Địa | Sân đấu 3 lượt | đầu mỗi lượt mọi tướng hồi 5% máu tối đa | đền đá trắng giữa đồng cỏ, ánh sáng mềm |
-| 30 | blood-moon | Sân: Đêm Trăng Máu | Sân đấu 3 lượt | hồi máu và Khiên hai bên giảm 50%, sát thương tăng 15% | trăng đỏ khổng lồ trên chiến trường tối |
+| 27 | spike-trap | Phản Gai | Nhanh | đáp lại 1 đòn đánh thường nhắm vào tướng mình: kẻ đánh nhận 60 sát thương | gai sắt bật lên từ mặt đất |
+| 28 | net-trap | Lưới Bắt | Nhanh | đáp lại 1 đòn đánh thường của địch: kẻ đánh bị Xích Chân tới hết lượt kế (đòn đang đánh vẫn trúng) | tấm lưới phát sáng sụp xuống |
+| 29 | sanctuary | Thánh Địa | Thường | mọi tướng mình hồi 5% máu tối đa ở đầu 3 lượt kế của mình | đền đá trắng giữa đồng cỏ, ánh sáng mềm |
+| 30 | blood-moon | Trăng Máu | Thường | mọi tướng địch bị Vết Thương Sâu tới hết lượt kế (hồi máu và Khiên giảm 50%) | trăng đỏ khổng lồ trên chiến trường tối |
 
 ## Art rules
 
