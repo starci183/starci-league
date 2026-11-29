@@ -2,12 +2,16 @@
   "name": "starci-league",
   "private": true,
   "type": "module",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "dev:server": "npm run dev -w @starci-league/server",
     "typecheck": "node scripts/typecheck.mjs",
     "test": "tsx --test \"packages/shared/src/**/*.test.ts\"",
-    "prepare": "husky"
+    "prepare": "husky",
+    "sync:cocos": "node scripts/sync-cocos.mjs",
+    "build:cocos": "node scripts/build-cocos.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

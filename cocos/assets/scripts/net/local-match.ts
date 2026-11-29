@@ -1,60 +1,94 @@
-// A match that runs entirely in the client: the shared engine (the same code the server runs) plus, against the bot,
-// the shared bot playing side B. Hot-seat mode lets two people play on one machine, each acting when the rules say so.
+// A match that runs entirely in the client: the shared engine (the same code the server runs) plus the shared bot.
+// Modes: the person (side A) against the bot, two people on one machine, or bot against bot to watch.
+// Every change carries the engine events it caused and the state before it, so the screen can play the VFX of each hit
+// in engine order before it shows the new state; while the screen is busy playing, the bots wait.
 import { allPlugins } from "../shared/content/index";
-import { createGame, createHost, loadPlugin, RuleError, type PluginHost, type Side, type World } from "../shared/engine/index";
+import type { GameEvent } from "../shared/engine/events";
+import { createGame, createHost, loadPlugin, RuleError, type GameState, type HeroDef, type Plugin, type PluginHost, type Side, type World } from "../shared/engine/index";
 import { applyAction, canAct, chooseAction, legalActions, type Action, type BotLevel } from "../shared/bot/index";
 
-export type MatchMode = { kind: "bot"; level: BotLevel } | { kind: "hotseat" };
+export type MatchMode = { kind: "bot"; level: BotLevel } | { kind: "hotseat" } | { kind: "watch"; level: BotLevel };
+
+/** One change of the match: who acted, what, the state before, and the engine events in the order they happened. */
+export type Change = { side: Side; action: Action; before: GameState; events: GameEvent[] };
 
 /** What a screen needs from a match: the world to draw, who acts now, and a way to act. */
 export type LocalMatch = {
   world: World;
   mode: MatchMode;
-  /** The side the person at the screen controls right now (always A against the bot). */
+  /** The side the person at the screen controls right now (null when nobody may act, or in watch mode). */
   controlled: () => Side | null;
   legal: () => Action[];
   /** Applies an action for the controlled side; returns the rule message when it was refused. */
   act: (action: Action) => string | null;
-  /** Called after every change (the person's and the bot's). */
-  onChange: (fn: () => void) => void;
+  /** Called after every change (the person's and the bots'). */
+  onChange: (fn: (change: Change) => void) => void;
+  /** The screen reports it is busy (playing VFX) until the promise settles; the bots wait for it. */
+  hold: (busy: Promise<void>) => void;
   stop: () => void;
 };
 
+/** Events of the action being applied, heard through every hero's passive (see `listeningHost`). */
+let heard: GameEvent[] = [];
+const seen = new WeakSet<object>();
+
+/**
+ * Wraps a hero so its passive also reports every engine event to the client. The engine is content-free and has no
+ * observer, but every living unit hears every event through its hero's passive, so a wrapped passive hears them all;
+ * one event reaches several units, so it is kept once.
+ */
+const listening = (hero: HeroDef): HeroDef => ({
+  ...hero,
+  passive: {
+    ...hero.passive,
+    onEvent: (world, carrier, event) => {
+      if (!seen.has(event)) {
+        seen.add(event);
+        heard.push(event);
+      }
+      hero.passive?.onEvent?.(world, carrier, event);
+    },
+  },
+});
+
 let sharedHost: PluginHost | null = null;
 
-/** One plugin host for the whole client session: content is loaded once. */
+/** One plugin host for the whole client session: content is loaded once, heroes wrapped to report events. */
 export const contentHost = (): PluginHost => {
   if (sharedHost) return sharedHost;
   const host = createHost();
-  for (const plugin of allPlugins) loadPlugin(host, plugin);
+  for (const plugin of allPlugins) loadPlugin(host, plugin.heroes ? ({ ...plugin, heroes: plugin.heroes.map(listening) } as Plugin) : plugin);
   sharedHost = host;
   return host;
 };
 
-/** Five different heroes picked at random (until the draft screen exists). */
-export const randomRoster = (host: PluginHost, avoid: string[] = []): string[] => {
-  const pool = [...host.heroes.keys()].filter((id) => !avoid.includes(id));
-  const picked: string[] = [];
-  while (picked.length < 5 && pool.length > 0) picked.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0] as string);
-  return picked;
-};
+/** Delay between two bot actions, so a person can follow what it does. */
+const BOT_PACE_MS = 650;
 
-/** Delay between two bot actions, so the person can follow what it does. */
-const BOT_PACE_MS = 700;
-
-/** Starts a local match with random rosters. */
-export const startLocalMatch = (mode: MatchMode): LocalMatch => {
+/** Starts a local match with the rosters the draft produced. */
+export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>): LocalMatch => {
   const host = contentHost();
-  const a = randomRoster(host);
-  const b = randomRoster(host, a);
-  const world = createGame(host, { seed: Math.floor(Math.random() * 2 ** 31), rosters: { A: a, B: b } });
-  const listeners: (() => void)[] = [];
+  const world = createGame(host, { seed: Math.floor(Math.random() * 2 ** 31), rosters });
+  const listeners: ((change: Change) => void)[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;
-  const changed = (): void => listeners.forEach((fn) => fn());
+  let busy: Promise<void> = Promise.resolve();
+
+  const isBot = (side: Side): boolean => mode.kind === "watch" || (mode.kind === "bot" && side === "B");
+  const levelOf = (): BotLevel => (mode.kind === "hotseat" ? "normal" : mode.level);
+
+  /** Applies an action and tells the listeners, with the events it caused. Throws RuleError when refused. */
+  const apply = (side: Side, action: Action): void => {
+    const before = structuredClone(world.state);
+    heard = [];
+    applyAction(world, side, action);
+    const change: Change = { side, action, before, events: heard };
+    heard = [];
+    listeners.forEach((fn) => fn(change));
+  };
 
   const controlled = (): Side | null => {
-    if (world.state.winner) return null;
+    if (world.state.winner || mode.kind === "watch") return null;
     if (mode.kind === "bot") return canAct(world, "A") ? "A" : null;
     // Hot seat: whoever may act; in the hidden summon both may, so A chooses first, then B.
     if (canAct(world, "A")) return "A";
@@ -62,29 +96,40 @@ export const startLocalMatch = (mode: MatchMode): LocalMatch => {
     return null;
   };
 
+  /** The bot side that may act now, if any. */
+  const botToAct = (): Side | null => {
+    if (world.state.winner) return null;
+    for (const side of ["A", "B"] as const) if (isBot(side) && canAct(world, side)) return side;
+    return null;
+  };
+
   const runBot = (): void => {
-    if (mode.kind !== "bot" || stopped || timer || world.state.winner || !canAct(world, "B")) return;
-    // In the hidden summon the bot chooses at once; elsewhere it waits its pace.
-    // `__botPace` in the browser console speeds the bot up for testing.
-    const pace = Number((globalThis as Record<string, unknown>).__botPace ?? BOT_PACE_MS);
-    const delay = world.state.phase === "summon" ? 0 : pace;
+    if (stopped || timer) return;
+    const side = botToAct();
+    if (!side) return;
+    // `__botPace` in the browser console changes the pace for testing.
+    // Watching two bots runs a little slower, so each card can be read.
+    const pace = Number((globalThis as Record<string, unknown>).__botPace ?? (mode.kind === "watch" ? BOT_PACE_MS * 1.5 : BOT_PACE_MS));
+    const delay = world.state.phase === "summon" ? 120 : pace;
     timer = setTimeout(() => {
-      timer = null;
-      if (stopped) return;
-      const action = chooseAction(world, "B", mode.level);
-      if (action) {
+      // Wait for the screen to finish what it plays, then act.
+      void busy.then(() => {
+        timer = null;
+        if (stopped) return;
+        const now = botToAct();
+        if (!now) return;
+        const action = chooseAction(world, now, levelOf());
         try {
-          applyAction(world, "B", action);
+          if (action) apply(now, action);
         } catch (err) {
-          // A bot move the engine refuses is a bot bug: log it and end its turn or pass so the game goes on.
+          // A bot move the engine refuses is a bot bug: log it and pass or end the turn so the game goes on.
           console.warn("bot move refused", action, err);
-          const fallback = legalActions(world, "B").find((x) => x.type === "pass" || x.type === "endTurn" || x.type === "skipSummon");
-          if (fallback) applyAction(world, "B", fallback);
+          const fallback = legalActions(world, now).find((x) => x.type === "pass" || x.type === "endTurn" || x.type === "skipSummon");
+          if (fallback) apply(now, fallback);
         }
-      }
-      changed();
-      autoPass();
-      runBot();
+        autoPass();
+        runBot();
+      });
     }, delay);
   };
 
@@ -95,14 +140,16 @@ export const startLocalMatch = (mode: MatchMode): LocalMatch => {
   const autoPass = (): void => {
     if (stopped || world.state.winner || world.state.chain.length === 0) return;
     const side = controlled();
-    if (!side || (mode.kind === "bot" && side !== "A")) return;
+    if (!side) return;
     const legal = legalActions(world, side);
     if (legal.length !== 1 || legal[0]?.type !== "pass") return;
     setTimeout(() => {
-      if (stopped || controlled() !== side || world.state.chain.length === 0) return;
-      const now = legalActions(world, side);
-      if (now.length === 1 && now[0]?.type === "pass") match.act(now[0]);
-    }, 500);
+      void busy.then(() => {
+        if (stopped || controlled() !== side || world.state.chain.length === 0) return;
+        const now = legalActions(world, side);
+        if (now.length === 1 && now[0]?.type === "pass") match.act(now[0]);
+      });
+    }, 350);
   };
 
   const match: LocalMatch = {
@@ -117,17 +164,19 @@ export const startLocalMatch = (mode: MatchMode): LocalMatch => {
       const side = controlled();
       if (!side) return "Chưa tới lượt của bạn";
       try {
-        applyAction(world, side, action);
+        apply(side, action);
       } catch (err) {
         if (err instanceof RuleError) return err.message;
         throw err;
       }
-      changed();
       autoPass();
       runBot();
       return null;
     },
     onChange: (fn) => listeners.push(fn),
+    hold: (p) => {
+      busy = busy.then(() => p).catch(() => undefined);
+    },
     stop: () => {
       stopped = true;
       if (timer) clearTimeout(timer);
@@ -135,7 +184,7 @@ export const startLocalMatch = (mode: MatchMode): LocalMatch => {
   };
   // Handle for debugging in the browser console (`__match.legal()`).
   (globalThis as Record<string, unknown>).__match = match;
-  // The bot may have to act first (its summon, or B opening the round).
+  // A bot may have to act first (its summon, or opening the round).
   setTimeout(runBot, 0);
   return match;
 };

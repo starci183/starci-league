@@ -3,9 +3,11 @@
 // skill works here without a line of client code. The screen is rebuilt from the state after every change.
 import type { Node } from "cc";
 import type { Action } from "../shared/bot/index";
-import { RULES, type Card, type Side, type Unit } from "../shared/engine/index";
-import type { LocalMatch } from "../net/local-match";
-import { C, alpha, bar, button, clear, image, onTap, rect, skin, text } from "../ui/kit";
+import { RULES, type Card, type GameState, type Side, type Unit } from "../shared/engine/index";
+import type { Change, LocalMatch } from "../net/local-match";
+import { engineOf } from "../vfx/particles";
+import { playChangeFx } from "./match-fx";
+import { C, alpha, bar, box, button, clear, image, onTap, rect, skin, text } from "../ui/kit";
 
 /** x of a lane's centre; lanes run 0–4 from left to right. */
 export const laneX = (lane: number): number => (lane - 2) * 220 - 40;
@@ -65,6 +67,17 @@ type Selection = { kind: "card"; cardId: string } | { kind: "unit"; uid: string 
 
 /** Builds the match screen under `root` and keeps it in sync with the match until `onExit`. */
 export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): void => {
+  /** The board is redrawn on every change; the VFX layer above it keeps playing across redraws. */
+  const board = box("board", root, 1920, 1080);
+  const fx = box("fx", root, 1920, 1080);
+  /** The state shown while a change's effects play (HP drops beat by beat); null shows the live state. */
+  let shown: GameState | null = null;
+  const S = (): GameState => shown ?? match.world.state;
+  const leave = (): void => {
+    match.stop();
+    engineOf(fx).clearAll();
+    onExit();
+  };
   const { world } = match;
   const host = world.host;
   let selection: Selection = null;
@@ -75,8 +88,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
 
   const heroName = (heroId: string): string => host.heroes.get(heroId)?.name ?? heroId;
   const skillOf = (skillId: string) => host.skills.get(skillId);
-  const unitBy = (uid: string): Unit | undefined => world.state.units.find((u) => u.uid === uid);
-  const bottomSide = (): Side => (match.mode.kind === "hotseat" ? (match.controlled() ?? world.state.turn) : "A");
+  const unitBy = (uid: string): Unit | undefined => S().units.find((u) => u.uid === uid);
+  const bottomSide = (): Side => (match.mode.kind === "hotseat" ? (match.controlled() ?? S().turn) : "A");
   const cardLabel = (card: Card | undefined): string => {
     if (!card) return "?";
     if (card.kind === "skill") return `${heroName(card.heroId)} · ${skillOf(card.skillId)?.name ?? card.skillId}`;
@@ -128,11 +141,12 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
   };
 
   const render = (): void => {
-    clear(root);
-    const { state } = world;
+    clear(board);
+    const state = S();
     const me = bottomSide();
     const foe: Side = me === "A" ? "B" : "A";
-    const legal = match.legal();
+    // While effects play, nothing is clickable.
+    const legal = shown ? [] : match.legal();
     if (!selection && state.phase === "summon" && legal.some((a) => a.type === "summon")) selection = { kind: "summon" };
     const cands = narrow(baseCandidates(legal), picks);
     const types = new Set(cands.map((a) => a.type));
@@ -157,16 +171,16 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
     }
 
     // Header: round, turn, both sides' counters.
-    rect(root, 1920, 1080, 0, 0, C.bg);
-    image(root, "bg/board", 1920, 1080, 0, 0);
-    rect(root, 1920, 1080, 0, 0, alpha(C.bg, 150));
+    rect(board, 1920, 1080, 0, 0, C.bg);
+    image(board, "bg/board", 1920, 1080, 0, 0);
+    rect(board, 1920, 1080, 0, 0, alpha(C.bg, 150));
     const turnText = state.phase === "summon" ? "Triệu hồi (chọn úp, lật cùng lúc)" : state.phase === "over" ? "Hết trận" : `Lượt của ${state.turn}`;
-    text(root, `Vòng ${state.round} · ${turnText}`, 0, 505, { size: 30, title: true, color: C.gold });
+    text(board, `Vòng ${state.round} · ${turnText}`, 0, 505, { size: 30, title: true, color: C.gold });
     const sideInfo = (side: Side, y: number): void => {
       const p = state.players[side];
       const color = side === me ? C.ally : C.enemy;
-      const who = match.mode.kind === "bot" ? (side === "A" ? "Bạn" : "Bot") : `Người chơi ${side}`;
-      text(root, `${who} (${side}) · Mạng ${RULES.lives - p.livesLost}/${RULES.lives} · Mana ${p.mana}/${RULES.mana.max} · Tay ${p.hand.length} · Bộ ${p.deck.length} · Mộ ${p.grave.length}`, -350, y, { size: 22, color, align: "left", width: 1100 });
+      const who = match.mode.kind === "bot" ? (side === "A" ? "Bạn" : "Bot") : match.mode.kind === "watch" ? `Bot ${side}` : `Người chơi ${side}`;
+      text(board, `${who} (${side}) · Mạng ${RULES.lives - p.livesLost}/${RULES.lives} · Mana ${p.mana}/${RULES.mana.max} · Tay ${p.hand.length} · Bộ ${p.deck.length} · Mộ ${p.grave.length}`, -350, y, { size: 22, color, align: "left", width: 1100 });
     };
     sideInfo(foe, 462);
     sideInfo(me, -250);
@@ -174,15 +188,15 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
     // Lanes and units.
     for (let lane = 0; lane < 5; lane++) {
       const open = state.openLanes.includes(lane as never);
-      if (open) skin(root, "panel-soft", SLOT_W + 30, 580, laneX(lane), 30, 0.4);
-      else rect(root, SLOT_W + 30, 580, laneX(lane), 30, alpha(C.dark, 200), undefined, 14);
-      text(root, open ? `Đường ${lane + 1}` : "Chưa mở", laneX(lane), 330, { size: 18, color: C.muted });
+      if (open) skin(board, "panel-soft", SLOT_W + 30, 580, laneX(lane), 30, 0.4);
+      else rect(board, SLOT_W + 30, 580, laneX(lane), 30, alpha(C.dark, 200), undefined, 14);
+      text(board, open ? `Đường ${lane + 1}` : "Chưa mở", laneX(lane), 330, { size: 18, color: C.muted });
       for (const [row, side] of [["top", foe], ["bottom", me]] as const) {
         const unit = state.units.find((u) => u.side === side && u.lane === lane);
         const y = ROW_Y[row];
         if (unit) drawUnit(unit, laneX(lane), y, side === me, clickUnits.get(unit.uid));
         else if (side === me && clickLanes.has(lane)) {
-          const slot = skin(root, "slot-gold", SLOT_W, SLOT_H, laneX(lane), y, 0.5);
+          const slot = skin(board, "slot-gold", SLOT_W, SLOT_H, laneX(lane), y, 0.5);
           text(slot, "Đặt ở đây", 0, 0, { size: 22, color: C.pick });
           onTap(slot, clickLanes.get(lane) as () => void);
         }
@@ -195,19 +209,19 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
     if (state.phase !== "summon") drawHand(me, legal);
     drawControls(legal, cands, field, types);
 
-    if (notice) text(root, notice, 0, -270, { size: 24, color: C.enemy, width: 1000 });
+    if (notice) text(board, notice, 0, -270, { size: 24, color: C.enemy, width: 1000 });
     if (state.winner) {
-      const veil = rect(root, 1920, 1080, 0, 0, alpha(C.bg, 210));
-      const won = match.mode.kind === "bot" ? (state.winner === "A" ? "Bạn thắng!" : "Bot thắng") : `Người chơi ${state.winner} thắng!`;
+      const veil = rect(board, 1920, 1080, 0, 0, alpha(C.bg, 210));
+      const won = match.mode.kind === "bot" ? (state.winner === "A" ? "Bạn thắng!" : "Bot thắng") : match.mode.kind === "watch" ? `Bot ${state.winner} thắng!` : `Người chơi ${state.winner} thắng!`;
       image(veil, match.mode.kind === "bot" && state.winner === "B" ? "skin/ornament/defeat-wings" : "skin/ornament/victory-wings", 1200, 300, 0, 60);
       text(veil, won, 0, 60, { size: 72, title: true, color: C.gold });
-      button(veil, "Về menu", 320, 80, 0, -80, () => (match.stop(), onExit()), "gold");
+      button(veil, "Về menu", 320, 80, 0, -80, leave, "gold");
     }
   };
 
   const drawUnit = (unit: Unit, x: number, y: number, mine: boolean, click?: () => void): void => {
     const dead = unit.respawnRound !== null;
-    const card = skin(root, click ? "slot-gold" : mine ? "slot-ally" : "slot-enemy", SLOT_W, SLOT_H, x, y, 0.5);
+    const card = skin(board, click ? "slot-gold" : mine ? "slot-ally" : "slot-enemy", SLOT_W, SLOT_H, x, y, 0.5);
     image(card, `art/heroes/${unit.heroId}/card`, SLOT_W - 26, SLOT_H - 74, 0, 22);
     if (dead) {
       rect(card, SLOT_W - 26, SLOT_H - 74, 0, 22, alpha(C.bg, 190), undefined, 4);
@@ -225,8 +239,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
   };
 
   const drawChain = (x: number): void => {
-    const { chain, priority } = world.state;
-    const panel = skin(root, "panel", 300, 400, x, 120, 0.35);
+    const { chain, priority } = S();
+    const panel = skin(board, "panel", 300, 400, x, 120, 0.35);
     text(panel, chain.length ? `Chuỗi (${chain.length})` : "Không có chuỗi", 0, 175, { size: 22, title: true, color: C.gold });
     chain.forEach((link, i) => {
       const caster = unitBy(link.casterUid);
@@ -238,14 +252,14 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
   };
 
   const drawLog = (): void => {
-    const panel = skin(root, "panel", 300, 400, -790, 120, 0.35);
+    const panel = skin(board, "panel", 300, 400, -790, 120, 0.35);
     text(panel, "Diễn biến", 0, 175, { size: 22, title: true, color: C.gold });
-    world.state.log.slice(-11).forEach((line, i) => text(panel, line, 0, 140 - i * 30, { size: 15, width: 284, color: C.muted, align: "left" }));
+    S().log.slice(-11).forEach((line, i) => text(panel, line, 0, 140 - i * 30, { size: 15, width: 284, color: C.muted, align: "left" }));
   };
 
   const drawHand = (side: Side, legal: Action[]): void => {
     const hidden = match.mode.kind === "bot" && side !== "A";
-    const hand = world.state.players[side].hand;
+    const hand = S().players[side].hand;
     const playable = new Set(legal.flatMap((a) => ((a.type === "skill" || a.type === "attack") && a.cardId ? [a.cardId] : [])));
     // Card frames of the old UI are 500×700; `cards.json` gives the art, name plate and mana badge spots in it.
     const w = 140;
@@ -258,7 +272,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
       const x = (i - (hand.length - 1) / 2) * gap - 40;
       const selected = selection?.kind === "card" && selection.cardId === card.cid;
       const can = playable.has(card.cid);
-      const node = rect(root, w + 8, h + 8, x, selected ? -375 : -400, alpha(selected ? C.pick : can ? C.gold : C.dark, selected ? 255 : can ? 140 : 60), undefined, 12);
+      const node = rect(board, w + 8, h + 8, x, selected ? -375 : -400, alpha(selected ? C.pick : can ? C.gold : C.dark, selected ? 255 : can ? 140 : 60), undefined, 12);
       image(node, `skin/card/${hidden ? "card-back" : FRAME[card.kind]}`, w, h, 0, 0);
       if (hidden) return;
       const [, plateY] = at(250, 441);
@@ -295,29 +309,29 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
     const by = -170;
     const has = (type: Action["type"]) => legal.find((a) => a.type === type);
     const side = match.controlled();
-    text(root, side ? (match.mode.kind === "hotseat" ? `Người chơi ${side} hành động` : "Tới bạn") : "Đối thủ đang đi…", x, by + 70, { size: 24, color: side ? C.pick : C.muted });
+    text(board, side ? (match.mode.kind === "hotseat" ? `Người chơi ${side} hành động` : "Tới bạn") : "Đối thủ đang đi…", x, by + 70, { size: 24, color: side ? C.pick : C.muted });
     const passAction = has("pass");
     const endAction = has("endTurn");
-    if (passAction) button(root, "Bỏ qua (giải chuỗi)", 300, 64, x, by, () => play(passAction), "gold");
-    if (endAction) button(root, "Kết thúc lượt", 300, 64, x, by - 80, () => play(endAction), "primary");
-    if (selection) button(root, "Huỷ chọn", 300, 54, x, by - 160, () => (reset(), render()), "ghost");
-    button(root, "Menu", 140, 50, 850, 505, () => (match.stop(), onExit()), "ghost");
+    if (passAction) button(board, "Bỏ qua (giải chuỗi)", 300, 64, x, by, () => play(passAction), "gold");
+    if (endAction) button(board, "Kết thúc lượt", 300, 64, x, by - 80, () => play(endAction), "primary");
+    if (selection) button(board, "Huỷ chọn", 300, 54, x, by - 160, () => (reset(), render()), "ghost");
+    button(board, "Menu", 140, 50, 850, 505, leave, "ghost");
 
     // Summon phase: the roster strip.
     const summons = legal.filter((a) => a.type === "summon");
-    if (summons.length && world.state.phase === "summon") {
+    if (summons.length && S().phase === "summon") {
       const heroes = [...new Set(summons.map((a) => (a.type === "summon" ? a.heroId : "")))];
       const chosen = picks.find((p) => p.field === "heroId")?.value;
-      text(root, chosen ? `Chọn đường cho ${heroName(chosen)}` : "Chọn tướng để triệu hồi", -40, -300, { size: 24, color: C.pick });
+      text(board, chosen ? `Chọn đường cho ${heroName(chosen)}` : "Chọn tướng để triệu hồi", -40, -300, { size: 24, color: C.pick });
       heroes.forEach((heroId, i) => {
         const cx = (i - (heroes.length - 1) / 2) * 130 - 40;
-        const node = skin(root, chosen === heroId ? "slot-gold" : "slot-steel", 140, 190, cx * 1.2, -410, 0.4);
+        const node = skin(board, chosen === heroId ? "slot-gold" : "slot-steel", 140, 190, cx * 1.2, -410, 0.4);
         image(node, `art/heroes/${heroId}/card`, 124, 140, 0, 14);
         text(node, heroName(heroId), 0, -75, { size: 17, title: true });
         onTap(node, () => ((picks = [{ field: "heroId", value: heroId }]), advance()));
       });
       const skip = has("skipSummon");
-      if (skip) button(root, "Không triệu hồi", 300, 54, x, by - 240, () => play(skip), "ghost");
+      if (skip) button(board, "Không triệu hồi", 300, 54, x, by - 240, () => play(skip), "ghost");
       return;
     }
 
@@ -333,18 +347,18 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
           if (!options.some((o) => o.label === label)) options.push({ label, picksTo: () => play(a) });
         }
       }
-      options.slice(0, 8).forEach((o, i) => button(root, o.label, 520, 46, 0, 200 - i * 54, o.picksTo, "gold"));
+      options.slice(0, 8).forEach((o, i) => button(board, o.label, 520, 46, 0, 200 - i * 54, o.picksTo, "gold"));
     }
 
     // A chosen-cost skill: one button per amount.
     if (field === "spend") {
       const amounts = [...new Set(cands.map((a) => (a.type === "skill" ? (a.spend ?? 0) : 0)))].sort((p, q) => p - q);
-      text(root, "Chọn số mana chi", 0, 250, { size: 24, color: C.pick });
-      amounts.forEach((n, i) => button(root, `${n}`, 110, 56, (i - (amounts.length - 1) / 2) * 124, 190, () => pick("spend", String(n)), "gold"));
+      text(board, "Chọn số mana chi", 0, 250, { size: 24, color: C.pick });
+      amounts.forEach((n, i) => button(board, `${n}`, 110, 56, (i - (amounts.length - 1) / 2) * 124, 190, () => pick("spend", String(n)), "gold"));
     }
     if (field && field !== "spend" && types.size === 1 && cands[0]?.type !== "heroAction") {
       const ask: Record<string, string> = { casterUid: "Chọn tướng dùng chiêu", attackerUid: "Chọn tướng đánh", targetUid: "Chọn mục tiêu", targetUids: "Chọn mục tiêu", innerTargetUids: "Chọn mục tiêu cho chiêu copy", lane: "Chọn đường" };
-      text(root, ask[field] ?? "Chọn", -40, -300, { size: 24, color: C.pick });
+      text(board, ask[field] ?? "Chọn", -40, -300, { size: 24, color: C.pick });
     }
   };
 
@@ -356,17 +370,70 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void): v
   };
   const findCard = (cid: string): Card | undefined => {
     for (const side of ["A", "B"] as const) {
-      const p = world.state.players[side];
+      const p = S().players[side];
       const card = [...p.hand, ...p.grave].find((c) => c.cid === cid);
       if (card) return card;
     }
     return undefined;
   };
 
-  match.onChange(() => {
-    // A change that made the selection impossible (the bot acted, a card left the hand) clears it.
-    if (selection?.kind === "card" && !world.state.players.A.hand.concat(world.state.players.B.hand).some((c) => c.cid === (selection as { cardId: string }).cardId)) reset();
+  /** A banner across the board naming the card just played (skill icon, hero, skill), fading after a moment. */
+  const banner = (change: Change): void => {
+    const { action, before, side } = change;
+    let title = "";
+    let sub = "";
+    let icon: string | null = null;
+    if (action.type === "skill") {
+      const card = before.players[side].hand.find((c) => c.cid === action.cardId);
+      const skill = card?.kind === "skill" ? skillOf(card.skillId) : undefined;
+      const caster = before.units.find((u) => u.uid === action.casterUid);
+      if (!skill || !caster) return;
+      title = skill.name;
+      sub = `${heroName(caster.heroId)} · ${skill.slot}${skill.speed === "quick" ? " · Quick" : ""}`;
+      icon = `art/heroes/${skillHero(skill.id)}/${skill.slot.toLowerCase()}`;
+    } else if (action.type === "attack") {
+      const attacker = before.units.find((u) => u.uid === action.attackerUid);
+      if (!attacker) return;
+      title = action.cardId ? "Đánh thường" : "Đánh không lá";
+      sub = heroName(attacker.heroId);
+    } else return;
+    const node = box("banner", fx, 760, 120, 0, 380);
+    const color = side === bottomSide() ? C.ally : C.enemy;
+    rect(node, 760, 110, 0, 0, alpha(C.bg, 215), color, 14, 3);
+    if (icon) image(node, icon, 90, 90, -310, 0);
+    text(node, title, icon ? 40 : 0, 16, { size: 38, title: true, color: C.gold });
+    text(node, sub, icon ? 40 : 0, -28, { size: 22, color });
+    void engineOf(fx).after(1.6, (t) => {
+      if (t >= 1 && node.isValid) node.destroy();
+    });
+  };
+
+  /** Plays a change's effects over the state before it, then shows the new state. */
+  const onChange = (change: Change): void => {
+    banner(change);
+    // A change that made the selection impossible (a bot acted, a card left the hand) clears it.
+    const hands = [...match.world.state.players.A.hand, ...match.world.state.players.B.hand];
+    if (selection?.kind === "card" && !hands.some((c) => c.cid === (selection as { cardId: string }).cardId)) reset();
+    const hits = change.events.some((e) => e.type === "damageDealt" || e.type === "healed" || e.type === "shielded" || e.type === "skillResolved" || e.type === "basicAttack");
+    if (!hits) {
+      render();
+      return;
+    }
+    shown = structuredClone(change.before);
+    const after = match.world.state;
     render();
-  });
+    const done = playChangeFx(
+      { host, layer: fx, shown, slot: (side, lane) => ({ x: laneX(lane), y: side === bottomSide() ? ROW_Y.bottom : ROW_Y.top }), redraw: render },
+      change.events,
+      after,
+    )
+      .catch((err) => console.warn("[vfx] change failed", err))
+      .then(() => {
+        shown = null;
+        render();
+      });
+    match.hold(done);
+  };
+  match.onChange(onChange);
   render();
 };
