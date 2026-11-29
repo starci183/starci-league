@@ -8,7 +8,7 @@ Read [../STYLE.md](../STYLE.md) first. This file is the procedure on Leonardo, a
   spend credits on variants).
 - Image guidance:
   - card art: the four style refs `art/refs/1.webp` to `4.webp`;
-  - skills: **the hero's approved card art** (for Mirri `art/mirri/v3/card.jpg`) as the character reference, so every skill
+  - skills: **the hero's approved card art** (for Mirri `art/mirri/final/card.jpg`) as the character reference, so every skill
     shows the same body, fur, outfit and colors.
 - Every prompt starts with which image is what, for example: `Image 1 is the CHARACTER reference: keep her exact body, fur,
   outfit and colors. Images 2-5 are ART STYLE references only.`
