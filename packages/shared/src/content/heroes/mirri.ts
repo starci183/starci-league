@@ -1,3 +1,4 @@
+import { oppositeOf } from "../../engine/cast.ts";
 import { dealDamage } from "../../engine/combat.ts";
 import type { HeroDef } from "../../engine/host.ts";
 
@@ -62,13 +63,21 @@ export const mirri: HeroDef = {
       slot: "R",
       name: "Copycat",
       speed: "quick",
-      cost: 60,
+      // Owner, 2026-11-29: the copied R's mana cost + 20. Unplayable with no enemy opposite, or facing another Copycat
+      // (copying a copy would never end; this blocks the recursion, it is not an exclusion list).
+      cost: (world, caster) => {
+        const opposite = oppositeOf(world, caster);
+        const copied = opposite ? world.host.heroes.get(opposite.heroId)?.skills.R : undefined;
+        if (!copied || copied.id === "mirri.r") return null;
+        const base = typeof copied.cost === "number" ? copied.cost : copied.cost(world, caster);
+        return base === null ? null : base + 20;
+      },
       target: { kind: "opposite" },
       resolve: (ctx) => {
         const opposite = ctx.targets[0];
         if (!opposite) return ctx.log("Copycat hụt: không có tướng đối diện");
         const copied = ctx.world.host.heroes.get(opposite.heroId)?.skills.R;
-        if (!copied) return;
+        if (!copied || copied.id === "mirri.r") return ctx.log("Copycat hụt: không copy được Copycat");
         ctx.log(`Mirri copy ${copied.name} của ${opposite.heroId}`);
         ctx.castCopied(copied.id, ctx.innerTargets);
       },

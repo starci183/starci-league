@@ -51,8 +51,8 @@ export type SkillModule = {
   slot: Slot;
   name: string;
   speed: "normal" | "quick";
-  /** Mana cost, paid by mages only. */
-  cost: number;
+  /** Mana cost paid from the side's pool: a number, or computed when played (null = cannot be played now). */
+  cost: number | ((world: World, caster: Unit) => number | null);
   target: TargetSpec;
   ranks?: RankSpec;
   resolve: (ctx: CastContext) => void;

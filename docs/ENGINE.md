@@ -40,7 +40,7 @@ type SkillModule = {
   id: "mirri.q";            // globally unique
   slot: "Q" | "E" | "R";
   speed: "normal" | "quick";
-  cost: number;             // mana, mages only
+  cost: number | ((world, caster) => number | null); // from the side's shared mana pool; null = not playable now
   target: TargetSpec;       // opposite | oneEnemy | upTo(n) | allEnemies | oneAlly | allAllies | self
   ranks?: RankSpec;         // optional q0/q1/q2 tiers
   resolve: (ctx: CastContext) => void;
@@ -76,15 +76,19 @@ exclusion list (the old `OWNER_BOUND`) is needed.
 4. **Passives listen to their own hero.** A passive subscribes with `caster === me`. Lirien's Prism is not added when Mirri casts a stolen
    Shardfall; Mirri's Afterimage does trigger, because Mirri cast a skill.
 5. **Stacks live on the target.** Marks such as Prism are stored on the unit that carries them, so any caster's Shardfall reads them.
-6. **Cost and speed come from the carrier.** A copied cast is free and takes the carrier's speed (Copycat is always Quick). A stolen
-   card is paid by the thief: mana if the thief is a mage, nothing otherwise.
+6. **Cost.** Mana is one pool per side (owner, 2026-11-29). A copied cast is paid by its carrier: Copycat costs the copied R's cost
+   + 20 and is always Quick; it cannot be played facing another Copycat (recursion block). A stolen card is paid from the thief's pool
+   at its own cost.
 
-## Turn flow (V3 + owner's changes)
+## Turn flow (V3 + owner's changes, 2026-11-29)
 
-Round start: open the next lane, both sides pick a hero and lane face down, reveal together. Each turn: draw 1 (not on a side's first
-turn), the side gets a free basic-attack card from its second turn, mages +10 mana and one temporary Q or E card, then the main phase,
-then end of turn (statuses tick, temporary cards vanish). A dead unit stays grey in its lane, cannot be targeted, and respawns full HP
-in the same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
+Round start: open the next lane, respawn units whose wait is over, both sides pick a hero and lane face down, reveal together. The
+first side alternates (A on odd rounds, B on even). Each turn: draw 1 (not on a side's first turn), **+1 basic-attack card every
+turn**, **+1 item component or gold card every 3 turns** (components come from the loaded item plugins), the shared mana pool
+regenerates (200 max, 80 start, +20 per turn, still to tune), each living mage gets one temporary Q or E card, then the main phase,
+then end of turn (that side's statuses tick, temporary cards vanish). **There is no limit of attacks per turn**: a basic attack makes
+one hit per full 100% attack speed plus one more with the chance of the remainder. A dead unit stays grey in its lane, cannot be
+targeted, and respawns full HP in the same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
 
 ## Chain
 

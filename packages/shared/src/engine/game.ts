@@ -2,6 +2,7 @@ import type { Lane } from "../index.ts";
 import { aliveOf, oppositeOf, resolveSkill } from "./cast.ts";
 import { dealDamage, emit, isAlive, log, statusFlag } from "./combat.ts";
 import { getHero, getSkill, type PluginHost, type World } from "./host.ts";
+import type { SkillModule } from "./skill.ts";
 import { nextId, random, shuffle } from "./rng.ts";
 import { RULES } from "./rules.ts";
 import { otherSide, type Card, type ChainLink, type GameState, type Player, type Side, type Unit } from "./types.ts";
@@ -67,7 +68,7 @@ export const createGame = (host: PluginHost, setup: GameSetup): World => {
     hand: [],
     grave: [],
     livesLost: 0,
-    attacksUsed: 0,
+    mana: RULES.mana.start,
     turnsTaken: 0,
     pendingSummon: undefined,
   });
@@ -111,7 +112,6 @@ const startRound = (world: World): void => {
     if (unit.respawnRound !== null && unit.respawnRound <= state.round) {
       unit.respawnRound = null;
       unit.hp = unit.base.maxHp;
-      unit.mana = unit.mana === null ? null : RULES.mage.start;
       log(world, `${unit.heroId} hồi sinh ở đường ${unit.lane}`);
     }
   }
@@ -178,7 +178,6 @@ const placeUnit = (world: World, side: Side, heroId: string, lane: Lane): void =
     statuses: [],
     stacks: {},
     skills: {},
-    mana: hero.role === "mage" ? RULES.mage.start : null,
     respawnRound: null,
     cardlessUsed: false,
   };
@@ -186,21 +185,33 @@ const placeUnit = (world: World, side: Side, heroId: string, lane: Lane): void =
   log(world, `${side} gọi ${heroId} vào đường ${lane}`);
 };
 
-/** Starts a side's turn: draw (not on its first turn), free basic attack, mage mana and temporary skill card. */
+/** A reward card every RULES.rewardItemEvery turns: an item component from the loaded content, or gold. */
+const rewardCard = (world: World): Card => {
+  const components = [...world.host.items.values()].filter((item) => item.component);
+  const pick = Math.floor(random(world.state) * (components.length + 1));
+  const item = components[pick];
+  return item ? { cid: nextId(world.state, "c"), kind: "item", itemId: item.id } : { cid: nextId(world.state, "c"), kind: "gold" };
+};
+
+/**
+ * Starts a side's turn: draw (not on its first turn), the free basic attack every turn, an item or gold card every
+ * RULES.rewardItemEvery turns, mana regeneration of the shared pool, and a temporary skill card for each living mage.
+ */
 const startTurn = (world: World, side: Side): void => {
   const { state } = world;
   state.turn = side;
   const player = state.players[side];
-  player.attacksUsed = 0;
+  const turnNumber = player.turnsTaken + 1;
   for (const unit of state.units) if (unit.side === side) unit.cardlessUsed = false;
   if (player.turnsTaken > 0) {
     for (let i = 0; i < RULES.drawPerTurn; i++) draw(world, side);
     if (state.winner) return;
-    if (player.turnsTaken % RULES.freeBasicEvery === 0) giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
+    player.mana = Math.min(RULES.mana.max, player.mana + RULES.mana.regen);
   }
+  if (turnNumber % RULES.freeBasicEvery === 0) giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
+  if (turnNumber % RULES.rewardItemEvery === 0) giveCard(world, player, rewardCard(world));
   for (const unit of aliveOf(world, side)) {
-    if (unit.mana === null) continue;
-    unit.mana = Math.min(RULES.mage.max, unit.mana + (player.turnsTaken > 0 ? RULES.mage.regen : 0));
+    if (unit.role !== "mage") continue;
     const hero = getHero(world.host, unit.heroId);
     const skill = random(state) < 0.5 ? hero.skills.Q : hero.skills.E;
     player.hand.push({ cid: nextId(state, "c"), kind: "skill", skillId: skill.id, heroId: unit.heroId, temp: true });
@@ -229,6 +240,10 @@ const pushLink = (world: World, link: ChainLink): void => {
   world.state.passes = 0;
 };
 
+/** A skill's mana cost for this caster now; null when the skill cannot be played (a computed cost found no valid use). */
+export const skillCost = (world: World, skill: SkillModule, caster: Unit): number | null =>
+  typeof skill.cost === "number" ? skill.cost : skill.cost(world, caster);
+
 /** Plays a skill card from the hand: checks speed, caster, statuses and mana, pays, and adds the link to the chain. */
 export const playSkill = (
   world: World,
@@ -249,9 +264,11 @@ export const playSkill = (
   if (!isAlive(caster)) fail("Tướng đang chờ hồi sinh");
   if (statusFlag(world, caster, "blocksActions")) fail("Tướng đang bị khống chế");
   if (statusFlag(world, caster, "blocksSkills")) fail("Tướng đang bị Câm Lặng");
-  if (caster.mana !== null) {
-    if (caster.mana < skill.cost) fail(`Thiếu mana (cần ${skill.cost}, còn ${caster.mana})`);
-    caster.mana -= skill.cost;
+  const cost = skillCost(world, skill, caster);
+  if (cost === null) fail(`${skill.name} chưa dùng được lúc này`);
+  if (cost !== null) {
+    if (player.mana < cost) fail(`Thiếu mana (cần ${cost}, còn ${player.mana})`);
+    player.mana -= cost;
   }
   player.hand = player.hand.filter((c) => c !== card);
   if (!card.temp) player.grave.push(card);
@@ -269,12 +286,11 @@ const attackTargets = (world: World, attacker: Unit): Unit[] => {
 
 /**
  * A basic attack, with an attack card or (fighters, once per turn) without one. It goes on the chain so a Quick answer
- * such as a reflect can respond to it. Counts toward the limit of attacks per turn.
+ * such as a reflect can respond to it. There is no limit of attacks per turn.
  */
 export const attack = (world: World, side: Side, attackerUid: string, targetUid: string, cardId: string | null): void => {
   mayAct(world, side, false);
   const player = world.state.players[side];
-  if (player.attacksUsed >= RULES.attackLimit) fail(`Đã đủ ${RULES.attackLimit} đòn đánh lượt này`);
   const attacker = findUnit(world, attackerUid);
   if (attacker.side !== side || !isAlive(attacker)) fail("Tướng này không đánh được");
   if (statusFlag(world, attacker, "blocksActions")) fail("Tướng đang bị khống chế");
@@ -289,8 +305,17 @@ export const attack = (world: World, side: Side, attackerUid: string, targetUid:
     player.hand = player.hand.filter((c) => c !== card);
     player.grave.push(card);
   }
-  player.attacksUsed++;
   pushLink(world, { side, casterUid: attackerUid, skillId: "attack", origin: "own", targetUids: [targetUid], attack: { cardless: cardId === null } });
+};
+
+/**
+ * Hits one basic attack makes for an attack speed: one sure hit per full 100%, plus one more with the chance of the
+ * remainder (160% = 1 hit and 60% for a second). Below 100% it is still one hit until the owner decides otherwise.
+ */
+export const hitCount = (world: World, attackSpeed: number): number => {
+  const sure = Math.max(1, Math.floor(attackSpeed));
+  const extra = attackSpeed > 1 ? attackSpeed - Math.floor(attackSpeed) : 0;
+  return sure + (extra > 0 && random(world.state) < extra ? 1 : 0);
 };
 
 const resolveLink = (world: World, link: ChainLink): void => {
@@ -304,7 +329,11 @@ const resolveLink = (world: World, link: ChainLink): void => {
     const target = targets[0];
     if (!target) return;
     const mult = RULES.roleAttack[caster.role] * (link.attack.cardless ? RULES.fighterCardlessMult : 1);
-    const lost = dealDamage(world, caster, target, caster.base.ad * mult, caster.damageType, null);
+    const hits = hitCount(world, caster.base.attackSpeed ?? RULES.baseAttackSpeed);
+    let lost = 0;
+    for (let i = 0; i < hits && isAlive(target) && isAlive(caster); i++) {
+      lost += dealDamage(world, caster, target, caster.base.ad * mult, caster.damageType, null);
+    }
     emit(world, { type: "basicAttack", attacker: caster, target, damageDealt: lost });
     return;
   }

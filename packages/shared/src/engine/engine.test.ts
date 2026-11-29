@@ -61,7 +61,8 @@ test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and 
   // Vanguard's Verdict: 60 + 12% of 450 = 114 true damage, doubled in the same lane = 228.
   assert.equal(before - ub.hp, 228);
   assert.equal(ua.stacks["mirri.afterimage"], Math.round(228 * 0.3));
-  assert.equal(ua.mana, RULES.mage.start - 60);
+  // Copycat costs the copied R's cost (Verdict: 0) + 20, paid from A's shared pool.
+  assert.equal(world.state.players.A.mana, RULES.mana.start - 20);
 });
 
 test("passives listen to their own hero: Mirri copying Shardfall reads Prisms but adds none", () => {
@@ -166,4 +167,45 @@ test("plugins load from source text (eval), server side", () => {
   endTurn(world, "A");
   const bolt = giveSkill(world, "B", "lirien.q", "lirien");
   assert.throws(() => playSkill(world, "B", bolt, ub.uid, [ua.uid]), /khống chế/);
+});
+
+test("Copycat cannot be played against another Copycat (recursion block)", () => {
+  const { world, ua } = duel("mirri", "mirri");
+  const cid = giveSkill(world, "A", "mirri.r", "mirri");
+  assert.throws(() => playSkill(world, "A", cid, ua.uid), /chưa dùng được/);
+});
+
+test("rewards: a basic attack card every turn and an item or gold card every 3 turns", () => {
+  const { world } = duel("valbrand", "lirien");
+  const kinds = () => world.state.players.A.hand.map((c) => c.kind);
+  const attacksAfterTurn1 = kinds().filter((k) => k === "attack").length;
+  assert.ok(attacksAfterTurn1 >= 1);
+  // Empty the hand so the hand limit (10) does not burn the reward card.
+  world.state.players.A.hand = [];
+  const rewardsBefore = 0;
+  for (let i = 0; i < 2; i++) {
+    endTurn(world, world.state.turn);
+    endTurn(world, world.state.turn);
+  }
+  // A has now started its 3rd turn: one reward card (gold here, no item content is loaded yet).
+  assert.equal(world.state.players.A.turnsTaken, 3);
+  assert.equal(kinds().filter((k) => k === "gold" || k === "item").length, rewardsBefore + 1);
+});
+
+test("no limit of attacks per turn, and attack speed adds hits", () => {
+  const { world, ua, ub } = duel("valbrand", "lirien");
+  ub.base.maxHp = ub.hp = 5000;
+  const hits = () => {
+    const card = { cid: `atk-${world.state.nextId++}`, kind: "attack" as const };
+    world.state.players.A.hand.push(card);
+    const before = ub.hp;
+    attack(world, "A", ua.uid, ub.uid, card.cid);
+    pass(world, "B");
+    pass(world, "A");
+    return before - ub.hp;
+  };
+  const single = hits();
+  for (let i = 0; i < 4; i++) assert.equal(hits(), single, "a fifth attack in the same turn still lands");
+  ua.base.attackSpeed = 2;
+  assert.equal(hits(), single * 2, "200% attack speed: two sure hits");
 });

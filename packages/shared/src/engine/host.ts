@@ -53,7 +53,13 @@ export type HeroDef = {
 };
 
 /** An item as content: the stats it adds and optional hooks on its wearer. */
-export type ItemDef = UnitHooks & { id: string; name: string; stats: Partial<Stats> };
+export type ItemDef = UnitHooks & {
+  id: string;
+  name: string;
+  stats: Partial<Stats>;
+  /** A component can be handed out as a reward card and combined; a finished item cannot. */
+  component?: boolean;
+};
 
 /** A bundle of content loaded into a host. */
 export type Plugin = {

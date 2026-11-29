@@ -17,6 +17,8 @@ export type Stats = {
   ap: number;
   armor: number;
   mr: number;
+  /** 1 = 100%. Optional in hero data; the engine reads RULES.baseAttackSpeed when it is missing. */
+  attackSpeed?: number;
 };
 
 /** A status on a unit with the rounds it has left (turn ends count down). */
@@ -48,7 +50,6 @@ export type Unit = {
   stacks: Record<string, number>;
   /** Rank state of this unit's own skills, keyed by skill id. */
   skills: Record<string, SkillState>;
-  mana: number | null;
   /** Round number in which a dead unit comes back; null while alive. */
   respawnRound: number | null;
   /** Whether the fighter's cardless attack was used this turn. */
@@ -58,7 +59,9 @@ export type Unit = {
 /** A card in a deck, hand or graveyard. */
 export type Card =
   | { cid: string; kind: "skill"; skillId: string; heroId: string; temp?: boolean }
-  | { cid: string; kind: "attack" };
+  | { cid: string; kind: "attack" }
+  | { cid: string; kind: "gold" }
+  | { cid: string; kind: "item"; itemId: string };
 
 /** One player's cards and counters. */
 export type Player = {
@@ -69,7 +72,8 @@ export type Player = {
   hand: Card[];
   grave: Card[];
   livesLost: number;
-  attacksUsed: number;
+  /** The side's shared mana pool, paid by every hero's skills. */
+  mana: number;
   turnsTaken: number;
   /** The hidden summon choice for this round, revealed when both sides have chosen. */
   pendingSummon: { heroId: string; lane: Lane } | null | undefined;
