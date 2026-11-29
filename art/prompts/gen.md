@@ -60,3 +60,4 @@ the hero's palette. No frame, no border, no text.
 | Two or more variants per prompt | One generation per image |
 | A whole arm in a hand skill | The hand, at most a little of the wrist |
 | Flat minimalist motif without fur | Keep the hero's fur; simple means one subject, readable at a glance |
+| A hand with two claws per finger, a missing finger, or no claws at all | Exactly five fingers (four and a thumb), one short dark claw at each fingertip, the same hand in every skill as on the card; count fingers and claws on every hand before keeping it |
