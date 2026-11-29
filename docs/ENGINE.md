@@ -113,6 +113,8 @@ first time brings 1 Q and 1 E card of its own into the hand; a marksman facing a
 one hit per full 100% attack speed plus one more with the chance of the remainder. A dead unit stays grey in its lane, cannot be
 targeted, and respawns full HP in the same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
 
+Summon rounds (owner, 2026-11-30): only rounds 1, 3, 6, 10 and 15 summon a new hero and open a new lane (`RULES.summonRounds`, lanes in `RULES.laneOrder`); every other round goes straight to the card play, and respawns still come back on their own.
+
 ## Chain
 
 Playing a card opens a chain link. Priority passes to the other side, which may answer with a Quick card; answers stack. When both

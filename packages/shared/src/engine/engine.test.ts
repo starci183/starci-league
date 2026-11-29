@@ -789,3 +789,27 @@ test("mage temporary card: Q 60% / E 30% / R 10%, kept through the opponent's ne
   assert.ok(counts.E / total > 0.2 && counts.E / total < 0.4, `E ${counts.E}`);
   assert.ok(counts.R / total > 0.04 && counts.R / total < 0.16, `R ${counts.R}`);
 });
+
+test("summon rounds: only rounds 1, 3, 6, 10, 15 summon and open a lane; the others go straight to the card play", () => {
+  const world = createGame(contentHost(), { seed: 4, rosters: { A: ["valbrand", "lirien"], B: ["mirri", "borvik"] } });
+  chooseSummon(world, "A", { heroId: "valbrand", lane: 2 });
+  chooseSummon(world, "B", { heroId: "mirri", lane: 2 });
+  const lanesAt: Record<number, number> = {};
+  const summonAt: number[] = [];
+  while (world.state.round < 7) {
+    const { round } = world.state;
+    lanesAt[round] = world.state.openLanes.length;
+    if (world.state.phase === "summon") {
+      summonAt.push(round);
+      chooseSummon(world, "A", null);
+      chooseSummon(world, "B", null);
+      continue;
+    }
+    endTurn(world, world.state.turn);
+  }
+  assert.deepEqual(summonAt, [3, 6]);
+  assert.equal(lanesAt[2], 1);
+  assert.equal(lanesAt[3], 2);
+  assert.equal(lanesAt[5], 2);
+  assert.equal(lanesAt[6], 3);
+});

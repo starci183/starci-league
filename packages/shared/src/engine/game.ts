@@ -105,11 +105,16 @@ export const createGame = (host: PluginHost, setup: GameSetup): World => {
 /** The side that opens a round: A on odd rounds, B on even rounds, so neither always goes first. */
 export const firstSide = (round: number): Side => (round % 2 === 1 ? "A" : "B");
 
-/** Starts a round: opens the next lane, respawns units whose wait is over, and asks both sides to summon. */
+/**
+ * Starts a round: respawns units whose wait is over; in a summon round (RULES.summonRounds) it opens the next lane and asks
+ * both sides to summon, in any other round it goes straight to the card play.
+ */
 const startRound = (world: World): void => {
   const { state } = world;
   state.round++;
-  const lane = RULES.laneOrder[state.round - 1];
+  // Only summon rounds open a lane and ask for a summon (RULES.summonRounds); the others go straight to the card play.
+  const summonIndex = (RULES.summonRounds as readonly number[]).indexOf(state.round);
+  const lane = summonIndex >= 0 ? RULES.laneOrder[summonIndex] : undefined;
   if (lane !== undefined && !state.openLanes.includes(lane)) state.openLanes.push(lane);
   for (const unit of state.units) {
     if (unit.respawnRound !== null && unit.respawnRound <= state.round) {
@@ -121,7 +126,7 @@ const startRound = (world: World): void => {
   state.phase = "summon";
   for (const side of ["A", "B"] as const) {
     const player = state.players[side];
-    player.pendingSummon = summonable(world, side).length === 0 ? null : undefined;
+    player.pendingSummon = summonIndex < 0 || summonable(world, side).length === 0 ? null : undefined;
   }
   revealIfReady(world);
 };

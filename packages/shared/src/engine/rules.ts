@@ -20,7 +20,12 @@ export const RULES = {
   // No attack limit (owner, 2026-11-29): attacks are bounded by cards, the fighter's cardless attack and attack speed.
   /** Rounds a dead hero waits before it respawns. Owner, 2026-11-29: 3 (was 2), so a winning team can sweep. */
   respawnRounds: 3,
-  /** The order lanes open in, one per round: middle first, then outward. */
+  /**
+   * Owner, 2026-11-30 (the game felt rushed): new heroes are summoned, and a new lane opens, only in these rounds; the other
+   * rounds go straight to the card play (respawns still return on their own).
+   */
+  summonRounds: [1, 3, 6, 10, 15] as const,
+  /** The order lanes open in, one per summon round: middle first, then outward. */
   laneOrder: [2, 1, 3, 0, 4] as const,
   /** Skill cards each hero brings into the deck. */
   skillCopies: { Q: 8, E: 8, R: 2 } as const,
