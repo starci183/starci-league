@@ -12,10 +12,10 @@ Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung của phe. Luật chun
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Prism Shatter | | | | **Mỗi lần** chiêu của Lirien gây sát thương lên một tướng địch (mỗi mảnh, mỗi tia là một lần): lần đó gây thêm **{p1} Máu tối đa mỗi Lăng Kính** kẻ đó đang mang (sát thương phép), rồi kẻ đó nhận **1 Lăng Kính**. **Không có trần** (luật chung: game không có trần tích lũy). Kẻ mang chết thì mất hết |
-| Q | Shard Bolt | thường | {q0} | 1 địch bất kỳ | Bắn **{q1} mảnh** pha lê vào mục tiêu, mỗi mảnh {q2 + q3 × Phép} sát thương phép. Mỗi mảnh là 1 lần trúng, 1 Lăng Kính |
-| E | Crystal Ward | **Quick khi địch tung chiêu chọn đúng 1 tướng phe Lirien** (Lirien hoặc bất kỳ đồng minh nào) | **{e0}** | theo chiêu bị phản | **Cứu và phản:** chiêu gốc vẫn trúng nhưng **chỉ còn {e1} sát thương**; sau đó Lirien **phản {e2}** sát thương chiêu gốc (tính trước khi giảm) vào **chính tướng địch đã tung** |
-| R | Shardfall | thường | {r0} | mọi địch | Mưa pha lê: {r1 + r2 × Phép} + **{r3} mỗi Lăng Kính** sát thương phép lên từng địch (mỗi địch là 1 lần trúng: cộng thêm % Máu theo Lăng Kính, rồi +1 Lăng Kính) |
+| Passive | Prism Shatter | | | | Khi một chiêu của tướng này gây sát thương cho một tướng địch (mỗi mảnh, mỗi tia là một lần): nếu tướng đó có dấu Lăng Kính và còn sống, gây thêm {p1 × Máu tối đa của nó × số dấu Lăng Kính} sát thương phép cho nó; rồi nếu nó còn sống, đặt 1 dấu Lăng Kính lên nó (không giới hạn). Khi tướng địch bị hạ: bỏ mọi dấu Lăng Kính trên nó |
+| Q | Shard Bolt | thường | {q0} | 1 địch bất kỳ | Chọn 1 tướng địch; gây {q2 + q3 × Phép} sát thương phép cho nó {q1} lần (dừng khi nó bị hạ) |
+| E | Crystal Ward | **Quick khi địch tung chiêu chọn đúng 1 tướng phe Lirien** (Lirien hoặc bất kỳ đồng minh nào) | **{e0}** | theo chiêu bị phản | Nhanh: khi một chiêu của đối thủ chọn đúng 1 tướng phe này (tướng này hoặc đồng minh) làm mục tiêu: chiêu đó chỉ gây {e1} sát thương, rồi tướng này gây {e2} sát thương của chiêu đó (tính trước khi giảm) cho tướng đã tung nó |
+| R | Shardfall | thường | {r0} | mọi địch | Chọn mọi tướng địch; gây {r1 + r3 × số dấu Lăng Kính trên nó + r2 × Phép} sát thương phép cho từng tướng |
 
 Chiêu đọc Phép (AP gốc 0, lên từ đồ), như Mirri.
 

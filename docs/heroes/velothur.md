@@ -14,10 +14,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Unravel | | | | Mỗi **tia** chiêu của Velothur trúng một địch: kẻ đó nhận **1 Phân Rã**. Đủ **{p1} Phân Rã** thì tiêu {p1} tầng và **nổ** {p2 + p3 × Phép} + **{p4} × Máu tối đa** của kẻ đó, sát thương **chuẩn**. Mỗi lần nổ, **{p5} Phân Rã lây** sang địch khác ngẫu nhiên (đủ {p1} thì nổ tiếp). Không trần; kẻ mang bị hạ mất **{p6}** số Phân Rã |
-| Q | Splitting Ray | thường | {q0} | 1 địch, rồi ngẫu nhiên | Tia chạm nhẹ mục tiêu: {q1 + q2 × Phép} sát thương phép. Rồi **tách thành {q3} tia** sang các địch **khác** ngẫu nhiên (không trùng), mỗi tia {q4 + q5 × Phép} sát thương phép. Mỗi tia 1 Phân Rã |
-| E | Abyss Rift | thường | {e0} | tối đa {e1} địch | Khe vực xé các mục tiêu đã chọn: mỗi kẻ {e2 + e3 × Phép} sát thương phép (tia 1). Rồi khe trồi lên: ai còn đứng nhận thêm **{e4} × Máu đã mất** (tính sau tia 1) sát thương phép (tia 2). Mỗi mục tiêu 2 tia, 2 Phân Rã |
-| R | Gaze of the Deep | thường | {r0} | mọi địch (ngẫu nhiên từng tia) | Bắn **{r1} tia**; mỗi tia chọn ngẫu nhiên 1 địch còn đứng (được trùng), {r2 + r3 × Phép} sát thương phép. Mỗi tia 1 Phân Rã |
+| Passive | Unravel | | | Khi một tia chiêu của tướng này gây sát thương cho một tướng địch còn sống: đặt 1 dấu Phân Rã lên tướng đó (không giới hạn). Khi một tướng địch có từ {p1} dấu Phân Rã trở lên: bỏ {p1} dấu trên nó, gây {p2 + p3 × Phép + p4 × Máu tối đa của nó} sát thương chuẩn cho nó, rồi chọn ngẫu nhiên 1 tướng địch khác tướng đó và đặt {p5} dấu Phân Rã lên tướng được chọn (nó có thể nổ tiếp). Khi tướng mang dấu Phân Rã bị hạ: mất {p6} số dấu. |
+| Q | Splitting Ray | thường | {q0} | 1 địch, rồi ngẫu nhiên | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó (1 tia), rồi chọn ngẫu nhiên {q3} tướng địch khác nó (không trùng) và gây {q4 + q5 × Phép} sát thương phép cho mỗi tướng đó (mỗi tướng 1 tia). |
+| E | Abyss Rift | thường | {e0} | tối đa {e1} địch | Chọn tối đa {e1} tướng địch; gây {e2 + e3 × Phép} sát thương phép cho mỗi tướng đó (tia 1), rồi với mỗi tướng đó còn sống: gây {e4} × Máu đã mất của nó sát thương phép (tia 2). |
+| R | Gaze of the Deep | thường | {r0} | mọi địch (ngẫu nhiên từng tia) | Chọn ngẫu nhiên 1 tướng địch còn sống (được trùng) và gây {r2 + r3 × Phép} sát thương phép cho nó, lặp lại {r1} lần (mỗi lần 1 tia), dừng sớm nếu không còn tướng địch. |
 
 **Thứ tự:** mỗi tia gây sát thương, rồi gắn Phân Rã, rồi (nếu đủ {p1}) nổ và lây, rồi mới tới tia kế tiếp. Lây không phải tia: tầng lây
 không tính là trúng, không gây sát thương riêng. Vì mỗi lần nổ tiêu {p1} tầng mà chỉ lây {p5} tầng ({p5} < {p1}), chuỗi nổ luôn dừng.

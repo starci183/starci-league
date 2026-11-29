@@ -11,10 +11,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Fan Love | | | | **{p1}** mọi sát thương Tiffany gây ra hồi máu cho đồng minh **thấp máu nhất** (theo phần trăm Máu, tính cả nàng). Đầu mỗi lượt của phe nàng, **mỗi tướng khác còn sống trên sân** cho nàng **{p2} Hâm Mộ**, cộng **{p4} × số lượt nàng đã hát liên tục** (Hâm Mộ tăng theo thời gian, thầy chốt). Không trần; bị hạ mất {p3} số Hâm Mộ và chuỗi lượt về 0 |
-| Q | Encore Note | thường | {q0} | 1 địch | Nốt nhạc: {q1 + q2 × Phép} sát thương phép, rồi nảy sang một địch khác **{q3}** lượng đó |
-| E | Healing Ballad | thường | {e0} | mọi địch | Sóng âm: {e1 + e2 × Phép} sát thương phép lên mọi địch (qua Fan Love, hồi máu cho đồng minh yếu nhất) |
-| R | Grand Concert | thường | {r0} | mọi địch | Đại nhạc hội: {r1 + r2 × Phép} + **{r3} mỗi Hâm Mộ** sát thương phép lên mọi địch |
+| Passive | Fan Love | | | | Khi tướng này gây sát thương cho một tướng địch: đồng minh thấp Máu nhất (theo phần trăm Máu, tính cả tướng này, chỉ xét tướng đã mất Máu) hồi {p1} lượng sát thương đó. Trong Standby Phase của bạn: tăng chuỗi lượt của tướng này thêm 1, rồi đặt {p2} dấu Hâm Mộ lên tướng này cho mỗi tướng khác còn sống trên sân, cộng {p4} dấu cho mỗi lượt trong chuỗi (không giới hạn). Khi tướng này bị hạ: mất {p3} số dấu Hâm Mộ (làm tròn xuống) và chuỗi lượt về 0 |
+| Q | Encore Note | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó, rồi gây {q3} lượng sát thương đó cho 1 tướng địch khác (nếu có) |
+| E | Healing Ballad | thường | {e0} | mọi địch | Gây {e1 + e2 × Phép} sát thương phép cho mỗi tướng địch |
+| R | Grand Concert | thường | {r0} | mọi địch | Gây {r1 + r2 × Phép + r3 × số dấu Hâm Mộ trên tướng này} sát thương phép cho mỗi tướng địch (chiêu mượn đọc 0 dấu Hâm Mộ) |
 
 ## Tham số (balance)
 

@@ -12,10 +12,10 @@ Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung. Luật chung: Q luôn
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Deep Notch | | | | Mỗi đòn hay chiêu của Brannoch trúng một tướng địch khía **{p1} Vết Khía** lên nó. Đòn đánh thường của Brannoch **+{p2} mỗi Vết Khía** trên mục tiêu. Đầu mỗi lượt của kẻ mang, mỗi Vết Khía làm nó mất **{p3} Máu** (sát thương chuẩn). Không trần; kẻ mang chết thì mất hết |
-| Q | Felling Arc | thường | {q0} | kẻ đối diện | Bổ rìu: {q1 + q2 × Công} vật lý, khía thêm **{q3} Vết Khía**, rồi Brannoch hồi **{q4} Máu mỗi Vết Khía** trên nó |
-| E | Timber Hook | thường | {e0} | 1 địch | Móc rìu kéo địch về đường đối diện Brannoch (đổi chỗ với kẻ đang đứng đó), {e1 + e2 × Công} vật lý, **Xích Chân {e3} lượt** |
-| R | Last Fell | thường | {r0} | 1 địch | Nhát đốn: sát thương chuẩn {r1 + r2 × Công + r3 × Máu tối đa mục tiêu} + **{r4} mỗi Vết Khía**, nhân (1 + {r5} × phần Máu đã mất). **Hạ được thì lá R về tay**; không hạ thì lá R nằm trong {r6} lá trên cùng bộ bài |
+| Passive | Deep Notch | | | | Khi tướng này gây sát thương (đòn đánh hay chiêu) cho một tướng địch còn sống: đặt {p1} dấu Vết Khía lên tướng đó (không giới hạn). Liên tục: đòn đánh của tướng này gây thêm {p2} sát thương cho mỗi dấu Vết Khía trên mục tiêu. Trong Standby Phase của phe tướng địch mang dấu: mỗi dấu Vết Khía trên nó gây {p3} sát thương chuẩn cho nó (không đặt thêm dấu). Khi tướng mang dấu bị hạ: bỏ mọi dấu Vết Khía trên nó |
+| Q | Felling Arc | thường | {q0} | kẻ đối diện | Gây {q1 + q2 × Công} sát thương vật lý cho tướng đối diện tướng này; nếu nó còn sống: đặt thêm {q3} dấu Vết Khía lên nó (chỉ khi người tung là Brannoch; không giới hạn), rồi tướng này hồi {q4} Máu cho mỗi dấu Vết Khía trên nó |
+| E | Timber Hook | thường | {e0} | 1 địch | Chọn 1 tướng địch; kéo nó về đường đối diện tướng này (đổi chỗ với kẻ đang đứng đó), rồi gây {e1 + e2 × Công} sát thương vật lý cho nó, rồi nếu nó còn sống: nó bị Xích Chân {e3} lượt |
+| R | Last Fell | thường | {r0} | 1 địch | Chọn 1 tướng địch; gây cho nó {r1 + r2 × Công + r3 × Máu tối đa mục tiêu + r4 × số dấu Vết Khía trên nó} sát thương chuẩn, nhân (1 + {r5} × phần Máu đã mất của nó). Nếu hạ được nó: thêm lá này lên tay; nếu không: xáo lá này vào {r6} lá trên cùng Bộ bài của bạn (chỉ khi chính Brannoch tung) |
 
 ## Tham số (balance)
 

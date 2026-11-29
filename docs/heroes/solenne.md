@@ -17,10 +17,10 @@ từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũ
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Dawnplate | | | | Solenne có thêm **{p1}** Giáp gốc của mình. Mọi chiêu của nàng tính theo **Giáp** (kể cả Giáp tạm của E) |
-| Q | Sunrise Bash | thường | {q0} | kẻ đối diện | Đập khiên: {q1 + q2 × Giáp} sát thương vật lý, **Choáng {q3 + q4 × Giáp} lượt** |
-| E | Dawn Riposte | **Quick khi Solenne bị nhắm** | {e0} | kẻ đang nhắm | Đâm kiếm vào kẻ đang đánh hoặc dùng chiêu nhắm Solenne: {e1 + e2 × Giáp} sát thương phép, **Choáng {e3 + e4 × Giáp} lượt** (nên đòn của nó **hụt**). Solenne nhận **{e5 + e6 × Giáp} Giáp** trong **{e7} lượt** |
-| R | Daybreak | thường | {r0} | mọi địch | Cột nắng bình minh: mọi địch nhận {r1 + r2 × Giáp} sát thương phép. **Chỉ kẻ đối diện** bị **Choáng {r3 + r4 × Giáp} lượt** |
+| Passive | Dawnplate | | | Liên tục: tướng này có thêm **{p1}** Giáp gốc. Liên tục: mọi chiêu của tướng này tính theo **Giáp**, kể cả Giáp tạm của Dawn Riposte. |
+| Q | Sunrise Bash | thường | {q0} | kẻ đối diện | Tướng đối diện tướng này; gây {q1 + q2 × Giáp} sát thương vật lý cho nó, rồi nó bị **Choáng {q3 + q4 × Giáp} lượt**. |
+| E | Dawn Riposte | **Quick khi Solenne bị nhắm** | {e0} | kẻ đang nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: gây {e1 + e2 × Giáp} sát thương phép cho người dùng nó, rồi người đó bị **Choáng {e3 + e4 × Giáp} lượt** (bị Choáng lúc mắt xích giải quyết thì mắt xích đó hụt), rồi tướng này nhận **{e5 + e6 × Giáp} Giáp** trong **{e7} lượt**. |
+| R | Daybreak | thường | {r0} | mọi địch | Mọi tướng địch; gây {r1 + r2 × Giáp} sát thương phép cho từng tướng địch, và tướng đối diện tướng này bị **Choáng {r3 + r4 × Giáp} lượt**. |
 
 ## Tham số (đề xuất)
 
@@ -53,10 +53,10 @@ của địch (có thể là R của nó), và +27,5 Giáp 2 lượt. Buff Q th�
 
 | Chiêu | Tính | Sau Giáp/Kháng của địch | Choáng |
 |---|---|---|---|
-| Q | 20 + 0,8 × 43,75 = 55 vật lý | 55 × 100 / 136 = **40** | 1 + 0,175 = 1,175: 1 lượt, 17,5% thêm lượt 2 |
-| E | 35 + 0,6 × 43,75 = 61,25 phép | 61,25 × 100 / 130 = **47**, đòn của Valbrand hụt | 1,13 lượt |
+| Q | 20 + 0,8 × 43,75 = 55 vật lý | 55 × 100 / 136 = **40** | Tướng đối diện tướng này; gây {q1 + q2 × Giáp} sát thương vật lý cho nó, rồi nó bị **Choáng {q3 + q4 × Giáp} lượt**. |
+| E | 35 + 0,6 × 43,75 = 61,25 phép | 61,25 × 100 / 130 = **47**, đòn của Valbrand hụt | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: gây {e1 + e2 × Giáp} sát thương phép cho người dùng nó, rồi người đó bị **Choáng {e3 + e4 × Giáp} lượt** (bị Choáng lúc mắt xích giải quyết thì mắt xích đó hụt), rồi tướng này nhận **{e5 + e6 × Giáp} Giáp** trong **{e7} lượt**. |
 | E (Giáp tạm) | 10 + 0,4 × 43,75 = 27,5 | Solenne lên **71,25** Giáp trong 2 lượt | |
-| R | 70 + 0,9 × 43,75 = 109,4 phép, mọi địch | **84** mỗi người (Kháng 30) | kẻ đối diện 2,22 lượt |
+| R | 70 + 0,9 × 43,75 = 109,4 phép, mọi địch | **84** mỗi người (Kháng 30) | Mọi tướng địch; gây {r1 + r2 × Giáp} sát thương phép cho từng tướng địch, và tướng đối diện tướng này bị **Choáng {r3 + r4 × Giáp} lượt**. |
 | R ngay sau E | 70 + 0,9 × 71,25 = 134,1 | **103** mỗi người | kẻ đối diện 2,36 lượt |
 
 Đòn vật lý vào Solenne: Giáp 43,75 chỉ cho qua 100 / 143,75 = **70%**; trong 2 lượt sau E (71,25 Giáp) chỉ còn **58%**.

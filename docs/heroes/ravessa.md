@@ -17,11 +17,11 @@ số đếm theo đơn vị X,Y.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Fallen Blades | | | | Đầu mỗi lượt của phe Ravessa (khi nàng còn sống), nàng nhận **{p1} lá Dao** lên tay. Không trần. Lá Dao tính vào giới hạn tay 10: tay đầy thì Dao bị đốt vào mộ như lá rút thừa |
+| Passive | Fallen Blades | | | | Trong Standby Phase của bạn: thêm {p1} lá Dao lên tay (không giới hạn số lá nhận; tay đầy 10 lá thì lá Dao thừa xuống Mộ). Khi một lá Dao do chính tướng này tung giải quyết (không bị né): ghi nhận tướng này đã tung Dao trong lượt này |
 | Dao | Dagger (lá đặc biệt) | thường | {p2} | 1 địch | Chém {p3 + p4 × Công} vật lý. **Không phải đòn đánh** (không theo Tốc Đánh, không kích hiệu ứng đòn đánh). Dùng xong vào mộ. Là lá chiêu: Choáng, Câm Lặng chặn được |
-| Q | Blade Toss | thường | {q0} | 1 địch | Ném dao vào một địch ở bất kỳ đường nào: {q1 + q2 × Công} vật lý, rồi Ravessa nhận **{q3} lá Dao** |
-| E | Shadow Step | **Quick khi Ravessa bị nhắm** (trong lượt mình thì dùng như chiêu thường) | {e0} | 1 đồng minh khác | Ravessa **đổi chỗ** với đồng minh đó (cả hai còn sống). Dùng khi bị nhắm: **né** mắt xích đang nhắm nàng. Sau khi đổi chỗ, chém kẻ đối diện đường mới {e1 + e2 × Công} vật lý (đường mới không có địch thì thôi) |
-| R | Emerald Lotus | thường | {r0} | tối đa {r1} địch | **Chỉ dùng khi lượt này Ravessa đã tung ít nhất 1 Dao.** Xoay dao chém mỗi mục tiêu {r2 + r3 × Công} phép; kẻ đối diện Ravessa (nếu được chọn) chịu **{r4}** |
+| Q | Blade Toss | thường | {q0} | 1 địch | Chọn 1 tướng địch (ở bất kỳ đường nào); gây {q1 + q2 × Công} sát thương vật lý cho nó, rồi thêm {q3} lá Dao lên tay (chỉ khi người tung là Ravessa) |
+| E | Shadow Step | **Quick khi Ravessa bị nhắm** (trong lượt mình thì dùng như chiêu thường) | {e0} | 1 đồng minh khác | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu (hoặc khi Chuỗi trống, như chiêu thường trong Main Phase của bạn); chọn 1 tướng đồng minh khác còn sống. Đổi chỗ tướng này với nó, rồi tướng này né mắt xích đó (chỉ tướng này rời khỏi mục tiêu; phần còn lại của mắt xích vẫn giải quyết), rồi gây {e1 + e2 × Công} sát thương vật lý cho tướng đối diện tướng này ở đường mới (không có thì thôi) |
+| R | Emerald Lotus | thường | {r0} | tối đa {r1} địch | Chỉ dùng khi trong lượt này tướng này đã tung ít nhất 1 lá Dao; chọn tối đa {r1} tướng địch. Gây {r2 + r3 × Công} sát thương phép cho mỗi tướng đã chọn; riêng tướng đối diện tướng này (nếu được chọn) nhận {r4} lượng đó |
 
 ## Tham số (đề xuất)
 

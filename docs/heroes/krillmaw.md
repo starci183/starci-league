@@ -17,10 +17,10 @@ Một **lượt** ở thẻ này là một lượt của bên chịu hiệu ứn
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Endless Appetite | | | | Mỗi đầu lượt phe mình khi Krillmaw trên sân: **+{p1} Đói**. Mỗi khi một tướng khác (phe nào cũng được) chết lúc Krillmaw trên sân: **+{p2} Đói**. **Mỗi Đói: mỗi phát đòn đánh trúng gây thêm {p3} Máu tối đa mục tiêu + {p4}** sát thương vật lý. Krillmaw **không chí mạng**: mọi lượng Đói nhận được nhân **(1 + {p5} × Chí mạng)** (X,Y). Không trần. Bị hạ: **không mất Đói, nhận thêm {p6} Đói** |
-| Q | Corroding Bubble | thường | {q0} | 1 địch | Bong bóng nước ăn mòn: {q1 + q2 × Công} vật lý, **Rã Giáp {q3} lượt** |
-| E | Torrent Barrage | thường | {e0} | bản thân | Trong **{e1} lượt của phe Krillmaw** (lượt tung là lượt thứ nhất): mỗi đòn đánh thường xả nước trúng **mọi địch** (`allEnemies`). Người bị chọn nhận đủ đòn; mỗi địch khác nhận **{e3}** sát thương đòn đó. Mỗi phát trúng, trên mỗi địch, gây thêm **{e2} Máu tối đa** của địch đó và cộng đủ phần Đói |
-| R | Depth Charge | thường | {r0} | 1 địch bất kỳ | Cột nước dội từ trên cao: {r1 + r2 × Công} + **({r3} + {r4} mỗi Đói) Máu tối đa mục tiêu**, vật lý. Hạ gục: **+{r5} Đói** |
+| Passive | Endless Appetite | | | | Trong Standby Phase của bạn: đặt {p1} dấu Đói lên tướng này (không giới hạn). Khi một tướng khác (phe nào cũng được) bị hạ: đặt {p2} dấu Đói lên tướng này (không giới hạn). Khi tướng này bị hạ: đặt {p6} dấu Đói lên tướng này, không bỏ dấu Đói nào. Liên tục: mỗi phát đòn đánh của tướng này trúng một tướng địch gây thêm {p3} Máu tối đa của mục tiêu + {p4} sát thương cho mỗi dấu Đói trên tướng này. Liên tục: mọi dấu Đói tướng này nhận được nhân (1 + {p5} × Chí mạng) (X,Y); tướng này không chí mạng |
+| Q | Corroding Bubble | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Công} sát thương vật lý cho nó, rồi nó bị Rã Giáp {q3} lượt. |
+| E | Torrent Barrage | thường | {e0} | bản thân | Trong {e1} lượt của bạn (lượt tung là lượt thứ nhất), liên tục: mỗi phát đòn đánh của tướng này trúng một tướng địch gây thêm {e2} Máu tối đa của mục tiêu, rồi gây {e3} sát thương đòn đánh đó cho mỗi tướng địch sống khác; mỗi phát lan đó cũng gây thêm {e2} Máu tối đa của tướng bị trúng và thêm phần Đói. |
+| R | Depth Charge | thường | {r0} | 1 địch bất kỳ | Chọn 1 tướng địch; gây {r1 + r2 × Công} + ({r3} + {r4} × số dấu Đói trên tướng này) Máu tối đa của nó sát thương vật lý cho nó. Nếu nó bị hạ: đặt {r5} dấu Đói lên tướng này (không giới hạn). |
 
 ## Tham số (đề xuất)
 

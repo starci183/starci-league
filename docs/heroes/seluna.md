@@ -15,10 +15,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Starlight Grace | | | | Mỗi **{p1} Máu** Seluna hồi cho phe mình: **1 Thánh Quang**. Mỗi Thánh Quang: mọi lần hồi Seluna trao cho phe mình **+{p2}**. Đòn đánh thường của tướng mình, sau đòn mà người đánh còn nhiều Máu hơn mục tiêu: mục tiêu chịu thêm **{p3 + p4 × Phép}** sát thương. Không trần; bị hạ mất **{p5}** số Thánh Quang |
-| Q | Falling Star | thường | {q0} | 1 địch | Sao rơi: {q1 + q2 × Phép} sát thương phép. Trúng (gây được sát thương) thì người dùng hồi {q3 + q4 × Phép} Máu (+ Thánh Quang) |
-| E | Life Exchange | **Quick khi đồng minh khác bị nhắm** | {e0} | đồng minh đang bị nhắm | Chỉ khi địch nhắm **đúng một** tướng mình khác người dùng (đòn đánh hoặc chiêu 1 mục tiêu). Người dùng mất **{e1} Máu** (không xuống dưới 1), đồng minh đó hồi **{e2 + e3 × Phép}** (+ Thánh Quang). Hồi xong rồi đòn của địch mới rơi xuống |
-| R | Constellation Wish | thường | {r0} | mọi đồng minh | Mọi tướng mình hồi {r1 + r2 × Phép} (+ Thánh Quang). Tướng đang dưới **{r3} Máu tối đa** hồi **gấp {r4}** |
+| Passive | Starlight Grace | | | Khi một tướng phe mình được hồi Máu (do bất kỳ ai): cứ mỗi **{p1}** Máu thật được hồi, đặt 1 dấu Thánh Quang lên tướng này (không giới hạn).<br>Liên tục: mọi lần hồi Máu tướng phe mình nhận được tăng **{p2}** cho mỗi dấu Thánh Quang trên tướng này.<br>Khi một tướng phe mình đánh thường một tướng địch, sau đòn đó nếu người đánh còn nhiều Máu hơn mục tiêu: gây **{p3 + p4 × Phép}** sát thương (cùng loại với đòn đánh) cho mục tiêu.<br>Khi tướng này bị hạ: mất **{p5}** số dấu Thánh Quang |
+| Q | Falling Star | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó, rồi nếu gây được sát thương, tướng này hồi {q3 + q4 × Phép} Máu |
+| E | Life Exchange | **Quick khi đồng minh khác bị nhắm** | {e0} | đồng minh đang bị nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chỉ chọn đúng 1 tướng đồng minh khác (không đang Cô Lập) làm mục tiêu; chọn tướng đó. Tướng này mất {e1} Máu (không xuống dưới 1, không phải sát thương), rồi tướng được chọn hồi {e2 + e3 × Phép} Máu |
+| R | Constellation Wish | thường | {r0} | mọi đồng minh | Mọi tướng đồng minh hồi {r1 + r2 × Phép} Máu; tướng đang dưới {r3} Máu tối đa hồi gấp {r4} |
 
 Tướng bị **Cô Lập** (Kaszhra) không nhận hồi từ đồng minh: R bỏ qua nó, E không dùng được lên nó (lá mờ, không mất Máu).
 Người dùng là `ctx.caster` (AUDIT A9): Clasp cướp E thì Clasp trả 40 Máu của mình.

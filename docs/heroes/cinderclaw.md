@@ -19,10 +19,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Scrap Shell | | | | **Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** (Q hoặc E, **không lấy R**) trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn {p1} mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ) |
-| Q | Flame Pipe | thường | {q0} | tối đa {q1} địch | Ống đồng phun lửa: tối đa {q1} địch, mỗi địch {q2 + q3 × Phép} + **{q4} mỗi Phế Liệu**, sát thương phép |
-| E | Magma Shell | Quick khi Cinderclaw bị nhắm | {e0} | bản thân | Rụt vào vỏ dung nham tới hết lượt đối thủ: Khiên {e1 + e2 × Phép} + **{e3} mỗi Phế Liệu**. Kẻ nào đánh vỡ Khiên bị bỏng {e4}: chịu {e4} lượng Khiên nó phá, sát thương phép |
-| R | Eruption | thường | {r0} | mọi địch | Trước tiên quăng **{r1} lá chiêu từ bộ bài** phe mình xuống mộ (mỗi lá +1 Phế Liệu): chọn ngẫu nhiên trong các lá chiêu **chưa có trong mộ** (chiêu khác tên với mọi lá đang nằm trong mộ); không đủ thì lấy ngẫu nhiên các lá chiêu còn lại; bộ hết lá chiêu thì quăng bao nhiêu có bấy nhiêu. Rồi ống khói phun dung nham: mỗi địch {r2 + r3 × Phép} + **{r4} mỗi Phế Liệu** |
+| Passive | Scrap Shell | | | | Liên tục: Phế Liệu = số lá chiêu trong Mộ của bạn. Một lần mỗi lượt, trong Main Phase của bạn: bỏ 1 lá chiêu trên tay (không phải lá tạm hay Vỏ) xuống Mộ; chọn 1 lá chiêu Q hoặc E khác (không phải R) trong Mộ của bạn, thêm nó lên tay thành lá Vỏ. Vỏ rẻ hơn {p1} mana (sàn 0), được tung như chiêu của tướng này nhưng bỏ mọi khống chế; dùng xong thì biến mất, không về Mộ |
+| Q | Flame Pipe | thường | {q0} | tối đa {q1} địch | Chọn tối đa {q1} tướng địch; gây cho mỗi tướng {q2 + q4 × Phế Liệu + q3 × Phép} sát thương phép |
+| E | Magma Shell | Quick khi Cinderclaw bị nhắm | {e0} | bản thân | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tướng này nhận {e1 + e3 × Phế Liệu + e2 × Phép} Khiên, rồi nhận trạng thái Magma Shell đến hết lượt đối thủ: khi một tướng địch đánh vỡ Khiên của tướng này, gây cho tướng đó {e4} lượng Khiên bị phá sát thương phép |
+| R | Eruption | thường | {r0} | mọi địch | Chọn mọi tướng địch; bỏ {r1} lá chiêu từ Bộ bài của bạn xuống Mộ (ngẫu nhiên trong các lá chiêu chưa có trong Mộ, không đủ thì lấy ngẫu nhiên các lá chiêu còn lại, hết thì bỏ bấy nhiêu), rồi gây cho mỗi tướng địch {r2 + r4 × Phế Liệu + r3 × Phép} sát thương phép (Phế Liệu tính sau khi bỏ) |
 
 ## Tham số (balance)
 

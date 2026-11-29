@@ -10,10 +10,10 @@ Luật chung thầy chốt: **Q luôn yếu hơn E**.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Afterimage | | | | Mỗi chiêu Mirri tung (cả chiêu copy) **nạp tổng sát thương nó gây ra** (cộng mọi mục tiêu) vào Gương. Lá **Q hoặc E kế tiếp** xả **{p1} Gương**: gây thêm {p1} × lượng trong Gương lên mục tiêu của nó (phép), rồi Gương về 0. Lượng xả thêm không nạp lại vào Gương; sát thương gốc của Q/E đó thì có. Gương mất khi Mirri chết |
-| Q | Hex Palm | thường | {q0} | **1 địch bất kỳ** | Cấu rỉa: sát thương phép {q1 + q2 × Phép} |
-| E | Mirror Feast | thường | {e0} | **kẻ đối diện** | Đánh như đấu sĩ: sát thương phép {e1 + e2 × Phép} + **{e3} × Máu tối đa** mục tiêu, Mirri hồi **{e4}** sát thương gây ra |
-| R | Copycat | **Quick** (thầy chốt) | **giá R bị copy + {r0}** (thầy chốt) | kẻ đối diện | Copy chiêu R của kẻ đối diện và thi hành ngay như của Mirri |
+| Passive | Afterimage | | | | Khi tướng này tung xong một chiêu (kể cả Copycat, chiêu được copy chỉ tính một lần): nếu đó là Q hoặc E và tướng này có dấu Gương, gây {p1 × số dấu Gương} sát thương phép cho tướng địch đầu tiên còn sống trong mục tiêu của chiêu đó, rồi bỏ mọi dấu Gương; sau đó đặt lên tướng này số dấu Gương bằng tổng sát thương chiêu đó gây ra (không giới hạn; sát thương vừa xả không được tính). Khi tướng này bị hạ: bỏ mọi dấu Gương |
+| Q | Hex Palm | thường | {q0} | **1 địch bất kỳ** | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó |
+| E | Mirror Feast | thường | {e0} | **kẻ đối diện** | Chọn tướng đối diện tướng này; gây {e1 + e2 × Phép + e3 × Máu tối đa của nó} sát thương phép cho nó, rồi tướng này hồi {e4} số sát thương đã gây ra |
+| R | Copycat | **Quick** (thầy chốt) | **giá R bị copy + {r0}** (thầy chốt) | kẻ đối diện | Nhanh: chọn tướng đối diện tướng này (không dùng được nếu không có tướng đó hoặc chiêu R của nó là Copycat); thi hành chiêu R của tướng đó ngay như chiêu của tướng này, chọn mục tiêu theo kiểu mục tiêu của chiêu gốc |
 
 ## Tham số (balance)
 

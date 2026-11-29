@@ -20,10 +20,10 @@ Trạng thái mới:
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Owl Eyes | | | | Đôi cánh mắt cú làm địch giật mình: **mỗi phát đòn đánh thường** của địch trúng Noctua có **{p1}** trượt (số ngẫu nhiên có seed). Chiêu không trượt |
-| Q | Needle Thrust | thường | {q0} | 1 địch | Đâm kiếm kim: {q1 + q2 × Công} vật lý. Mục tiêu đang **Bị Chiếu** (bởi bất kỳ ai): thêm {q3 × Công} |
-| E | Lantern Lure | thường | {e0} | 1 địch | Treo đèn lên mục tiêu: **Bị Chiếu {e2} lượt**, chịu thêm **{e1}** sát thương từ người tung chiêu |
-| R | Moth Swarm | thường | {r0} | mọi địch | Đàn bướm đêm phủ bụi: mọi địch **Mù {r1} lượt** (tới hết lượt kế của đối thủ): đòn đánh thường kế tiếp trượt |
+| Passive | Owl Eyes | | | | Khi một đòn đánh thường của tướng địch sắp trúng tướng này (xét từng phát): có xác suất {p1} huỷ phát đó (chiêu không bị ảnh hưởng) |
+| Q | Needle Thrust | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Công} sát thương vật lý cho nó. Nếu nó đang Bị Chiếu (bởi bất kỳ ai): thêm {q3} vào hệ số Công của sát thương đó |
+| E | Lantern Lure | thường | {e0} | 1 địch | Chọn 1 tướng địch; nó nhận Bị Chiếu {e2} lượt từ tướng này (thay dấu Bị Chiếu cũ của chính tướng này nếu có): nó chịu thêm {e1} sát thương từ tướng này |
+| R | Moth Swarm | thường | {r0} | mọi địch | Mọi tướng địch bị Mù {r1} lượt: đòn đánh thường kế tiếp của chúng trượt mọi phát, rồi hết Mù (chiêu không bị ảnh hưởng) |
 
 ## Tham số (đề xuất)
 

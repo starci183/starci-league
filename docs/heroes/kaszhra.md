@@ -16,10 +16,10 @@ Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trầ
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Isolated Prey | | | | Đầu mỗi lượt của phe Kaszhra, kẻ đối diện có **{p1}** bị **Cô Lập {p6} lượt**; thêm **{p2}** nếu nó không có Khiên hay buff nào, thêm **{p3}** nếu nó đang dính hiệu ứng xấu. Kẻ đối diện đang Tàng Hình thì bị lộ (mất Tàng Hình) và chắc chắn bị Cô Lập. Đòn đánh thường của Kaszhra lên kẻ Cô Lập: **+{p4 + p5 × Công}** vật lý |
-| Q | Leaf Reap | thường | {q0} | kẻ đối diện | Chém lá liềm: {q1 + q2 × Công} vật lý. Mục tiêu đang Cô Lập (ai gắn cũng được): thêm **{q3 + q4 × Công}** |
-| E | Pounce | thường | {e0} | 1 địch | Vồ mồi, **không đổi đường**: gắn **Cô Lập {e3} lượt** rồi chém {e1 + e2 × Công} vật lý. Tối đa **{e4} lần mỗi lượt** |
-| R | Leaf Veil | **Quick khi Kaszhra bị nhắm** | {r0} | bản thân | Kaszhra **né** mắt xích đang nhắm nàng (nàng bị bỏ khỏi mục tiêu của nó), **Tàng Hình {r1} lượt**, gắn **Cô Lập {r2} lượt** lên kẻ đối diện (không có thì 1 địch ngẫu nhiên), và nhận **1 lá Leaf Reap tạm** giá **{r3}** mana. Lá R này không vào mộ: 1 lá R mới được xáo vào **{r4} lá trên cùng** bộ bài |
+| Passive | Isolated Prey | | | Trong Standby Phase của bạn: nếu tướng đối diện tướng này đang Tàng Hình, nó mất Tàng Hình rồi bị Cô Lập {p6} lượt; nếu không, nó có **{p1}** bị Cô Lập {p6} lượt, thêm **{p2}** nếu nó không có Khiên và không có buff nào, thêm **{p3}** nếu nó đang dính hiệu ứng xấu.<br>Liên tục: đòn đánh thường của tướng này lên một tướng địch đang Cô Lập gây thêm **{p4 + p5 × Công}** sát thương vật lý |
+| Q | Leaf Reap | thường | {q0} | kẻ đối diện | Chọn tướng đối diện tướng này; gây {q1 + q2 × Công} sát thương vật lý cho nó, thêm {q3 + q4 × Công} nếu nó đang Cô Lập (ai gắn cũng được) |
+| E | Pounce | thường | {e0} | 1 địch | Chọn 1 tướng địch; nó bị Cô Lập {e3} lượt, rồi gây {e1 + e2 × Công} sát thương vật lý cho nó. Tối đa {e4} lần mỗi lượt |
+| R | Leaf Veil | **Quick khi Kaszhra bị nhắm** | {r0} | bản thân | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tướng này né mắt xích đó (bị bỏ khỏi mục tiêu của nó), rồi tướng này Tàng Hình {r1} lượt, rồi tướng đối diện tướng này (không có thì 1 tướng địch ngẫu nhiên) bị Cô Lập {r2} lượt, rồi thêm 1 lá Leaf Reap tạm giá {r3} mana lên tay bạn. Nếu lá này là lá R của chính tướng này: nó không xuống Mộ mà được xáo vào {r4} lá trên cùng Bộ bài |
 
 **Lá Leaf Reap tạm ("Q miễn phí"):** là đúng chiêu Q Leaf Reap (số đọc từ `BALANCE.kaszhra`), giá {r3} mana, lên tay **người tung R**.
 Lá tồn tại tới hết **lượt kế tiếp của phe người tung** (R tung trong lượt đối thủ thì lá sống qua lượt mình; tung trong lượt mình thì

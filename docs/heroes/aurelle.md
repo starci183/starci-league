@@ -13,10 +13,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Lumen Study | | | | Mỗi **{p1} mana** phe mình tiêu, Aurelle học **1 Ánh Sáng**. Mỗi Ánh Sáng: mọi chiêu của Aurelle **+{p2} sát thương**. Không trần; bị hạ mất **{p3}** số Ánh Sáng |
-| Q | Light Bind | **Quick khi Aurelle bị nhắm** | {q0} | kẻ đang nhắm | Dải sáng quấn kẻ đang nhắm Aurelle: {q1 + q2 × Phép} sát thương phép (+ Ánh Sáng), Aurelle nhận Khiên {q3 + q4 × Phép} |
-| E | Lucent Orb | thường | {e0} | 1 địch | Quả cầu sáng vỡ chói: {e1 + e2 × Phép} sát thương phép (+ Ánh Sáng). Từ **{e3} Ánh Sáng** trở lên: **Choáng {e4} lượt** |
-| R | Sunbeam | thường | **chọn {r0} đến {r1}** (bước {r5}) | 1 địch | Aurelle chọn chi bao nhiêu mana: cột nắng {r2 + r3 × Phép} + **{r4} mỗi mana đã chi** (+ Ánh Sáng). Mana chi cho R cũng thành Ánh Sáng |
+| Passive | Lumen Study | | | Khi phe của tướng này trả mana từ bể chung: đặt 1 dấu Ánh Sáng lên tướng này cho mỗi {p1} mana đã trả (không giới hạn; phần lẻ chưa đủ {p1} được giữ cho lần sau). Liên tục: mỗi sát thương chiêu của tướng này gây thêm {p2} cho mỗi dấu Ánh Sáng trên tướng này. Khi tướng này bị hạ: mất {p3} số dấu Ánh Sáng. |
+| Q | Light Bind | **Quick khi Aurelle bị nhắm** | {q0} | kẻ đang nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: gây {q1 + q2 × Phép} sát thương phép cho người đã chọn tướng này (cộng thêm {p2} cho mỗi dấu Ánh Sáng), rồi tướng này nhận {q3 + q4 × Phép} Khiên. |
+| E | Lucent Orb | thường | {e0} | 1 địch | Chọn 1 tướng địch; gây {e1 + e2 × Phép} sát thương phép cho nó (cộng thêm {p2} cho mỗi dấu Ánh Sáng), rồi nếu tướng này có từ {e3} dấu Ánh Sáng trở lên, nó bị Choáng {e4} lượt. |
+| R | Sunbeam | thường | **chọn {r0} đến {r1}** (bước {r5}) | 1 địch | Chọn 1 tướng địch và chọn số mana trả từ {r0} đến {r1} (bước {r5}); gây {r2 + r3 × Phép + r4 × số mana đã trả} sát thương phép cho nó (cộng thêm {p2} cho mỗi dấu Ánh Sáng). |
 
 ## Tham số (đề xuất)
 

@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T18:52:01.225Z",
+  "generated": "2026-11-29T19:08:13.782Z",
   "heroes": [
     {
       "id": "mirri",
@@ -18,7 +18,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Mỗi chiêu Mirri tung (cả chiêu copy) **nạp tổng sát thương nó gây ra** (cộng mọi mục tiêu) vào Gương. Lá **Q hoặc E kế tiếp** xả **{p1} Gương**: gây thêm {p1} × lượng trong Gương lên mục tiêu của nó (phép), rồi Gương về 0. Lượng xả thêm không nạp lại vào Gương; sát thương gốc của Q/E đó thì có. Gương mất khi Mirri chết"
+        "effect": "Khi tướng này tung xong một chiêu (kể cả Copycat, chiêu được copy chỉ tính một lần): nếu đó là Q hoặc E và tướng này có dấu Gương, gây {p1 × số dấu Gương} sát thương phép cho tướng địch đầu tiên còn sống trong mục tiêu của chiêu đó, rồi bỏ mọi dấu Gương; sau đó đặt lên tướng này số dấu Gương bằng tổng sát thương chiêu đó gây ra (không giới hạn; sát thương vừa xả không được tính). Khi tướng này bị hạ: bỏ mọi dấu Gương"
       },
       "actions": [],
       "skills": [
@@ -36,7 +36,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "**1 địch bất kỳ**",
-            "effect": "Cấu rỉa: sát thương phép {q1 + q2 × Phép}"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó"
           }
         },
         {
@@ -53,7 +53,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "**kẻ đối diện**",
-            "effect": "Đánh như đấu sĩ: sát thương phép {e1 + e2 × Phép} + **{e3} × Máu tối đa** mục tiêu, Mirri hồi **{e4}** sát thương gây ra"
+            "effect": "Chọn tướng đối diện tướng này; gây {e1 + e2 × Phép + e3 × Máu tối đa của nó} sát thương phép cho nó, rồi tướng này hồi {e4} số sát thương đã gây ra"
           }
         },
         {
@@ -70,7 +70,7 @@
             "speed": "**Quick** (thầy chốt)",
             "mana": "**giá R bị copy + {r0}** (thầy chốt)",
             "target": "kẻ đối diện",
-            "effect": "Copy chiêu R của kẻ đối diện và thi hành ngay như của Mirri"
+            "effect": "Nhanh: chọn tướng đối diện tướng này (không dùng được nếu không có tướng đó hoặc chiêu R của nó là Copycat); thi hành chiêu R của tướng đó ngay như chiêu của tướng này, chọn mục tiêu theo kiểu mục tiêu của chiêu gốc"
           }
         }
       ],
@@ -137,7 +137,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**Mỗi lần** chiêu của Lirien gây sát thương lên một tướng địch (mỗi mảnh, mỗi tia là một lần): lần đó gây thêm **{p1} Máu tối đa mỗi Lăng Kính** kẻ đó đang mang (sát thương phép), rồi kẻ đó nhận **1 Lăng Kính**. **Không có trần** (luật chung: game không có trần tích lũy). Kẻ mang chết thì mất hết"
+        "effect": "Khi một chiêu của tướng này gây sát thương cho một tướng địch (mỗi mảnh, mỗi tia là một lần): nếu tướng đó có dấu Lăng Kính và còn sống, gây thêm {p1 × Máu tối đa của nó × số dấu Lăng Kính} sát thương phép cho nó; rồi nếu nó còn sống, đặt 1 dấu Lăng Kính lên nó (không giới hạn). Khi tướng địch bị hạ: bỏ mọi dấu Lăng Kính trên nó"
       },
       "actions": [],
       "skills": [
@@ -155,7 +155,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch bất kỳ",
-            "effect": "Bắn **{q1} mảnh** pha lê vào mục tiêu, mỗi mảnh {q2 + q3 × Phép} sát thương phép. Mỗi mảnh là 1 lần trúng, 1 Lăng Kính"
+            "effect": "Chọn 1 tướng địch; gây {q2 + q3 × Phép} sát thương phép cho nó {q1} lần (dừng khi nó bị hạ)"
           }
         },
         {
@@ -172,7 +172,7 @@
             "speed": "**Quick khi địch tung chiêu chọn đúng 1 tướng phe Lirien** (Lirien hoặc bất kỳ đồng minh nào)",
             "mana": "**{e0}**",
             "target": "theo chiêu bị phản",
-            "effect": "**Cứu và phản:** chiêu gốc vẫn trúng nhưng **chỉ còn {e1} sát thương**; sau đó Lirien **phản {e2}** sát thương chiêu gốc (tính trước khi giảm) vào **chính tướng địch đã tung**"
+            "effect": "Nhanh: khi một chiêu của đối thủ chọn đúng 1 tướng phe này (tướng này hoặc đồng minh) làm mục tiêu: chiêu đó chỉ gây {e1} sát thương, rồi tướng này gây {e2} sát thương của chiêu đó (tính trước khi giảm) cho tướng đã tung nó"
           }
         },
         {
@@ -189,7 +189,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch",
-            "effect": "Mưa pha lê: {r1 + r2 × Phép} + **{r3} mỗi Lăng Kính** sát thương phép lên từng địch (mỗi địch là 1 lần trúng: cộng thêm % Máu theo Lăng Kính, rồi +1 Lăng Kính)"
+            "effect": "Chọn mọi tướng địch; gây {r1 + r3 × số dấu Lăng Kính trên nó + r2 × Phép} sát thương phép cho từng tướng"
           }
         }
       ],
@@ -260,7 +260,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "+{p1} Máu tối đa, thêm {p2} cho mỗi ô đồ trống ({p3} ô). Q và E gây thêm {p4} cho mỗi đường địch không có tướng còn sống (tính cả 5 đường, kể cả đường chưa mở và đường có tướng đã chết)"
+        "effect": "Liên tục: tướng này có thêm {p1} Máu tối đa, thêm {p2} cho mỗi ô đồ trống ({p3} ô). Liên tục: sát thương Q và E do chính tướng này tung được nhân thêm {p4} cho mỗi đường địch không có tướng còn sống (tính cả 5 đường, kể cả đường chưa mở và đường có tướng đã chết)"
       },
       "actions": [],
       "skills": [
@@ -278,7 +278,7 @@
             "speed": "",
             "mana": "",
             "target": "",
-            "effect": "Tốn {q0} mana, tối đa {q4} lần mỗi lượt. Chém kẻ đối diện {q1 + q2 × Công}, Câm Lặng {q3} lượt"
+            "effect": "Tối đa {q4} lần mỗi lượt; chọn tướng đối diện tướng này. Gây {q1 + q2 × Công} sát thương vật lý cho nó, rồi nó bị Câm Lặng {q3} lượt"
           }
         },
         {
@@ -295,7 +295,7 @@
             "speed": "",
             "mana": "",
             "target": "",
-            "effect": "Tốn {e0} mana, tối đa {e6} lần mỗi lượt. Quick khi bị nhắm (dùng chủ động trong lượt mình cũng được): xoay kiếm chém kẻ đối diện {e1 + e2 × Công}, tối đa {e4} địch khác nhận {e5} mức đó, hồi {e3} tổng sát thương gây ra"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu, hoặc khi chuỗi trống trong lượt của bạn (tối đa {e6} lần mỗi lượt); chọn tướng đối diện tướng này. Chọn ngẫu nhiên tối đa {e4} tướng địch khác, gây {e1 + e2 × Công} sát thương vật lý cho tướng đối diện, rồi gây {e5} mức sát thương đó cho mỗi tướng vừa chọn, rồi tướng này hồi {e3} tổng sát thương đã gây (nếu còn sống)"
           }
         },
         {
@@ -312,7 +312,7 @@
             "speed": "",
             "mana": "",
             "target": "",
-            "effect": "Tốn {r0} mana, tối đa {r4} lần mỗi lượt. Sát thương chuẩn {r1 + r2 × Máu tối đa mục tiêu}, × {r3} nếu là kẻ đối diện"
+            "effect": "Tối đa {r4} lần mỗi lượt; chọn 1 tướng địch. Gây {r1 + r2 × Máu tối đa mục tiêu} sát thương chuẩn cho nó, nhân {r3} nếu nó là tướng đối diện tướng này"
           }
         }
       ],
@@ -401,7 +401,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** (Q hoặc E, **không lấy R**) trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn {p1} mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ)"
+        "effect": "Liên tục: Phế Liệu = số lá chiêu trong Mộ của bạn. Một lần mỗi lượt, trong Main Phase của bạn: bỏ 1 lá chiêu trên tay (không phải lá tạm hay Vỏ) xuống Mộ; chọn 1 lá chiêu Q hoặc E khác (không phải R) trong Mộ của bạn, thêm nó lên tay thành lá Vỏ. Vỏ rẻ hơn {p1} mana (sàn 0), được tung như chiêu của tướng này nhưng bỏ mọi khống chế; dùng xong thì biến mất, không về Mộ"
       },
       "actions": [
         {
@@ -424,7 +424,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "tối đa {q1} địch",
-            "effect": "Ống đồng phun lửa: tối đa {q1} địch, mỗi địch {q2 + q3 × Phép} + **{q4} mỗi Phế Liệu**, sát thương phép"
+            "effect": "Chọn tối đa {q1} tướng địch; gây cho mỗi tướng {q2 + q4 × Phế Liệu + q3 × Phép} sát thương phép"
           }
         },
         {
@@ -441,7 +441,7 @@
             "speed": "Quick khi Cinderclaw bị nhắm",
             "mana": "{e0}",
             "target": "bản thân",
-            "effect": "Rụt vào vỏ dung nham tới hết lượt đối thủ: Khiên {e1 + e2 × Phép} + **{e3} mỗi Phế Liệu**. Kẻ nào đánh vỡ Khiên bị bỏng {e4}: chịu {e4} lượng Khiên nó phá, sát thương phép"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tướng này nhận {e1 + e3 × Phế Liệu + e2 × Phép} Khiên, rồi nhận trạng thái Magma Shell đến hết lượt đối thủ: khi một tướng địch đánh vỡ Khiên của tướng này, gây cho tướng đó {e4} lượng Khiên bị phá sát thương phép"
           }
         },
         {
@@ -458,7 +458,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch",
-            "effect": "Trước tiên quăng **{r1} lá chiêu từ bộ bài** phe mình xuống mộ (mỗi lá +1 Phế Liệu): chọn ngẫu nhiên trong các lá chiêu **chưa có trong mộ** (chiêu khác tên với mọi lá đang nằm trong mộ); không đủ thì lấy ngẫu nhiên các lá chiêu còn lại; bộ hết lá chiêu thì quăng bao nhiêu có bấy nhiêu. Rồi ống khói phun dung nham: mỗi địch {r2 + r3 × Phép} + **{r4} mỗi Phế Liệu**"
+            "effect": "Chọn mọi tướng địch; bỏ {r1} lá chiêu từ Bộ bài của bạn xuống Mộ (ngẫu nhiên trong các lá chiêu chưa có trong Mộ, không đủ thì lấy ngẫu nhiên các lá chiêu còn lại, hết thì bỏ bấy nhiêu), rồi gây cho mỗi tướng địch {r2 + r4 × Phế Liệu + r3 × Phép} sát thương phép (Phế Liệu tính sau khi bỏ)"
           }
         }
       ],
@@ -537,7 +537,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**Mọi đòn và chiêu của Mordrek chỉ nhắm kẻ đối diện.** Mỗi lần trúng (đòn đánh hay chiêu): đốt **{p1} lá trên cùng bộ đối thủ** xuống mộ của họ, nhận **{p2} Hồn** (lá đốt là lá chiêu: **{p3} Hồn**). Mỗi Hồn: **+{p4} Công, +{p5} Máu tối đa** vĩnh viễn. Không trần; Mordrek bị hạ mất **{p6}** số Hồn đang có"
+        "effect": "Liên tục: mọi chiêu của tướng này chỉ chọn tướng đối diện tướng này. Khi tướng này đánh thường gây sát thương cho một tướng địch: đốt {p1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ, rồi đặt dấu Hồn lên tướng này (không giới hạn): {p2} dấu cho mỗi lá đốt, {p3} dấu nếu lá đó là lá chiêu. Mỗi dấu Hồn trên tướng này: +{p4} Công và +{p5} Máu tối đa. Khi tướng này bị hạ: mất {p6} số dấu Hồn"
       },
       "actions": [],
       "skills": [
@@ -555,7 +555,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "kẻ đối diện",
-            "effect": "Bổ xẻng: {q2 + q3 × Công} vật lý, **đốt {q1} lá**; Mordrek hồi **{q4} Máu mỗi Hồn** nhận được từ chiêu này"
+            "effect": "Chọn tướng đối diện tướng này; gây {q2 + q3 × Công} sát thương vật lý cho nó, rồi đốt {q1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn lên tướng này như nội tại. Tướng này hồi {q4} Máu cho mỗi dấu Hồn vừa nhận"
           }
         },
         {
@@ -572,7 +572,7 @@
             "speed": "**Quick khi Mordrek bị nhắm**",
             "mana": "{e0}",
             "target": "kẻ đối diện",
-            "effect": "Bổ xẻng đáp trả: {e2 + e3 × Công} vật lý, **Rã Giáp** {e4} lượt, **đốt {e1} lá**, Mordrek nhận Khiên {e5} + **{e6} mỗi Hồn**"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: chọn tướng đối diện tướng này; gây {e2 + e3 × Công} sát thương vật lý cho nó và nó bị Rã Giáp {e4} lượt, rồi đốt {e1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn như nội tại, rồi tướng này nhận {e5} + {e6} × số dấu Hồn Khiên"
           }
         },
         {
@@ -589,7 +589,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "kẻ đối diện",
-            "effect": "**Đốt {r1} lá** bộ đối thủ, rồi chém: {r2 + r3 × Công} vật lý + **{r4} sát thương chuẩn mỗi Hồn**. Mỗi khi tổng Hồn vượt một mốc **{r5}** (bội số của {r5}, không trần), Mordrek nhận thêm **1 lá R** lên tay"
+            "effect": "Chọn tướng đối diện tướng này; đốt {r1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn như nội tại, rồi gây {r2 + r3 × Công} sát thương vật lý cho nó; nếu nó còn sống và tướng này có dấu Hồn: gây thêm {r4} × số dấu Hồn sát thương chuẩn cho nó. Mỗi khi tổng dấu Hồn của tướng này đạt thêm một bội số của {r5}: thêm 1 lá Last Rites lên tay"
           }
         }
       ],
@@ -685,7 +685,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**Điên:** mỗi lần Pyrra gây sát thương (đòn hay chiêu, mỗi phát, mỗi vụ nổ) lên địch dưới {p6} Máu: +{p5} Điên; hạ gục: +{p7} Điên. **Mỗi Điên: mọi đòn và chiêu +{p2} sát thương.** Không trần; bị hạ mất {p8} số Điên. **Chọn súng ở Standby** (đầu lượt mình, trước lá hay đòn đầu tiên): **Súng Ráp** +{p1} Tốc Đánh; **Pháo Trống** đòn đánh nổ lan {p3} địch khác {p4} sát thương. Ra sân lần đầu cầm Súng Ráp"
+        "effect": "Liên tục: mỗi dấu Điên trên tướng này: mọi sát thương tướng này gây ra (đòn đánh, chiêu, nổ lan) tăng {p2}. Khi tướng này gây sát thương cho một tướng địch có Máu trước đòn dưới {p6} Máu tối đa: đặt {p5} dấu Điên lên tướng này (không giới hạn). Khi tướng này hạ một tướng địch: đặt {p7} dấu Điên lên tướng này (không giới hạn). Khi tướng này bị hạ: mất {p8} số dấu Điên. Trong Standby Phase của bạn (trước lá hay đòn đầu tiên): chọn Súng Ráp hoặc Pháo Trống cho cả lượt; ra sân lần đầu cầm Súng Ráp. Súng Ráp: đòn đánh của tướng này +{p1} Tốc Đánh. Pháo Trống: khi đòn đánh của tướng này gây sát thương: chọn {p3} tướng địch khác mục tiêu, gây cho mỗi tướng {p4} sát thương của đòn đó"
       },
       "actions": [
         {
@@ -717,7 +717,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "{q1 + q2 × Công} vật lý. Cầm Súng Ráp: **Rattle Burst**, chia {q3} viên (mỗi viên một lần tích Điên). Cầm Pháo Trống: **Drum Shell**, 1 quả nổ lan {q4} địch khác {q5}. Hai dạng có tên và icon riêng"
+            "effect": "Chọn 1 tướng địch; tính {q1 + q2 × Công} sát thương vật lý. Súng Ráp (Rattle Burst): chia số đó thành {q3} phát, gây lần lượt cho nó (dừng khi nó bị hạ). Pháo Trống (Drum Shell): gây cả số đó cho nó, rồi chọn {q4} tướng địch khác, gây cho mỗi tướng {q5} số đó. Nếu người tung không phải Pyrra: gây số đó 1 lần cho nó"
           }
         },
         {
@@ -734,7 +734,7 @@
             "speed": "**Quick khi Pyrra bị bắn** (đòn đánh hay chiêu nhắm Pyrra)",
             "mana": "{e0}",
             "target": "kẻ đang bắn",
-            "effect": "Đòn đó chỉ còn **{e1}** sát thương, và Pyrra **bắn trả {e2}** sát thương của cả đòn (trước khi giảm) vào kẻ bắn. Phát bắn trả là một đòn của Pyrra: được cộng Điên, trúng kẻ yếu máu thì tích Điên"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: giảm sát thương của nó còn {e1}, rồi tướng này phản {e2} sát thương của cả đòn đó (trước khi giảm) về người dùng; đòn phản là sát thương của tướng này"
           }
         },
         {
@@ -751,7 +751,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "1 địch bất kỳ",
-            "effect": "Tên lửa lớn: {r1 + r2 × Công} +{r3} Máu đã mất của mục tiêu. Cầm Súng Ráp: phần Máu đã mất thành {r4} (kết liễu một người). Cầm Pháo Trống: nổ lan mọi địch khác {r5} (dọn bàn)"
+            "effect": "Chọn 1 tướng địch; gây {r1 + r2 × Công + r3 × Máu đã mất của nó} sát thương vật lý cho nó. Súng Ráp: thay {r3} bằng {r4}. Pháo Trống: rồi gây {r5} số sát thương đó cho mỗi tướng địch khác còn sống"
           }
         }
       ],
@@ -847,8 +847,8 @@
         "name": "Lumen Study",
         "speed": "",
         "mana": "",
-        "target": "",
-        "effect": "Mỗi **{p1} mana** phe mình tiêu, Aurelle học **1 Ánh Sáng**. Mỗi Ánh Sáng: mọi chiêu của Aurelle **+{p2} sát thương**. Không trần; bị hạ mất **{p3}** số Ánh Sáng"
+        "target": "Khi phe của tướng này trả mana từ bể chung: đặt 1 dấu Ánh Sáng lên tướng này cho mỗi {p1} mana đã trả (không giới hạn; phần lẻ chưa đủ {p1} được giữ cho lần sau). Liên tục: mỗi sát thương chiêu của tướng này gây thêm {p2} cho mỗi dấu Ánh Sáng trên tướng này. Khi tướng này bị hạ: mất {p3} số dấu Ánh Sáng.",
+        "effect": ""
       },
       "actions": [],
       "skills": [
@@ -866,7 +866,7 @@
             "speed": "**Quick khi Aurelle bị nhắm**",
             "mana": "{q0}",
             "target": "kẻ đang nhắm",
-            "effect": "Dải sáng quấn kẻ đang nhắm Aurelle: {q1 + q2 × Phép} sát thương phép (+ Ánh Sáng), Aurelle nhận Khiên {q3 + q4 × Phép}"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: gây {q1 + q2 × Phép} sát thương phép cho người đã chọn tướng này (cộng thêm {p2} cho mỗi dấu Ánh Sáng), rồi tướng này nhận {q3 + q4 × Phép} Khiên."
           }
         },
         {
@@ -883,7 +883,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "1 địch",
-            "effect": "Quả cầu sáng vỡ chói: {e1 + e2 × Phép} sát thương phép (+ Ánh Sáng). Từ **{e3} Ánh Sáng** trở lên: **Choáng {e4} lượt**"
+            "effect": "Chọn 1 tướng địch; gây {e1 + e2 × Phép} sát thương phép cho nó (cộng thêm {p2} cho mỗi dấu Ánh Sáng), rồi nếu tướng này có từ {e3} dấu Ánh Sáng trở lên, nó bị Choáng {e4} lượt."
           }
         },
         {
@@ -904,7 +904,7 @@
             "speed": "thường",
             "mana": "**chọn {r0} đến {r1}** (bước {r5})",
             "target": "1 địch",
-            "effect": "Aurelle chọn chi bao nhiêu mana: cột nắng {r2 + r3 × Phép} + **{r4} mỗi mana đã chi** (+ Ánh Sáng). Mana chi cho R cũng thành Ánh Sáng"
+            "effect": "Chọn 1 tướng địch và chọn số mana trả từ {r0} đến {r1} (bước {r5}); gây {r2 + r3 × Phép + r4 × số mana đã trả} sát thương phép cho nó (cộng thêm {p2} cho mỗi dấu Ánh Sáng)."
           }
         }
       ],
@@ -977,8 +977,8 @@
         "name": "Unravel",
         "speed": "",
         "mana": "",
-        "target": "",
-        "effect": "Mỗi **tia** chiêu của Velothur trúng một địch: kẻ đó nhận **1 Phân Rã**. Đủ **{p1} Phân Rã** thì tiêu {p1} tầng và **nổ** {p2 + p3 × Phép} + **{p4} × Máu tối đa** của kẻ đó, sát thương **chuẩn**. Mỗi lần nổ, **{p5} Phân Rã lây** sang địch khác ngẫu nhiên (đủ {p1} thì nổ tiếp). Không trần; kẻ mang bị hạ mất **{p6}** số Phân Rã"
+        "target": "Khi một tia chiêu của tướng này gây sát thương cho một tướng địch còn sống: đặt 1 dấu Phân Rã lên tướng đó (không giới hạn). Khi một tướng địch có từ {p1} dấu Phân Rã trở lên: bỏ {p1} dấu trên nó, gây {p2 + p3 × Phép + p4 × Máu tối đa của nó} sát thương chuẩn cho nó, rồi chọn ngẫu nhiên 1 tướng địch khác tướng đó và đặt {p5} dấu Phân Rã lên tướng được chọn (nó có thể nổ tiếp). Khi tướng mang dấu Phân Rã bị hạ: mất {p6} số dấu.",
+        "effect": ""
       },
       "actions": [],
       "skills": [
@@ -996,7 +996,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch, rồi ngẫu nhiên",
-            "effect": "Tia chạm nhẹ mục tiêu: {q1 + q2 × Phép} sát thương phép. Rồi **tách thành {q3} tia** sang các địch **khác** ngẫu nhiên (không trùng), mỗi tia {q4 + q5 × Phép} sát thương phép. Mỗi tia 1 Phân Rã"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó (1 tia), rồi chọn ngẫu nhiên {q3} tướng địch khác nó (không trùng) và gây {q4 + q5 × Phép} sát thương phép cho mỗi tướng đó (mỗi tướng 1 tia)."
           }
         },
         {
@@ -1013,7 +1013,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "tối đa {e1} địch",
-            "effect": "Khe vực xé các mục tiêu đã chọn: mỗi kẻ {e2 + e3 × Phép} sát thương phép (tia 1). Rồi khe trồi lên: ai còn đứng nhận thêm **{e4} × Máu đã mất** (tính sau tia 1) sát thương phép (tia 2). Mỗi mục tiêu 2 tia, 2 Phân Rã"
+            "effect": "Chọn tối đa {e1} tướng địch; gây {e2 + e3 × Phép} sát thương phép cho mỗi tướng đó (tia 1), rồi với mỗi tướng đó còn sống: gây {e4} × Máu đã mất của nó sát thương phép (tia 2)."
           }
         },
         {
@@ -1030,7 +1030,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch (ngẫu nhiên từng tia)",
-            "effect": "Bắn **{r1} tia**; mỗi tia chọn ngẫu nhiên 1 địch còn đứng (được trùng), {r2 + r3 × Phép} sát thương phép. Mỗi tia 1 Phân Rã"
+            "effect": "Chọn ngẫu nhiên 1 tướng địch còn sống (được trùng) và gây {r2 + r3 × Phép} sát thương phép cho nó, lặp lại {r1} lần (mỗi lần 1 tia), dừng sớm nếu không còn tướng địch."
           }
         }
       ],
@@ -1109,7 +1109,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Mỗi đầu lượt phe mình khi Krillmaw trên sân: **+{p1} Đói**. Mỗi khi một tướng khác (phe nào cũng được) chết lúc Krillmaw trên sân: **+{p2} Đói**. **Mỗi Đói: mỗi phát đòn đánh trúng gây thêm {p3} Máu tối đa mục tiêu + {p4}** sát thương vật lý. Krillmaw **không chí mạng**: mọi lượng Đói nhận được nhân **(1 + {p5} × Chí mạng)** (X,Y). Không trần. Bị hạ: **không mất Đói, nhận thêm {p6} Đói**"
+        "effect": "Trong Standby Phase của bạn: đặt {p1} dấu Đói lên tướng này (không giới hạn). Khi một tướng khác (phe nào cũng được) bị hạ: đặt {p2} dấu Đói lên tướng này (không giới hạn). Khi tướng này bị hạ: đặt {p6} dấu Đói lên tướng này, không bỏ dấu Đói nào. Liên tục: mỗi phát đòn đánh của tướng này trúng một tướng địch gây thêm {p3} Máu tối đa của mục tiêu + {p4} sát thương cho mỗi dấu Đói trên tướng này. Liên tục: mọi dấu Đói tướng này nhận được nhân (1 + {p5} × Chí mạng) (X,Y); tướng này không chí mạng"
       },
       "actions": [],
       "skills": [
@@ -1127,7 +1127,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Bong bóng nước ăn mòn: {q1 + q2 × Công} vật lý, **Rã Giáp {q3} lượt**"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Công} sát thương vật lý cho nó, rồi nó bị Rã Giáp {q3} lượt."
           }
         },
         {
@@ -1144,7 +1144,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "bản thân",
-            "effect": "Trong **{e1} lượt của phe Krillmaw** (lượt tung là lượt thứ nhất): mỗi đòn đánh thường xả nước trúng **mọi địch** (`allEnemies`). Người bị chọn nhận đủ đòn; mỗi địch khác nhận **{e3}** sát thương đòn đó. Mỗi phát trúng, trên mỗi địch, gây thêm **{e2} Máu tối đa** của địch đó và cộng đủ phần Đói"
+            "effect": "Trong {e1} lượt của bạn (lượt tung là lượt thứ nhất), liên tục: mỗi phát đòn đánh của tướng này trúng một tướng địch gây thêm {e2} Máu tối đa của mục tiêu, rồi gây {e3} sát thương đòn đánh đó cho mỗi tướng địch sống khác; mỗi phát lan đó cũng gây thêm {e2} Máu tối đa của tướng bị trúng và thêm phần Đói."
           }
         },
         {
@@ -1161,7 +1161,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "1 địch bất kỳ",
-            "effect": "Cột nước dội từ trên cao: {r1 + r2 × Công} + **({r3} + {r4} mỗi Đói) Máu tối đa mục tiêu**, vật lý. Hạ gục: **+{r5} Đói**"
+            "effect": "Chọn 1 tướng địch; gây {r1 + r2 × Công} + ({r3} + {r4} × số dấu Đói trên tướng này) Máu tối đa của nó sát thương vật lý cho nó. Nếu nó bị hạ: đặt {r5} dấu Đói lên tướng này (không giới hạn)."
           }
         }
       ],
@@ -1245,7 +1245,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Mỗi lá Đánh thường, mỗi chiêu Rinka tung và mỗi lần Rinka đổi đường (E, Tốc Biến, chiêu đồng đội đổi chỗ nàng): **+{p1} Tinh Hoa**. Mỗi Tinh Hoa: Q, E, R **+{p2} sát thương**; mỗi phát đánh thường **+{p3} sát thương phép**; **+{p4} Tốc Đánh**. Không trần; bị hạ mất **{p5}** số Tinh Hoa"
+        "effect": "Khi tướng này đánh thường, tung một chiêu, hoặc đổi đường (bằng E, Tốc Biến, hoặc chiêu khiến nó đổi chỗ): đặt {p1} dấu Tinh Hoa lên tướng này (không giới hạn). Liên tục: Q, E, R của tướng này gây thêm {p2} sát thương cho mỗi dấu Tinh Hoa; mỗi phát đòn đánh của tướng này gây thêm {p3} sát thương phép cho mỗi dấu Tinh Hoa; tướng này có thêm {p4} Tốc Đánh cho mỗi dấu Tinh Hoa. Khi tướng này bị hạ: mất {p5} số dấu Tinh Hoa (làm tròn xuống)."
       },
       "actions": [],
       "skills": [
@@ -1263,7 +1263,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Luồng gió hồn: {q1 + q2 × Phép} sát thương phép (+ Tinh Hoa), rồi thêm **{q3} Máu đã mất** của mục tiêu thành sát thương chuẩn"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép (cộng phần Tinh Hoa) cho nó, rồi nếu nó còn sống: gây {q3} Máu đã mất của nó sát thương chuẩn cho nó."
           }
         },
         {
@@ -1280,7 +1280,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "1 đồng minh khác",
-            "effect": "Rinka đổi chỗ với đồng minh đó, rồi **kẻ đối diện chỗ mới** chịu {e1 + e2 × Phép} sát thương phép (+ Tinh Hoa). Đối diện trống thì chỉ đổi chỗ. Một lần E cho 2 Tinh Hoa (chiêu + đổi đường)"
+            "effect": "Chọn 1 tướng đồng minh khác; tướng này đổi chỗ với nó, rồi nếu có tướng địch đối diện tướng này ở chỗ mới và nó không Tàng Hình: gây {e1 + e2 × Phép} sát thương phép (cộng phần Tinh Hoa tính trước khi đổi chỗ) cho tướng đó."
           }
         },
         {
@@ -1297,7 +1297,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "1 địch",
-            "effect": "Lửa mê hoặc: {r1 + r2 × Phép} sát thương phép (+ Tinh Hoa), rồi gắn **Say Mê** (người gắn là người tung)"
+            "effect": "Chọn 1 tướng địch; gây {r1 + r2 × Phép} sát thương phép (cộng phần Tinh Hoa) cho nó, rồi nó bị Say Mê (không hết hạn, người gắn là tướng này); bỏ Say Mê của tướng này trên mọi tướng khác, rồi kéo nó về đường đối diện tướng này."
           }
         }
       ],
@@ -1371,8 +1371,8 @@
         "name": "Isolated Prey",
         "speed": "",
         "mana": "",
-        "target": "",
-        "effect": "Đầu mỗi lượt của phe Kaszhra, kẻ đối diện có **{p1}** bị **Cô Lập {p6} lượt**; thêm **{p2}** nếu nó không có Khiên hay buff nào, thêm **{p3}** nếu nó đang dính hiệu ứng xấu. Kẻ đối diện đang Tàng Hình thì bị lộ (mất Tàng Hình) và chắc chắn bị Cô Lập. Đòn đánh thường của Kaszhra lên kẻ Cô Lập: **+{p4 + p5 × Công}** vật lý"
+        "target": "Trong Standby Phase của bạn: nếu tướng đối diện tướng này đang Tàng Hình, nó mất Tàng Hình rồi bị Cô Lập {p6} lượt; nếu không, nó có **{p1}** bị Cô Lập {p6} lượt, thêm **{p2}** nếu nó không có Khiên và không có buff nào, thêm **{p3}** nếu nó đang dính hiệu ứng xấu.<br>Liên tục: đòn đánh thường của tướng này lên một tướng địch đang Cô Lập gây thêm **{p4 + p5 × Công}** sát thương vật lý",
+        "effect": ""
       },
       "actions": [],
       "skills": [
@@ -1390,7 +1390,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "kẻ đối diện",
-            "effect": "Chém lá liềm: {q1 + q2 × Công} vật lý. Mục tiêu đang Cô Lập (ai gắn cũng được): thêm **{q3 + q4 × Công}**"
+            "effect": "Chọn tướng đối diện tướng này; gây {q1 + q2 × Công} sát thương vật lý cho nó, thêm {q3 + q4 × Công} nếu nó đang Cô Lập (ai gắn cũng được)"
           }
         },
         {
@@ -1407,7 +1407,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "1 địch",
-            "effect": "Vồ mồi, **không đổi đường**: gắn **Cô Lập {e3} lượt** rồi chém {e1 + e2 × Công} vật lý. Tối đa **{e4} lần mỗi lượt**"
+            "effect": "Chọn 1 tướng địch; nó bị Cô Lập {e3} lượt, rồi gây {e1 + e2 × Công} sát thương vật lý cho nó. Tối đa {e4} lần mỗi lượt"
           }
         },
         {
@@ -1424,7 +1424,7 @@
             "speed": "**Quick khi Kaszhra bị nhắm**",
             "mana": "{r0}",
             "target": "bản thân",
-            "effect": "Kaszhra **né** mắt xích đang nhắm nàng (nàng bị bỏ khỏi mục tiêu của nó), **Tàng Hình {r1} lượt**, gắn **Cô Lập {r2} lượt** lên kẻ đối diện (không có thì 1 địch ngẫu nhiên), và nhận **1 lá Leaf Reap tạm** giá **{r3}** mana. Lá R này không vào mộ: 1 lá R mới được xáo vào **{r4} lá trên cùng** bộ bài"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tướng này né mắt xích đó (bị bỏ khỏi mục tiêu của nó), rồi tướng này Tàng Hình {r1} lượt, rồi tướng đối diện tướng này (không có thì 1 tướng địch ngẫu nhiên) bị Cô Lập {r2} lượt, rồi thêm 1 lá Leaf Reap tạm giá {r3} mana lên tay bạn. Nếu lá này là lá R của chính tướng này: nó không xuống Mộ mà được xáo vào {r4} lá trên cùng Bộ bài"
           }
         }
       ],
@@ -1504,8 +1504,8 @@
         "name": "Starlight Grace",
         "speed": "",
         "mana": "",
-        "target": "",
-        "effect": "Mỗi **{p1} Máu** Seluna hồi cho phe mình: **1 Thánh Quang**. Mỗi Thánh Quang: mọi lần hồi Seluna trao cho phe mình **+{p2}**. Đòn đánh thường của tướng mình, sau đòn mà người đánh còn nhiều Máu hơn mục tiêu: mục tiêu chịu thêm **{p3 + p4 × Phép}** sát thương. Không trần; bị hạ mất **{p5}** số Thánh Quang"
+        "target": "Khi một tướng phe mình được hồi Máu (do bất kỳ ai): cứ mỗi **{p1}** Máu thật được hồi, đặt 1 dấu Thánh Quang lên tướng này (không giới hạn).<br>Liên tục: mọi lần hồi Máu tướng phe mình nhận được tăng **{p2}** cho mỗi dấu Thánh Quang trên tướng này.<br>Khi một tướng phe mình đánh thường một tướng địch, sau đòn đó nếu người đánh còn nhiều Máu hơn mục tiêu: gây **{p3 + p4 × Phép}** sát thương (cùng loại với đòn đánh) cho mục tiêu.<br>Khi tướng này bị hạ: mất **{p5}** số dấu Thánh Quang",
+        "effect": ""
       },
       "actions": [],
       "skills": [
@@ -1523,7 +1523,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Sao rơi: {q1 + q2 × Phép} sát thương phép. Trúng (gây được sát thương) thì người dùng hồi {q3 + q4 × Phép} Máu (+ Thánh Quang)"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó, rồi nếu gây được sát thương, tướng này hồi {q3 + q4 × Phép} Máu"
           }
         },
         {
@@ -1540,7 +1540,7 @@
             "speed": "**Quick khi đồng minh khác bị nhắm**",
             "mana": "{e0}",
             "target": "đồng minh đang bị nhắm",
-            "effect": "Chỉ khi địch nhắm **đúng một** tướng mình khác người dùng (đòn đánh hoặc chiêu 1 mục tiêu). Người dùng mất **{e1} Máu** (không xuống dưới 1), đồng minh đó hồi **{e2 + e3 × Phép}** (+ Thánh Quang). Hồi xong rồi đòn của địch mới rơi xuống"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chỉ chọn đúng 1 tướng đồng minh khác (không đang Cô Lập) làm mục tiêu; chọn tướng đó. Tướng này mất {e1} Máu (không xuống dưới 1, không phải sát thương), rồi tướng được chọn hồi {e2 + e3 × Phép} Máu"
           }
         },
         {
@@ -1557,7 +1557,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi đồng minh",
-            "effect": "Mọi tướng mình hồi {r1 + r2 × Phép} (+ Thánh Quang). Tướng đang dưới **{r3} Máu tối đa** hồi **gấp {r4}**"
+            "effect": "Mọi tướng đồng minh hồi {r1 + r2 × Phép} Máu; tướng đang dưới {r3} Máu tối đa hồi gấp {r4}"
           }
         }
       ],
@@ -1631,8 +1631,8 @@
         "name": "Dawnplate",
         "speed": "",
         "mana": "",
-        "target": "",
-        "effect": "Solenne có thêm **{p1}** Giáp gốc của mình. Mọi chiêu của nàng tính theo **Giáp** (kể cả Giáp tạm của E)"
+        "target": "Liên tục: tướng này có thêm **{p1}** Giáp gốc. Liên tục: mọi chiêu của tướng này tính theo **Giáp**, kể cả Giáp tạm của Dawn Riposte.",
+        "effect": ""
       },
       "actions": [],
       "skills": [
@@ -1754,8 +1754,8 @@
         "name": "Tailwind",
         "speed": "",
         "mana": "",
-        "target": "",
-        "effect": "Mỗi **{p1} Khiên** các tướng phe Zephyra nhận (từ bất kỳ nguồn nào, tính cả phần Gió Thuận cộng thêm): **+1 Gió Thuận**. Mỗi Gió Thuận: Khiên mới của tướng mình **+{p2}**; tướng mình còn Khiên **+{p3} Tốc Đánh**. Không trần; Zephyra bị hạ mất **{p4}** số Gió Thuận"
+        "target": "Liên tục: mỗi khi một tướng đồng minh nhận Khiên (kể cả phần Gió Thuận cộng thêm), cộng lượng đó vào bộ đếm; mỗi **{p1}** Khiên trong bộ đếm: đặt 1 dấu Gió Thuận lên tướng này (không giới hạn). Liên tục: mỗi dấu Gió Thuận: Khiên mới của tướng đồng minh **+{p2}**, và tướng đồng minh còn Khiên **+{p3} Tốc Đánh**. Khi tướng này bị hạ: mất **{p4}** số dấu Gió Thuận.",
+        "effect": ""
       },
       "actions": [],
       "skills": [
@@ -1773,7 +1773,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "{q1 + q2 × Phép} + **{q3} tổng Khiên** đang có của phe mình thành sát thương phép, rồi **Choáng {q4 + q5 × Phép} đơn vị** (X,Y). **Không tiêu Khiên**"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Phép} + **{q3}** tổng Khiên của mọi tướng đồng minh còn sống sát thương phép cho nó, rồi nếu nó còn sống, nó bị **Choáng {q4 + q5 × Phép} lượt** (X,Y). **Không tiêu Khiên.**"
           }
         },
         {
@@ -1790,7 +1790,7 @@
             "speed": "**Quick khi đồng minh bị nhắm**",
             "mana": "{e0}",
             "target": "đồng minh đang bị nhắm",
-            "effect": "Khi đòn đánh hoặc chiêu của địch nhắm một tướng mình (kể cả Zephyra): tướng đó nhận {e1 + e2 × Phép} Khiên và **Mắt Bão**"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn một tướng đồng minh làm mục tiêu; chọn tướng đồng minh đó. Nó nhận {e1 + e2 × Phép} Khiên, rồi nếu còn Khiên, đặt **Mắt Bão** lên nó (đến khi Khiên vỡ)."
           }
         },
         {
@@ -1807,7 +1807,7 @@
             "speed": "**Quick khi đồng minh bị nhắm**",
             "mana": "{r0}",
             "target": "cả đội",
-            "effect": "Khi đòn đánh hoặc chiêu của địch nhắm ít nhất một tướng mình: mọi tướng mình nhận {r1 + r2 × Phép} Khiên, rồi hồi Máu bằng **{r3}** lượng Khiên đó"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn ít nhất một tướng đồng minh làm mục tiêu: mọi tướng đồng minh nhận {r1 + r2 × Phép} Khiên, rồi hồi **{r3}** lượng Khiên gốc đó (trước Gió Thuận) Máu."
           }
         }
       ],
@@ -1881,8 +1881,8 @@
         "name": "Frostmark · Twin Armor",
         "speed": "",
         "mana": "",
-        "target": "",
-        "effect": "**Dấu Băng:** một đồng minh **khác** người đặt dấu đánh trúng (đòn hay chiêu) địch mang Dấu Băng: nó bị **Choáng {p1} lượt**, dấu mất, Borvik nhận **{p2} Song Giáp** (khi dấu do Borvik đặt). **Song Giáp:** mỗi đòn đánh thường của địch trúng Borvik +**{p3}** Song Giáp. Mỗi Song Giáp: **+{p4} Giáp, +{p4} Kháng**. Không trần; bị hạ mất **{p5}** số Song Giáp"
+        "target": "Khi một tướng đồng minh **khác** người đặt gây sát thương cho tướng địch mang **Dấu Băng**: bỏ dấu đó, rồi nếu nó còn sống, nó bị **Choáng {p1} lượt**, rồi nếu người đặt là tướng này: đặt **{p2}** dấu Song Giáp lên tướng này (không giới hạn). Khi một đòn đánh thường của đối thủ trúng tướng này: đặt **{p3}** dấu Song Giáp lên tướng này (không giới hạn). Liên tục: mỗi dấu Song Giáp: tướng này **+{p4} Giáp và +{p4} Kháng**. Khi tướng này bị hạ: mất **{p5}** số dấu Song Giáp.",
+        "effect": ""
       },
       "actions": [],
       "skills": [
@@ -1900,7 +1900,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Ném tảng băng: {q1 + q2 × Máu tối đa} sát thương phép, đặt **Dấu Băng {q3} lượt**"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Máu tối đa} sát thương phép cho nó, rồi nếu nó còn sống, đặt **Dấu Băng {q3} lượt** lên nó."
           }
         },
         {
@@ -1917,7 +1917,7 @@
             "speed": "**Quick khi đúng một đồng minh khác bị nhắm** (đòn đánh, hoặc chiêu 1 địch / kẻ đối diện)",
             "mana": "{e0}",
             "target": "đòn đang nhắm",
-            "effect": "Đòn đó chuyển hẳn sang Borvik: Borvik chịu **{e1}** sát thương của nó, đồng minh không chịu gì. Borvik nhận **{e5} Song Giáp** và Khiên {e2 + e3 × Máu tối đa + e4 × Giáp} trước khi đòn tới"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn đúng 1 tướng làm mục tiêu và tướng đó là đồng minh khác tướng này: chuyển đòn đó sang tướng này và chỉ chịu **{e1}** sát thương của nó; đặt **{e5}** dấu Song Giáp lên tướng này (không giới hạn), rồi tướng này nhận {e2 + e3 × Máu tối đa + e4 × Giáp} Khiên (trước khi đòn tới)."
           }
         },
         {
@@ -1934,7 +1934,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch",
-            "effect": "Sóng băng: mọi địch {r1 + r2 × Máu tối đa} sát thương phép. Kẻ đối diện Borvik **Choáng {r3} lượt**, các địch khác **Choáng {r4} lượt**"
+            "effect": "Mọi tướng địch; gây {r1 + r2 × Máu tối đa} sát thương phép cho từng tướng địch, rồi tướng đối diện tướng này bị **Choáng {r3} lượt**, các tướng địch khác bị **Choáng {r4} lượt**."
           }
         }
       ],
@@ -2014,7 +2014,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**Máu càng thấp Công càng cao:** +{p1} × Công gốc × tỉ lệ Máu đã mất (tới +100%). Mỗi đòn đánh thường **trả {p2} Máu hiện tại**, rồi **hút {p3} → {p4}** sát thương gây ra, tăng dần theo Máu đã mất"
+        "effect": "Liên tục: Công của tướng này tăng thêm {p1} × Công gốc × tỉ lệ Máu đã mất (tới +100%). Khi tướng này đánh thường một tướng địch: trả {p2} Máu hiện tại, rồi đòn đó dùng Công đã tăng; sau khi gây sát thương, tướng này hồi Máu bằng {p3} → {p4} sát thương đã gây (tăng dần theo Máu đã mất)"
       },
       "actions": [],
       "skills": [
@@ -2032,7 +2032,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "kẻ đối diện",
-            "effect": "**Trả {q1} Máu hiện tại**, chém: {q2 + q3 × Công} + **{q4} × Máu vừa trả** vật lý. Hút {p3} → {p4} sát thương gây ra như nội tại"
+            "effect": "Chọn tướng đối diện tướng này; trả {q1} Máu hiện tại, rồi gây {q2 + q3 × Công} + {q4} × số Máu vừa trả sát thương vật lý cho nó, rồi tướng này hồi Máu bằng {p3} → {p4} sát thương đã gây như nội tại"
           }
         },
         {
@@ -2049,7 +2049,7 @@
             "speed": "**Quick khi bị nhắm**",
             "mana": "{e0}",
             "target": "kẻ đang nhắm",
-            "effect": "**Trả {e1} Máu hiện tại**, chém kẻ đang nhắm mình: {e2 + e3 × Công} + **{e4} × Máu vừa trả** vật lý, nhận **Khiên {e5}** sát thương gây ra"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: chọn tướng địch đó (nếu nó không còn thì chọn tướng đối diện tướng này); trả {e1} Máu hiện tại, rồi gây {e2 + e3 × Công} + {e4} × số Máu vừa trả sát thương vật lý cho nó, rồi tướng này nhận Khiên bằng {e5} sát thương đã gây"
           }
         },
         {
@@ -2066,7 +2066,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "bản thân",
-            "effect": "**Trả {r1} Máu hiện tại**, hoá quỷ **{r2} lượt**: **+{r3} Công** (tính lúc tung). Bị hạ lúc đang là quỷ thì **không chết**: còn {r4} Máu tối đa, hết dạng quỷ, **không mất mạng**, đối thủ không được tính hạ"
+            "effect": "Không dùng được khi tướng này đang ở Dạng Quỷ. Trả {r1} Máu hiện tại, rồi tướng này vào Dạng Quỷ {r2} lượt: +{r3} Công (tính theo Công ngay sau khi trả Máu, giữ nguyên tới hết dạng). Khi tướng này sắp bị hạ lúc đang ở Dạng Quỷ: thay vào đó nó còn {r4} Máu tối đa và hết Dạng Quỷ (không mất mạng, đối thủ không được tính hạ)"
           }
         }
       ],
@@ -2149,7 +2149,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Đôi cánh mắt cú làm địch giật mình: **mỗi phát đòn đánh thường** của địch trúng Noctua có **{p1}** trượt (số ngẫu nhiên có seed). Chiêu không trượt"
+        "effect": "Khi một đòn đánh thường của tướng địch sắp trúng tướng này (xét từng phát): có xác suất {p1} huỷ phát đó (chiêu không bị ảnh hưởng)"
       },
       "actions": [],
       "skills": [
@@ -2167,7 +2167,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Đâm kiếm kim: {q1 + q2 × Công} vật lý. Mục tiêu đang **Bị Chiếu** (bởi bất kỳ ai): thêm {q3 × Công}"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Công} sát thương vật lý cho nó. Nếu nó đang Bị Chiếu (bởi bất kỳ ai): thêm {q3} vào hệ số Công của sát thương đó"
           }
         },
         {
@@ -2184,7 +2184,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "1 địch",
-            "effect": "Treo đèn lên mục tiêu: **Bị Chiếu {e2} lượt**, chịu thêm **{e1}** sát thương từ người tung chiêu"
+            "effect": "Chọn 1 tướng địch; nó nhận Bị Chiếu {e2} lượt từ tướng này (thay dấu Bị Chiếu cũ của chính tướng này nếu có): nó chịu thêm {e1} sát thương từ tướng này"
           }
         },
         {
@@ -2201,7 +2201,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch",
-            "effect": "Đàn bướm đêm phủ bụi: mọi địch **Mù {r1} lượt** (tới hết lượt kế của đối thủ): đòn đánh thường kế tiếp trượt"
+            "effect": "Mọi tướng địch bị Mù {r1} lượt: đòn đánh thường kế tiếp của chúng trượt mọi phát, rồi hết Mù (chiêu không bị ảnh hưởng)"
           }
         }
       ],
@@ -2268,7 +2268,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Đầu mỗi lượt của phe mình: Malus kết **{p1} Táo** (X,Y). Không trần. **Một lần mỗi lượt của phe mình** (hành động của tướng, không tốn lá, không tốn mana): trao 1 Táo cho **1 đồng minh khác** còn sống. Đồng minh hồi **{p2} + {p3} Máu tối đa của nó** và được **gỡ 1 hiệu ứng xấu** (khống chế trước). Bị hạ mất **{p4}** số Táo"
+        "effect": "Trong Standby Phase của bạn: đặt {p1} dấu Táo lên tướng này (không giới hạn). Một lần mỗi lượt, trong Main Phase của bạn: bỏ 1 dấu Táo; chọn 1 tướng đồng minh khác còn sống (không bị Cô Lập); nó hồi {p2} + {p3} × Máu tối đa của nó, rồi gỡ 1 hiệu ứng xấu khỏi nó (khống chế trước). Khi tướng này bị hạ: mất {p4} số dấu Táo"
       },
       "actions": [
         {
@@ -2291,7 +2291,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Rễ trói: {q1 + q2 × Phép} sát thương phép, **Choáng {q3 + q4 × Táo} lượt** (X,Y). Q chỉ đọc số Táo, không tiêu Táo"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó, rồi nó bị Choáng {q3 + q4 × số dấu Táo trên tướng này} lượt nếu còn sống (không bỏ dấu Táo)"
           }
         },
         {
@@ -2308,7 +2308,7 @@
             "speed": "**Quick khi đồng minh bị nhắm**",
             "mana": "{e0}",
             "target": "đồng minh đang bị nhắm",
-            "effect": "**Khiên hoa** {e1 + e2 × Phép} lên đồng minh đó. Khiên hoa chịu đòn trước các Khiên khác và còn tới khi vỡ. **Vỡ thì nổ**: kẻ làm vỡ chịu {e3 + e4 × Phép} sát thương phép"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn một tướng đồng minh làm mục tiêu: chọn tướng đồng minh đó; nó nhận Khiên hoa {e1 + e2 × Phép} (thay Khiên hoa cũ, chịu đòn trước các Khiên khác, còn tới khi vỡ). Khi Khiên hoa vỡ vì đòn của một tướng địch: gây {e3 + e4 × Phép} sát thương phép cho tướng địch đó"
           }
         },
         {
@@ -2325,7 +2325,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "bản thân",
-            "effect": "Trồng **Cây Hộ Vệ** vào **ô triệu hồi phụ** của phe mình ({r4} Máu, không Giáp, không Kháng; thay vật triệu hồi đang có): đánh **{r1} lần** (X,Y), mỗi lần ở đầu một lượt của phe Malus, {r2 + r3 × Phép} sát thương phép lên **kẻ đối diện Malus** (không có thì 1 địch ngẫu nhiên), hết lần đánh thì cây tàn. Đòn đánh thường của mọi vai và chiêu \"mọi tướng địch\" đánh được cây; Malus bị hạ thì cây vẫn đứng"
+            "effect": "Trồng Cây Hộ Vệ ({r4} Máu, không Giáp, không Kháng) vào ô triệu hồi phụ của phe bạn, thay vật triệu hồi đang có. Trong Standby Phase của bạn, {r1} lần: cây gây {r2 + r3 × Phép} sát thương phép cho tướng đối diện tướng này (không có thì 1 tướng địch ngẫu nhiên không Tàng Hình); hết lần thì cây tàn"
           }
         }
       ],
@@ -2400,7 +2400,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Mỗi lá Clasp cướp được (Q hay E), Clasp nhận **1 Phụ Tùng**, không trần. Mỗi Phụ Tùng: **+{p1} Giáp, +{p1} Kháng** gốc. Clasp bị hạ mất **{p2}** số Phụ Tùng đang có"
+        "effect": "Khi tướng này cướp một lá (bằng Q hay E): đặt 1 dấu Phụ Tùng lên tướng này (không giới hạn). Liên tục: mỗi dấu Phụ Tùng trên tướng này cho nó +{p1} Giáp và +{p1} Kháng gốc. Khi tướng này bị hạ: mất {p2} số dấu Phụ Tùng (làm tròn xuống)"
       },
       "actions": [],
       "skills": [
@@ -2418,7 +2418,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Chỉ dùng khi đối thủ còn bài trên tay. Kẹp nam châm hút **1 lá ngẫu nhiên** trên tay đối thủ về tay Clasp, và địch được chọn nhận {q1 + q2 × Giáp + q3 × Kháng} sát thương phép. Nếu lá hút được là lá chiêu **của chính địch đó**, kéo nó về đường đối diện Clasp (kẻ đang đứng đó đổi chỗ với nó)"
+            "effect": "Chỉ dùng khi đối thủ còn bài trên tay; chọn 1 tướng địch. Cướp 1 lá ngẫu nhiên trên tay đối thủ (thêm lá đó lên tay tướng này), rồi gây {q1 + q2 × Giáp + q3 × Kháng} sát thương phép cho tướng địch đã chọn. Nếu lá cướp là lá chiêu của chính tướng địch đó và nó còn sống: kéo nó về đường đối diện tướng này (đổi chỗ với kẻ đang đứng đó)"
           }
         },
         {
@@ -2435,7 +2435,7 @@
             "speed": "**Quick khi địch dùng một lá chiêu** (kể cả R)",
             "mana": "{e0}",
             "target": "kẻ dùng chiêu",
-            "effect": "Kẹp quá tải giật lá chiêu đó giữa Chuỗi: **vô hiệu** mắt xích, lá chiêu về tay Clasp (như lá cướp), rồi kẻ dùng bị **Choáng {e1 + e2 × Máu tối đa} lượt**"
+            "effect": "Nhanh: khi đối thủ dùng một lá chiêu (không phải đòn đánh; kể cả R): vô hiệu mắt xích đó, rồi cướp chính lá đó từ Mộ của đối thủ (thêm lá đó lên tay tướng này; lá tạm, lá Vỏ hay lá đã cướp không có trong Mộ thì không cướp được gì), rồi kẻ dùng chiêu bị Choáng {e1 + e2 × Máu tối đa} lượt"
           }
         },
         {
@@ -2452,7 +2452,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch",
-            "effect": "Phóng điện cả bàn: mọi địch nhận {r1 + r2 × Máu tối đa} sát thương phép và bị **Câm Lặng {r3 + r4 × Kháng} lượt**. Đối thủ **bỏ {r5} lá** ngẫu nhiên trên tay (không tính lá tạm) xuống mộ"
+            "effect": "Với mỗi tướng địch: gây {r1 + r2 × Máu tối đa} sát thương phép cho nó, rồi nó bị Câm Lặng {r3 + r4 × Kháng} lượt. Sau đó đối thủ bỏ {r5} lá ngẫu nhiên trên tay (không tính lá tạm) xuống Mộ của họ"
           }
         }
       ],
@@ -2529,7 +2529,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Đầu mỗi lượt của phe Ravessa (khi nàng còn sống), nàng nhận **{p1} lá Dao** lên tay. Không trần. Lá Dao tính vào giới hạn tay 10: tay đầy thì Dao bị đốt vào mộ như lá rút thừa"
+        "effect": "Trong Standby Phase của bạn: thêm {p1} lá Dao lên tay (không giới hạn số lá nhận; tay đầy 10 lá thì lá Dao thừa xuống Mộ). Khi một lá Dao do chính tướng này tung giải quyết (không bị né): ghi nhận tướng này đã tung Dao trong lượt này"
       },
       "actions": [],
       "skills": [
@@ -2547,7 +2547,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Ném dao vào một địch ở bất kỳ đường nào: {q1 + q2 × Công} vật lý, rồi Ravessa nhận **{q3} lá Dao**"
+            "effect": "Chọn 1 tướng địch (ở bất kỳ đường nào); gây {q1 + q2 × Công} sát thương vật lý cho nó, rồi thêm {q3} lá Dao lên tay (chỉ khi người tung là Ravessa)"
           }
         },
         {
@@ -2564,7 +2564,7 @@
             "speed": "**Quick khi Ravessa bị nhắm** (trong lượt mình thì dùng như chiêu thường)",
             "mana": "{e0}",
             "target": "1 đồng minh khác",
-            "effect": "Ravessa **đổi chỗ** với đồng minh đó (cả hai còn sống). Dùng khi bị nhắm: **né** mắt xích đang nhắm nàng. Sau khi đổi chỗ, chém kẻ đối diện đường mới {e1 + e2 × Công} vật lý (đường mới không có địch thì thôi)"
+            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu (hoặc khi Chuỗi trống, như chiêu thường trong Main Phase của bạn); chọn 1 tướng đồng minh khác còn sống. Đổi chỗ tướng này với nó, rồi tướng này né mắt xích đó (chỉ tướng này rời khỏi mục tiêu; phần còn lại của mắt xích vẫn giải quyết), rồi gây {e1 + e2 × Công} sát thương vật lý cho tướng đối diện tướng này ở đường mới (không có thì thôi)"
           }
         },
         {
@@ -2581,7 +2581,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "tối đa {r1} địch",
-            "effect": "**Chỉ dùng khi lượt này Ravessa đã tung ít nhất 1 Dao.** Xoay dao chém mỗi mục tiêu {r2 + r3 × Công} phép; kẻ đối diện Ravessa (nếu được chọn) chịu **{r4}**"
+            "effect": "Chỉ dùng khi trong lượt này tướng này đã tung ít nhất 1 lá Dao; chọn tối đa {r1} tướng địch. Gây {r2 + r3 × Công} sát thương phép cho mỗi tướng đã chọn; riêng tướng đối diện tướng này (nếu được chọn) nhận {r4} lượng đó"
           }
         }
       ],
@@ -2660,7 +2660,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Mỗi đòn hay chiêu của Brannoch trúng một tướng địch khía **{p1} Vết Khía** lên nó. Đòn đánh thường của Brannoch **+{p2} mỗi Vết Khía** trên mục tiêu. Đầu mỗi lượt của kẻ mang, mỗi Vết Khía làm nó mất **{p3} Máu** (sát thương chuẩn). Không trần; kẻ mang chết thì mất hết"
+        "effect": "Khi tướng này gây sát thương (đòn đánh hay chiêu) cho một tướng địch còn sống: đặt {p1} dấu Vết Khía lên tướng đó (không giới hạn). Liên tục: đòn đánh của tướng này gây thêm {p2} sát thương cho mỗi dấu Vết Khía trên mục tiêu. Trong Standby Phase của phe tướng địch mang dấu: mỗi dấu Vết Khía trên nó gây {p3} sát thương chuẩn cho nó (không đặt thêm dấu). Khi tướng mang dấu bị hạ: bỏ mọi dấu Vết Khía trên nó"
       },
       "actions": [],
       "skills": [
@@ -2678,7 +2678,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "kẻ đối diện",
-            "effect": "Bổ rìu: {q1 + q2 × Công} vật lý, khía thêm **{q3} Vết Khía**, rồi Brannoch hồi **{q4} Máu mỗi Vết Khía** trên nó"
+            "effect": "Gây {q1 + q2 × Công} sát thương vật lý cho tướng đối diện tướng này; nếu nó còn sống: đặt thêm {q3} dấu Vết Khía lên nó (chỉ khi người tung là Brannoch; không giới hạn), rồi tướng này hồi {q4} Máu cho mỗi dấu Vết Khía trên nó"
           }
         },
         {
@@ -2695,7 +2695,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "1 địch",
-            "effect": "Móc rìu kéo địch về đường đối diện Brannoch (đổi chỗ với kẻ đang đứng đó), {e1 + e2 × Công} vật lý, **Xích Chân {e3} lượt**"
+            "effect": "Chọn 1 tướng địch; kéo nó về đường đối diện tướng này (đổi chỗ với kẻ đang đứng đó), rồi gây {e1 + e2 × Công} sát thương vật lý cho nó, rồi nếu nó còn sống: nó bị Xích Chân {e3} lượt"
           }
         },
         {
@@ -2712,7 +2712,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "1 địch",
-            "effect": "Nhát đốn: sát thương chuẩn {r1 + r2 × Công + r3 × Máu tối đa mục tiêu} + **{r4} mỗi Vết Khía**, nhân (1 + {r5} × phần Máu đã mất). **Hạ được thì lá R về tay**; không hạ thì lá R nằm trong {r6} lá trên cùng bộ bài"
+            "effect": "Chọn 1 tướng địch; gây cho nó {r1 + r2 × Công + r3 × Máu tối đa mục tiêu + r4 × số dấu Vết Khía trên nó} sát thương chuẩn, nhân (1 + {r5} × phần Máu đã mất của nó). Nếu hạ được nó: thêm lá này lên tay; nếu không: xáo lá này vào {r6} lá trên cùng Bộ bài của bạn (chỉ khi chính Brannoch tung)"
           }
         }
       ],
@@ -2790,7 +2790,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**{p1}** mọi sát thương Tiffany gây ra hồi máu cho đồng minh **thấp máu nhất** (theo phần trăm Máu, tính cả nàng). Đầu mỗi lượt của phe nàng, **mỗi tướng khác còn sống trên sân** cho nàng **{p2} Hâm Mộ**, cộng **{p4} × số lượt nàng đã hát liên tục** (Hâm Mộ tăng theo thời gian, thầy chốt). Không trần; bị hạ mất {p3} số Hâm Mộ và chuỗi lượt về 0"
+        "effect": "Khi tướng này gây sát thương cho một tướng địch: đồng minh thấp Máu nhất (theo phần trăm Máu, tính cả tướng này, chỉ xét tướng đã mất Máu) hồi {p1} lượng sát thương đó. Trong Standby Phase của bạn: tăng chuỗi lượt của tướng này thêm 1, rồi đặt {p2} dấu Hâm Mộ lên tướng này cho mỗi tướng khác còn sống trên sân, cộng {p4} dấu cho mỗi lượt trong chuỗi (không giới hạn). Khi tướng này bị hạ: mất {p3} số dấu Hâm Mộ (làm tròn xuống) và chuỗi lượt về 0"
       },
       "actions": [],
       "skills": [
@@ -2808,7 +2808,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Nốt nhạc: {q1 + q2 × Phép} sát thương phép, rồi nảy sang một địch khác **{q3}** lượng đó"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó, rồi gây {q3} lượng sát thương đó cho 1 tướng địch khác (nếu có)"
           }
         },
         {
@@ -2825,7 +2825,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "mọi địch",
-            "effect": "Sóng âm: {e1 + e2 × Phép} sát thương phép lên mọi địch (qua Fan Love, hồi máu cho đồng minh yếu nhất)"
+            "effect": "Gây {e1 + e2 × Phép} sát thương phép cho mỗi tướng địch"
           }
         },
         {
@@ -2842,7 +2842,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch",
-            "effect": "Đại nhạc hội: {r1 + r2 × Phép} + **{r3} mỗi Hâm Mộ** sát thương phép lên mọi địch"
+            "effect": "Gây {r1 + r2 × Phép + r3 × số dấu Hâm Mộ trên tướng này} sát thương phép cho mỗi tướng địch (chiêu mượn đọc 0 dấu Hâm Mộ)"
           }
         }
       ],
@@ -2995,7 +2995,7 @@
       "component": true,
       "recipe": null,
       "stats": {},
-      "effect": "Sát thương chiêu của người đeo +{p1}.",
+      "effect": "Liên tục: sát thương của chiêu người đeo gây ra tăng {p1}.",
       "balance": {
         "p1": 0.15
       },
@@ -3032,7 +3032,7 @@
         "ad": 35,
         "ap": 40
       },
-      "effect": "Hấp Thụ: hồi máu bằng {p1} sát thương thực tế người đeo gây cho địch.",
+      "effect": "Khi người đeo gây sát thương (lớn hơn 0) cho một mục tiêu bên địch: người đeo hồi máu bằng {p1} sát thương thực tế đó.",
       "balance": {
         "p1": 0.15
       },
@@ -3053,7 +3053,7 @@
         "ad": 35,
         "attackSpeed": 0.3
       },
-      "effect": "Cuồng Nộ: mỗi đòn đánh trúng tướng địch +{p1} Tốc Đánh vĩnh viễn, tối đa +{p2} (giữ qua lượt và qua chết).",
+      "effect": "Khi người đeo gây sát thương bằng đòn đánh cho một tướng địch: đặt 1 dấu Cuồng Nộ lên người đeo (tối đa {p2} ÷ {p1} dấu). Liên tục: người đeo được +{p1} Tốc Đánh cho mỗi dấu Cuồng Nộ trên nó, tối đa +{p2}. Dấu giữ qua lượt và qua khi người đeo bị hạ.",
       "balance": {
         "p1": 0.05,
         "p2": 1
@@ -3076,7 +3076,7 @@
         "ad": 40,
         "crit": 0.5
       },
-      "effect": "Cạnh Sắc: đòn chí mạng bỏ qua {p1} Giáp của mục tiêu.",
+      "effect": "Liên tục: khi người đeo gây sát thương vật lý bằng một đòn chí mạng: coi Giáp của mục tiêu thấp hơn {p1} (không dưới 0) khi tính sát thương đó.",
       "balance": {
         "p1": 20
       },
@@ -3097,7 +3097,7 @@
         "ad": 35,
         "armor": 35
       },
-      "effect": "Thoát Chết: khi sắp bị hạ, giữ lại {p1} máu (1 lần mỗi trận).",
+      "effect": "Một lần mỗi trận: khi người đeo sắp bị hạ: người đeo không bị hạ mà giữ lại {p1} máu.",
       "balance": {
         "p1": 1
       },
@@ -3118,7 +3118,7 @@
         "ad": 35,
         "mr": 35
       },
-      "effect": "Phòng Tuyến Tím: khi máu vừa tụt từ trên {p1} máu tối đa xuống {p1} hoặc thấp hơn mà còn sống, nhận {p2} Khiên phép (xanh); hồi chiêu {p3} lượt của người đeo.",
+      "effect": "Khi người đeo nhận sát thương làm máu tụt từ trên {p1} máu tối đa xuống {p1} máu tối đa hoặc thấp hơn mà còn sống, và hiệu ứng này đã hết hồi chiêu: bắt đầu hồi chiêu {p3} lượt của người đeo, rồi người đeo nhận {p2} Khiên phép.",
       "balance": {
         "p1": 0.5,
         "p2": 120,
@@ -3143,7 +3143,7 @@
         "ad": 30,
         "maxHp": 150
       },
-      "effect": "Càng Đau Càng Mạnh: mỗi {p1} máu tối đa đã mất +{p2} AD (tính lại theo máu đang thiếu).",
+      "effect": "Liên tục: người đeo được +{p2} AD cho mỗi {p1} máu tối đa mà nó đã mất (làm tròn xuống, tính lại theo máu đang thiếu).",
       "balance": {
         "p1": 0.1,
         "p2": 3
@@ -3165,7 +3165,7 @@
       "stats": {
         "ad": 40
       },
-      "effect": "Nạp Năng Lượng: mỗi đòn đánh trúng tướng địch, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo, {p3} nhận 1 lá R miễn phí.",
+      "effect": "Khi người đeo gây sát thương bằng đòn đánh cho một tướng địch: đội hồi {p1} mana, rồi với xác suất {p2}, thêm lên tay 1 lá Q hoặc E miễn phí của người đeo; sau đó với xác suất {p3}, thêm lên tay 1 lá R miễn phí của người đeo.",
       "balance": {
         "p1": 5,
         "p2": 0.2,
@@ -3189,7 +3189,7 @@
       "stats": {
         "ap": 90
       },
-      "effect": "Đại Pháp Sư: tổng AP của người đeo tăng {p1}.",
+      "effect": "Liên tục: người đeo được cộng AP bằng {p1} tổng AP của nó (không tính phần cộng này; làm tròn).",
       "balance": {
         "p1": 0.3
       },
@@ -3210,7 +3210,7 @@
         "ap": 50,
         "attackSpeed": 0.3
       },
-      "effect": "Nanh Phép: đòn đánh trúng gây thêm {p1} × AP sát thương phép.",
+      "effect": "Khi người đeo gây sát thương bằng đòn đánh cho một mục tiêu và mục tiêu còn sống: gây {p1} × AP của người đeo sát thương phép cho mục tiêu đó.",
       "balance": {
         "p1": 0.4
       },
@@ -3231,7 +3231,7 @@
         "ap": 55,
         "crit": 0.5
       },
-      "effect": "Phép Thuật Bạo Kích: đòn trúng của lá chiêu người đeo chí mạng được theo tỉ lệ chí mạng (× 2,25, `RULES.critDamage`).",
+      "effect": "Liên tục: với mỗi đòn của chiêu người đeo chưa chí mạng, trước khi gây sát thương: tung chí mạng theo tỉ lệ chí mạng của người đeo; nếu trúng, sát thương đòn đó × 2,25 (`RULES.critDamage`) và đòn đó tính là chí mạng.",
       "balance": {},
       "paramMeanings": {},
       "art": "art/items/combined/gang_bao_thach.png"
@@ -3248,7 +3248,7 @@
         "ap": 50,
         "armor": 40
       },
-      "effect": "Bảo Hộ: lá chiêu đầu tiên người đeo dùng mỗi lượt cho nó {p1} Khiên vật lý (vàng).",
+      "effect": "Khi chiêu của người đeo giải quyết xong: nếu lượt này hiệu ứng chưa kích hoạt, người đeo nhận {p1} Khiên vật lý (một lần mỗi lượt).",
       "balance": {
         "p1": 60
       },
@@ -3269,7 +3269,7 @@
         "ap": 50,
         "mr": 35
       },
-      "effect": "Vết Thương Sâu: chiêu gây sát thương khiến mục tiêu bị Vết Thương Sâu (hồi máu và Khiên nhận vào -50%) trong {p1} lượt.",
+      "effect": "Khi người đeo gây sát thương (lớn hơn 0) bằng chiêu cho một tướng địch: tướng đó bị Vết Thương Sâu {p1} lượt (hồi máu và Khiên nó nhận vào -50%).",
       "balance": {
         "p1": 1
       },
@@ -3290,7 +3290,7 @@
         "ap": 40,
         "maxHp": 150
       },
-      "effect": "Tro Tàn: chiêu gây sát thương đặt Tro Tàn lên mục tiêu trong {p2} lượt; đầu mỗi lượt của mục tiêu nó nhận sát thương phép bằng {p1} máu tối đa của nó. Tro Tàn vẫn cháy khi người đeo đã chết.",
+      "effect": "Khi người đeo gây sát thương (lớn hơn 0) bằng chiêu cho một tướng địch: đặt Tro Tàn lên tướng đó {p2} lượt (mỗi người đeo một mục riêng). Trong Standby Phase của bên tướng bị Tro Tàn: với mỗi mục Tro Tàn, gây {p1} × máu tối đa của tướng đó sát thương phép cho nó. Tro Tàn vẫn cháy khi người đeo đã chết.",
       "balance": {
         "p1": 0.03,
         "p2": 2
@@ -3312,7 +3312,7 @@
       "stats": {
         "ap": 60
       },
-      "effect": "Lá Miễn Phí: mỗi lần người đeo dùng chiêu, {p1} nhận 1 lá Q hoặc E miễn phí của nó, {p2} nhận 1 lá R miễn phí.",
+      "effect": "Khi chiêu của người đeo giải quyết xong: với xác suất {p1}, thêm lên tay 1 lá Q hoặc E miễn phí của người đeo; sau đó với xác suất {p2}, thêm lên tay 1 lá R miễn phí của người đeo.",
       "balance": {
         "p1": 0.2,
         "p2": 0.08
@@ -3334,7 +3334,7 @@
       "stats": {
         "attackSpeed": 0.6
       },
-      "effect": "Tầm Xa: đòn đánh chọn được mọi tướng địch hoặc vật triệu hồi chọn được, như Xạ thủ (vẫn theo Khiêu Khích).",
+      "effect": "Liên tục: đòn đánh của người đeo chọn được mọi tướng địch hoặc vật triệu hồi chọn được, như Xạ thủ (vẫn theo Khiêu Khích).",
       "balance": {},
       "paramMeanings": {},
       "art": "art/items/combined/dai_bac.png"
@@ -3351,7 +3351,7 @@
         "attackSpeed": 0.3,
         "crit": 0.5
       },
-      "effect": "Chênh Lệch: đòn đánh và chiêu gây thêm {p1} sát thương lên tướng địch có máu tối đa cao hơn người đeo.",
+      "effect": "Liên tục: khi người đeo gây sát thương bằng đòn đánh hoặc chiêu cho một tướng địch có máu tối đa cao hơn người đeo: tăng {p1} sát thương đó.",
       "balance": {
         "p1": 0.25
       },
@@ -3372,7 +3372,7 @@
         "armor": 45,
         "attackSpeed": 0.25
       },
-      "effect": "Hàn Khí: tướng địch ở đường của người đeo và 2 đường kề gây ít hơn {p1} sát thương đòn đánh lên tướng phe bạn (nhiều Tim Băng không nhân lên).",
+      "effect": "Liên tục: khi một tướng địch (không tính vật triệu hồi) ở cùng đường với người đeo hoặc 2 đường kề gây sát thương bằng đòn đánh cho một đơn vị phe người đeo: giảm {p1} sát thương đó. Chỉ người đeo đầu tiên trên sân bao phủ kẻ đánh áp dụng (nhiều Tim Băng không nhân lên).",
       "balance": {
         "p1": 0.15
       },
@@ -3393,7 +3393,7 @@
         "attackSpeed": 0.3,
         "mr": 35
       },
-      "effect": "Dồn Đòn: đòn đánh thứ {p1} liên tiếp trúng cùng 1 tướng địch trong lượt gây thêm {p2} + {p3} × AD sát thương chuẩn (đổi mục tiêu mất nhịp).",
+      "effect": "Khi người đeo gây sát thương bằng đòn đánh: nếu mục tiêu là tướng địch, đếm số đòn đánh liên tiếp lên cùng tướng đó trong lượt này (đổi tướng hoặc sang lượt khác thì đếm lại từ 1; đánh mục tiêu không phải tướng địch thì về 0). Khi số đếm bằng {p1} và mục tiêu còn sống: gây {p2} + {p3} × AD của người đeo sát thương chuẩn cho nó.",
       "balance": {
         "p1": 3,
         "p2": 40,
@@ -3418,7 +3418,7 @@
         "maxHp": 200,
         "attackSpeed": 0.3
       },
-      "effect": "Sức Nặng: đòn đánh trúng gây thêm {p1} máu tối đa của người đeo làm sát thương vật lý.",
+      "effect": "Khi người đeo gây sát thương bằng đòn đánh cho một mục tiêu và mục tiêu còn sống: gây {p1} × máu tối đa của người đeo sát thương vật lý cho mục tiêu đó.",
       "balance": {
         "p1": 0.04
       },
@@ -3439,7 +3439,7 @@
         "ad": 35,
         "attackSpeed": 0.25
       },
-      "effect": "Nạp Lại: khi người đeo dùng chiêu, đòn đánh trúng kế tiếp của nó hồi {p1} mana cho đội; {p2} nhận 1 lá Q hoặc E miễn phí.",
+      "effect": "Khi chiêu của người đeo giải quyết xong: đặt 1 dấu Nạp Lại lên người đeo (tối đa 1), rồi với xác suất {p2}, thêm lên tay 1 lá Q hoặc E miễn phí của người đeo. Khi người đeo gây sát thương bằng đòn đánh mà có dấu Nạp Lại: bỏ dấu đó, rồi đội hồi {p1} mana.",
       "balance": {
         "p1": 15,
         "p2": 0.2
@@ -3462,7 +3462,7 @@
         "ad": 40,
         "crit": 0.5
       },
-      "effect": "Đà Săn Mồi: đòn đánh và chiêu lên tướng địch gây thêm tới {p1} sát thương theo phần máu đã mất của mục tiêu.",
+      "effect": "Liên tục: khi người đeo gây sát thương bằng đòn đánh hoặc chiêu cho một tướng địch: tăng sát thương đó thêm {p1} × phần máu đã mất của mục tiêu (1 − máu hiện tại ÷ máu tối đa), tối đa {p1}.",
       "balance": {
         "p1": 0.5
       },
@@ -3483,7 +3483,7 @@
         "armor": 45,
         "crit": 0.5
       },
-      "effect": "Phục Sinh: lần đầu bị hạ trong trận, lập tức đứng dậy tại chỗ với {p1} máu tối đa, không mất mạng.",
+      "effect": "Một lần mỗi trận: khi người đeo sắp bị hạ: người đeo không bị hạ mà đứng dậy tại chỗ với {p1} máu tối đa (tối thiểu 1 máu).",
       "balance": {
         "p1": 0.4
       },
@@ -3504,7 +3504,7 @@
         "mr": 45,
         "crit": 0.5
       },
-      "effect": "Thanh Tẩy: huỷ lần khống chế đầu tiên sắp áp lên người đeo, gồm cả khống chế khác của cùng nguồn trong lượt đó; hồi chiêu {p1} lượt của người đeo.",
+      "effect": "Khi người đeo sắp nhận một trạng thái khống chế và hiệu ứng này đã hết hồi chiêu: vô hiệu trạng thái đó, rồi bắt đầu hồi chiêu {p1} lượt của người đeo. Mọi khống chế khác cùng nguồn lên người đeo trong lượt đó cũng bị vô hiệu.",
       "balance": {
         "p1": 3
       },
@@ -3525,7 +3525,7 @@
         "maxHp": 200,
         "crit": 0.5
       },
-      "effect": "Nhịp Tim: lần đầu mỗi lượt người đeo đánh chí mạng, +{p1} máu tối đa vĩnh viễn.",
+      "effect": "Khi người đeo đánh chí mạng: nếu lượt này hiệu ứng chưa kích hoạt, người đeo nhận +{p1} máu tối đa vĩnh viễn (máu hiện tại cũng +{p1}).",
       "balance": {
         "p1": 20
       },
@@ -3546,7 +3546,7 @@
         "ap": 45,
         "crit": 0.5
       },
-      "effect": "Dội Âm: mỗi đòn chí mạng của người đeo, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí.",
+      "effect": "Khi người đeo đánh chí mạng: đội hồi {p1} mana, rồi với xác suất {p2}, thêm lên tay 1 lá Q hoặc E miễn phí của người đeo.",
       "balance": {
         "p1": 10,
         "p2": 0.15
@@ -3568,7 +3568,7 @@
       "stats": {
         "armor": 90
       },
-      "effect": "Gai Nhọn: khi bị đòn đánh trúng, kẻ đánh nhận {p1} + {p2} × Giáp sát thương phép.",
+      "effect": "Khi một tướng địch gây sát thương bằng đòn đánh cho người đeo: gây {p1} + {p2} × Giáp của người đeo sát thương phép cho tướng đó.",
       "balance": {
         "p1": 15,
         "p2": 0.25
@@ -3591,7 +3591,7 @@
         "armor": 50,
         "mr": 50
       },
-      "effect": "Vây Hãm: mỗi tướng địch khác nhau gây sát thương lên người đeo trong lượt, +{p1} Giáp và +{p1} Kháng phép tới hết lượt đó.",
+      "effect": "Liên tục: người đeo được +{p1} Giáp và +{p1} Kháng phép cho mỗi tướng địch khác nhau đã gây sát thương (lớn hơn 0) cho nó trong lượt này; bỏ hết khi bắt đầu và khi kết thúc mỗi lượt.",
       "balance": {
         "p1": 5
       },
@@ -3612,7 +3612,7 @@
         "maxHp": 200,
         "armor": 40
       },
-      "effect": "Hỏa Quyển: đầu lượt của bạn, kẻ đối diện người đeo nhận sát thương phép bằng {p1} máu tối đa của người đeo.",
+      "effect": "Trong Standby Phase của bạn: nếu người đeo còn sống, gây {p1} × máu tối đa của người đeo sát thương phép cho tướng đối diện người đeo (nếu có).",
       "balance": {
         "p1": 0.03
       },
@@ -3632,7 +3632,7 @@
       "stats": {
         "armor": 60
       },
-      "effect": "Tiếp Sức: đầu lượt của bạn, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo.",
+      "effect": "Trong Standby Phase của bạn: đội hồi {p1} mana, rồi với xác suất {p2}, thêm lên tay 1 lá Q hoặc E miễn phí của người đeo.",
       "balance": {
         "p1": 10,
         "p2": 0.2
@@ -3654,7 +3654,7 @@
       "stats": {
         "mr": 100
       },
-      "effect": "Tái Sinh: cuối lượt của bạn, người đeo hồi {p1} máu tối đa.",
+      "effect": "Trong End Phase của bạn: người đeo hồi {p1} × máu tối đa của nó.",
       "balance": {
         "p1": 0.05
       },
@@ -3675,7 +3675,7 @@
         "maxHp": 200,
         "mr": 50
       },
-      "effect": "Lỗ Hổng: tướng địch đối diện nhận thêm {p1} sát thương từ các đồng minh khác của người đeo.",
+      "effect": "Liên tục: khi một đồng minh khác của người đeo gây sát thương cho tướng địch đang đối diện người đeo: tăng {p1} sát thương đó.",
       "balance": {
         "p1": 0.15
       },
@@ -3695,7 +3695,7 @@
       "stats": {
         "mr": 60
       },
-      "effect": "Thích Nghi: khi bị chiêu của địch nhắm trúng, đội hồi {p1} mana; {p2} nhận 1 lá Quick miễn phí của người đeo.",
+      "effect": "Khi một chiêu của địch chọn người đeo làm mục tiêu và giải quyết xong: đội hồi {p1} mana, rồi với xác suất {p2}, thêm lên tay 1 lá chiêu Nhanh miễn phí ngẫu nhiên của người đeo.",
       "balance": {
         "p1": 10,
         "p2": 0.25
@@ -3717,7 +3717,7 @@
       "stats": {
         "maxHp": 500
       },
-      "effect": "Dưỡng Sức: đầu lượt của bạn, nếu người đeo không mất máu trong lượt địch vừa qua (mất Khiên không tính), hồi {p1} máu tối đa.",
+      "effect": "Trong Standby Phase của bạn: nếu người đeo không mất máu trong lượt địch vừa qua (mất Khiên không tính), người đeo hồi {p1} × máu tối đa của nó.",
       "balance": {
         "p1": 0.1
       },
@@ -3737,7 +3737,7 @@
       "stats": {
         "maxHp": 200
       },
-      "effect": "Ban Phước: khi chiêu của người đeo hồi máu hoặc tạo Khiên cho đồng minh, đội hồi {p1} mana (1 lần mỗi chiêu); {p2} nhận 1 lá Q hoặc E miễn phí.",
+      "effect": "Khi chiêu của người đeo hồi máu hoặc tạo Khiên cho một tướng phe mình (kể cả người đeo) và giải quyết xong: đội hồi {p1} mana (một lần mỗi chiêu), rồi với xác suất {p2}, thêm lên tay 1 lá Q hoặc E miễn phí của người đeo.",
       "balance": {
         "p1": 8,
         "p2": 0.15
@@ -3757,7 +3757,7 @@
         "tear"
       ],
       "stats": {},
-      "effect": "Suối Lam: đầu lượt của bạn, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo, {p3} nhận 1 lá R miễn phí.",
+      "effect": "Trong Standby Phase của bạn: đội hồi {p1} mana, rồi với xác suất {p2}, thêm lên tay 1 lá Q hoặc E miễn phí của người đeo; sau đó với xác suất {p3}, thêm lên tay 1 lá R miễn phí của người đeo.",
       "balance": {
         "p1": 15,
         "p2": 0.25,

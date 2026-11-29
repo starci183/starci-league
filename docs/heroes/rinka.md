@@ -16,10 +16,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Essence | | | | Mỗi lá Đánh thường, mỗi chiêu Rinka tung và mỗi lần Rinka đổi đường (E, Tốc Biến, chiêu đồng đội đổi chỗ nàng): **+{p1} Tinh Hoa**. Mỗi Tinh Hoa: Q, E, R **+{p2} sát thương**; mỗi phát đánh thường **+{p3} sát thương phép**; **+{p4} Tốc Đánh**. Không trần; bị hạ mất **{p5}** số Tinh Hoa |
-| Q | Fan Gust | thường | {q0} | 1 địch | Luồng gió hồn: {q1 + q2 × Phép} sát thương phép (+ Tinh Hoa), rồi thêm **{q3} Máu đã mất** của mục tiêu thành sát thương chuẩn |
-| E | Spirit Swap | thường | {e0} | 1 đồng minh khác | Rinka đổi chỗ với đồng minh đó, rồi **kẻ đối diện chỗ mới** chịu {e1 + e2 × Phép} sát thương phép (+ Tinh Hoa). Đối diện trống thì chỉ đổi chỗ. Một lần E cho 2 Tinh Hoa (chiêu + đổi đường) |
-| R | Enthrall | thường | {r0} | 1 địch | Lửa mê hoặc: {r1 + r2 × Phép} sát thương phép (+ Tinh Hoa), rồi gắn **Say Mê** (người gắn là người tung) |
+| Passive | Essence | | | | Khi tướng này đánh thường, tung một chiêu, hoặc đổi đường (bằng E, Tốc Biến, hoặc chiêu khiến nó đổi chỗ): đặt {p1} dấu Tinh Hoa lên tướng này (không giới hạn). Liên tục: Q, E, R của tướng này gây thêm {p2} sát thương cho mỗi dấu Tinh Hoa; mỗi phát đòn đánh của tướng này gây thêm {p3} sát thương phép cho mỗi dấu Tinh Hoa; tướng này có thêm {p4} Tốc Đánh cho mỗi dấu Tinh Hoa. Khi tướng này bị hạ: mất {p5} số dấu Tinh Hoa (làm tròn xuống). |
+| Q | Fan Gust | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép (cộng phần Tinh Hoa) cho nó, rồi nếu nó còn sống: gây {q3} Máu đã mất của nó sát thương chuẩn cho nó. |
+| E | Spirit Swap | thường | {e0} | 1 đồng minh khác | Chọn 1 tướng đồng minh khác; tướng này đổi chỗ với nó, rồi nếu có tướng địch đối diện tướng này ở chỗ mới và nó không Tàng Hình: gây {e1 + e2 × Phép} sát thương phép (cộng phần Tinh Hoa tính trước khi đổi chỗ) cho tướng đó. |
+| R | Enthrall | thường | {r0} | 1 địch | Chọn 1 tướng địch; gây {r1 + r2 × Phép} sát thương phép (cộng phần Tinh Hoa) cho nó, rồi nó bị Say Mê (không hết hạn, người gắn là tướng này); bỏ Say Mê của tướng này trên mọi tướng khác, rồi kéo nó về đường đối diện tướng này. |
 
 **Say Mê (`charm`, trạng thái mới, có nguồn).** Nằm trên 1 địch và ghi **người gắn**. Mọi phần của nó chạy cho người gắn, ai gắn
 cũng vậy (Rinka, Mirri copy R, kẻ cướp lá R):

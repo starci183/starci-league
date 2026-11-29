@@ -15,10 +15,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Harvest | | | | Đầu mỗi lượt của phe mình: Malus kết **{p1} Táo** (X,Y). Không trần. **Một lần mỗi lượt của phe mình** (hành động của tướng, không tốn lá, không tốn mana): trao 1 Táo cho **1 đồng minh khác** còn sống. Đồng minh hồi **{p2} + {p3} Máu tối đa của nó** và được **gỡ 1 hiệu ứng xấu** (khống chế trước). Bị hạ mất **{p4}** số Táo |
-| Q | Rootgrasp | thường | {q0} | 1 địch | Rễ trói: {q1 + q2 × Phép} sát thương phép, **Choáng {q3 + q4 × Táo} lượt** (X,Y). Q chỉ đọc số Táo, không tiêu Táo |
-| E | Blossom Ward | **Quick khi đồng minh bị nhắm** | {e0} | đồng minh đang bị nhắm | **Khiên hoa** {e1 + e2 × Phép} lên đồng minh đó. Khiên hoa chịu đòn trước các Khiên khác và còn tới khi vỡ. **Vỡ thì nổ**: kẻ làm vỡ chịu {e3 + e4 × Phép} sát thương phép |
-| R | Orchard Guardian | thường | {r0} | bản thân | Trồng **Cây Hộ Vệ** vào **ô triệu hồi phụ** của phe mình ({r4} Máu, không Giáp, không Kháng; thay vật triệu hồi đang có): đánh **{r1} lần** (X,Y), mỗi lần ở đầu một lượt của phe Malus, {r2 + r3 × Phép} sát thương phép lên **kẻ đối diện Malus** (không có thì 1 địch ngẫu nhiên), hết lần đánh thì cây tàn. Đòn đánh thường của mọi vai và chiêu "mọi tướng địch" đánh được cây; Malus bị hạ thì cây vẫn đứng |
+| Passive | Harvest | | | | Trong Standby Phase của bạn: đặt {p1} dấu Táo lên tướng này (không giới hạn). Một lần mỗi lượt, trong Main Phase của bạn: bỏ 1 dấu Táo; chọn 1 tướng đồng minh khác còn sống (không bị Cô Lập); nó hồi {p2} + {p3} × Máu tối đa của nó, rồi gỡ 1 hiệu ứng xấu khỏi nó (khống chế trước). Khi tướng này bị hạ: mất {p4} số dấu Táo |
+| Q | Rootgrasp | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó, rồi nó bị Choáng {q3 + q4 × số dấu Táo trên tướng này} lượt nếu còn sống (không bỏ dấu Táo) |
+| E | Blossom Ward | **Quick khi đồng minh bị nhắm** | {e0} | đồng minh đang bị nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn một tướng đồng minh làm mục tiêu: chọn tướng đồng minh đó; nó nhận Khiên hoa {e1 + e2 × Phép} (thay Khiên hoa cũ, chịu đòn trước các Khiên khác, còn tới khi vỡ). Khi Khiên hoa vỡ vì đòn của một tướng địch: gây {e3 + e4 × Phép} sát thương phép cho tướng địch đó |
+| R | Orchard Guardian | thường | {r0} | bản thân | Trồng Cây Hộ Vệ ({r4} Máu, không Giáp, không Kháng) vào ô triệu hồi phụ của phe bạn, thay vật triệu hồi đang có. Trong Standby Phase của bạn, {r1} lần: cây gây {r2 + r3 × Phép} sát thương phép cho tướng đối diện tướng này (không có thì 1 tướng địch ngẫu nhiên không Tàng Hình); hết lần thì cây tàn |
 
 **Hiệu ứng xấu** (Táo gỡ được): trạng thái do địch đặt lên (Choáng, Câm Lặng, Vết Thương Sâu, Rã Giáp, Dấu Băng, Mê Hoặc...) hoặc
 trạng thái chặn hành động, chặn chiêu, giảm hồi, Cô Lập. Có nhiều thì gỡ khống chế (Choáng, Câm Lặng) trước.

@@ -13,10 +13,10 @@ Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trầ
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Frostmark · Twin Armor | | | | **Dấu Băng:** một đồng minh **khác** người đặt dấu đánh trúng (đòn hay chiêu) địch mang Dấu Băng: nó bị **Choáng {p1} lượt**, dấu mất, Borvik nhận **{p2} Song Giáp** (khi dấu do Borvik đặt). **Song Giáp:** mỗi đòn đánh thường của địch trúng Borvik +**{p3}** Song Giáp. Mỗi Song Giáp: **+{p4} Giáp, +{p4} Kháng**. Không trần; bị hạ mất **{p5}** số Song Giáp |
-| Q | Glacier Toss | thường | {q0} | 1 địch | Ném tảng băng: {q1 + q2 × Máu tối đa} sát thương phép, đặt **Dấu Băng {q3} lượt** |
-| E | Bulwark | **Quick khi đúng một đồng minh khác bị nhắm** (đòn đánh, hoặc chiêu 1 địch / kẻ đối diện) | {e0} | đòn đang nhắm | Đòn đó chuyển hẳn sang Borvik: Borvik chịu **{e1}** sát thương của nó, đồng minh không chịu gì. Borvik nhận **{e5} Song Giáp** và Khiên {e2 + e3 × Máu tối đa + e4 × Giáp} trước khi đòn tới |
-| R | Avalanche | thường | {r0} | mọi địch | Sóng băng: mọi địch {r1 + r2 × Máu tối đa} sát thương phép. Kẻ đối diện Borvik **Choáng {r3} lượt**, các địch khác **Choáng {r4} lượt** |
+| Passive | Frostmark · Twin Armor | | | Khi một tướng đồng minh **khác** người đặt gây sát thương cho tướng địch mang **Dấu Băng**: bỏ dấu đó, rồi nếu nó còn sống, nó bị **Choáng {p1} lượt**, rồi nếu người đặt là tướng này: đặt **{p2}** dấu Song Giáp lên tướng này (không giới hạn). Khi một đòn đánh thường của đối thủ trúng tướng này: đặt **{p3}** dấu Song Giáp lên tướng này (không giới hạn). Liên tục: mỗi dấu Song Giáp: tướng này **+{p4} Giáp và +{p4} Kháng**. Khi tướng này bị hạ: mất **{p5}** số dấu Song Giáp. |
+| Q | Glacier Toss | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Máu tối đa} sát thương phép cho nó, rồi nếu nó còn sống, đặt **Dấu Băng {q3} lượt** lên nó. |
+| E | Bulwark | **Quick khi đúng một đồng minh khác bị nhắm** (đòn đánh, hoặc chiêu 1 địch / kẻ đối diện) | {e0} | đòn đang nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn đúng 1 tướng làm mục tiêu và tướng đó là đồng minh khác tướng này: chuyển đòn đó sang tướng này và chỉ chịu **{e1}** sát thương của nó; đặt **{e5}** dấu Song Giáp lên tướng này (không giới hạn), rồi tướng này nhận {e2 + e3 × Máu tối đa + e4 × Giáp} Khiên (trước khi đòn tới). |
+| R | Avalanche | thường | {r0} | mọi địch | Mọi tướng địch; gây {r1 + r2 × Máu tối đa} sát thương phép cho từng tướng địch, rồi tướng đối diện tướng này bị **Choáng {r3} lượt**, các tướng địch khác bị **Choáng {r4} lượt**. |
 
 **Dấu Băng** là trạng thái mới, nằm trên địch mang dấu và ghi **người đặt** (luật mượn 5): chỉ đồng minh của người đặt mới kích được,
 người đặt tự đánh thì dấu giữ nguyên. Dấu là khống chế chậm, nên lá tái chế (Vỏ của Cinderclaw) không đặt dấu.

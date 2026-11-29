@@ -19,10 +19,10 @@ theo đơn vị X,Y. Choáng hay Câm Lặng N lượt = N lượt của bên b�
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Spare Parts | | | | Mỗi lá Clasp cướp được (Q hay E), Clasp nhận **1 Phụ Tùng**, không trần. Mỗi Phụ Tùng: **+{p1} Giáp, +{p1} Kháng** gốc. Clasp bị hạ mất **{p2}** số Phụ Tùng đang có |
-| Q | Magnet Grab | thường | {q0} | 1 địch | Chỉ dùng khi đối thủ còn bài trên tay. Kẹp nam châm hút **1 lá ngẫu nhiên** trên tay đối thủ về tay Clasp, và địch được chọn nhận {q1 + q2 × Giáp + q3 × Kháng} sát thương phép. Nếu lá hút được là lá chiêu **của chính địch đó**, kéo nó về đường đối diện Clasp (kẻ đang đứng đó đổi chỗ với nó) |
-| E | Overload Clamp | **Quick khi địch dùng một lá chiêu** (kể cả R) | {e0} | kẻ dùng chiêu | Kẹp quá tải giật lá chiêu đó giữa Chuỗi: **vô hiệu** mắt xích, lá chiêu về tay Clasp (như lá cướp), rồi kẻ dùng bị **Choáng {e1 + e2 × Máu tối đa} lượt** |
-| R | Static Burst | thường | {r0} | mọi địch | Phóng điện cả bàn: mọi địch nhận {r1 + r2 × Máu tối đa} sát thương phép và bị **Câm Lặng {r3 + r4 × Kháng} lượt**. Đối thủ **bỏ {r5} lá** ngẫu nhiên trên tay (không tính lá tạm) xuống mộ |
+| Passive | Spare Parts | | | | Khi tướng này cướp một lá (bằng Q hay E): đặt 1 dấu Phụ Tùng lên tướng này (không giới hạn). Liên tục: mỗi dấu Phụ Tùng trên tướng này cho nó +{p1} Giáp và +{p1} Kháng gốc. Khi tướng này bị hạ: mất {p2} số dấu Phụ Tùng (làm tròn xuống) |
+| Q | Magnet Grab | thường | {q0} | 1 địch | Chỉ dùng khi đối thủ còn bài trên tay; chọn 1 tướng địch. Cướp 1 lá ngẫu nhiên trên tay đối thủ (thêm lá đó lên tay tướng này), rồi gây {q1 + q2 × Giáp + q3 × Kháng} sát thương phép cho tướng địch đã chọn. Nếu lá cướp là lá chiêu của chính tướng địch đó và nó còn sống: kéo nó về đường đối diện tướng này (đổi chỗ với kẻ đang đứng đó) |
+| E | Overload Clamp | **Quick khi địch dùng một lá chiêu** (kể cả R) | {e0} | kẻ dùng chiêu | Nhanh: khi đối thủ dùng một lá chiêu (không phải đòn đánh; kể cả R): vô hiệu mắt xích đó, rồi cướp chính lá đó từ Mộ của đối thủ (thêm lá đó lên tay tướng này; lá tạm, lá Vỏ hay lá đã cướp không có trong Mộ thì không cướp được gì), rồi kẻ dùng chiêu bị Choáng {e1 + e2 × Máu tối đa} lượt |
+| R | Static Burst | thường | {r0} | mọi địch | Với mỗi tướng địch: gây {r1 + r2 × Máu tối đa} sát thương phép cho nó, rồi nó bị Câm Lặng {r3 + r4 × Kháng} lượt. Sau đó đối thủ bỏ {r5} lá ngẫu nhiên trên tay (không tính lá tạm) xuống Mộ của họ |
 
 **Lá cướp (thầy chốt Q4, AUDIT A12):**
 - Lá chiêu: vào tay Clasp, **giữ chiêu gốc**, Clasp tung nó (`origin: stolen`, luật mượn: Công/Phép đọc sức mạnh thích ứng của Clasp,

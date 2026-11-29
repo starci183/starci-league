@@ -4,10 +4,10 @@ Hiệp sĩ đấu sĩ trơn, mạnh nhất khi đấu tay đôi đầu trận. T
 
 | Ô | Tên | Hiệu ứng |
 |---|---|---|
-| Passive | Steadfast | +{p1} Máu tối đa, thêm {p2} cho mỗi ô đồ trống ({p3} ô). Q và E gây thêm {p4} cho mỗi đường địch không có tướng còn sống (tính cả 5 đường, kể cả đường chưa mở và đường có tướng đã chết) |
-| Q | Silencing Strike | Tốn {q0} mana, tối đa {q4} lần mỗi lượt. Chém kẻ đối diện {q1 + q2 × Công}, Câm Lặng {q3} lượt |
-| E | Iron Whirl | Tốn {e0} mana, tối đa {e6} lần mỗi lượt. Quick khi bị nhắm (dùng chủ động trong lượt mình cũng được): xoay kiếm chém kẻ đối diện {e1 + e2 × Công}, tối đa {e4} địch khác nhận {e5} mức đó, hồi {e3} tổng sát thương gây ra |
-| R | Vanguard's Verdict | Tốn {r0} mana, tối đa {r4} lần mỗi lượt. Sát thương chuẩn {r1 + r2 × Máu tối đa mục tiêu}, × {r3} nếu là kẻ đối diện |
+| Passive | Steadfast | Liên tục: tướng này có thêm {p1} Máu tối đa, thêm {p2} cho mỗi ô đồ trống ({p3} ô). Liên tục: sát thương Q và E do chính tướng này tung được nhân thêm {p4} cho mỗi đường địch không có tướng còn sống (tính cả 5 đường, kể cả đường chưa mở và đường có tướng đã chết) |
+| Q | Silencing Strike | Tối đa {q4} lần mỗi lượt; chọn tướng đối diện tướng này. Gây {q1 + q2 × Công} sát thương vật lý cho nó, rồi nó bị Câm Lặng {q3} lượt |
+| E | Iron Whirl | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu, hoặc khi chuỗi trống trong lượt của bạn (tối đa {e6} lần mỗi lượt); chọn tướng đối diện tướng này. Chọn ngẫu nhiên tối đa {e4} tướng địch khác, gây {e1 + e2 × Công} sát thương vật lý cho tướng đối diện, rồi gây {e5} mức sát thương đó cho mỗi tướng vừa chọn, rồi tướng này hồi {e3} tổng sát thương đã gây (nếu còn sống) |
+| R | Vanguard's Verdict | Tối đa {r4} lần mỗi lượt; chọn 1 tướng địch. Gây {r1 + r2 × Máu tối đa mục tiêu} sát thương chuẩn cho nó, nhân {r3} nếu nó là tướng đối diện tướng này |
 
 ## Tham số (balance)
 

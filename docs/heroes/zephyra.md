@@ -15,10 +15,10 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm th
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Tailwind | | | | Mỗi **{p1} Khiên** các tướng phe Zephyra nhận (từ bất kỳ nguồn nào, tính cả phần Gió Thuận cộng thêm): **+1 Gió Thuận**. Mỗi Gió Thuận: Khiên mới của tướng mình **+{p2}**; tướng mình còn Khiên **+{p3} Tốc Đánh**. Không trần; Zephyra bị hạ mất **{p4}** số Gió Thuận |
-| Q | Gale Burst | thường | {q0} | 1 địch | {q1 + q2 × Phép} + **{q3} tổng Khiên** đang có của phe mình thành sát thương phép, rồi **Choáng {q4 + q5 × Phép} đơn vị** (X,Y). **Không tiêu Khiên** |
-| E | Eye of the Storm | **Quick khi đồng minh bị nhắm** | {e0} | đồng minh đang bị nhắm | Khi đòn đánh hoặc chiêu của địch nhắm một tướng mình (kể cả Zephyra): tướng đó nhận {e1 + e2 × Phép} Khiên và **Mắt Bão** |
-| R | Sky Embrace | **Quick khi đồng minh bị nhắm** | {r0} | cả đội | Khi đòn đánh hoặc chiêu của địch nhắm ít nhất một tướng mình: mọi tướng mình nhận {r1 + r2 × Phép} Khiên, rồi hồi Máu bằng **{r3}** lượng Khiên đó |
+| Passive | Tailwind | | | Liên tục: mỗi khi một tướng đồng minh nhận Khiên (kể cả phần Gió Thuận cộng thêm), cộng lượng đó vào bộ đếm; mỗi **{p1}** Khiên trong bộ đếm: đặt 1 dấu Gió Thuận lên tướng này (không giới hạn). Liên tục: mỗi dấu Gió Thuận: Khiên mới của tướng đồng minh **+{p2}**, và tướng đồng minh còn Khiên **+{p3} Tốc Đánh**. Khi tướng này bị hạ: mất **{p4}** số dấu Gió Thuận. |
+| Q | Gale Burst | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Phép} + **{q3}** tổng Khiên của mọi tướng đồng minh còn sống sát thương phép cho nó, rồi nếu nó còn sống, nó bị **Choáng {q4 + q5 × Phép} lượt** (X,Y). **Không tiêu Khiên.** |
+| E | Eye of the Storm | **Quick khi đồng minh bị nhắm** | {e0} | đồng minh đang bị nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn một tướng đồng minh làm mục tiêu; chọn tướng đồng minh đó. Nó nhận {e1 + e2 × Phép} Khiên, rồi nếu còn Khiên, đặt **Mắt Bão** lên nó (đến khi Khiên vỡ). |
+| R | Sky Embrace | **Quick khi đồng minh bị nhắm** | {r0} | cả đội | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn ít nhất một tướng đồng minh làm mục tiêu: mọi tướng đồng minh nhận {r1 + r2 × Phép} Khiên, rồi hồi **{r3}** lượng Khiên gốc đó (trước Gió Thuận) Máu. |
 
 **Mắt Bão (`zephyra.eye`, trạng thái mới).** Nằm trên tướng nhận E. Trong khi còn Khiên, tướng mang **+Công và +Phép bằng {e3} Khiên
 đang có** (Khiên mòn thì phần cộng giảm theo, Khiên dày lên thì tăng theo). Khiên vỡ hoặc tướng mang bị hạ thì Mắt Bão hết. Không

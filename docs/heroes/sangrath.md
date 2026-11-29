@@ -18,10 +18,10 @@ qua Khiên, không kích hoạt hiệu ứng "khi chịu sát thương".
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Blood Price | | | | **Máu càng thấp Công càng cao:** +{p1} × Công gốc × tỉ lệ Máu đã mất (tới +100%). Mỗi đòn đánh thường **trả {p2} Máu hiện tại**, rồi **hút {p3} → {p4}** sát thương gây ra, tăng dần theo Máu đã mất |
-| Q | Crimson Cleave | thường | {q0} | kẻ đối diện | **Trả {q1} Máu hiện tại**, chém: {q2 + q3 × Công} + **{q4} × Máu vừa trả** vật lý. Hút {p3} → {p4} sát thương gây ra như nội tại |
-| E | Blood Guard | **Quick khi bị nhắm** | {e0} | kẻ đang nhắm | **Trả {e1} Máu hiện tại**, chém kẻ đang nhắm mình: {e2 + e3 × Công} + **{e4} × Máu vừa trả** vật lý, nhận **Khiên {e5}** sát thương gây ra |
-| R | Demon Rebirth | thường | {r0} | bản thân | **Trả {r1} Máu hiện tại**, hoá quỷ **{r2} lượt**: **+{r3} Công** (tính lúc tung). Bị hạ lúc đang là quỷ thì **không chết**: còn {r4} Máu tối đa, hết dạng quỷ, **không mất mạng**, đối thủ không được tính hạ |
+| Passive | Blood Price | | | | Liên tục: Công của tướng này tăng thêm {p1} × Công gốc × tỉ lệ Máu đã mất (tới +100%). Khi tướng này đánh thường một tướng địch: trả {p2} Máu hiện tại, rồi đòn đó dùng Công đã tăng; sau khi gây sát thương, tướng này hồi Máu bằng {p3} → {p4} sát thương đã gây (tăng dần theo Máu đã mất) |
+| Q | Crimson Cleave | thường | {q0} | kẻ đối diện | Chọn tướng đối diện tướng này; trả {q1} Máu hiện tại, rồi gây {q2 + q3 × Công} + {q4} × số Máu vừa trả sát thương vật lý cho nó, rồi tướng này hồi Máu bằng {p3} → {p4} sát thương đã gây như nội tại |
+| E | Blood Guard | **Quick khi bị nhắm** | {e0} | kẻ đang nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: chọn tướng địch đó (nếu nó không còn thì chọn tướng đối diện tướng này); trả {e1} Máu hiện tại, rồi gây {e2 + e3 × Công} + {e4} × số Máu vừa trả sát thương vật lý cho nó, rồi tướng này nhận Khiên bằng {e5} sát thương đã gây |
+| R | Demon Rebirth | thường | {r0} | bản thân | Không dùng được khi tướng này đang ở Dạng Quỷ. Trả {r1} Máu hiện tại, rồi tướng này vào Dạng Quỷ {r2} lượt: +{r3} Công (tính theo Công ngay sau khi trả Máu, giữ nguyên tới hết dạng). Khi tướng này sắp bị hạ lúc đang ở Dạng Quỷ: thay vào đó nó còn {r4} Máu tối đa và hết Dạng Quỷ (không mất mạng, đối thủ không được tính hạ) |
 
 "Lượt" là lượt của phe Sangrath: R tung trong lượt mình thì quỷ hết ở cuối lượt kế tiếp của phe mình. Sangrath đang là quỷ thì
 không tung R được nữa.
