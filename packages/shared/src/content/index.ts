@@ -1,6 +1,6 @@
 import type { Plugin } from "../engine/host.ts";
 import { basePlugin } from "./base.ts";
-import { lirien, crystalWard } from "./heroes/lirien.ts";
+import { lirien } from "./heroes/lirien.ts";
 import { mirri } from "./heroes/mirri.ts";
 import { valbrand } from "./heroes/valbrand.ts";
 
@@ -8,7 +8,6 @@ import { valbrand } from "./heroes/valbrand.ts";
 export const heroesPlugin: Plugin = {
   id: "heroes",
   heroes: [mirri, lirien, valbrand],
-  statuses: [crystalWard],
 };
 
 /** Every content plugin of the game, in load order (base statuses first). */

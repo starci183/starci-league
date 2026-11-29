@@ -2,7 +2,7 @@ import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, 
 import { evaluate } from "./formula.ts";
 import { getSkill, heroOfSkill, type World } from "./host.ts";
 import type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
-import type { Origin, Unit } from "./types.ts";
+import type { ChainLink, Origin, Unit } from "./types.ts";
 
 /** The living enemy standing in the unit's lane, if any. */
 export const oppositeOf = (world: World, unit: Unit): Unit | null =>
@@ -70,7 +70,10 @@ export const resolveSkill = (
   chosen: Unit[],
   innerChosen: Unit[] = [],
   amp = 1,
+  opts: { damageScale?: number; answered?: ChainLink | null } = {},
 ): number => {
+  const damageScale = opts.damageScale ?? 1;
+  const answered = opts.answered ?? null;
   const skill = getSkill(world.host, skillId);
   const targets = pickTargets(world, caster, skill.target, chosen.filter(isAlive));
   let dealt = 0;
@@ -86,7 +89,7 @@ export const resolveSkill = (
     power: (formula, target = null) => evaluate(formula, caster, target, origin),
     deal: (target, amount, type) => {
       const converted = origin !== "own" && type !== "true" ? caster.damageType : type;
-      const lost = dealDamage(world, caster, target, amount * amp, converted, skillId);
+      const lost = dealDamage(world, caster, target, amount * amp * damageScale, converted, skillId);
       if (target.side !== caster.side) dealt += lost;
       return lost;
     },
@@ -97,7 +100,11 @@ export const resolveSkill = (
     execute: (target) => kill(world, target, caster),
     opposite: (unit) => oppositeOf(world, unit),
     castCopied: (innerId, innerTargets, innerAmp = 1) => {
-      dealt += resolveSkill(world, caster, innerId, "copied", innerTargets, [], innerAmp);
+      dealt += resolveSkill(world, caster, innerId, "copied", innerTargets, [], innerAmp, { damageScale });
+    },
+    answered,
+    answer: (mod) => {
+      if (answered) answered.mod = { ...mod, byUid: caster.uid, bySkillId: skillId };
     },
     log: (text) => log(world, text),
   };

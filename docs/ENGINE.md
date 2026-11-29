@@ -19,6 +19,7 @@ The engine reaches content only through hooks:
 | `beforeHitDealt(world, carrier, hit)` | same | before a hit the carrier deals lands; may change or cancel it |
 | `beforeHitTaken(world, carrier, hit)` | same | before a hit lands on the carrier (Crystal Ward reflects here) |
 | `onDeath(world, carrier)` | same | once when the carrier dies (`onEvent` no longer reaches a dead unit); Mirri drops her Mirror here |
+| `ctx.answer({ damageScale, reflect })` | a Quick skill module | marks the link it answers (`ChainLink.answers`, the top of the chain when it was played): that link deals `damageScale` of its damage, then the answering unit deals back `reflect` of what it would have dealt (Lirien Crystal Ward: 0.7 and 0.6) |
 | status flags `blocksActions`, `blocksSkills`, `healingTaken` | a status | read by the engine when checking an action or a heal |
 
 | File | Owns |

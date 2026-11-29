@@ -14,7 +14,7 @@ Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung của phe. Luật chun
 |---|---|---|---|---|---|
 | Passive | Prism Shatter | | | | **Mỗi lần** chiêu của Lirien gây sát thương lên một tướng địch (mỗi mảnh, mỗi tia là một lần): lần đó gây thêm **0,5% Máu tối đa mỗi Lăng Kính** kẻ đó đang mang (sát thương phép), rồi kẻ đó nhận **1 Lăng Kính**. **Không có trần** (luật chung: game không có trần tích lũy). Kẻ mang chết thì mất hết |
 | Q | Shard Bolt | thường | 15 | 1 địch bất kỳ | Bắn **3 mảnh** pha lê vào mục tiêu, mỗi mảnh {20 + 15% Phép} sát thương phép: 3 lần trúng, 3 Lăng Kính |
-| E | Crystal Ward | **Quick khi địch tung chiêu chọn đúng 1 tướng và tướng đó là Lirien** | **80** | theo chiêu bị phản | **Phản lại chiêu đó:** Lirien tung lại đúng chiêu ấy vào **chính tướng địch đã tung**. Chiêu gốc bị vô hiệu |
+| E | Crystal Ward | **Quick khi địch tung chiêu chọn đúng 1 tướng phe Lirien** (Lirien hoặc bất kỳ đồng minh nào) | **80** | theo chiêu bị phản | **Cứu và phản:** chiêu gốc vẫn trúng nhưng **mọi sát thương của nó giảm 30%**; sau đó Lirien **phản 60% giá trị chiêu đó** (60% sát thương chiêu gốc trước khi giảm) vào **chính tướng địch đã tung** |
 | R | Shardfall | thường | 60 | mọi địch | Mưa pha lê: {80 + 60% Phép} + **15 mỗi Lăng Kính** sát thương phép lên từng địch (mỗi địch là 1 lần trúng: cộng thêm % Máu theo Lăng Kính, rồi +1 Lăng Kính) |
 
 Chiêu đọc Phép (AP gốc 0, lên từ đồ), như Mirri.
@@ -47,14 +47,14 @@ Chiêu càng nhiều lần trúng (Q 3 mảnh, chiêu nhiều nhát khi Lirien p
 ## Luật của E Crystal Ward
 
 - **Khi dùng (thầy chốt 29/11):** Quick, chỉ nối Chuỗi, khi một tướng địch tung **lá chiêu kiểu chọn 1 tướng** (`oneEnemy`
-  hoặc `opposite`) và tướng được chọn là **Lirien**. Không kích hoạt với chiêu tối đa N, chiêu cả bàn, chiêu nhắm đồng minh khác,
-  hay đòn đánh thường.
-- **Vô hiệu chiêu gốc**, rồi Lirien tung lại chiêu đó như chiêu copy (luật mượn của `docs/ENGINE.md`): đọc max(Công, Phép) của Lirien,
-  sát thương thành phép (chuẩn giữ chuẩn), chạy ở bậc người giữ chiêu đó đang có. Mọi lần trúng của chiêu phản đều tích Lăng Kính
-  (nội tại nghe chiêu do Lirien tung).
+  hoặc `opposite`) nhắm **bất kỳ tướng nào phe Lirien**, kể cả Lirien. Không kích hoạt với chiêu tối đa N, chiêu cả bàn hay đòn
+  đánh thường.
+- **Cứu đồng minh (thầy chốt 29/11):** chiêu gốc vẫn giải quyết, nhưng mọi sát thương nó gây ra giảm 30% (hồi máu, Khiên, khống chế
+  của nó không đổi). Sau khi chiêu gốc xong, Lirien gây lên kẻ tung **60% sát thương chiêu gốc** (tính trên lượng chiêu gốc lẽ ra gây
+  nếu không bị giảm), dạng phép. Cú phản là một lần chiêu của Lirien trúng địch: cộng % Máu theo Lăng Kính và tích 1 Lăng Kính.
+  Khống chế không bị phản.
 - **Mục tiêu khi phản:** luôn là tướng địch đã tung chiêu.
-- **Copycat của Mirri** nhắm kẻ đối diện để chọn chiêu copy, không gây tác dụng lên người đó, nên E không phản Copycat. Chiêu R được
-  copy mà là kiểu chọn 1 tướng nhắm Lirien thì E phản được chiêu đó, trúng Mirri.
+- **Copycat của Mirri** là chiêu chọn 1 tướng (kẻ để copy), nên E trả lời được: sát thương của cả chiêu copy giảm 30%, Mirri ăn 60%.
 - **Mana:** 80, không hoàn nếu Lirien bị Choáng hoặc Câm Lặng trước khi E giải quyết.
 
 ## Khi bị copy hoặc bị cướp
@@ -66,15 +66,16 @@ Chiêu càng nhiều lần trúng (Q 3 mảnh, chiêu nhiều nhát khi Lirien p
 ## Vì sao chọn Lirien (why pick me)
 
 1. **Càng đánh lâu càng đau.** Mỗi lần trúng cộng % Máu theo Lăng Kính: tướng đỡ đòn máu dày chịu nhiều nhất.
-2. **E trả lại chiêu nhắm Lirien.** Sát thủ, xạ thủ hay pháp sư chọn Lirien làm mục tiêu: chiêu bị vô hiệu và quay về chính kẻ
-   tung, kể cả R một mục tiêu (Krillmaw, Pyrra, Valbrand). Đối thủ phải đếm mana của phe Lirien trước khi nhắm nàng.
+2. **E cứu đồng đội và trả đòn về kẻ tung.** Địch chọn 1 tướng phe Lirien để dồn (R kết liễu của Krillmaw, Pyrra, R của Valbrand,
+   Q của sát thủ): sát thương giảm 30% nên đồng đội thường sống, và kẻ tung ăn 60% chính chiêu của mình. Đối thủ phải đếm mana của phe Lirien
+   trước khi dồn ai.
 3. **R thu hoạch.** Sau vài lá Q, Shardfall đánh cả bàn, mỗi địch đau theo số Lăng Kính nó mang.
 4. **Q 15 mana nhắm ai cũng được:** rẻ, 3 lần trúng, là chiêu tích dấu chính.
 
 ## Điểm yếu và cách khắc chế
 
 - **Chậm:** cần nhiều lá Q để tích đủ dấu.
-- **E chỉ bảo vệ chính Lirien, và chỉ trước chiêu chọn 1 tướng:** chiêu cả bàn, chiêu tối đa N và chiêu nhắm đồng đội đều không bị phản.
+- **E chỉ trước chiêu chọn 1 tướng:** chiêu cả bàn và chiêu tối đa N không bị phản; đối thủ có thể dồn bằng chiêu diện rộng.
 - **E 80 mana:** gần nửa bể chung; giữ mana cho E là để đồng đội nhịn chiêu. Đối thủ có thể tung chiêu nhỏ để dụ E.
 - **Máu 330:** pháp sư mỏng, không tự bảo vệ trước đòn đánh thường.
 - **Choáng hoặc Câm Lặng Lirien** trước khi E giải quyết. Clasp E vô hiệu được chính lá E.
@@ -82,12 +83,9 @@ Chiêu càng nhiều lần trúng (Q 3 mảnh, chiêu nhiều nhát khi Lirien p
 
 ## Code
 
-Chưa code bản này. Khác với `packages/shared/src/content/heroes/lirien.ts`:
-- Nội tại: bỏ hạ theo ngưỡng; thêm 0,5% Máu tối đa mỗi Lăng Kính mỗi lần trúng, không trần, mất khi chết.
-- Q: 3 mảnh, 15 mana, đọc Phép, có bậc.
-- E: 80 mana, Quick khi địch tung chiêu chọn 1 tướng và tướng đó là Lirien, vô hiệu và phản lại về kẻ tung. **Engine cần thêm:** cho chiêu Quick biết mắt xích nó đang
-  trả lời (chiêu, người tung, mục tiêu) và vô hiệu được mắt xích đó.
-- R: đọc Phép, +15 mỗi Lăng Kính, có q1.
+Đã code bản này (29/11/2026) trong `packages/shared/src/content/heroes/lirien.ts`: Lăng Kính là stack `lirien.prism` trên địch, không
+trần, mất khi kẻ mang chết; Q 3 mảnh có bậc q0–q2; E dùng `ctx.answer` của engine (giảm 30% sát thương mắt xích nó trả lời, phản 60%);
+R có q1. Test trong `engine/engine.test.ts`.
 
 ## Art
 

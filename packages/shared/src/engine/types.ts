@@ -93,7 +93,17 @@ export type ChainLink = {
   innerTargetUids?: string[];
   /** Set when the link is a basic attack instead of a skill; `cardless` is a fighter's attack without a card. */
   attack?: { cardless: boolean };
+  /** Index of the link this one answers (the top of the chain when it was played); absent for the first link. */
+  answers?: number;
+  /** Changes a Quick answer put on this link before it resolves (see `LinkMod`). */
+  mod?: LinkMod;
 };
+
+/**
+ * How an answer changes the link it answers: its damage is scaled, and once it has resolved a share of the damage it
+ * would have dealt (before the scale) is dealt back to its caster by the answering unit, tagged with the answering skill.
+ */
+export type LinkMod = { damageScale: number; reflect: number; byUid: string; bySkillId: string };
 
 /** The phase of the game flow. */
 export type Phase = "summon" | "main" | "over";

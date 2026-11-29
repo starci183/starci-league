@@ -1,6 +1,6 @@
 import type { Formula } from "./formula.ts";
 import type { World } from "./host.ts";
-import type { DamageType, Origin, Slot, StatusId, Unit } from "./types.ts";
+import type { ChainLink, DamageType, LinkMod, Origin, Slot, StatusId, Unit } from "./types.ts";
 
 /** Who a skill may be aimed at, Yu-Gi-Oh style: by count and side, not by lane (except "opposite"). */
 export type TargetSpec =
@@ -45,6 +45,10 @@ export type CastContext = {
    * the copy deals, heals or shields (1 = unchanged), for copy skills that strengthen what they copy.
    */
   castCopied: (skillId: string, targets: Unit[], amp?: number) => void;
+  /** The chain link this cast answers (a Quick answer), or null. */
+  answered: ChainLink | null;
+  /** Puts a modifier on the answered link: scale its damage, reflect a share back at its caster. No-op without one. */
+  answer: (mod: Pick<LinkMod, "damageScale" | "reflect">) => void;
   log: (text: string) => void;
 };
 

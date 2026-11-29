@@ -7,6 +7,7 @@ import { kill } from "./combat.ts";
 import { resolveSkill } from "./cast.ts";
 import { RULES } from "./rules.ts";
 import { MIRROR } from "../content/heroes/mirri.ts";
+import { PRISM } from "../content/heroes/lirien.ts";
 import type { Side, Unit } from "./types.ts";
 
 const contentHost = (): PluginHost => {
@@ -69,14 +70,14 @@ test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and 
 test("passives listen to their own hero: Mirri copying Shardfall reads Prisms but adds none", () => {
   const { world, ua, ub } = duel("lirien", "valbrand");
   resolveSkill(world, ua, "lirien.q", "own", [ub]);
-  assert.equal(ub.stacks["lirien.prism"], 1);
+  assert.equal(ub.stacks[PRISM], 3, "Shard Bolt hits three times: three Prisms");
   const { world: w2, ua: mirri, ub: target } = duel("mirri", "valbrand");
-  target.stacks["lirien.prism"] = 2;
+  target.stacks[PRISM] = 2;
   const before = target.hp;
   resolveSkill(w2, mirri, "lirien.r", "copied", []);
-  assert.equal(target.stacks["lirien.prism"], 2, "no Prism added by a borrowed Shardfall");
-  // 80 + 25 × 2 + 0.6 × 62 = 167.2 magic, mitigated by 30 MR → 128.6 → 129.
-  assert.equal(before - target.hp, 129);
+  assert.equal(target.stacks[PRISM], 2, "no Prism added by a borrowed Shardfall");
+  // 80 + 15 × 2 + 0.6 × max(62, 0) = 147.2 magic, mitigated by 30 MR → 113.2 → 113; no % HP bonus (Lirien's passive).
+  assert.equal(before - target.hp, 113);
   assert.ok(world);
 });
 
@@ -116,18 +117,51 @@ test("ranks q0/q1/q2: the owner earns tiers, a copy resolves at the owner's tier
   assert.equal(mirri.skills["ranker.r"], undefined, "a borrowed cast earns no tier");
 });
 
-test("Quick chain: Lirien answers Valbrand's attack with Crystal Ward and reflects half", () => {
+test("Crystal Ward: Valbrand's R on Lirien deals 30% less and Lirien reflects 60% of it, adding a Prism", () => {
   const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
-  const vBefore = valbrand.hp;
-  const lBefore = lirien.hp;
-  attack(world, "A", valbrand.uid, lirien.uid, null);
+  const verdict = giveSkill(world, "A", "valbrand.r", "valbrand");
+  playSkill(world, "A", verdict, valbrand.uid, [lirien.uid]);
   const ward = giveSkill(world, "B", "lirien.e", "lirien");
+  const lBefore = lirien.hp;
+  const vBefore = valbrand.hp;
   playSkill(world, "B", ward, lirien.uid);
+  assert.equal(world.state.players.B.mana, RULES.mana.start - 80);
   pass(world, "A");
   pass(world, "B");
-  // The ward resolves first (last in, first out), then the cardless attack: 75 × 0.66 = 49.5, half reflected.
-  assert.ok(valbrand.hp < vBefore, "Valbrand took the reflect");
-  assert.ok(lBefore - lirien.hp < Math.round((49.5 * 100) / 129), "Lirien took less than a full hit");
+  // Verdict on the lane: (60 + 12% of 330) × 2 = 199.2 true, × 0.7 = 139.4 → 139.
+  assert.equal(lBefore - lirien.hp, 139);
+  // Reflect: 139 / 0.7 × 0.6 = 119.1 → 119 magic, mitigated by Valbrand's 30 MR → 91.5 → 92.
+  assert.equal(vBefore - valbrand.hp, 92);
+  assert.equal(valbrand.stacks[PRISM], 1, "the reflect is a Lirien skill hit");
+});
+
+test("Crystal Ward answers only a skill that selects one champion of Lirien's side", () => {
+  const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
+  attack(world, "A", valbrand.uid, lirien.uid, null);
+  const ward = giveSkill(world, "B", "lirien.e", "lirien");
+  assert.throws(() => playSkill(world, "B", ward, lirien.uid), /chưa dùng được/, "a basic attack is not a skill");
+  const { world: w2, ub: l2 } = duel("valbrand", "lirien");
+  const ward2 = giveSkill(w2, "B", "lirien.e", "lirien");
+  endTurn(w2, "A");
+  assert.throws(() => playSkill(w2, "B", ward2, l2.uid), /chưa dùng được/, "nothing to answer on an empty chain");
+});
+
+test("Prisms: every skill hit adds one and each Prism adds 0.5% max HP to the next hits, with no cap", () => {
+  const { world, ua: lirien, ub: valbrand } = duel("lirien", "valbrand");
+  valbrand.base.maxHp = valbrand.hp = 5000;
+  valbrand.stacks[PRISM] = 30;
+  const before = valbrand.hp;
+  resolveSkill(world, lirien, "lirien.q", "own", [valbrand]);
+  // 3 shards of 20 magic (30 MR → 15.4 → 15 each) + bonuses 0.5% × 5000 × (30, 31, 32) = 750, 775, 800 → 577, 596, 615.
+  assert.equal(before - valbrand.hp, 3 * 15 + 577 + 596 + 615);
+  assert.equal(valbrand.stacks[PRISM], 33);
+});
+
+test("a carrier that dies loses its Prisms", () => {
+  const { world, ua: lirien, ub: valbrand } = duel("lirien", "valbrand");
+  valbrand.stacks[PRISM] = 5;
+  kill(world, valbrand, lirien);
+  assert.equal(valbrand.stacks[PRISM], 0);
 });
 
 test("normal skills cannot answer a chain", () => {

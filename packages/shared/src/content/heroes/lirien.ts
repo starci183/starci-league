@@ -1,25 +1,44 @@
-import { dealDamage, isAlive, kill } from "../../engine/combat.ts";
-import type { HeroDef, StatusDef } from "../../engine/host.ts";
+import { pickTargets } from "../../engine/cast.ts";
+import { dealDamage, isAlive } from "../../engine/combat.ts";
+import { getSkill, type HeroDef, type World } from "../../engine/host.ts";
+import type { Unit } from "../../engine/types.ts";
 
-/** Prism marks, stored on the enemy that carries them, so any caster's Shardfall can read them. */
-const PRISM = "lirien.prism";
+/** Prisms, stored on the enemy that carries them, so any caster's Shardfall can read them. No cap (owner, 2026-11-29). */
+export const PRISM = "lirien.prism";
+/** Extra damage per Prism on each skill hit by Lirien: share of the target's max HP. */
+export const PRISM_HP = 0.005;
+/** Skill id of the passive's extra damage, so it never counts as a new hit. */
+const PRISM_HIT = "lirien.passive";
 
-/** Crystal Ward: the carrier reflects half of each enemy hit back to the attacker and takes the other half. */
-export const crystalWard: StatusDef = {
-  id: "lirien.crystal-ward",
-  name: "Crystal Ward",
-  beforeHitTaken: (world, carrier, hit) => {
-    if (!hit.source || hit.source.side === carrier.side || hit.skillId === "lirien.reflect") return;
-    const reflected = hit.amount / 2;
-    hit.amount -= reflected;
-    world.state.log.push(`Crystal Ward phản ${Math.round(reflected)} về ${hit.source.heroId}`);
-    dealDamage(world, carrier, hit.source, reflected, "magic", "lirien.reflect");
-  },
+const Q_TIERS = [
+  { base: 20, ap: 0.15 },
+  { base: 25, ap: 0.18 },
+  { base: 30, ap: 0.2 },
+] as const;
+const R_TIERS = [
+  { base: 80, ap: 0.6, perPrism: 15 },
+  { base: 100, ap: 0.7, perPrism: 20 },
+] as const;
+const tier = <T>(tiers: readonly T[], rank: number): T => tiers[Math.min(rank, tiers.length - 1)] as T;
+
+/** Crystal Ward answers a skill that selects exactly one champion, when that champion is on Lirien's side. */
+const singleTargetKinds = new Set(["oneEnemy", "opposite"]);
+const wardable = (world: World, caster: Unit): boolean => {
+  const top = world.state.chain.at(-1);
+  if (!top || top.attack || top.side === caster.side) return false;
+  const enemy = world.state.units.find((u) => u.uid === top.casterUid);
+  if (!enemy) return false;
+  const skill = getSkill(world.host, top.skillId);
+  if (!singleTargetKinds.has(skill.target.kind)) return false;
+  const chosen = top.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
+  const [target] = pickTargets(world, enemy, skill.target, chosen);
+  return !!target && target.side === caster.side;
 };
 
 /**
- * Lirien, the Crystal Queen (docs/heroes/lirien.md). Her passive listens only to damage Lirien deals with a skill
- * (borrow rule 4): a stolen Shardfall in Mirri's hands reads the Prisms but adds none.
+ * Lirien, the Crystal Queen (docs/heroes/lirien.md). Every time her skills damage an enemy, that hit deals extra damage per
+ * Prism the enemy carries, then adds a Prism. Q fires three shards, R scales with Prisms, E answers a skill aimed at one of
+ * her champions: it deals 30% less and she reflects 60% of it at its caster.
  */
 export const lirien: HeroDef = {
   id: "lirien",
@@ -29,16 +48,18 @@ export const lirien: HeroDef = {
   stats: { maxHp: 330, ad: 60, ap: 0, armor: 29, mr: 36 },
   passive: {
     onEvent: (world, carrier, event) => {
-      // Prism Shatter: each skill hit by Lirien adds a Prism; an enemy under 5% + 3% per Prism of its max HP is executed.
-      // Any skill Lirien casts counts (her own or one she borrowed); basic attacks and the reflect do not.
-      if (event.type !== "damageDealt" || event.source !== carrier || event.skillId === null) return;
-      if (event.skillId === "lirien.reflect") return;
-      const target = event.target;
-      const prisms = (target.stacks[PRISM] = (target.stacks[PRISM] ?? 0) + 1);
-      if (isAlive(target) && target.hp <= target.base.maxHp * (0.05 + 0.03 * prisms)) {
-        world.state.log.push(`Prism Shatter: ${target.heroId} vỡ (${prisms} Lăng Kính)`);
-        kill(world, target, carrier);
+      // Prism Shatter listens to Lirien's own skill hits (borrow rule 4): a borrowed cast by Lirien counts, Mirri's copy does not.
+      if (event.type === "damageDealt" && event.source === carrier && event.skillId !== null && event.skillId !== PRISM_HIT) {
+        const target = event.target;
+        if (target.side === carrier.side) return;
+        const prisms = target.stacks[PRISM] ?? 0;
+        if (prisms > 0 && isAlive(target)) {
+          dealDamage(world, carrier, target, target.base.maxHp * PRISM_HP * prisms, "magic", PRISM_HIT);
+        }
+        if (isAlive(target)) target.stacks[PRISM] = prisms + 1;
       }
+      // A carrier that dies loses its Prisms.
+      if (event.type === "unitDied" && event.unit.side !== carrier.side) event.unit.stacks[PRISM] = 0;
     },
   },
   skills: {
@@ -47,10 +68,16 @@ export const lirien: HeroDef = {
       slot: "Q",
       name: "Shard Bolt",
       speed: "normal",
-      cost: 20,
+      cost: 15,
       target: { kind: "oneEnemy" },
+      ranks: { pointsPerRank: 3, maxRank: 2 },
       resolve: (ctx) => {
-        for (const target of ctx.targets) ctx.deal(target, ctx.power({ base: 60, terms: [{ stat: "ad", ratio: 0.8 }] }), "magic");
+        const t = tier(Q_TIERS, ctx.rank);
+        for (const target of ctx.targets) {
+          for (let shard = 0; shard < 3 && isAlive(target); shard++) {
+            ctx.deal(target, ctx.power({ base: t.base, terms: [{ stat: "ap", ratio: t.ap }] }), "magic");
+          }
+        }
       },
     },
     E: {
@@ -58,9 +85,13 @@ export const lirien: HeroDef = {
       slot: "E",
       name: "Crystal Ward",
       speed: "quick",
-      cost: 30,
+      // Owner, 2026-11-29: 80 mana, only as an answer to an enemy skill that selects one champion of Lirien's side.
+      cost: (world, caster) => (wardable(world, caster) ? 80 : null),
       target: { kind: "self" },
-      resolve: (ctx) => ctx.status(ctx.caster, crystalWard.id, 1),
+      resolve: (ctx) => {
+        ctx.answer({ damageScale: 0.7, reflect: 0.6 });
+        ctx.log("Crystal Ward: chiêu bị giảm 30%, Lirien sẽ phản 60%");
+      },
     },
     R: {
       id: "lirien.r",
@@ -69,10 +100,12 @@ export const lirien: HeroDef = {
       speed: "normal",
       cost: 60,
       target: { kind: "allEnemies" },
+      ranks: { pointsPerRank: 1, maxRank: 1 },
       resolve: (ctx) => {
+        const t = tier(R_TIERS, ctx.rank);
         for (const target of ctx.targets) {
           const prisms = target.stacks[PRISM] ?? 0;
-          ctx.deal(target, ctx.power({ base: 80 + 25 * prisms, terms: [{ stat: "ad", ratio: 0.6 }] }), "magic");
+          ctx.deal(target, ctx.power({ base: t.base + t.perPrism * prisms, terms: [{ stat: "ap", ratio: t.ap }] }), "magic");
         }
       },
     },

@@ -237,6 +237,7 @@ const mayAct = (world: World, side: Side, quick: boolean): void => {
 };
 
 const pushLink = (world: World, link: ChainLink): void => {
+  if (world.state.chain.length > 0) link.answers = world.state.chain.length - 1;
   world.state.chain.push(link);
   world.state.priority = otherSide(link.side);
   world.state.passes = 0;
@@ -345,7 +346,16 @@ const resolveLink = (world: World, link: ChainLink): void => {
     return;
   }
   const inner = (link.innerTargetUids ?? []).map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
-  resolveSkill(world, caster, link.skillId, link.origin, targets, inner);
+  const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
+  const damageScale = link.mod?.damageScale ?? 1;
+  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered });
+  // A reflect on this link: the answering unit deals back a share of what the skill would have dealt before the scale.
+  const reflector = link.mod ? world.state.units.find((u) => u.uid === link.mod?.byUid) : undefined;
+  if (link.mod && reflector && isAlive(reflector) && dealt > 0 && damageScale > 0) {
+    const back = Math.round((dealt / damageScale) * link.mod.reflect);
+    log(world, `${reflector.heroId} phản ${back} về ${caster.heroId}`);
+    dealDamage(world, reflector, caster, back, reflector.damageType, link.mod.bySkillId);
+  }
 };
 
 /** Passes priority on the open chain. Two passes in a row resolve the whole chain, last link first. */
