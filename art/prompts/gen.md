@@ -88,3 +88,4 @@ The owner's OpenAI key (user env `OPENAI_API_KEY`) reaches `gpt-image-2.6-sunbur
 shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | Skill art as a scene with the hero and targets | Skill art is a LoL-style icon: only the effect itself (beam, orb, shard, burst), one bold subject, glowing core, dark corners; no character, no scene |
 | A reflect skill with a tiny reflected bolt and a huge hero | The incoming and reflected hits dominate the frame; the hero sits smaller in the middle |
+| Reflect icon with the object floating mid-frame and both beams leaving the same way | A V: the reflecting object sits at the bottom (the vertex); the incoming beam comes down from one upper corner with its head pointing at the object; the reflected beam leaves up to the opposite upper corner with its head pointing out |
