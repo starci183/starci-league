@@ -83,8 +83,8 @@ exclusion list (the old `OWNER_BOUND`) is needed.
 ## Turn flow (V3 + owner's changes, 2026-11-29)
 
 Round start: open the next lane, respawn units whose wait is over, both sides pick a hero and lane face down, reveal together. The
-first side alternates (A on odd rounds, B on even). Each turn: draw 1 (not on a side's first turn), **+1 basic-attack card every
-turn**, **+1 item component or gold card every 3 turns** (components come from the loaded item plugins), the shared mana pool
+first side alternates (A on odd rounds, B on even). Each turn: draw 1 (not on a side's first turn), from a side's second turn **+1 basic-attack card every
+turn** and **+1 item component or gold card every 3 turns** (components come from the loaded item plugins), the shared mana pool
 regenerates (200 max, 80 start, +20 per turn, still to tune), each living mage gets one temporary Q or E card, then the main phase,
 then end of turn (that side's statuses tick, temporary cards vanish). **There is no limit of attacks per turn**: a basic attack makes
 one hit per full 100% attack speed plus one more with the chance of the remainder. A dead unit stays grey in its lane, cannot be

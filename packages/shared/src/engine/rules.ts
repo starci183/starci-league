@@ -11,8 +11,10 @@ export const RULES = {
   handLimit: 10,
   /** Cards drawn at the start of every turn except a side's first. */
   drawPerTurn: 1,
-  /** Owner, 2026-11-29: every turn a side receives one free basic-attack card. */
+  /** Owner, 2026-11-29: from its second turn, a side receives one free basic-attack card every turn. */
   freeBasicEvery: 1,
+  /** The first own turn that receives reward cards (owner, 2026-11-29: from turn 2). */
+  rewardsFromTurn: 2,
   /** Owner, 2026-11-29: every this many turns a side also receives one item component or gold card. */
   rewardItemEvery: 3,
   // No attack limit (owner, 2026-11-29): attacks are bounded by cards, the fighter's cardless attack and attack speed.

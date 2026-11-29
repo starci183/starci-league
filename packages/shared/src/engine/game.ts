@@ -194,7 +194,7 @@ const rewardCard = (world: World): Card => {
 };
 
 /**
- * Starts a side's turn: draw (not on its first turn), the free basic attack every turn, an item or gold card every
+ * Starts a side's turn: draw (not on its first turn), from turn 2 the free basic attack every turn and an item or gold card every
  * RULES.rewardItemEvery turns, mana regeneration of the shared pool, and a temporary skill card for each living mage.
  */
 const startTurn = (world: World, side: Side): void => {
@@ -208,8 +208,10 @@ const startTurn = (world: World, side: Side): void => {
     if (state.winner) return;
     player.mana = Math.min(RULES.mana.max, player.mana + RULES.mana.regen);
   }
-  if (turnNumber % RULES.freeBasicEvery === 0) giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
-  if (turnNumber % RULES.rewardItemEvery === 0) giveCard(world, player, rewardCard(world));
+  if (turnNumber >= RULES.rewardsFromTurn) {
+    if (turnNumber % RULES.freeBasicEvery === 0) giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
+    if (turnNumber % RULES.rewardItemEvery === 0) giveCard(world, player, rewardCard(world));
+  }
   for (const unit of aliveOf(world, side)) {
     if (unit.role !== "mage") continue;
     const hero = getHero(world.host, unit.heroId);

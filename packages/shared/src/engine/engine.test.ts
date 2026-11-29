@@ -175,18 +175,22 @@ test("Copycat cannot be played against another Copycat (recursion block)", () =>
   assert.throws(() => playSkill(world, "A", cid, ua.uid), /chưa dùng được/);
 });
 
-test("rewards: a basic attack card every turn and an item or gold card every 3 turns", () => {
+test("rewards from turn 2: a basic attack card every turn and an item or gold card every 3 turns", () => {
   const { world } = duel("valbrand", "lirien");
   const kinds = () => world.state.players.A.hand.map((c) => c.kind);
-  const attacksAfterTurn1 = kinds().filter((k) => k === "attack").length;
-  assert.ok(attacksAfterTurn1 >= 1);
+  world.state.players.A.hand = [];
+  endTurn(world, "A");
+  endTurn(world, "B");
+  endTurn(world, "B");
+  // A's second turn (round 2, B opened): one drawn card plus the free basic attack.
+  assert.equal(world.state.players.A.turnsTaken, 2);
+  assert.equal(kinds().length, 2);
+  assert.ok(kinds().includes("attack"));
   // Empty the hand so the hand limit (10) does not burn the reward card.
   world.state.players.A.hand = [];
   const rewardsBefore = 0;
-  for (let i = 0; i < 2; i++) {
-    endTurn(world, world.state.turn);
-    endTurn(world, world.state.turn);
-  }
+  // Round 2 opened with B, so A's turn ends the round and round 3 opens with A: A's 3rd turn.
+  endTurn(world, "A");
   // A has now started its 3rd turn: one reward card (gold here, no item content is loaded yet).
   assert.equal(world.state.players.A.turnsTaken, 3);
   assert.equal(kinds().filter((k) => k === "gold" || k === "item").length, rewardsBefore + 1);
