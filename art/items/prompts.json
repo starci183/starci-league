@@ -1,0 +1,57 @@
+[
+ [
+  "art/items/support",
+  "basic-attack",
+  "BASIC ATTACK: one single bright white-gold slash arc sweeping diagonally from lower left to upper right, with one small impact spark burst where it ends. White and warm gold on a dark navy background."
+ ],
+ [
+  "art/items/support",
+  "gold",
+  "GOLD: one single thick gold coin seen at a slight angle, plain smooth face with only a raised rim (no symbol, no letters), a bright glint star on its edge and a soft burst of golden light rays behind it. Gold on a dark brown-black background."
+ ],
+ [
+  "art/items/support",
+  "draw",
+  "DRAW A CARD: one single playing card flying upward out of a small neat deck at the bottom, the card back plain with only a simple border (no symbols, no letters), a short bright motion trail beneath it. Warm white card with soft blue glow, dark blue background."
+ ],
+ [
+  "art/items/components",
+  "long-sword",
+  "LONG SWORD: one plain straight steel longsword, blade pointing to the upper right corner, simple cross guard and grip, clean blade with one long highlight, crimson red glow around the blade. Crimson red on a dark red-black background."
+ ],
+ [
+  "art/items/components",
+  "oversized-rod",
+  "OVERSIZED ROD: one oversized magic rod, a thick straight shaft running diagonally from lower left to upper right with one large glowing orb on its top end, the orb sitting exactly on the line of the shaft. Violet on a dark violet background."
+ ],
+ [
+  "art/items/components",
+  "recurve-bow",
+  "WOODEN BOW: one plain wooden recurve bow standing diagonally, its string drawn back with one arrow nocked, a soft golden yellow glow along the string. Golden yellow and warm wood on a dark amber background."
+ ],
+ [
+  "art/items/components",
+  "glove",
+  "FIGHTING GLOVE: one empty leather fighting glove, fingers clenched into a fist shape, seen from the knuckle side, a fiery orange glow bursting off the knuckles. Exactly four fingers and one thumb. Fiery orange on a dark orange-black background."
+ ],
+ [
+  "art/items/components",
+  "chain-vest",
+  "CHAIN VEST: one sleeveless armour vest standing upright and empty, drawn as BIG simple shapes: smooth steel body with a thick rounded collar and rim, and only three or four rows of very large chunky metal rings across the chest (about a dozen rings in total, each ring big and clearly separate), no small dense ring texture. Cool steel-blue glow around it. Steel silver on a dark slate-blue background."
+ ],
+ [
+  "art/items/components",
+  "cloak",
+  "CLOAK: one empty hooded cloak floating upright, the hood open and dark inside with nobody in it, the cloth hem flowing to one side, soft teal magic glow along the edges. Teal on a dark teal background."
+ ],
+ [
+  "art/items/components",
+  "giants-belt",
+  "GIANT'S BELT: one huge thick leather belt curled into a loose loop with one big square metal buckle at the front, a soft emerald green glow. Emerald green and brown leather on a dark green background."
+ ],
+ [
+  "art/items/components",
+  "tear",
+  "TEAR: one single large glowing teardrop of pure mana, smooth and clear, a bright white core, a few tiny ripples of light at its tip. Deep blue on a dark blue background."
+ ]
+]
