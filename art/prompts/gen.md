@@ -43,7 +43,7 @@ shards, dark corset and violet cloak, ornate silver hand mirror
 ## Card art
 
 Three-quarter crop from the hips up, the hero fills the card, face three-quarter to the viewer, the prop pointed at the
-viewer and breaking the frame edge, background of the hero's own magic (runes, mist, sparks) darker than the hero, rim light,
+viewer and breaking the frame edge, clean dark background with a soft glow of the hero's color and a little mist, at most a few small pieces of the hero's magic (no rune circles, no letters, no heavy aura: they blur the hero at thumbnail size), rim light,
 the hero's palette. No frame, no border, no text.
 
 ## Skill art
@@ -93,3 +93,4 @@ shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | An icon that is only a bare crystal on an empty background (too plain) | Keep one subject but give it energy around it: mist swirls, splinters, light rays, orbiting pieces |
 | Filigree, engraving or fine patterns on the subject | Never draw patterns on skill art: an icon shows at about 40-64 px, so fine detail turns to noise; the subject stays big clean shapes and light |
 | Small extra bits around the subject (orbiting shards, scattered pieces, decorative specks) | Avoid every small detail that adds nothing at icon size. Small bits are fine only when they tell the skill (splinters breaking off a flying shard, shards bursting from an impact); decorative bits are not |
+| Card background with rune circles, magic letters, light beams and a heavy aura | The card shrinks to a thumbnail, so the background stays clean: dark hero-color glow and a little mist, at most a few small pieces of the hero's magic near the hands; the character must read sharp at about 96 px |
