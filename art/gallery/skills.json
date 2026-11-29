@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T17:32:41.667Z",
+  "generated": "2026-11-29T18:25:29.495Z",
   "heroes": [
     {
       "id": "mirri",
@@ -401,7 +401,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn {p1} mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ)"
+        "effect": "**Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** (Q hoặc E, **không lấy R**) trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn {p1} mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ)"
       },
       "actions": [
         {
@@ -2642,6 +2642,123 @@
         ],
         "other": []
       }
+    },
+    {
+      "id": "brannoch",
+      "title": "Brannoch, the Woodcutter",
+      "role": "fighter",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 460,
+        "ad": 74,
+        "ap": 0,
+        "armor": 33,
+        "mr": 30
+      },
+      "passive": {
+        "name": "Deep Notch",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Mỗi đòn hay chiêu của Brannoch trúng một tướng địch khía **{p1} Vết Khía** lên nó. Đòn đánh thường của Brannoch **+{p2} mỗi Vết Khía** trên mục tiêu. Đầu mỗi lượt của kẻ mang, mỗi Vết Khía làm nó mất **{p3} Máu** (sát thương chuẩn). Không trần; kẻ mang chết thì mất hết"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "brannoch.q",
+          "name": "Felling Arc",
+          "speed": "normal",
+          "cost": 15,
+          "target": "opposite",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Felling Arc",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "kẻ đối diện",
+            "effect": "Bổ rìu: {q1 + q2 × Công} vật lý, khía thêm **{q3} Vết Khía**, rồi Brannoch hồi **{q4} Máu mỗi Vết Khía** trên nó"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "brannoch.e",
+          "name": "Timber Hook",
+          "speed": "normal",
+          "cost": 30,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Timber Hook",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "1 địch",
+            "effect": "Móc rìu kéo địch về đường đối diện Brannoch (đổi chỗ với kẻ đang đứng đó), {e1 + e2 × Công} vật lý, **Xích Chân {e3} lượt**"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "brannoch.r",
+          "name": "Last Fell",
+          "speed": "normal",
+          "cost": 60,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Last Fell",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "1 địch",
+            "effect": "Nhát đốn: sát thương chuẩn {r1 + r2 × Công + r3 × Máu tối đa mục tiêu} + **{r4} mỗi Vết Khía**, nhân (1 + {r5} × phần Máu đã mất). **Hạ được thì lá R về tay**; không hạ thì lá R nằm trong {r6} lá trên cùng bộ bài"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 460,
+          "ad": 74,
+          "ap": 0,
+          "armor": 33,
+          "mr": 30
+        },
+        "p1": 1,
+        "p2": 3,
+        "p3": 4,
+        "q0": 15,
+        "q1": 40,
+        "q2": 1,
+        "q3": 2,
+        "q4": 6,
+        "e0": 30,
+        "e1": 60,
+        "e2": 1,
+        "e3": 1,
+        "r0": 60,
+        "r1": 120,
+        "r2": 0.8,
+        "r3": 0.06,
+        "r4": 15,
+        "r5": 0.5,
+        "r6": 5
+      },
+      "paramMeanings": {
+        "p1": "Vết Khía mỗi lần trúng (X,Y)",
+        "p2": "Sát thương đòn đánh thêm mỗi Vết Khía",
+        "p3": "Sát thương chuẩn mỗi Vết Khía đầu lượt kẻ mang",
+        "q0": "Mana của Q",
+        "q3": "Q: Vết Khía khía thêm (X,Y)",
+        "q4": "Q: Máu hồi mỗi Vết Khía",
+        "e0": "Mana của E",
+        "e3": "E: số lượt Xích Chân",
+        "r0": "Mana của R",
+        "r4": "R: sát thương chuẩn mỗi Vết Khía",
+        "r5": "R: hệ số theo phần Máu đã mất",
+        "r6": "R không hạ: lá R vào trong r6 lá trên cùng bộ"
+      },
+      "art": {}
     }
   ],
   "items": [

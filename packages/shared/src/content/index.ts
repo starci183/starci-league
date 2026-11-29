@@ -1,5 +1,6 @@
 import type { Plugin } from "../engine/host.ts";
 import { basePlugin } from "./base.ts";
+import { brannoch } from "./heroes/brannoch.ts";
 import { MARKS } from "./marks.ts";
 import { spellsPlugin } from "./spells.ts";
 import { itemsPlugin } from "./items.ts";
@@ -27,7 +28,7 @@ import { eyeOfTheStorm, zephyra } from "./heroes/zephyra.ts";
 /** The heroes written so far, as one plugin; the rest of the 20 join here as they are coded. */
 export const heroesPlugin: Plugin = {
   id: "heroes",
-  heroes: [mirri, lirien, valbrand, cinderclaw, mordrek, pyrra, aurelle, velothur, krillmaw, rinka, kaszhra, seluna, solenne, zephyra, borvik, sangrath, noctua, malus, clasp, ravessa],
+  heroes: [mirri, lirien, valbrand, cinderclaw, mordrek, pyrra, aurelle, velothur, krillmaw, rinka, kaszhra, seluna, solenne, zephyra, borvik, sangrath, noctua, malus, clasp, ravessa, brannoch],
   /** Skills that belong to no hero's Q/E/R: Ravessa's Dagger cards. */
   skills: [dagger],
   statuses: [magmaShell, torrent, charm, isolated, stealth, dawnguard, eyeOfTheStorm, frostmark, demonForm, lit, bloomShield, orchardGuardian],

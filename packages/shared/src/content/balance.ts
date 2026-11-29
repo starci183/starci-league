@@ -257,6 +257,19 @@ export const BALANCE = {
      *  {r2 + r3 × AD} magic each, × r4 on the enemy opposite. */
     r0: 60, r1: 3, r2: 40, r3: 0.8, r4: 1.5,
   },
+  brannoch: {
+    stats: { maxHp: 460, ad: 74, ap: 0, armor: 33, mr: 30 },
+    /** Passive Deep Notch: each hit cuts p1 Notches (X,Y); his basic attacks deal +p2 per Notch on the target; Notches bleed p3
+     *  true damage each at the start of the carrier's turn. No cap; lost when the carrier dies. */
+    p1: 1, p2: 3, p3: 4,
+    /** Q Felling Arc: q0 mana, the enemy opposite takes {q1 + q2 × AD}, q3 more Notches (X,Y), he heals q4 per Notch on it. */
+    q0: 15, q1: 40, q2: 1, q3: 2, q4: 6,
+    /** E Timber Hook: e0 mana, one enemy is hooked opposite him, takes {e1 + e2 × AD} and is rooted e3 turns. */
+    e0: 30, e1: 60, e2: 1, e3: 1,
+    /** R Last Fell: r0 mana, true {r1 + r2 × AD + r3 × target max HP} + r4 per Notch, × (1 + r5 × the target's missing HP share);
+     *  a kill sends the card back to the hand, otherwise it goes into the top r6 cards of the deck. */
+    r0: 60, r1: 120, r2: 0.8, r3: 0.06, r4: 15, r5: 0.5, r6: 5,
+  },
 } as const;
 
 /**
