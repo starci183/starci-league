@@ -23,7 +23,7 @@ Before any generation, draw a layout sketch of every image (where the body, each
 limb enters the frame) and get the owner's approval. Generate only the approved layouts. Why: a generated image that is not
 logical (a hand floating off the body, a ghost hand with six fingers) costs credits and the owner's time.
 
-Before showing any image, check it is logical: every hand is attached to an arm that goes to the body or out of the frame
+Before showing any sketch, critique it: the skill's key mechanic must be the biggest, clearest thing in the image (a reflect skill shows a large incoming hit and an equally large bounced-back hit; the hero is secondary). Then check it is logical: every hand is attached to an arm that goes to the body or out of the frame
 edge, every hand (ghost copies too) has five fingers with one claw each, nothing floats. A failing image is regenerated, not
 shown.
 
@@ -87,3 +87,4 @@ The owner's OpenAI key (user env `OPENAI_API_KEY`) reaches `gpt-image-2.6-sunbur
 `data[0].b64_json`. It follows layout and character well. Billed per call on the API, not the ChatGPT plan. Female heroes: say "camera at
 shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | Skill art as a scene with the hero and targets | Skill art is a LoL-style icon: only the effect itself (beam, orb, shard, burst), one bold subject, glowing core, dark corners; no character, no scene |
+| A reflect skill with a tiny reflected bolt and a huge hero | The incoming and reflected hits dominate the frame; the hero sits smaller in the middle |

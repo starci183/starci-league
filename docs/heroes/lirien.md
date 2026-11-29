@@ -6,7 +6,7 @@ Công chúa pha lê. Trả chiêu của địch về đúng kẻ tung: đánh v�
 |---|---|---|
 | Passive | Prism Skin | Bị chiêu đơn mục tiêu đánh trúng thì phản 20% sát thương nhận vào về kẻ tung |
 | Q | Shard Bolt | Bắn 1 mảnh pha lê, gây sát thương lên 1 tướng địch |
-| E | Crystal Ward | Quick. Đặt khiên pha lê lên 1 đồng minh; khiên vỡ thì phản phần sát thương đã chặn về kẻ đánh |
+| E | Crystal Ward | Quick. Lirien tự bọc mình trong khối pha lê; đòn đánh vào khối bị phản ngược về kẻ đánh |
 | R | Shardfall | Gọi mưa pha lê khổng lồ giáng xuống mọi tướng địch trên sân, gây sát thương |
 
 ## Còn chờ chốt
