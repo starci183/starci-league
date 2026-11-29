@@ -43,6 +43,10 @@ const DAMAGE: Record<string, string> = { physical: "Sát thương vật lý", ma
 const SHIELD_PLAIN = new Color(236, 240, 248, 255);
 const SHIELD_PHYSICAL = new Color(240, 196, 80, 255);
 const SHIELD_MAGIC = new Color(90, 150, 255, 255);
+const STATUS_CHIP = new Color(190, 160, 255, 255);
+const STACK_CHIP = new Color(240, 196, 80, 255);
+/** A stack key ("lirien.prism") as a short label ("prism"). */
+const stackName = (key: string): string => key.split(".").pop() ?? key;
 
 /** The order in which the fields of an action are chosen on screen; array fields are chosen by clicking a unit they hold. */
 const FIELDS: Record<string, string[]> = {
@@ -337,14 +341,17 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     hpBar(board, unit, 150, 12, x, y - size / 2 - 16, mine ? C.teal : C.enemy);
     const sh = unit.shield + (unit.shieldPhysical ?? 0) + (unit.shieldMagic ?? 0);
     text(board, `${Math.round(unit.hp)}/${unit.base.maxHp}${sh > 0 ? ` +${Math.round(sh)}` : ""}`, x, y - size / 2 - 34, { size: 14 });
-    // Statuses and stacks as small chips on the portrait.
-    const marks = [
-      ...unit.statuses.map((s) => `${host.statuses.get(s.id)?.name ?? s.id} ${s.turns}`),
-      ...Object.entries(unit.stacks).filter(([, n]) => n > 0).map(([k, n]) => `${k.split(".").pop()} ${n}`),
-    ].slice(0, 3);
+    // The unit's own statuses (purple) and stacks (amber) in a row above it (owner, 2026-11-29); effects that belong
+    // to the slot (lane) go in a row under the slot, drawn by drawSlotMarks once the engine has lane effects.
+    const marks: { label: string; color: Color }[] = [
+      ...unit.statuses.map((s) => ({ label: `${host.statuses.get(s.id)?.name ?? s.id}${s.turns > 99 ? "" : ` ${s.turns}`}`, color: STATUS_CHIP })),
+      ...Object.entries(unit.stacks).filter(([, n]) => n > 0).map(([k, n]) => ({ label: `${stackName(k)} ${n}`, color: STACK_CHIP })),
+    ].slice(0, 4);
+    const chipW = 74;
     marks.forEach((m, i) => {
-      const chip = rect(holder, size, 20, 0, size / 2 - 12 - i * 22, alpha(C.bg, 210), C.teal, 6, 1);
-      text(chip, m, 0, 0, { size: 12, color: C.teal });
+      const cx = x + (i - (marks.length - 1) / 2) * (chipW + 4);
+      const chip = rect(board, chipW, 22, cx, y + size / 2 + 46, alpha(C.bg, 230), m.color, 6, 1.5);
+      text(chip, m.label, 0, 0, { size: 12, color: m.color });
     });
     onTap(holder, click ?? (() => ((inspected = unit.uid), render())));
   };
@@ -404,7 +411,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       if (sub) text(panel, sub, 30, y - 14, { size: 13, color: C.muted, align: "left", width: 210 });
     });
     text(panel, "HIỆU ỨNG ĐANG CHỊU", -50, -268, { size: 16, title: true, color: C.gold });
-    const effects = unit.statuses.map((s) => `${host.statuses.get(s.id)?.name ?? s.id} (${s.turns} lượt)`);
+    const effects = unit.statuses.map((s) => `${host.statuses.get(s.id)?.name ?? s.id}${s.turns > 99 ? "" : ` (${s.turns} lượt)`}`);
     text(panel, effects.join(" · ") || "Không có", 0, -300, { size: 14, color: effects.length ? C.teal : C.muted, width: 290 });
   };
 
