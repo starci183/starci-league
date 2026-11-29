@@ -3,12 +3,16 @@ import { basePlugin } from "./base.ts";
 import { aurelle } from "./heroes/aurelle.ts";
 import { borvik, frostmark } from "./heroes/borvik.ts";
 import { cinderclaw, magmaShell } from "./heroes/cinderclaw.ts";
+import { clasp } from "./heroes/clasp.ts";
 import { lirien } from "./heroes/lirien.ts";
 import { mirri } from "./heroes/mirri.ts";
 import { isolated, kaszhra, stealth } from "./heroes/kaszhra.ts";
 import { krillmaw, torrent } from "./heroes/krillmaw.ts";
+import { bloomShield, malus, orchardGuardian } from "./heroes/malus.ts";
 import { mordrek } from "./heroes/mordrek.ts";
+import { lit, noctua } from "./heroes/noctua.ts";
 import { pyrra } from "./heroes/pyrra.ts";
+import { dagger, ravessa } from "./heroes/ravessa.ts";
 import { charm, rinka } from "./heroes/rinka.ts";
 import { demonForm, sangrath } from "./heroes/sangrath.ts";
 import { seluna } from "./heroes/seluna.ts";
@@ -20,8 +24,10 @@ import { eyeOfTheStorm, zephyra } from "./heroes/zephyra.ts";
 /** The heroes written so far, as one plugin; the rest of the 20 join here as they are coded. */
 export const heroesPlugin: Plugin = {
   id: "heroes",
-  heroes: [mirri, lirien, valbrand, cinderclaw, mordrek, pyrra, aurelle, velothur, krillmaw, rinka, kaszhra, seluna, solenne, zephyra, borvik, sangrath],
-  statuses: [magmaShell, torrent, charm, isolated, stealth, dawnguard, eyeOfTheStorm, frostmark, demonForm],
+  heroes: [mirri, lirien, valbrand, cinderclaw, mordrek, pyrra, aurelle, velothur, krillmaw, rinka, kaszhra, seluna, solenne, zephyra, borvik, sangrath, noctua, malus, clasp, ravessa],
+  /** Skills that belong to no hero's Q/E/R: Ravessa's Dagger cards. */
+  skills: [dagger],
+  statuses: [magmaShell, torrent, charm, isolated, stealth, dawnguard, eyeOfTheStorm, frostmark, demonForm, lit, bloomShield, orchardGuardian],
 };
 
 /** Every content plugin of the game, in load order (base statuses first). */

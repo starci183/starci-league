@@ -41,7 +41,7 @@ test("Sangrath Q Crimson Cleave: pays 84 HP, cuts 135 through Valbrand's 36 armo
   const { world, ua, ub } = duel("sangrath", "valbrand");
   resolveSkill(world, ua, "sangrath.q", "own", [ub]);
   // Pays 20% of 420 = 84 → 336 HP, 20% missing: AD 74 + 14.8. 20 + 0.9 × 88.8 + 1.0 × 84 = 183.92 → × 100 / 136 = 135.
-  assert.equal(450 - ub.hp, 135);
+  assert.equal(ub.base.maxHp - ub.hp, 135);
   // Drain 10% + 90% × 0.2 = 28% of 135 = 37.8 → 38: 336 + 38.
   assert.equal(ua.hp, 374);
 });
@@ -52,7 +52,7 @@ test("Sangrath basic attack: pays 10% HP, hits with the AD that gives, drains by
   pass(world, "B");
   pass(world, "A");
   // Pays 42 → 378 (10% missing): 74 × 1.1 = 81.4 → × 100 / 136 = 59.9 → 60; drains 19% of 60 = 11.4 → 11.
-  assert.equal(450 - ub.hp, 60);
+  assert.equal(ub.base.maxHp - ub.hp, 60);
   assert.equal(ua.hp, 389);
   ua.hp = 1;
   assert.equal(payHp(ua, 0.5), 0);
@@ -68,7 +68,7 @@ test("Sangrath E Blood Guard: Quick when attacked, strikes the attacker for 149 
   pass(world, "A");
   pass(world, "B");
   // Pays 84 → 336: 30 + 1.0 × 88.8 + 1.0 × 84 = 202.8 → × 100 / 136 = 149; shield 74.5 → 75.
-  assert.equal(450 - ua.hp, 149);
+  assert.equal(ua.base.maxHp - ua.hp, 149);
   // Valbrand's attack then lands on the shield: 75 × 100 / 130 = 57.7 → 58, shield 75 → 17, HP untouched.
   assert.equal(ub.hp, 336);
   assert.equal(ub.shield, 17);
@@ -87,7 +87,7 @@ test("Sangrath R Demon Rebirth: pays half HP, +55.5 AD on his attacks, escapes t
   pass(world, "B");
   pass(world, "A");
   // Pays 21 → 189 (55% missing): 74 + 40.7 + 55.5 = 170.2 → × 100 / 136 = 125; drains 59.5% of 125 = 74.4 → 74.
-  assert.equal(450 - ub.hp, 125);
+  assert.equal(ub.base.maxHp - ub.hp, 125);
   assert.equal(ua.hp, 263);
   dealDamage(world, ub, ua, 1000, "true", "test");
   assert.ok(isAlive(ua));

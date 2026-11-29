@@ -31,12 +31,16 @@ export const BALANCE = {
   },
   valbrand: {
     stats: { maxHp: 450, ad: 75, ap: 0, armor: 36, mr: 30 },
-    /** Q Silencing Strike: q0 mana, {q1 + q2 × AD}, Silence q3 turns. */
-    q0: 0, q1: 20, q2: 0.9, q3: 1,
-    /** E Iron Whirl: e0 mana, {e1 + e2 × AD}, heals e3 of the damage dealt. */
-    e0: 0, e1: 15, e2: 0.8, e3: 0.4,
-    /** R Vanguard's Verdict: r0 mana, true {r1 + r2 × target max HP}, × r3 on the enemy opposite. */
-    r0: 0, r1: 60, r2: 0.12, r3: 2,
+    /** Passive Steadfast: +p1 max HP, +p2 more per empty item slot (p3 slots, no items yet); Q and E deal +p4 per enemy lane
+     *  without a living hero (all 5 lanes count, unopened and dead ones included). */
+    p1: 0.03, p2: 0.02, p3: 3, p4: 0.03,
+    /** Q Silencing Strike: q0 mana, {q1 + q2 × AD}, Silence q3 turns; at most q4 casts per turn. */
+    q0: 0, q1: 20, q2: 0.9, q3: 1, q4: 2,
+    /** E Iron Whirl: e0 mana, Quick when Valbrand is targeted, {e1 + e2 × AD} on the enemy opposite and e5 of it on up to e4
+     *  other enemies, heals e3 of the total damage dealt; at most e6 casts per turn. */
+    e0: 0, e1: 25, e2: 0.95, e3: 0.4, e4: 2, e5: 0.3, e6: 1,
+    /** R Vanguard's Verdict: r0 mana, true {r1 + r2 × target max HP}, × r3 on the enemy opposite; at most r4 casts per turn. */
+    r0: 0, r1: 60, r2: 0.12, r3: 2, r4: 1,
   },
   cinderclaw: {
     stats: { maxHp: 330, ad: 60, ap: 0, armor: 30, mr: 32 },
@@ -202,5 +206,55 @@ export const BALANCE = {
     e0: 0, e1: 0.2, e2: 30, e3: 1, e4: 1, e5: 0.5,
     /** R Demon Rebirth: r0 mana, pays r1 of current HP, demon r2 turns with +r3 of AD; dying as a demon leaves r4 of max HP. */
     r0: 0, r1: 0.5, r2: 2, r3: 0.5, r4: 0.3,
+  },
+  noctua: {
+    stats: { maxHp: 440, ad: 72, ap: 0, armor: 32, mr: 30 },
+    /** Passive Owl Eyes: each enemy basic hit on Noctua misses with chance p1 (seeded rng). Provisional ("tính sau"). */
+    p1: 0.2,
+    /** Q Needle Thrust: q0 mana, {q1 + q2 × AD} physical on one enemy; + q3 × AD more if it is Lit (by anyone). */
+    q0: 15, q1: 40, q2: 0.7, q3: 0.5,
+    /** E Lantern Lure: e0 mana, one enemy is Lit: takes e1 more damage from whoever lit it, for e2 turns of its side. */
+    e0: 25, e1: 0.2, e2: 2,
+    /** R Moth Swarm: r0 mana, every enemy is Blind (next basic attack misses) for r1 turn of its side. */
+    r0: 40, r1: 1,
+  },
+  malus: {
+    stats: { maxHp: 380, ad: 62, ap: 0, armor: 32, mr: 33 },
+    /** Passive Harvest: p1 Apples (X,Y) at the start of each own turn, no cap; once per own turn give 1 to another ally: it heals
+     *  {p2 + p3 × its max HP} and loses one harmful status (crowd control first); dying loses p4 of the Apples. */
+    p1: 1, p2: 25, p3: 0.04, p4: 1,
+    /** Q Rootgrasp: q0 mana, {q1 + q2 × AP} magic, Stun {q3 + q4 × Apples held} turns (X,Y); the Apples are not spent. */
+    q0: 20, q1: 40, q2: 0.4, q3: 0.4, q4: 0.1,
+    /** E Blossom Ward (Quick when an ally is targeted): e0 mana, Bloom Shield {e1 + e2 × AP} on it; when it breaks, the one who
+     *  broke it takes {e3 + e4 × AP} magic. */
+    e0: 25, e1: 80, e2: 0.6, e3: 60, e4: 0.5,
+    /** R Orchard Guardian: r0 mana, a Guardian status on the caster strikes r1 times (X,Y), once at the start of each own turn,
+     *  {r2 + r3 × AP} magic on the enemy opposite (else a random enemy). */
+    r0: 60, r1: 2, r2: 110, r3: 0.6,
+  },
+  clasp: {
+    stats: { maxHp: 500, ad: 64, ap: 0, armor: 34, mr: 33 },
+    /** Passive Spare Parts: each card Clasp steals is 1 Part, +p1 armor and +p1 MR; dying loses p2 of the Parts. */
+    p1: 2, p2: 0.5,
+    /** Q Magnet Grab: q0 mana, steals 1 random card from the enemy hand, {q1 + q2 × armor + q3 × MR} magic on one enemy. */
+    q0: 25, q1: 50, q2: 0.5, q3: 0.5,
+    /** E Overload Clamp, Quick on an enemy skill card: e0 mana, negates and steals it, Stun {e1 + e2 × max HP} turns (X,Y). */
+    e0: 30, e1: 1, e2: 0.0006,
+    /** R Static Burst: r0 mana, {r1 + r2 × max HP} magic on every enemy, Silence {r3 + r4 × MR} turns (X,Y), r5 discards (X,Y). */
+    r0: 60, r1: 40, r2: 0.1, r3: 1, r4: 0.003, r5: 2,
+  },
+  ravessa: {
+    stats: { maxHp: 320, ad: 76, ap: 0, armor: 28, mr: 28 },
+    /** Passive Fallen Blades: p1 Dagger cards (X,Y) at the start of each own turn, no cap (the hand limit still burns extras).
+     *  A Dagger card: p2 mana, {p3 + p4 × AD} physical on one enemy; not a basic attack. */
+    p1: 1, p2: 0, p3: 18, p4: 0.35,
+    /** Q Blade Toss: q0 mana, {q1 + q2 × AD} physical on one enemy, then Ravessa gets q3 Dagger cards (X,Y). */
+    q0: 20, q1: 25, q2: 0.55, q3: 1,
+    /** E Shadow Step (Quick when the caster is targeted): e0 mana, swaps lanes with another ally, dodges the link aimed at her,
+     *  then {e1 + e2 × AD} physical on the enemy opposite her new lane. */
+    e0: 25, e1: 45, e2: 0.9,
+    /** R Emerald Lotus (only after Ravessa played a Dagger this turn; borrowed casts skip it): r0 mana, up to r1 enemies,
+     *  {r2 + r3 × AD} magic each, × r4 on the enemy opposite. */
+    r0: 60, r1: 3, r2: 40, r3: 0.8, r4: 1.5,
   },
 } as const;

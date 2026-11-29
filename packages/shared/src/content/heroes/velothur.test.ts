@@ -46,7 +46,8 @@ test("Velothur R on a lone enemy: all 10 rays land on it and it bursts every p1 
   const bursts = Math.floor(B.r1 / B.p1); // rays 3, 6, 9
   // 10 × 19 + 3 × (40 + 5% × 450 = 62.5 → 63 true) = 379.
   assert.equal(ub.base.maxHp - ub.hp, B.r1 * rayHit + bursts * burstOn(ub));
-  assert.equal(ub.base.maxHp - ub.hp, 379);
+  // Valbrand max HP 491 (Steadfast): bursts 40 + 5% × 491 = 64.55 → 65 true each → 385.
+  assert.equal(ub.base.maxHp - ub.hp, 385);
   assert.equal(ub.stacks[UNRAVEL], B.r1 - bursts * B.p1, "one Unravel left after three bursts");
 });
 

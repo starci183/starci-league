@@ -1,0 +1,124 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { resolveSkill } from "../../engine/cast.ts";
+import { applyStatus, dealDamage, emit, hasStatus, kill, mitigate } from "../../engine/combat.ts";
+import { attack, chooseSummon, createGame, heroAction, pass, playSkill } from "../../engine/game.ts";
+import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
+import type { Side, Unit } from "../../engine/types.ts";
+import { BALANCE } from "../balance.ts";
+import { allPlugins } from "../index.ts";
+import { APPLES, BLOOM, BLOOM_HP, GUARDIAN, GUARDIAN_STRIKES } from "./malus.ts";
+
+const B = BALANCE.malus;
+
+const contentHost = (): PluginHost => {
+  const host = createHost();
+  for (const plugin of allPlugins) loadPlugin(host, plugin);
+  return host;
+};
+
+/** A game where A summons `a` and B summons `b` into the middle lane, now in A's main phase. */
+const duel = (a: string, b: string, host = contentHost()): { world: World; ua: Unit; ub: Unit } => {
+  const world = createGame(host, { seed: 7, rosters: { A: [a], B: [b] } });
+  chooseSummon(world, "A", { heroId: a, lane: 2 });
+  chooseSummon(world, "B", { heroId: b, lane: 2 });
+  const [ua, ub] = world.state.units as [Unit, Unit];
+  return { world, ua, ub };
+};
+
+const addUnit = (world: World, side: Side, heroId: string, lane: 0 | 1 | 3 | 4): Unit => {
+  const hero = world.host.heroes.get(heroId);
+  if (!hero) throw new Error(heroId);
+  const unit: Unit = {
+    uid: `t-${world.state.nextId++}`, heroId, side, lane, role: hero.role, damageType: hero.damageType, base: { ...hero.stats },
+    hp: hero.stats.maxHp, shield: 0, statuses: [], stacks: {}, respawnRound: null, cardlessUsed: false,
+  };
+  world.state.units.push(unit);
+  return unit;
+};
+
+const giveSkill = (world: World, side: Side, skillId: string, heroId: string): string => {
+  const cid = `test-${world.state.nextId++}`;
+  world.state.players[side].hand.push({ cid, kind: "skill", skillId, heroId });
+  return cid;
+};
+
+const giveAttack = (world: World, side: Side): string => {
+  const cid = `atk-${world.state.nextId++}`;
+  world.state.players[side].hand.push({ cid, kind: "attack" });
+  return cid;
+};
+
+test("Harvest: +1 Apple per own turn start, none on the enemy's; giving one heals 25 + 4% max HP and removes the Stun, once per turn", () => {
+  const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
+  const ally = addUnit(world, "A", "valbrand", 1);
+  const start = malus.stacks[APPLES] ?? 0;
+  emit(world, { type: "turnStart", side: "A" });
+  emit(world, { type: "turnStart", side: "B" });
+  emit(world, { type: "turnStart", side: "A" });
+  assert.equal(malus.stacks[APPLES], start + 2 * B.p1);
+  ally.hp = 260;
+  applyStatus(world, ally, "stun", 1, mirri.uid);
+  applyStatus(world, ally, "grievous", 2, mirri.uid);
+  heroAction(world, "A", malus.uid, "giveApple", [ally.uid]);
+  // Grievous halves heals: round((25 + 0.04 × max HP) × 0.5); the Stun (crowd control) goes first, Grievous stays.
+  assert.equal(ally.hp, 260 + Math.round((B.p2 + B.p3 * ally.base.maxHp) * 0.5));
+  assert.equal(hasStatus(ally, "stun"), false);
+  assert.equal(hasStatus(ally, "grievous"), true);
+  assert.equal(malus.stacks[APPLES], start + 2 * B.p1 - 1);
+  assert.throws(() => heroAction(world, "A", malus.uid, "giveApple", [ally.uid]), /Mỗi lượt chỉ trao 1 Táo/);
+  assert.throws(() => heroAction(world, "A", malus.uid, "giveApple", [malus.uid]));
+});
+
+test("Rootgrasp: 40 magic; Stun 0,4 + 0,1 per Apple held, so 6 Apples Stun for sure and are not spent; dying loses every Apple", () => {
+  const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
+  malus.stacks[APPLES] = 6;
+  const before = mirri.hp;
+  resolveSkill(world, malus, "malus.q", "own", [mirri]);
+  assert.equal(before - mirri.hp, Math.round(mitigate(mirri, B.q1, "magic")));
+  assert.equal(mirri.statuses.find((s) => s.id === "stun")?.turns, 1, "0,4 + 0,1 × 6 = 1,0: one sure turn");
+  assert.equal(malus.stacks[APPLES], 6);
+  kill(world, malus, mirri);
+  assert.equal(malus.stacks[APPLES], 0);
+});
+
+test("Blossom Ward answers an attack on an ally: Bloom Shield 80; when a hit breaks it the breaker takes the 60 magic burst", () => {
+  const { world, ua: mirri, ub: malus } = duel("mirri", "malus");
+  const ward = giveSkill(world, "B", "malus.e", "malus");
+  attack(world, "A", mirri.uid, malus.uid, giveAttack(world, "A"));
+  playSkill(world, "B", ward, malus.uid, [malus.uid]);
+  pass(world, "A");
+  pass(world, "B");
+  // Mirri's 62 magic into 33 MR = 46.6 → 47, all absorbed by the Bloom: 80 − 47 = 33 left, no burst yet.
+  const hit = Math.round(mitigate(malus, BALANCE.mirri.stats.ad, "magic"));
+  assert.equal(malus.hp, B.stats.maxHp);
+  assert.equal(malus.stacks[BLOOM_HP], B.e1 - hit);
+  assert.equal(hasStatus(malus, BLOOM), true);
+  const mirriHp = mirri.hp;
+  dealDamage(world, mirri, malus, 100, "true", null);
+  assert.equal(hasStatus(malus, BLOOM), false);
+  assert.equal(malus.hp, B.stats.maxHp - (100 - (B.e1 - hit)));
+  assert.equal(mirriHp - mirri.hp, Math.round(mitigate(mirri, B.e3, "magic")), "the burst hits the one who broke it");
+  const spare = giveSkill(world, "B", "malus.e", "malus");
+  assert.throws(() => playSkill(world, "B", spare, malus.uid, [malus.uid]), /chưa dùng được|Chưa tới/, "nothing aims at an ally");
+});
+
+test("Orchard Guardian: strikes 110 magic on the enemy opposite at the start of the next 2 own turns, then a random enemy, then ends", () => {
+  const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
+  const other = addUnit(world, "B", "valbrand", 4);
+  resolveSkill(world, malus, "malus.r", "own", []);
+  assert.equal(malus.stacks[GUARDIAN_STRIKES], B.r1);
+  const before = mirri.hp;
+  emit(world, { type: "turnStart", side: "B" });
+  assert.equal(mirri.hp, before, "the enemy's turn start does nothing");
+  emit(world, { type: "turnStart", side: "A" });
+  assert.equal(before - mirri.hp, Math.round(mitigate(mirri, B.r2, "magic")));
+  // The enemy opposite is gone: the second strike finds the other enemy.
+  kill(world, mirri, malus);
+  const otherHp = other.hp;
+  emit(world, { type: "turnStart", side: "A" });
+  assert.equal(otherHp - other.hp, Math.round(mitigate(other, B.r2, "magic")));
+  assert.equal(hasStatus(malus, GUARDIAN), false);
+  emit(world, { type: "turnStart", side: "A" });
+  assert.equal(otherHp - other.hp, Math.round(mitigate(other, B.r2, "magic")), "no third strike");
+});

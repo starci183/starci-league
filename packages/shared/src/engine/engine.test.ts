@@ -46,8 +46,9 @@ test("own cast: Valbrand Q reads his AD and deals physical damage", () => {
   const { world, ua, ub } = duel("valbrand", "mirri");
   const before = ub.hp;
   resolveSkill(world, ua, "valbrand.q", "own", [ub]);
-  // 20 + 0.9 × 75 = 87.5 physical, mitigated by Mirri's 30 armor: 87.5 × 100 / 130 = 67.3 → 67.
-  assert.equal(before - ub.hp, 67);
+  // 20 + 0.9 × 75 = 87.5 physical, × 1.12 from Valbrand's Steadfast (4 enemy lanes without a hero) = 98, mitigated by
+  // Mirri's 30 armor: 98 × 100 / 130 = 75.4 → 75 (was 67 before the passive was coded).
+  assert.equal(before - ub.hp, 75);
 });
 
 test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and deals magic damage", () => {
@@ -66,9 +67,10 @@ test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and 
   playSkill(world, "A", cid, ua.uid, [], [ub.uid]);
   pass(world, "B");
   pass(world, "A");
-  // Vanguard's Verdict: 60 + 12% of 450 = 114 true damage, doubled in the same lane = 228.
-  assert.equal(before - ub.hp, 228);
-  assert.equal(ua.stacks[MIRROR], 228, "the copy is stored once, by Copycat");
+  // Vanguard's Verdict: 60 + 12% of 491 (450 + 9% from Steadfast) = 118.9 true damage, doubled in the same lane = 238
+  // (was 228 before the passive was coded).
+  assert.equal(before - ub.hp, 238);
+  assert.equal(ua.stacks[MIRROR], 238, "the copy is stored once, by Copycat");
   // Copycat costs the copied R's cost (Verdict: 0) + 20, paid from A's shared pool.
   assert.equal(world.state.players.A.mana, RULES.mana.start - 20);
 });

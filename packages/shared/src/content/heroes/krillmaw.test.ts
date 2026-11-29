@@ -62,7 +62,8 @@ test("Krillmaw basic attack: each Hunger adds 0.5% of the target's max HP + 2 to
   const before = ub.hp;
   basicAttack(world, ua, ub);
   // 150% × 77 = 115.5, + 10 × (0.5% × 450 + 2) = 42.5 → 158 physical, Valbrand armor 36: 158 × 100 / 136 = 116.2 → 116.
-  assert.equal(before - ub.hp, 116);
+  // Valbrand now has 491 max HP (Steadfast): + 10 × (0.5% × 491 + 2) → 118.
+  assert.equal(before - ub.hp, 118);
 });
 
 test("Torrent Barrage: for 2 of his turns, attacks hit every enemy; others take 40% of the attack, all + 4% max HP", () => {
@@ -75,7 +76,7 @@ test("Torrent Barrage: for 2 of his turns, attacks hit every enemy; others take 
   basicAttack(world, ua, ub);
   // Valbrand (chosen): 115.5 + 4% × 450 = 133.5, armor 36 → 98.2 → 98.
   // Mordrek: 40% × 115.5 + 4% × 450 = 64.2, armor 34 → 47.9 → 48. Pyrra: 46.2 + 4% × 340 = 59.8, armor 28 → 46.7 → 47.
-  assert.deepEqual([hp[0]! - ub.hp, hp[1]! - mordrek.hp, hp[2]! - pyrra.hp], [98, 48, 47]);
+  assert.deepEqual([hp[0]! - ub.hp, hp[1]! - mordrek.hp, hp[2]! - pyrra.hp], [99, 48, 47]); // Valbrand max HP 491 (Steadfast)
   endTurn(world, "A");
   assert.equal(ua.statuses.find((s) => s.id === TORRENT)?.turns, 1, "the cast turn was the first of 2");
 });
@@ -92,14 +93,15 @@ test("Corroding Bubble shreds armor; Depth Charge grows with Hunger, feeds on a 
   ua.stacks[HUNGER] = 10;
   resolveSkill(world, ua, "krillmaw.r", "own", [ub]);
   // 80 + 0.8 × 77 + (10% + 10 × 0.5%) × 450 = 209.1, armor 36 → 153.75 → 154.
-  assert.equal(ub.base.maxHp - ub.hp, 154);
+  // Valbrand max HP 491 (Steadfast) → 158.
+  assert.equal(ub.base.maxHp - ub.hp, 158);
   ub.hp = 1;
   resolveSkill(world, ua, "krillmaw.r", "own", [ub]);
   assert.equal(ua.stacks[HUNGER], 10 + 3 + 1, "the kill: +3 from Depth Charge and +1 from the passive");
 
   const { world: w2, ua: mirri, ub: target } = duel("mirri", "valbrand");
   resolveSkill(w2, mirri, "krillmaw.r", "copied", [target]);
-  // Mirri: 80 + 0.8 × max(62, 0) + 10% × 450 = 174.6 magic, Valbrand MR 30 → 134.3 → 134; no Hunger gained.
-  assert.equal(target.base.maxHp - target.hp, 134);
+  // Mirri: 80 + 0.8 × max(62, 0) + 10% × 491 (Valbrand with Steadfast) = 178.7 magic, MR 30 → 137.5 → 137; no Hunger gained.
+  assert.equal(target.base.maxHp - target.hp, 137);
   assert.equal(mirri.stacks[HUNGER], undefined);
 });

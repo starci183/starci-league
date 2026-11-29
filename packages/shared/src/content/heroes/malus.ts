@@ -1,0 +1,216 @@
+import { aliveOf, oppositeOf } from "../../engine/cast.ts";
+import { dealDamage, healUnit, isAlive, log, statusFlag } from "../../engine/combat.ts";
+import { RuleError } from "../../engine/game.ts";
+import { getStatus, type HeroDef, type StatusDef, type World } from "../../engine/host.ts";
+import { random, rollCount } from "../../engine/rng.ts";
+import { otherSide, type Status, type Unit } from "../../engine/types.ts";
+import { BALANCE } from "../balance.ts";
+import { aimedAtSide } from "../targeting.ts";
+
+const B = BALANCE.malus;
+/** Stack on Malus: Apples (Táo). No cap; he loses p4 of them when he dies. */
+export const APPLES = "malus.apples";
+/** Stack on Malus: the `turnsTaken` of the own turn in which he last gave an Apple (once per own turn). */
+const GAVE_ON = "malus.gaveOn";
+/** Status id of the Bloom Shield (Khiên hoa). */
+export const BLOOM = "malus.bloom";
+/** Stack on the Bloom carrier: the part of its Shield that is still Bloom. */
+export const BLOOM_HP = "malus.bloomHp";
+/** Stack on the Bloom carrier: the burst damage when the Bloom breaks. */
+const BLOOM_BURST = "malus.bloomBurst";
+/** Stack on the Bloom carrier: its Shield just before the hit now landing (so the Bloom's share of the absorb is known). */
+const BLOOM_PRE = "malus.bloomPre";
+/** Status id of the Orchard Guardian (Cây Hộ Vệ), the sapling approximated as a status on its planter. */
+export const GUARDIAN = "malus.guardian";
+/** Stack on the Guardian carrier: strikes left. */
+export const GUARDIAN_STRIKES = "malus.guardianStrikes";
+/** Stack on the Guardian carrier: damage of each strike (the planter's power when it was cast). */
+const GUARDIAN_POWER = "malus.guardianPower";
+/** Bloom and Guardian end by their own rule (broken, out of strikes), not by a timer: a turn count that never runs out. */
+const FOREVER = Number.MAX_SAFE_INTEGER;
+
+const drop = (unit: Unit, id: string, keys: string[]): void => {
+  unit.statuses = unit.statuses.filter((s) => s.id !== id);
+  for (const key of keys) delete unit.stacks[key];
+};
+
+/** Whether a status hurts its carrier: placed by an enemy, or one that blocks, silences, cuts healing or isolates. */
+const harmful = (world: World, unit: Unit, status: Status): boolean => {
+  const def = getStatus(world.host, status.id);
+  const source = status.sourceUid ? world.state.units.find((u) => u.uid === status.sourceUid) : undefined;
+  if (source && source.side !== unit.side) return true;
+  return !!(def.blocksActions || def.blocksSkills || def.crowdControl || def.blocksAllyHelp || (def.healingTaken ?? 1) < 1);
+};
+
+/** Removes one harmful status from the unit, crowd control first. Returns its id, or null when there was none. */
+const cleanseOne = (world: World, unit: Unit): string | null => {
+  const bad = unit.statuses.filter((s) => harmful(world, unit, s));
+  const pick = bad.find((s) => getStatus(world.host, s.id).crowdControl) ?? bad[0];
+  if (!pick) return null;
+  unit.statuses = unit.statuses.filter((s) => s !== pick);
+  return pick.id;
+};
+
+/**
+ * Bloom Shield (docs/heroes/malus.md, E): the top layer of the carrier's Shield. The engine keeps one Shield number, so the
+ * status snapshots the Shield before each hit and, once the hit has landed, takes what was absorbed off the Bloom first. When
+ * the Bloom is gone it bursts on whoever broke it, dealt by the unit that gave it.
+ */
+export const bloomShield: StatusDef = {
+  id: BLOOM,
+  name: "Khiên hoa",
+  beforeHitTaken: (_world, carrier) => {
+    carrier.stacks[BLOOM_PRE] = carrier.shield;
+  },
+  onEvent: (world, carrier, event) => {
+    let bloom = carrier.stacks[BLOOM_HP] ?? 0;
+    const pre = carrier.stacks[BLOOM_PRE];
+    if (event.type === "damageDealt" && event.target === carrier && pre !== undefined) {
+      delete carrier.stacks[BLOOM_PRE];
+      bloom -= Math.max(0, pre - carrier.shield);
+    }
+    // Whatever else took the Shield away (never more Bloom than Shield).
+    bloom = Math.min(bloom, carrier.shield);
+    carrier.stacks[BLOOM_HP] = bloom;
+    if (bloom > 0) return;
+    const burst = carrier.stacks[BLOOM_BURST] ?? 0;
+    const giverUid = carrier.statuses.find((s) => s.id === BLOOM)?.sourceUid;
+    drop(carrier, BLOOM, [BLOOM_HP, BLOOM_BURST, BLOOM_PRE]);
+    if (event.type !== "damageDealt" || event.target !== carrier) return;
+    const breaker = event.source;
+    if (!breaker || breaker.side === carrier.side || !isAlive(breaker)) return;
+    const giver = world.state.units.find((u) => u.uid === giverUid) ?? null;
+    log(world, `Khiên hoa của ${carrier.heroId} nổ vào ${breaker.heroId}`);
+    dealDamage(world, giver, breaker, burst, giver?.damageType ?? "magic", "malus.e");
+  },
+};
+
+/** The enemy the Guardian strikes: the one opposite its carrier, else a random one (Stealthed enemies cannot be picked). */
+const guardianTarget = (world: World, carrier: Unit): Unit | null => {
+  const pickable = aliveOf(world, otherSide(carrier.side)).filter((u) => !statusFlag(world, u, "untargetable"));
+  const opposite = oppositeOf(world, carrier);
+  if (opposite && pickable.includes(opposite)) return opposite;
+  return pickable[Math.floor(random(world.state) * pickable.length)] ?? null;
+};
+
+/**
+ * Orchard Guardian (docs/heroes/malus.md, R). There is no summon slot yet, so the sapling is a status on its planter: at the
+ * start of each of the planter's side's turns it strikes, until its strikes run out. It dies with the planter (a death clears
+ * statuses).
+ */
+export const orchardGuardian: StatusDef = {
+  id: GUARDIAN,
+  name: "Cây Hộ Vệ",
+  onEvent: (world, carrier, event) => {
+    if (event.type !== "turnStart" || event.side !== carrier.side) return;
+    const target = guardianTarget(world, carrier);
+    if (target) dealDamage(world, carrier, target, carrier.stacks[GUARDIAN_POWER] ?? 0, carrier.damageType, "malus.r");
+    const left = (carrier.stacks[GUARDIAN_STRIKES] ?? 0) - 1;
+    if (left > 0) carrier.stacks[GUARDIAN_STRIKES] = left;
+    else drop(carrier, GUARDIAN, [GUARDIAN_STRIKES, GUARDIAN_POWER]);
+  },
+};
+
+/**
+ * Malus, the Orchard Warden (docs/heroes/malus.md). A support gardener: he grows Apples every own turn and gives one per turn to
+ * an ally (a small heal and a cleanse), or keeps them so his Q roots Stun more surely. E wraps a targeted ally in a Bloom Shield
+ * that bursts on whoever breaks it; R plants a Guardian that strikes the enemy opposite at the start of his next turns.
+ */
+export const malus: HeroDef = {
+  id: "malus",
+  name: "Malus",
+  role: "support",
+  damageType: "magic",
+  stats: { ...B.stats },
+  actions: [
+    {
+      id: "giveApple",
+      name: "Trao Táo",
+      // args: [allyUid]
+      run: (world, unit, [allyUid]) => {
+        const player = world.state.players[unit.side];
+        if ((unit.stacks[APPLES] ?? 0) < 1) throw new RuleError("Malus chưa có Táo");
+        if (unit.stacks[GAVE_ON] === player.turnsTaken) throw new RuleError("Mỗi lượt chỉ trao 1 Táo");
+        const ally = world.state.units.find((u) => u.uid === allyUid);
+        if (!ally || ally === unit || ally.side !== unit.side || !isAlive(ally)) throw new RuleError("Chọn một đồng minh khác còn sống");
+        if (statusFlag(world, ally, "blocksAllyHelp")) throw new RuleError("Đồng minh đang bị Cô Lập");
+        unit.stacks[APPLES] = (unit.stacks[APPLES] ?? 0) - 1;
+        unit.stacks[GAVE_ON] = player.turnsTaken;
+        const healed = healUnit(world, ally, B.p2 + B.p3 * ally.base.maxHp);
+        const removed = cleanseOne(world, ally);
+        log(world, `Malus trao Táo cho ${ally.heroId}: hồi ${healed}${removed ? `, gỡ ${getStatus(world.host, removed).name}` : ""}`);
+      },
+    },
+  ],
+  passive: {
+    onEvent: (world, carrier, event) => {
+      if (event.type !== "turnStart" || event.side !== carrier.side) return;
+      const grown = rollCount(world.state, B.p1);
+      if (grown > 0) carrier.stacks[APPLES] = (carrier.stacks[APPLES] ?? 0) + grown;
+    },
+    onDeath: (_world, carrier) => {
+      const apples = carrier.stacks[APPLES] ?? 0;
+      carrier.stacks[APPLES] = apples - Math.floor(apples * B.p4);
+    },
+  },
+  skills: {
+    Q: {
+      id: "malus.q",
+      slot: "Q",
+      name: "Rootgrasp",
+      speed: "normal",
+      cost: B.q0,
+      target: { kind: "oneEnemy" },
+      resolve: (ctx) => {
+        // Reads the caster's own Apples (a thief has none) and does not spend them.
+        const apples = ctx.caster.stacks[APPLES] ?? 0;
+        for (const target of ctx.targets) {
+          ctx.deal(target, ctx.power({ base: B.q1, terms: [{ stat: "ap", ratio: B.q2 }] }), "magic");
+          const turns = rollCount(ctx.world.state, B.q3 + B.q4 * apples);
+          if (turns > 0 && isAlive(target)) ctx.status(target, "stun", turns);
+        }
+      },
+    },
+    E: {
+      id: "malus.e",
+      slot: "E",
+      name: "Blossom Ward",
+      speed: "quick",
+      // Only as an answer: the chosen ally must be what the enemy attack or skill on top of the chain aims at.
+      cost: (world, caster, targets) => {
+        const ally = targets[0];
+        return ally && aimedAtSide(world, caster.side).includes(ally) ? B.e0 : null;
+      },
+      target: { kind: "oneAlly" },
+      resolve: (ctx) => {
+        for (const target of ctx.targets) {
+          const before = target.shield;
+          ctx.shield(target, ctx.power({ base: B.e1, terms: [{ stat: "ap", ratio: B.e2 }] }));
+          const gained = target.shield - before;
+          if (gained <= 0) continue;
+          target.stacks[BLOOM_HP] = (target.stacks[BLOOM_HP] ?? 0) + gained;
+          target.stacks[BLOOM_BURST] = ctx.power({ base: B.e3, terms: [{ stat: "ap", ratio: B.e4 }] });
+          // A fresh Bloom replaces the giver of an older one.
+          target.statuses = target.statuses.filter((s) => s.id !== BLOOM);
+          ctx.status(target, BLOOM, FOREVER);
+        }
+      },
+    },
+    R: {
+      id: "malus.r",
+      slot: "R",
+      name: "Orchard Guardian",
+      speed: "normal",
+      cost: B.r0,
+      target: { kind: "self" },
+      resolve: (ctx) => {
+        const me = ctx.caster;
+        const strikes = rollCount(ctx.world.state, B.r1);
+        if (strikes <= 0) return;
+        me.stacks[GUARDIAN_STRIKES] = (me.stacks[GUARDIAN_STRIKES] ?? 0) + strikes;
+        me.stacks[GUARDIAN_POWER] = ctx.power({ base: B.r2, terms: [{ stat: "ap", ratio: B.r3 }] });
+        ctx.status(me, GUARDIAN, FOREVER);
+      },
+    },
+  },
+};
