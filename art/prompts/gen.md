@@ -4,7 +4,7 @@ Read [../STYLE.md](../STYLE.md) first. This file is the procedure on Leonardo, a
 
 ## Setup
 
-- Leonardo, Image mode, model Auto Image (it picks Seedream), 1:1, **1 generation per image** (the owner picks, we do not
+- Leonardo, Image mode, **model Seedream 5.5** (the owner's choice; never Auto Image, which picks Seedream 5.0 Flash), 1:1, **1 generation per image** (the owner picks, we do not
   spend credits on variants).
 - Image guidance:
   - card art: the four style refs `art/refs/1.webp` to `4.webp`;
