@@ -2879,7 +2879,20 @@
         "r0": "Mana của R",
         "r3": "R: sát thương thêm mỗi Hâm Mộ"
       },
-      "art": {}
+      "art": {
+        "card": "art/tiffany/final/card.jpg",
+        "passive": "art/tiffany/final/p-fan-love.png",
+        "Q": [
+          "art/tiffany/final/q-encore-note.png"
+        ],
+        "E": [
+          "art/tiffany/final/e-healing-ballad.png"
+        ],
+        "R": [
+          "art/tiffany/final/r-grand-concert.png"
+        ],
+        "other": []
+      }
     }
   ],
   "items": [
