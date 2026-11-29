@@ -65,15 +65,12 @@ figcaption{font-size:13px;color:var(--muted);text-align:center;max-width:250px}
 .t-combined{--c1:#4b1f6e;--c2:#1a0a28;--rim:#f0c95e;--rim2:#fff0c4;--glow:#a25bff;--plate:#1d0b2d;--accent:#f3d27a}
 .t-normal{--c1:#1f5a32;--c2:#0a2013;--rim:#8fe39f;--rim2:#e6ffe9;--glow:#2fbf5a;--plate:#0b2414;--accent:#9ff0ae}
 .t-squick{--c1:#5e5110;--c2:#211c03;--rim:#ffe45c;--rim2:#fffbd0;--glow:#ffd21a;--plate:#251f04;--accent:#ffe878}
-.t-cont{--c1:#173d78;--c2:#08162e;--rim:#7fb3ff;--rim2:#e3efff;--glow:#2f7bff;--plate:#091a36;--accent:#9cc4ff}
-.t-field{--c1:#0f5552;--c2:#051f1e;--rim:#e6c56a;--rim2:#fff1c8;--glow:#25b7ad;--plate:#062523;--accent:#e9cf82}
-.t-trap{--c1:#5c1450;--c2:#22061d;--rim:#ff7ad9;--rim2:#ffe3f6;--glow:#e636b9;--plate:#270722;--accent:#ff9fe3}
 .t-hero{--c1:#6a1420;--c2:#26060b;--rim:#f2c65e;--rim2:#fff0c6;--glow:#ff4a5e;--plate:#2a070d;--accent:#f6d27e}
 @media (prefers-reduced-motion:no-preference){.card{transition:transform .2s}.card:hover{transform:translateY(-4px) rotate(-.5deg)}}
 </style>
 <div class="wrap">
 <h1>StarCi · Khung lá bài</h1>
-<p class="lede">Khung dựng hoàn toàn bằng code (CSS), không dùng ảnh khung: viền, cửa sổ ảnh vuông, bảng tên, dòng loại, ô mô tả và ngọc mana đổi màu theo loại lá. Ảnh trong khung là art thật của game; ba lá phép Duy trì, Sân đấu, Bẫy đang mượn tạm hình cũ.</p>
+<p class="lede">Khung dựng hoàn toàn bằng code (CSS), không dùng ảnh khung: viền, cửa sổ ảnh vuông, bảng tên, dòng loại, ô mô tả và ngọc mana đổi màu theo loại lá. Ảnh trong khung là art thật của game.</p>
 <div id="root"></div>
 </div>
 <script>
@@ -86,12 +83,9 @@ const C=[
  {t:"gold",mana:0,img:"gold",name:"Vàng",type:"Thẻ vàng",desc:"Nhận <b>vàng</b> để ghép đồ.",cap:"Vàng"},
  {t:"item",mana:0,img:"long-sword",name:"Kiếm Dài",type:"Mảnh ghép",desc:"<b>+Công</b>. Ghép hai mảnh thành một món đồ hoàn chỉnh.",cap:"Mảnh ghép"},
  {t:"combined",mana:0,img:"vo-cuc",name:"Vô Cực Kiếm",type:"Đồ hoàn chỉnh",desc:"<b>+Công, +Chí mạng</b>. Đòn chí mạng gây thêm sát thương.",cap:"Đồ hoàn chỉnh"},
- {sec:"Phép (5 loại)"},
+ {sec:"Phép (Thường và Nhanh)"},
  {t:"normal",mana:20,img:"heal",name:"Hồi Máu",type:"Phép · Thường",foot:"✚",desc:"1 tướng mình hồi <b>100 + 10%</b> máu tối đa.",cap:"Thường (xanh lá)"},
  {t:"squick",mana:20,img:"barrier",name:"Lá Chắn",type:"Phép · Nhanh",foot:"ϟ",desc:"Khiên <b>80 + 10%</b> máu tối đa. Dùng được trong chuỗi, cả lượt địch.",cap:"Nhanh (vàng, tia chớp)"},
- {t:"cont",mana:30,img:"teleport",name:"Ẩn Thân",type:"Phép · Duy trì 2 lượt",foot:"∞",desc:"1 tướng mình không bị chọn làm mục tiêu đơn; lộ khi đánh hoặc dùng chiêu.",cap:"Duy trì (lam, vô cực) · hình mượn tạm"},
- {t:"field",mana:40,img:"cleanse",name:"Sân: Thánh Địa",type:"Phép · Sân đấu 3 lượt",foot:"✦",desc:"Đầu mỗi lượt mọi tướng hồi <b>5%</b> máu tối đa. Sân mới thay sân cũ.",cap:"Sân đấu (ngọc lam, la bàn) · hình mượn tạm"},
- {t:"trap",mana:20,img:"smite",name:"Bẫy Gai",type:"Phép · Bẫy",foot:"✕",desc:"Úp xuống. Khi tướng địch đánh thường tướng mình: kẻ đánh nhận <b>60</b> sát thương.",cap:"Bẫy (hồng tím) · hình mượn tạm"},
  {sec:"Tướng và mặt sau"},
  {t:"hero",hero:1,img:"sangrath",name:"Sangrath",cap:"Card tướng: chỉ hình và tên (pick/ban, ghế dự bị)"},
  {t:"hero",hero:1,img:"lirien",name:"Lirien",cap:"Card tướng"},

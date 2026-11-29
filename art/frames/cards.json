@@ -151,33 +151,6 @@
    "plate": "#251f04",
    "accent": "#ffe878"
   },
-  "spell-continuous": {
-   "c1": "#173d78",
-   "c2": "#08162e",
-   "rim": "#7fb3ff",
-   "rim2": "#e3efff",
-   "glow": "#2f7bff",
-   "plate": "#091a36",
-   "accent": "#9cc4ff"
-  },
-  "spell-field": {
-   "c1": "#0f5552",
-   "c2": "#051f1e",
-   "rim": "#e6c56a",
-   "rim2": "#fff1c8",
-   "glow": "#25b7ad",
-   "plate": "#062523",
-   "accent": "#e9cf82"
-  },
-  "spell-trap": {
-   "c1": "#5c1450",
-   "c2": "#22061d",
-   "rim": "#ff7ad9",
-   "rim2": "#ffe3f6",
-   "glow": "#e636b9",
-   "plate": "#270722",
-   "accent": "#ff9fe3"
-  },
   "hero": {
    "c1": "#6a1420",
    "c2": "#26060b",
@@ -190,10 +163,7 @@
  },
  "spellFootBadge": {
   "spell-normal": "✚",
-  "spell-quick": "ϟ",
-  "spell-continuous": "∞",
-  "spell-field": "✦",
-  "spell-trap": "✕"
+  "spell-quick": "ϟ"
  },
  "back": "radial navy gradient, gold double inner border, gold 4-point star emblem in a ring, teal crystal core (see .card.back in frames.html)"
 }
