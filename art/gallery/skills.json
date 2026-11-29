@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T18:49:53.706Z",
+  "generated": "2026-11-29T18:52:01.225Z",
   "heroes": [
     {
       "id": "mirri",
@@ -2790,7 +2790,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "**{p1}** mọi sát thương Tiffany gây ra hồi máu cho đồng minh **thấp máu nhất** (theo phần trăm Máu, tính cả nàng). Đầu mỗi lượt của phe nàng, **mỗi tướng khác còn sống trên sân** cho nàng **{p2} Hâm Mộ**. Không trần; bị hạ mất {p3} số Hâm Mộ"
+        "effect": "**{p1}** mọi sát thương Tiffany gây ra hồi máu cho đồng minh **thấp máu nhất** (theo phần trăm Máu, tính cả nàng). Đầu mỗi lượt của phe nàng, **mỗi tướng khác còn sống trên sân** cho nàng **{p2} Hâm Mộ**, cộng **{p4} × số lượt nàng đã hát liên tục** (Hâm Mộ tăng theo thời gian, thầy chốt). Không trần; bị hạ mất {p3} số Hâm Mộ và chuỗi lượt về 0"
       },
       "actions": [],
       "skills": [
@@ -2857,6 +2857,7 @@
         "p1": 0.3,
         "p2": 1,
         "p3": 0.5,
+        "p4": 1,
         "q0": 15,
         "q1": 70,
         "q2": 0.5,
@@ -2873,6 +2874,7 @@
         "p1": "Phần sát thương thành máu cho đồng minh yếu nhất",
         "p2": "Hâm Mộ mỗi tướng khác trên sân, mỗi lượt",
         "p3": "Phần Hâm Mộ mất khi bị hạ",
+        "p4": "Hâm Mộ thêm mỗi lượt theo chuỗi lượt còn sống (lượt thứ n: +n × p4)",
         "q0": "Mana của Q",
         "q3": "Q: phần sát thương khi nảy",
         "e0": "Mana của E",

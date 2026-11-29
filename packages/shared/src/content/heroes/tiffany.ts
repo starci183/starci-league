@@ -7,6 +7,8 @@ import { otherEnemies } from "../targeting.ts";
 const B = BALANCE.tiffany;
 /** Stack on Tiffany: Fan points (Hâm Mộ). No cap. */
 export const FANS = "tiffany.fans";
+/** Stack on Tiffany: her own turns survived in a row (the encore streak); reset when she dies. */
+export const STREAK = "tiffany.streak";
 
 const fans = (u: Unit): number => (u.heroId === "tiffany" ? (u.stacks[FANS] ?? 0) : 0);
 
@@ -28,15 +30,19 @@ export const tiffany: HeroDef = {
         const weakest = allies.sort((a, b) => a.hp / a.base.maxHp - b.hp / b.base.maxHp)[0];
         if (weakest) healUnit(world, carrier, weakest, event.amount * B.p1);
       }
-      // Fans: at the start of each of her side's turns, every other living hero on the field gives p2 Fan points.
+      // Fans: at the start of each of her side's turns, every other living hero on the field gives p2 Fan points, and the longer
+      // she keeps singing the more come (owner: "thêm stack hâm mộ theo thời gian"): +p4 per turn of her current streak.
       if (event.type === "turnStart" && event.side === carrier.side) {
         const others = world.state.units.filter((u) => u !== carrier && !u.token && isAlive(u)).length;
-        carrier.stacks[FANS] = (carrier.stacks[FANS] ?? 0) + B.p2 * others;
+        const streak = (carrier.stacks[STREAK] ?? 0) + 1;
+        carrier.stacks[STREAK] = streak;
+        carrier.stacks[FANS] = (carrier.stacks[FANS] ?? 0) + B.p2 * others + B.p4 * streak;
       }
     },
     onDeath: (_world, carrier) => {
       const f = carrier.stacks[FANS] ?? 0;
       carrier.stacks[FANS] = f - Math.floor(f * B.p3);
+      carrier.stacks[STREAK] = 0;
     },
   },
   skills: {

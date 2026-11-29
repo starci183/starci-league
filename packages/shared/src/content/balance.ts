@@ -273,8 +273,9 @@ export const BALANCE = {
   tiffany: {
     stats: { maxHp: 340, ad: 60, ap: 0, armor: 28, mr: 32 },
     /** Passive Fan Love: p1 of every damage she deals heals her lowest-HP ally; every other living hero gives p2 Fan points at
-     *  the start of each of her side's turns (no cap); dying loses p3 of them. */
-    p1: 0.3, p2: 1, p3: 0.5,
+     *  the start of each of her side's turns, plus p4 per turn of her current alive streak (no cap); dying loses p3 of them and
+     *  resets the streak. */
+    p1: 0.3, p2: 1, p3: 0.5, p4: 1,
     /** Q Encore Note: q0 mana, {q1 + q2 × AP} on one enemy, then it bounces to another enemy for q3 of it. */
     q0: 15, q1: 70, q2: 0.5, q3: 0.6,
     /** E Healing Ballad: e0 mana, {e1 + e2 × AP} on every enemy. */

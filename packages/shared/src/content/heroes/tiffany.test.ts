@@ -6,7 +6,7 @@ import { createHost, loadPlugin, type PluginHost, type World } from "../../engin
 import type { Side, Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 import { allPlugins } from "../index.ts";
-import { FANS } from "./tiffany.ts";
+import { FANS, STREAK } from "./tiffany.ts";
 
 const B = BALANCE.tiffany;
 const contentHost = (): PluginHost => {
@@ -62,4 +62,16 @@ test("Fans: every other living hero gives p2 at the start of her turn, no cap; R
   const before = valbrand.hp;
   resolveSkill(world, tiffany, "tiffany.r", "own", []);
   assert.equal(before - valbrand.hp, Math.round(((B.r1 + B.r3 * 100) * 100) / (100 + valbrand.base.mr)));
+});
+
+test("Fans grow with time: the n-th turn of her alive streak adds n × p4 more, and death resets the streak", () => {
+  const { world, ua: tiffany } = duel("tiffany", "valbrand");
+  tiffany.stacks[FANS] = 0;
+  tiffany.stacks[STREAK] = 3;
+  world.state.turn = "A";
+  for (const hooks of [world.host.heroes.get("tiffany")?.passive]) hooks?.onEvent?.(world, tiffany, { type: "turnStart", side: "A" });
+  // 1 other hero (Valbrand) × p2 + streak 4 × p4.
+  assert.equal(tiffany.stacks[FANS], 1 * B.p2 + 4 * B.p4);
+  world.host.heroes.get("tiffany")?.passive?.onDeath?.(world, tiffany);
+  assert.equal(tiffany.stacks[STREAK], 0);
 });

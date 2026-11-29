@@ -11,7 +11,7 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Fan Love | | | | **{p1}** mọi sát thương Tiffany gây ra hồi máu cho đồng minh **thấp máu nhất** (theo phần trăm Máu, tính cả nàng). Đầu mỗi lượt của phe nàng, **mỗi tướng khác còn sống trên sân** cho nàng **{p2} Hâm Mộ**. Không trần; bị hạ mất {p3} số Hâm Mộ |
+| Passive | Fan Love | | | | **{p1}** mọi sát thương Tiffany gây ra hồi máu cho đồng minh **thấp máu nhất** (theo phần trăm Máu, tính cả nàng). Đầu mỗi lượt của phe nàng, **mỗi tướng khác còn sống trên sân** cho nàng **{p2} Hâm Mộ**, cộng **{p4} × số lượt nàng đã hát liên tục** (Hâm Mộ tăng theo thời gian, thầy chốt). Không trần; bị hạ mất {p3} số Hâm Mộ và chuỗi lượt về 0 |
 | Q | Encore Note | thường | {q0} | 1 địch | Nốt nhạc: {q1 + q2 × Phép} sát thương phép, rồi nảy sang một địch khác **{q3}** lượng đó |
 | E | Healing Ballad | thường | {e0} | mọi địch | Sóng âm: {e1 + e2 × Phép} sát thương phép lên mọi địch (qua Fan Love, hồi máu cho đồng minh yếu nhất) |
 | R | Grand Concert | thường | {r0} | mọi địch | Đại nhạc hội: {r1 + r2 × Phép} + **{r3} mỗi Hâm Mộ** sát thương phép lên mọi địch |
@@ -24,6 +24,7 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
 | p1 | 0,3 | Phần sát thương thành máu cho đồng minh yếu nhất |
 | p2 | 1 | Hâm Mộ mỗi tướng khác trên sân, mỗi lượt |
 | p3 | 0,5 | Phần Hâm Mộ mất khi bị hạ |
+| p4 | 1 | Hâm Mộ thêm mỗi lượt theo chuỗi lượt còn sống (lượt thứ n: +n × p4) |
 | q0 | 15 | Mana của Q |
 | q1, q2 | 70, 0,5 | Q: sát thương gốc, hệ số Phép |
 | q3 | 0,6 | Q: phần sát thương khi nảy |
@@ -39,7 +40,8 @@ Q yếu hơn E: Q 70 lên một địch (+42 nảy), E 75 lên **mọi** địch
 
 ## Ví dụ (Phép 0, chưa tính Kháng)
 
-- Sân 6 tướng (5 tướng khác): mỗi lượt +5 Hâm Mộ. Vòng 6: khoảng 30 Hâm Mộ, R = 110 + 90 = **200** lên mỗi địch.
+- Sân 6 tướng (5 tướng khác), nàng sống 6 lượt liền: mỗi lượt +5 từ sân, cộng 1, 2, ..., 6 theo chuỗi = 30 + 21 = **51 Hâm Mộ**.
+  R = 110 + 153 = **263** lên mỗi địch. Chết là chuỗi về 0, mất nửa Hâm Mộ.
 - E trúng 3 địch: 225 sát thương, đồng minh yếu nhất hồi 67.
 
 ## Khi bị copy hoặc bị cướp
@@ -50,7 +52,7 @@ Q yếu hơn E: Q 70 lên một địch (+42 nảy), E 75 lên **mọi** địch
 ## Vì sao chọn Tiffany (why pick me)
 
 1. **Đánh là hồi:** mọi sát thương của nàng chữa cho đồng đội yếu nhất.
-2. **Mạnh dần không trần:** sân càng đông, Hâm Mộ càng nhanh, R cuối ván đánh cả bàn rất đau.
+2. **Mạnh dần không trần:** sân càng đông và nàng sống càng lâu, Hâm Mộ càng nhanh (tăng dần theo thời gian), R cuối ván đánh cả bàn rất đau.
 3. **Diện rộng:** E và R trúng mọi địch.
 
 ## Điểm yếu và cách khắc chế
