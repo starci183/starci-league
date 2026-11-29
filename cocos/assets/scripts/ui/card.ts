@@ -58,6 +58,8 @@ export type CardFace = {
   /** The key box (Q, E, R). */
   key?: string;
   quick?: boolean;
+  /** A small portrait of the hero who casts the card, on the art window's bottom-right corner (owner, 2026-11-29). */
+  hero?: string;
 };
 
 /** Spec rect (top-left x, y, w, h on the 500×700 card) → centre point on a card of scale k. */
@@ -165,6 +167,19 @@ export const drawCard = (parent: Node, face: CardFace, width: number, x = 0, y =
   // The art itself.
   const [ax, ay] = at(k, art.x, art.y, art.s, art.s);
   if (face.art) image(node, face.art, art.s * k, art.s * k, ax, ay);
+  // The caster's small portrait on the art window's bottom-right corner, framed by the rim.
+  if (face.hero && !hero) {
+    const [hx, hy] = at(k, 476 - 70, 476 - 70);
+    const ring = box("hero-ring", node, 150 * k, 150 * k, hx - 6 * k, hy + 6 * k).addComponent(Graphics);
+    ring.fillColor = hex(t.c2);
+    ring.roundRect(-64 * k, -64 * k, 128 * k, 128 * k, 18 * k);
+    ring.fill();
+    ring.lineWidth = 4 * k;
+    ring.strokeColor = hex(t.rim);
+    ring.roundRect(-64 * k, -64 * k, 128 * k, 128 * k, 18 * k);
+    ring.stroke();
+    image(node, face.hero, 116 * k, 116 * k, hx - 6 * k, hy + 6 * k);
+  }
   // Overlays on top of the art: gem, key, Quick badge; the crown of a hero card.
   const g2 = box("marks", node, width, width * 1.4).addComponent(Graphics);
   if (face.mana !== undefined) {

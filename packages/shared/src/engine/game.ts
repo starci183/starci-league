@@ -233,8 +233,10 @@ const startTurn = (world: World, side: Side): void => {
   for (const unit of aliveOf(world, side)) {
     if (unit.role !== "mage") continue;
     const hero = getHero(world.host, unit.heroId);
-    const skill = random(state) < 0.5 ? hero.skills.Q : hero.skills.E;
-    player.hand.push({ cid: nextId(state, "c"), kind: "skill", skillId: skill.id, heroId: unit.heroId, temp: true });
+    const roll = random(state);
+    const odds = RULES.mageTempOdds;
+    const skill = roll < odds.Q ? hero.skills.Q : roll < odds.Q + odds.E ? hero.skills.E : hero.skills.R;
+    player.hand.push({ cid: nextId(state, "c"), kind: "skill", skillId: skill.id, heroId: unit.heroId, temp: true, tempUntil: otherSide(side) });
   }
   player.turnsTaken++;
   emit(world, { type: "turnStart", side });
@@ -468,8 +470,10 @@ export const endTurn = (world: World, side: Side): void => {
     removeStatusWhere(world, unit, (s) => s.turns <= 0);
     if (unit.token && unit.expiresTurns !== undefined && --unit.expiresTurns <= 0) removeToken(world, unit, null);
   }
-  const player = state.players[side];
-  player.hand = player.hand.filter((c) => !(c.kind === "skill" && c.temp));
+  // Temporary cards vanish: this side's own ones, and any side's card that was to last until the end of this turn.
+  for (const p of [state.players.A, state.players.B]) {
+    p.hand = p.hand.filter((c) => !(c.kind === "skill" && c.temp && (c.tempUntil ? c.tempUntil === side : p.side === side)));
+  }
   if (side === firstSide(state.round)) startTurn(world, otherSide(side));
   else startRound(world);
 };

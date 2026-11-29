@@ -24,7 +24,8 @@ export type Stats = {
 };
 
 /** A status on a unit with the rounds it has left (turn ends count down). */
-export type Status = { id: StatusId; turns: number; sourceUid?: string };
+/** A status on a unit: its turns left, who applied it and with which skill (the client shows that skill's icon). */
+export type Status = { id: StatusId; turns: number; sourceUid?: string; skillId?: string };
 
 /** A status id. Statuses are content: each is defined by a plugin (`StatusDef`), the engine only reads their flags and hooks. */
 export type StatusId = string;
@@ -60,6 +61,8 @@ export type Unit = {
   statuses: Status[];
   /** Counters stored on this unit, keyed by name and owned by the plugin that writes them. Marks live on the unit that carries them. */
   stacks: Record<string, number>;
+  /** The skill that last added to each stack, when a skill did (the client shows its icon); a passive's stacks have none. */
+  stackSkills?: Record<string, string>;
   /** Round number in which a dead unit comes back; null while alive. */
   respawnRound: number | null;
   /** Whether the fighter's cardless attack was used this turn. */
@@ -81,6 +84,8 @@ export type Card =
       /** The hero that casts the card: the skill's owner, or the recycler for a Shell. */
       heroId: string;
       temp?: boolean;
+      /** A temporary card that lasts until the end of this side's turn (a mage's card: the opponent's next turn). */
+      tempUntil?: Side;
       /** A Shell: a graveyard card the hero recycled. Cast as `recycled` and vanishes after use. */
       shell?: boolean;
       /** A card taken from an enemy hand (Clasp): `heroId` is the thief, the skill stays native, cast as `stolen`. */

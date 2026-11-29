@@ -67,7 +67,7 @@ export const rect = (parent: Node, w: number, h: number, x: number, y: number, f
   return node;
 };
 
-export type TextOpts = { size?: number; color?: Color; width?: number; title?: boolean; align?: "left" | "center" | "right" };
+export type TextOpts = { size?: number; color?: Color; width?: number; title?: boolean; align?: "left" | "center" | "right"; /** Use the system font (symbols the game font lacks). */ system?: boolean };
 
 /** A label; with `width` it wraps inside that width. */
 export const text = (parent: Node, value: string, x = 0, y = 0, o: TextOpts = {}): Node => {
@@ -75,7 +75,7 @@ export const text = (parent: Node, value: string, x = 0, y = 0, o: TextOpts = {}
   const node = box("text", parent, o.width ?? 10, size * 1.3, x, y);
   const label = node.addComponent(Label);
   const font = fonts.get(o.title ? "fonts/AlegreyaSC-Bold" : "fonts/Alegreya-Variable");
-  if (font) {
+  if (font && !o.system) {
     label.useSystemFont = false;
     label.font = font;
   }

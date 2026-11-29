@@ -764,3 +764,28 @@ test("typed shields: a physical Shield only absorbs physical damage, a magic one
   shieldUnit(world, null, unit, 40, "magic");
   assert.equal(unit.shieldMagic, 140);
 });
+
+test("mage temporary card: Q 60% / E 30% / R 10%, kept through the opponent's next turn, gone after it", () => {
+  const counts = { Q: 0, E: 0, R: 0 };
+  for (let seed = 1; seed <= 400; seed++) {
+    const world = createGame(contentHost(), { seed, rosters: { A: ["lirien"], B: ["valbrand"] } });
+    chooseSummon(world, "A", { heroId: "lirien", lane: 2 });
+    chooseSummon(world, "B", { heroId: "valbrand", lane: 2 });
+    const temp = world.state.players.A.hand.find((c) => c.kind === "skill" && c.temp);
+    if (!temp || temp.kind !== "skill") continue;
+    const slot = temp.skillId.split(".").pop()?.toUpperCase() as "Q" | "E" | "R";
+    counts[slot]++;
+    if (seed === 1) {
+      assert.equal(temp.tempUntil, "B");
+      endTurn(world, "A");
+      assert.ok(world.state.players.A.hand.includes(temp), "kept during the opponent's turn");
+      endTurn(world, "B");
+      assert.ok(!world.state.players.A.hand.includes(temp), "gone after the opponent's turn");
+    }
+  }
+  const total = counts.Q + counts.E + counts.R;
+  assert.ok(total >= 390, `every game dealt a mage card (${total})`);
+  assert.ok(counts.Q / total > 0.5 && counts.Q / total < 0.7, `Q ${counts.Q}`);
+  assert.ok(counts.E / total > 0.2 && counts.E / total < 0.4, `E ${counts.E}`);
+  assert.ok(counts.R / total > 0.04 && counts.R / total < 0.16, `R ${counts.R}`);
+});

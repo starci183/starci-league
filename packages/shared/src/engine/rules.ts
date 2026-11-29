@@ -24,6 +24,11 @@ export const RULES = {
   laneOrder: [2, 1, 3, 0, 4] as const,
   /** Skill cards each hero brings into the deck. */
   skillCopies: { Q: 8, E: 8, R: 2 } as const,
+  /**
+   * Owner, 2026-11-30: each living mage gets one temporary skill card at the start of its side's turn, Q 60%, E 30%, R 10%;
+   * it lasts until the end of the opponent's next turn (so it can also answer on the chain there).
+   */
+  mageTempOdds: { Q: 0.6, E: 0.3, R: 0.1 } as const,
   /** Basic-attack multiplier by role. */
   roleAttack: { fighter: 1, tank: 1, assassin: 2, marksman: 1.5, mage: 1, support: 1 } as const,
   /** A fighter's cardless attack: share of its basic attack, once per turn per fighter. */

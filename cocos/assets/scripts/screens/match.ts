@@ -8,7 +8,7 @@
 //   bottom the hand
 // HP bars show HP and, after it, the plain Shield (white), the physical Shield (yellow) and the magic Shield (blue).
 // It knows no hero: every choice it offers comes from the legal actions of the shared bot module.
-import type { Node } from "cc";
+import { Graphics, Node, tween } from "cc";
 import type { Action } from "../shared/bot/index";
 import type { HiddenPick } from "../shared/draft";
 import { RULES, TOKEN_LANE, type Card, type ChainLink, type GameState, type Side, type Unit } from "../shared/engine/index";
@@ -259,7 +259,6 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     drawTopBar(state, me, foe);
     // Lanes and units.
     for (let lane = 0; lane < 5; lane++) {
-      const open = state.openLanes.includes(lane as never);
       for (const [row, side] of [["top", foe], ["bottom", me]] as const) {
         const unit = state.units.find((u) => u.side === side && u.lane === lane);
         const y = ROW_Y[row];
@@ -269,8 +268,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
           text(slot, "Đặt ở đây", 0, 0, { size: 20, title: true, color: C.pick });
           onTap(slot, clickLanes.get(lane) as () => void);
         }
-        const plate = rect(board, 96, 26, laneX(lane), y - 118, alpha(C.bg, 220), open ? C.gold : C.line, 12, 1);
-        text(plate, open ? `Đường ${lane + 1}` : "Chưa mở", 0, 0, { size: 14, title: true, color: open ? C.gold : C.muted });
+        // Owner, 2026-11-30: no lane labels; the row under the slot is for the slot's own effects (none in the engine yet).
       }
     }
     // Tokens in each side's summon slot.
@@ -333,27 +331,205 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const holder = skin(board, frame, size + 12, size + 12, x, y, 0.35);
     image(holder, unit.token ? `art/heroes/${unit.heroId}/card` : `art/heroes/${unit.heroId}/portrait`, size, size, 0, 0);
     if (isInspected) rect(holder, size + 18, size + 18, 0, 0, alpha(C.teal, 0), C.teal, 8, 2);
+    drawStatusLook(unit, x, y, size);
     if (dead) {
       rect(holder, size, size, 0, 0, alpha(C.bg, 200), undefined, 4);
       text(holder, `Hồi sinh\nvòng ${unit.respawnRound}`, 0, 0, { size: 17, width: size - 10, color: C.muted });
     }
     text(board, unit.token ? `${heroName(unit.heroId)}` : heroName(unit.heroId), x, y + size / 2 + 20, { size: 18, title: true });
     hpBar(board, unit, 150, 12, x, y - size / 2 - 16, mine ? C.teal : C.enemy);
+    if (unit.statuses.some((st) => st.id === "grievous")) text(board, "✕", x + 82, y - size / 2 - 16, { size: 18, color: C.enemy, system: true });
     const sh = unit.shield + (unit.shieldPhysical ?? 0) + (unit.shieldMagic ?? 0);
     text(board, `${Math.round(unit.hp)}/${unit.base.maxHp}${sh > 0 ? ` +${Math.round(sh)}` : ""}`, x, y - size / 2 - 34, { size: 14 });
-    // The unit's own statuses (purple) and stacks (amber) in a row above it (owner, 2026-11-29); effects that belong
-    // to the slot (lane) go in a row under the slot, drawn by drawSlotMarks once the engine has lane effects.
-    const marks: { label: string; color: Color }[] = [
-      ...unit.statuses.map((s) => ({ label: `${host.statuses.get(s.id)?.name ?? s.id}${s.turns > 99 ? "" : ` ${s.turns}`}`, color: STATUS_CHIP })),
-      ...Object.entries(unit.stacks).filter(([, n]) => n > 0).map(([k, n]) => ({ label: `${stackName(k)} ${n}`, color: STACK_CHIP })),
-    ].slice(0, 4);
-    const chipW = 74;
-    marks.forEach((m, i) => {
-      const cx = x + (i - (marks.length - 1) / 2) * (chipW + 4);
-      const chip = rect(board, chipW, 22, cx, y + size / 2 + 46, alpha(C.bg, 230), m.color, 6, 1.5);
-      text(chip, m.label, 0, 0, { size: 12, color: m.color });
-    });
+    drawEffects(unit, x, y + size / 2 + 50);
     onTap(holder, click ?? (() => ((inspected = unit.uid), render())));
+  };
+
+  /** One effect square: the icon of what caused it, a number, a name for the tooltip, and its kind (frame colour). */
+  type Effect = { icon: string | null; count: string; name: string; kind: "harmful" | "helpful" | "stack"; glyph?: string };
+
+  /** A unit's effects (owner, 2026-11-29): statuses with the icon of the skill that applied them, then declared stacks. */
+  const effectsOf = (unit: Unit): Effect[] => {
+    const out: Effect[] = [];
+    for (const status of unit.statuses) {
+      const def = host.statuses.get(status.id);
+      const skill = status.skillId ? skillOf(status.skillId) : undefined;
+      const source = status.sourceUid ? S().units.find((u) => u.uid === status.sourceUid) : undefined;
+      const icon = skill ? `art/heroes/${skillHero(skill.id)}/${skill.slot.toLowerCase()}` : source && !source.token ? `art/heroes/${source.heroId}/p` : null;
+      const from = skill ? ` · từ ${skill.slot} ${skill.name}` : source ? ` · từ ${heroName(source.heroId)}` : "";
+      out.push({ glyph: STATUS_GLYPH[status.id], icon, count: status.turns > 99 ? "∞" : String(status.turns), name: `${def?.name ?? status.id}${status.turns > 99 ? "" : ` (${status.turns} lượt)`}${from}`, kind: def?.harmful ? "harmful" : "helpful" });
+    }
+    for (const [key, n] of Object.entries(unit.stacks)) {
+      const mark = host.marks.get(key);
+      if (!mark || n <= 0) continue;
+      out.push({ icon: `art/heroes/${mark.heroId}/${mark.slot.toLowerCase()}`, count: String(Math.round(n)), name: `${mark.name}: ${Math.round(n)}`, kind: "stack" });
+    }
+    return out;
+  };
+
+  /** A tooltip near a point, listing lines; removed when the pointer leaves. */
+  let tooltip: Node | null = null;
+  const showTooltip = (lines: string[], x: number, y: number): void => {
+    tooltip?.destroy();
+    const w = 320;
+    const h = 20 + lines.length * 24;
+    tooltip = rect(fx, w, h, Math.min(x, 960 - w / 2), y + h / 2 + 24, alpha(C.bg, 240), C.gold, 8, 1.5);
+    lines.forEach((line, i) => text(tooltip as Node, line, 0, h / 2 - 22 - i * 24, { size: 14, width: w - 20, align: "left" }));
+  };
+  const hideTooltip = (): void => {
+    tooltip?.destroy();
+    tooltip = null;
+  };
+  const hover = (node: Node, lines: () => string[], x: number, y: number): void => {
+    node.on(Node.EventType.MOUSE_ENTER, () => showTooltip(lines(), x, y));
+    node.on(Node.EventType.MOUSE_LEAVE, hideTooltip);
+  };
+
+  const EFFECT_FRAME: Record<Effect["kind"], Color> = { harmful: new Color(200, 120, 255, 255), helpful: C.teal, stack: STACK_CHIP };
+  /** The shared symbol of each common status, in the corner of its square (same for every hero). */
+  const STATUS_GLYPH: Record<string, string> = {
+    stun: "✦",
+    silence: "⊘",
+    blind: "◐",
+    charm: "♥",
+    stealth: "◌",
+    isolated: "⌒",
+    lit: "✧",
+    shred: "⛨",
+    grievous: "✕",
+    taunt: "!",
+  };
+
+  /**
+   * The lasting look of the common statuses on a unit's card (owner, 2026-11-29), drawn over its portrait at (x, y):
+   * blind a dark band over the eyes, stealth a faded card, isolated a cold broken ring, charm a pink frame, shred an
+   * amber frame, lit a warm light, taunt a red frame, stun a darker card (its swirl turns above the head).
+   */
+  const drawStatusLook = (unit: Unit, x: number, y: number, size: number): void => {
+    const has = (id: string): boolean => unit.statuses.some((st) => st.id === id);
+    const g = box("status-look", board, size + 30, size + 30, x, y).addComponent(Graphics);
+    const frame = (color: Color, width = 4): void => {
+      g.lineWidth = width;
+      g.strokeColor = color;
+      g.roundRect(-size / 2 - 6, -size / 2 - 6, size + 12, size + 12, 8);
+      g.stroke();
+    };
+    if (has("stun")) {
+      g.fillColor = new Color(0, 0, 0, 60);
+      g.rect(-size / 2, -size / 2, size, size);
+      g.fill();
+    }
+    if (has("blind")) {
+      g.fillColor = new Color(10, 8, 20, 200);
+      g.rect(-size / 2, size * 0.08, size, size * 0.2);
+      g.fill();
+    }
+    if (has("stealth")) {
+      g.fillColor = new Color(14, 18, 32, 130);
+      g.rect(-size / 2, -size / 2, size, size);
+      g.fill();
+      frame(new Color(84, 214, 196, 160), 2);
+    }
+    if (has("isolated")) {
+      g.lineWidth = 3;
+      g.strokeColor = new Color(140, 200, 255, 220);
+      for (let i = 0; i < 8; i++) {
+        const a0 = (i / 8) * Math.PI * 2;
+        g.arc(0, 0, size * 0.74, a0, a0 + 0.45, true);
+        g.stroke();
+      }
+    }
+    if (has("charm")) frame(new Color(255, 120, 190, 230));
+    if (has("shred")) frame(new Color(230, 160, 60, 230), 3);
+    if (has("taunt")) frame(new Color(240, 70, 70, 240), 5);
+    if (has("lit")) {
+      g.fillColor = new Color(255, 210, 120, 220);
+      g.circle(-size / 2 + 10, size / 2 - 10, 8);
+      g.fill();
+      g.fillColor = new Color(255, 210, 120, 70);
+      g.circle(-size / 2 + 10, size / 2 - 10, 18);
+      g.fill();
+    }
+    if (has("silence")) {
+      const ring = box("silence", board, 60, 60, x + size / 2 - 4, y + size / 2 - 4).addComponent(Graphics);
+      ring.lineWidth = 4;
+      ring.strokeColor = new Color(170, 150, 210, 240);
+      ring.fillColor = new Color(30, 24, 48, 220);
+      ring.circle(0, 0, 14);
+      ring.fill();
+      ring.circle(0, 0, 14);
+      ring.stroke();
+      ring.moveTo(-10, -10);
+      ring.lineTo(10, 10);
+      ring.stroke();
+    }
+    if (has("charm")) text(board, "♥ ♥", x, y + size / 2 - 14, { size: 16, color: new Color(255, 140, 200, 255), system: true });
+    // The common statuses as overlapping round badges on the portrait's top-right corner (owner, 2026-11-29).
+    const common = unit.statuses.filter((st) => STATUS_GLYPH[st.id]).map((st) => st.id);
+    const unique = [...new Set(common)];
+    unique.forEach((id, i) => {
+      const harmful = host.statuses.get(id)?.harmful ?? true;
+      const color = harmful ? EFFECT_FRAME.harmful : EFFECT_FRAME.helpful;
+      const bx = x + size / 2 - 8 - (unique.length - 1 - i) * 18;
+      const badge = box("status-badge", board, 26, 26, bx, y + size / 2 - 8);
+      const bg = badge.addComponent(Graphics);
+      bg.fillColor = new Color(14, 12, 24, 245);
+      bg.circle(0, 0, 13);
+      bg.fill();
+      bg.lineWidth = 2;
+      bg.strokeColor = color;
+      bg.circle(0, 0, 13);
+      bg.stroke();
+      text(badge, STATUS_GLYPH[id] as string, 0, 0, { size: 14, color, system: true });
+      hover(badge, () => [host.statuses.get(id)?.name ?? id], bx, y + size / 2);
+    });
+  };
+
+  /** Crowd control drawn as a dark swirl over the head (shared look for every hero). */
+  const SWIRL = new Set(["stun"]);
+
+  /**
+   * A row of effect squares centred at (x, y): at most 3, then one "+N" square; hovering it lists them all.
+   * Crowd control adds a slowly turning dark swirl above the row.
+   */
+  const drawEffects = (unit: Unit, x: number, y: number, list: Effect[] = effectsOf(unit)): void => {
+    // Up to 3 squares, then one "+N" square for the rest (owner, 2026-11-30: the zone is small).
+    const shown = list.slice(0, 3);
+    const extra = list.slice(3);
+    const cells = shown.length + (extra.length ? 1 : 0);
+    const size = 34;
+    const gap = 4;
+    const at = (i: number): number => x + (i - (cells - 1) / 2) * (size + gap);
+    shown.forEach((e, i) => {
+      const cell = rect(board, size, size, at(i), y, alpha(C.bg, 235), EFFECT_FRAME[e.kind], 5, 2);
+      if (e.icon) image(cell, e.icon, size - 6, size - 6, 0, 0);
+      else text(cell, e.name.slice(0, 1), 0, 0, { size: 16, title: true, color: EFFECT_FRAME[e.kind] });
+      const badge = rect(cell, 20, 16, size / 2 - 6, -size / 2 + 6, alpha(C.bg, 240), undefined, 4);
+      text(badge, e.count, 0, 0, { size: 12, title: true });
+      if (e.glyph) {
+        const corner = rect(cell, 18, 18, size / 2 - 2, size / 2 - 2, alpha(C.bg, 245), EFFECT_FRAME[e.kind], 9, 1);
+        text(corner, e.glyph, 0, 0, { size: 12, color: EFFECT_FRAME[e.kind], system: true });
+      }
+      hover(cell, () => [e.name], at(i), y);
+    });
+    if (extra.length) {
+      const cell = rect(board, size, size, at(cells - 1), y, alpha(C.bg, 235), C.line, 5, 2);
+      text(cell, `+${extra.length}`, 0, 0, { size: 16, title: true });
+      hover(cell, () => list.map((e) => e.name), at(cells - 1), y);
+    }
+    if (unit.statuses.some((st) => SWIRL.has(st.id))) {
+      const swirl = box("swirl", board, 120, 40, x, y + 36);
+      const g = swirl.addComponent(Graphics);
+      g.lineWidth = 4;
+      for (let i = 0; i < 6; i++) {
+        const a0 = (i / 6) * Math.PI * 2;
+        g.strokeColor = new Color(150, 120, 40, 235);
+        g.arc(0, 0, 34, a0, a0 + 0.6, true);
+        g.stroke();
+      }
+      swirl.setScale(1, 0.35);
+      tween(swirl).by(1.6, { angle: 360 }).repeatForever().start();
+    }
   };
 
   const drawPiles = (state: GameState, me: Side, foe: Side): void => {
@@ -508,6 +684,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         mana: cost,
         key: skill?.slot,
         quick: skill?.speed === "quick",
+        hero: `art/heroes/${card.heroId}/portrait`,
       };
     }
     if (card.kind === "attack") return { theme: "basic", art: "art/cards/basic-attack", name: "Đánh Thường", type: "Đòn đánh", desc: "Đánh kẻ đối diện (Xạ thủ: bất kỳ địch) bằng Công của tướng.", mana: 0 };

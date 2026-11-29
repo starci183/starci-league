@@ -107,12 +107,19 @@ export type ItemDef = UnitHooks & {
 };
 
 /** A bundle of content loaded into a host. */
+/**
+ * A counter shown to the players: a unit stack the client draws as the icon of `heroId`'s `slot` with the count. Stacks
+ * not declared as marks are a plugin's own bookkeeping and stay hidden. The engine never reads marks.
+ */
+export type MarkDef = { key: string; heroId: string; slot: "P" | "Q" | "E" | "R"; name: string };
+
 export type Plugin = {
   id: string;
   heroes?: HeroDef[];
   skills?: SkillModule[];
   statuses?: StatusDef[];
   items?: ItemDef[];
+  marks?: MarkDef[];
 };
 
 /** The registry a game runs on. The engine reads content only through it. */
@@ -122,6 +129,8 @@ export type PluginHost = {
   skills: Map<string, SkillModule>;
   statuses: Map<string, StatusDef>;
   items: Map<string, ItemDef>;
+  /** Player-facing counters by stack key (see `MarkDef`). */
+  marks: Map<string, MarkDef>;
 };
 
 /** An empty host. */
@@ -131,6 +140,7 @@ export const createHost = (): PluginHost => ({
   skills: new Map(),
   statuses: new Map(),
   items: new Map(),
+  marks: new Map(),
 });
 
 const put = <T extends { id: string }>(map: Map<string, T>, value: T, kind: string): void => {
@@ -148,6 +158,7 @@ export const loadPlugin = (host: PluginHost, plugin: Plugin): PluginHost => {
   for (const skill of plugin.skills ?? []) put(host.skills, skill, "skill");
   for (const status of plugin.statuses ?? []) put(host.statuses, status, "status");
   for (const item of plugin.items ?? []) put(host.items, item, "item");
+  for (const mark of plugin.marks ?? []) host.marks.set(mark.key, mark);
   host.plugins.push(plugin.id);
   return host;
 };

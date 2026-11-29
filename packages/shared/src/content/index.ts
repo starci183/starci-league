@@ -1,5 +1,6 @@
 import type { Plugin } from "../engine/host.ts";
 import { basePlugin } from "./base.ts";
+import { MARKS } from "./marks.ts";
 import { aurelle } from "./heroes/aurelle.ts";
 import { borvik, frostmark } from "./heroes/borvik.ts";
 import { cinderclaw, magmaShell } from "./heroes/cinderclaw.ts";
@@ -28,6 +29,7 @@ export const heroesPlugin: Plugin = {
   /** Skills that belong to no hero's Q/E/R: Ravessa's Dagger cards. */
   skills: [dagger],
   statuses: [magmaShell, torrent, charm, isolated, stealth, dawnguard, eyeOfTheStorm, frostmark, demonForm, lit, bloomShield, orchardGuardian],
+  marks: MARKS,
 };
 
 /** Every content plugin of the game, in load order (base statuses first). */

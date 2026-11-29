@@ -85,9 +85,9 @@ export const resolveSkill = (
     status: (target, id, turns) => {
       // A recycled cast keeps its damage but loses its crowd control (Cinderclaw's Shell).
       if (origin === "recycled" && getStatus(world.host, id).crowdControl) return;
-      applyStatus(world, target, id, turns, caster.uid);
+      applyStatus(world, target, id, turns, caster.uid, skillId);
     },
-    addStack: (target, key, amount) => addStack(target, key, amount),
+    addStack: (target, key, amount) => addStack(target, key, amount, skillId),
     execute: (target) => kill(world, target, caster),
     opposite: (unit) => oppositeOf(world, unit),
     castCopied: (innerId, innerTargets, innerAmp = 1) => {

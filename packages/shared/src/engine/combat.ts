@@ -258,17 +258,20 @@ export const shieldUnit = (world: World, source: Unit | null, target: Unit, amou
  * Puts a status on a unit, refreshing its duration if it is already there (for a `perSource` status: already there from the
  * same source). The status must be registered.
  */
-export const applyStatus = (world: World, target: Unit, id: StatusId, turns: number, sourceUid?: string): void => {
+export const applyStatus = (world: World, target: Unit, id: StatusId, turns: number, sourceUid?: string, skillId?: string): void => {
   if (!isAlive(target)) return;
   const def = getStatus(world.host, id);
   const existing = target.statuses.find((s) => s.id === id && (!def.perSource || s.sourceUid === sourceUid));
-  if (existing) existing.turns = Math.max(existing.turns, turns);
-  else target.statuses.push({ id, turns, sourceUid });
+  if (existing) {
+    existing.turns = Math.max(existing.turns, turns);
+    if (skillId) existing.skillId = skillId;
+  } else target.statuses.push(skillId ? { id, turns, sourceUid, skillId } : { id, turns, sourceUid });
 };
 
 /** Adds to a counter on a unit and returns the new value. */
-export const addStack = (target: Unit, key: string, amount: number): number => {
+export const addStack = (target: Unit, key: string, amount: number, skillId?: string): number => {
   target.stacks[key] = (target.stacks[key] ?? 0) + amount;
+  if (skillId) target.stackSkills = { ...target.stackSkills, [key]: skillId };
   return target.stacks[key] ?? 0;
 };
 
