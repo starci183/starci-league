@@ -668,6 +668,15 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       header = `${spell?.speed === "quick" ? "Phép Nhanh" : "Phép Thường"} · ${typeof spell?.cost === "number" ? `${spell.cost} mana` : "mana theo lúc dùng"}`;
       full = SKILL_TEXT[`spell:${card.spellId}`] ?? "";
     }
+    if (card.kind === "item") {
+      const item = host.items.get(card.itemId);
+      const madeFrom = item?.recipe ? `Ghép từ ${item.recipe.map((id) => host.items.get(id)?.name ?? id).join(" + ")} + 1 Vàng` : "";
+      const makes = item?.component
+        ? [...host.items.values()].filter((it) => it.recipe?.includes(card.itemId)).map((it) => it.name)
+        : [];
+      header = `${item?.component ? "Mảnh ghép" : "Đồ hoàn chỉnh"}${madeFrom ? ` · ${madeFrom}` : ""}`;
+      full = `${face.desc ?? ""}${makes.length ? `\nGhép được: ${makes.slice(0, 8).join(", ")}${makes.length > 8 ? "…" : ""}` : ""}`;
+    }
     text(panel, header, 0, -70, { size: 15, title: true, color: C.gold, width: 290 });
     const body = text(panel, full, 0, -100, { size: 15, width: 290, align: "left" });
     body.setPosition(0, -100 - Math.max(0, Math.ceil(full.length / 34) - 1) * 10);
@@ -699,6 +708,17 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       text(panel, label, sx, 124, { size: 13, color: C.muted });
       text(panel, String(Math.round(v)), sx, 98, { size: 22, title: true });
     });
+    // Worn items (RULES.itemSlots): an icon each, hovering shows the item in the left panel's card view.
+    const worn = unit.items ?? [];
+    for (let i = 0; i < RULES.itemSlots; i++) {
+      const itemId = worn[i];
+      const ix = 60 + i * 44;
+      const slot = rect(panel, 38, 38, ix, 55, alpha(C.bg, 220), itemId ? C.gold : C.line, 6, 1);
+      if (itemId) {
+        image(slot, `art/cards/${itemId}`, 34, 34, 0, 0);
+        peekAt(slot, () => ({ kind: "card", card: { cid: `worn-${itemId}`, kind: "item", itemId }, side: unit.side }));
+      }
+    }
     text(panel, "KỸ NĂNG", -95, 55, { size: 18, title: true, color: C.gold });
     const slots: ["p" | "q" | "e" | "r", string, string][] = [["p", "Nội tại", ""]];
     if (hero) for (const slot of ["Q", "E", "R"] as const) {
@@ -852,12 +872,13 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       .filter(([, v]) => typeof v === "number" && v !== 0)
       .map(([k, v]) => `+${k === "attackSpeed" ? `${Math.round((v as number) * 100)}%` : v} ${STAT[k] ?? k}`)
       .join(", ");
+    const effect = explain(SKILL_TEXT[`item:${card.itemId}`], null);
     return {
       theme: item?.component ? "item" : "item-combined",
       art: `art/cards/${card.itemId}`,
       name: item?.name ?? card.itemId,
       type: item?.component ? "Mảnh ghép" : "Đồ hoàn chỉnh",
-      desc: stats || undefined,
+      desc: [stats, effect && effect !== "Không có nội tại." ? effect : ""].filter(Boolean).join(". ") || undefined,
       mana: 0,
     };
   };

@@ -97,6 +97,9 @@ if (existsSync(kit)) {
       )
       .replace(/\*\*/g, '')
       .trim();
+  // Items: their effect text, keyed "item:<id>" (stats are shown from the item's own data).
+  const { items = [] } = JSON.parse(readFileSync(kit, 'utf8'));
+  for (const item of items) text[`item:${item.id}`] = fill(item.effect, item.balance);
   for (const hero of heroes) {
     if (hero.passive) text[`${hero.id}.p`] = fill(hero.passive.effect, hero.balance);
     for (const skill of hero.skills ?? []) text[skill.id] = fill(skill.sheet?.effect, hero.balance);
