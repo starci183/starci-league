@@ -1,0 +1,42 @@
+[
+ [
+  "art/items/components",
+  "long-sword",
+  "Item: Long Sword, a plain straight steel longsword with a simple cross guard. Hue: crimson red glow."
+ ],
+ [
+  "art/items/components",
+  "oversized-rod",
+  "Item: Oversized Rod, a thick oversized magic rod with a big orb on its tip, the orb on the line of the shaft. Hue: violet glow."
+ ],
+ [
+  "art/items/components",
+  "recurve-bow",
+  "Item: Recurve Bow, a wooden recurve bow seen from the side standing diagonally; its string pulled back into a V by an arrow: the arrow's back end with its feathers sits exactly ON the string at the point of the V, the arrow lies along the bow's grip and points forward past the bow. Hue: golden yellow glow."
+ ],
+ [
+  "art/items/components",
+  "glove",
+  "Item: Sparring Glove, one empty leather fighting glove clenched into a fist, exactly four fingers and one thumb. Hue: fiery orange glow."
+ ],
+ [
+  "art/items/components",
+  "chain-vest",
+  "Item: Chain Vest, a sleeveless armour vest standing upright and empty: a smooth steel collar, shoulder rims and bottom rim, and between them only THREE rows of very large chunky chain rings, about a dozen rings in total, each ring big, thick and clearly separate; no small dense ring texture. All neutral STEEL GREY metal. Hue: a pale cold silver-white glow; no blue, no saturated colour."
+ ],
+ [
+  "art/items/components",
+  "cloak",
+  "Item: Silver Cloak, an empty hooded cloak floating upright, the hood dark inside, made of shining SILVER cloth with silver-white folds and a small silver clasp. Hue: teal glow behind it and teal rim light; the cloth itself silver."
+ ],
+ [
+  "art/items/components",
+  "giants-belt",
+  "Item: Giant's Belt, a huge thick leather belt in a loose loop with a big square buckle. Hue: emerald green glow."
+ ],
+ [
+  "art/items/components",
+  "tear",
+  "Item: Tear, a single large teardrop of pure mana, smooth and clear, a white core. Hue: deep blue glow."
+ ]
+]

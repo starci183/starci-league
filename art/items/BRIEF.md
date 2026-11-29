@@ -76,3 +76,24 @@ Script: `combined/run_items.py <jobs.json>` (style references: the two approved 
 
 Many item names still carry Riot names (Rabadon, Nashor, Warmog, Sterak, Shojin, Liandry, Luden, Manamune, Morello,
 Guinsoo, Hextech, Kraken). The art is our own; the names belong to the owner's rename pass.
+
+## Third pass: the hero set's look (owner, 2026-11-29)
+
+Compared side by side with the hero skill icons, the second pass was a different concept: bright coloured backgrounds, lit like
+a product shot, gritty painted metal, gold everywhere. The owner had every item and the 8 components moved to the hero look:
+
+| Wrong (second pass) | Right |
+|---|---|
+| A bright coloured background filling the frame | Dark background, near-black corners, a soft glow of the item's hue only behind it |
+| Lit from outside like a product shot | Lit by its own glow and a rim light, the gem or edge the brightest spot (Clasp's passive icon is the bridge) |
+| Painterly metal with scratches | Smooth anime cel shading, clean line, big shapes; ornament kept, big and simple |
+| Components drawn as glow and flames (first pass) | Solid objects like the items, simpler: a few trims or one small gem |
+
+Colour audit before the final pass: the names win (Áo Choàng **Bạc** is silver cloth with a teal glow, not teal cloth; Đao Tím
+violet, Bùa Xanh blue, Tim Băng ice, Áo Choàng Lửa fire, Khăn Giải Thuật silver). Giáp Lưới is neutral steel grey, never blue
+(blue is Nước Mắt's). Blue was on eight items, so Vọng Âm Luden moved to magenta and Lời Thề Hiệp Sĩ to silver and gold;
+Bùa Xanh keeps the blue. Giáp Máu Warmog stays green (health) despite "Máu" in its name.
+
+Scripts: `combined/to_hero_look.py` (design reference = the item itself, style = Clasp passive + Crab Q),
+`components/run_components.py` (style = three converted items). Prompts: `combined/prompts-hero-look.json`,
+`components/prompts.json`.
