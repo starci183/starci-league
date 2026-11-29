@@ -13,25 +13,52 @@ Khác Cinderclaw: Cinderclaw dùng lại mộ **phe mình**; Mordrek đào bộ 
 Vai: **Đấu sĩ** (đánh thường 100% Công, nút Đánh không cần lá 66% mỗi lượt) · Máu 450 · Công 70 · Giáp 34 · Kháng 30 (chờ chốt).
 Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
 
-| Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng (q0) |
+| Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Grave Toll | | | | **Mọi đòn và chiêu của Mordrek chỉ nhắm kẻ đối diện.** Mỗi lần trúng (đòn đánh hay chiêu): đốt **1 lá trên cùng bộ đối thủ** xuống mộ của họ, nhận **1 Hồn** (lá đốt là lá chiêu: **2 Hồn**). Mỗi Hồn: **+1 Công, +5 Máu tối đa** vĩnh viễn. Không trần; Mordrek bị hạ mất **một nửa** Hồn |
-| Q | Shovel Strike | thường | 15 | kẻ đối diện | Bổ xẻng: {30 + 80% Công} vật lý, **đốt 3,0 lá**; Mordrek hồi **10 Máu mỗi Hồn** nhận được từ chiêu này |
-| E | Bury | **Quick khi Mordrek bị nhắm** | 30 | kẻ đối diện | Bổ xẻng đáp trả: {40 + 100% Công} vật lý, **Rã Giáp** 2 lượt, **đốt 3,5 lá**, Mordrek nhận Khiên {40 + **3 mỗi Hồn**} |
-| R | Last Rites | thường | 60 | kẻ đối diện | **Đốt 5,0 lá** bộ đối thủ, rồi chém: {80 + 100% Công} vật lý + **3 sát thương chuẩn mỗi Hồn**. Mỗi khi tổng Hồn vượt một mốc **25** (25, 50, 75, ... không trần), Mordrek nhận thêm **1 lá R** lên tay |
+| Passive | Grave Toll | | | | **Mọi đòn và chiêu của Mordrek chỉ nhắm kẻ đối diện.** Mỗi lần trúng (đòn đánh hay chiêu): đốt **{p1} lá trên cùng bộ đối thủ** xuống mộ của họ, nhận **{p2} Hồn** (lá đốt là lá chiêu: **{p3} Hồn**). Mỗi Hồn: **+{p4} Công, +{p5} Máu tối đa** vĩnh viễn. Không trần; Mordrek bị hạ mất **{p6}** số Hồn đang có |
+| Q | Shovel Strike | thường | {q0} | kẻ đối diện | Bổ xẻng: {q2 + q3 × Công} vật lý, **đốt {q1} lá**; Mordrek hồi **{q4} Máu mỗi Hồn** nhận được từ chiêu này |
+| E | Bury | **Quick khi Mordrek bị nhắm** | {e0} | kẻ đối diện | Bổ xẻng đáp trả: {e2 + e3 × Công} vật lý, **Rã Giáp** {e4} lượt, **đốt {e1} lá**, Mordrek nhận Khiên {e5} + **{e6} mỗi Hồn** |
+| R | Last Rites | thường | {r0} | kẻ đối diện | **Đốt {r1} lá** bộ đối thủ, rồi chém: {r2 + r3 × Công} vật lý + **{r4} sát thương chuẩn mỗi Hồn**. Mỗi khi tổng Hồn vượt một mốc **{r5}** (bội số của {r5}, không trần), Mordrek nhận thêm **1 lá R** lên tay |
 
 **Đơn vị X,Y** (số lá đốt): phần nguyên chắc chắn, phần lẻ là xác suất đốt thêm 1 lá. Ví dụ 3,2 lá = 3 lá chắc chắn và 20% đốt lá thứ 4.
-Số lá của chiêu **đã tính** lá của nội tại (Q q0 đốt đúng 3,0 lá, không phải 3 + 1). Đòn đánh thường đốt 1,0 lá.
+Số lá của chiêu **đã tính** lá của nội tại (Q đốt đúng {q1} = 3,0 lá, không phải 3 + 1). Đòn đánh thường đốt {p1} = 1,0 lá.
 
-## Bậc chiêu (q0, q1, q2)
+## Tham số (đề xuất)
 
-| Chiêu | q0 | q1 | q2 |
-|---|---|---|---|
-| Q Shovel Strike | {30 + 80% Công}, **đốt 3,0 lá**, hồi 10/Hồn | {40 + 85% Công}, **đốt 3,2 lá**, hồi 12/Hồn | {50 + 90% Công}, **đốt 3,5 lá**, hồi 15/Hồn |
-| E Bury | {40 + 100% Công}, **đốt 3,5 lá**, Khiên 40 + 3/Hồn | {50 + 105% Công}, **đốt 3,8 lá**, Khiên 50 + 4/Hồn | {60 + 110% Công}, **đốt 4,2 lá**, Khiên 60 + 5/Hồn |
-| R Last Rites | **đốt 5,0 lá**, {80 + 100% Công} + 3 chuẩn/Hồn | **đốt 6,0 lá**, {100 + 110% Công} + 4 chuẩn/Hồn | (không có) |
+| Tham số | Giá trị | Nghĩa |
+|---|---|---|
+| Máu | 450 | Máu gốc |
+| Công | 70 | Công gốc |
+| Giáp | 34 | Giáp gốc |
+| Kháng | 30 | Kháng gốc |
+| p1 | 1,0 | Số lá đốt mỗi lần trúng (X,Y); cũng là số lá của đòn đánh thường |
+| p2 | 1 | Hồn nhận mỗi lá đốt |
+| p3 | 2 | Hồn nhận khi lá đốt là lá chiêu |
+| p4 | 1 | Công mỗi Hồn |
+| p5 | 5 | Máu tối đa mỗi Hồn |
+| p6 | 0,5 | Phần Hồn mất khi bị hạ (một nửa) |
+| q0 | 15 | Mana của Q |
+| q1 | 3,0 | Số lá Q đốt (X,Y) |
+| q2 | 30 | Sát thương gốc của Q |
+| q3 | 0,8 | Hệ số Công của Q |
+| q4 | 10 | Máu Q hồi mỗi Hồn nhận được |
+| e0 | 30 | Mana của E |
+| e1 | 3,5 | Số lá E đốt (X,Y) |
+| e2 | 40 | Sát thương gốc của E |
+| e3 | 1,0 | Hệ số Công của E |
+| e4 | 2 | Số lượt Rã Giáp |
+| e5 | 40 | Khiên gốc |
+| e6 | 3 | Khiên thêm mỗi Hồn |
+| r0 | 60 | Mana của R |
+| r1 | 5,0 | Số lá R đốt (X,Y) |
+| r2 | 80 | Sát thương gốc của R |
+| r3 | 1,0 | Hệ số Công của R |
+| r4 | 3 | Sát thương chuẩn mỗi Hồn |
+| r5 | 25 | Mốc Hồn để nhận thêm 1 lá R |
 
-Q yếu hơn E ở mọi bậc: Q 86 sát thương (Công 70, 0 Hồn), E 110 kèm Rã Giáp, Khiên, và E luôn đốt nhiều lá hơn Q cùng bậc.
+Khi code, các số này vào `BALANCE.mordrek` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
+
+Q yếu hơn E: Q 86 sát thương (Công 70, 0 Hồn), E 110 kèm Rã Giáp và Khiên. E đốt nhiều lá hơn Q ({e1} > {q1}). Buff Q thì giữ q1 < e1 và q2 + q3 × Công < e2 + e3 × Công.
 
 ## Ví dụ (chưa đồ, chưa tính Giáp)
 
@@ -45,7 +72,7 @@ Mỗi lượt Mordrek đánh 2 đòn (lá Đánh thường tặng + nút không 
 
 Bộ đối thủ: 170 lá, mỗi vòng rút 1 lá. Tới vòng 15 Mordrek đã đốt khoảng 75 lá, gần một nửa bộ. Không có Mordrek, bộ đối thủ chỉ
 hết sau khoảng 165 vòng (thực tế không bao giờ); Mordrek đốt đều từ đầu ván thì bộ hết vào khoảng vòng 28. Ván thường kết thúc
-quanh vòng 19, nên cạn bài là đường thắng thật: **cần bot tự đấu đo**, dễ phải giảm số lá của Q.
+quanh vòng 19, nên cạn bài là đường thắng thật: **cần bot tự đấu đo**, dễ phải giảm {q1}.
 
 ## Khi bị copy hoặc bị cướp
 
@@ -70,7 +97,7 @@ quanh vòng 19, nên cạn bài là đường thắng thật: **cần bot tự �
 ## Code
 
 Chưa code. Engine cần: đốt lá trên cùng bộ đối thủ (đưa vào mộ của họ), stack Hồn trên Mordrek cộng Công và Máu tối đa (chỉ số đọc
-qua stack), trạng thái Rã Giáp (giảm Giáp) trong `base.ts`, và đếm mốc 25 Hồn để thêm lá R.
+qua stack), trạng thái Rã Giáp (giảm Giáp) trong `base.ts`, và đếm mốc {r5} Hồn để thêm lá R.
 
 ## Art
 

@@ -4,54 +4,65 @@ Mèo phù thủy cầm gương. **Lối chơi (thầy chốt 29/11/2026):** phá
 rồi xả lượng đã dồn qua Q hoặc E. Q để cấu rỉa, E đánh kẻ trước mặt như đấu sĩ và hồi máu, R copy. Chọn đúng R gây nhiều sát
 thương nhất để copy là kỹ năng của người chơi Mirri.
 
-Vai: **Pháp sư** · Máu 340 · Công 62 · Phép 0 · Giáp 30 · Kháng 34 (số đang có trong `content/heroes/mirri.ts`).
+Vai: **Pháp sư** · chỉ số ở bảng Tham số bên dưới.
 Lá trong bộ: 8 Q, 8 E, 2 R (như mọi tướng). Mana trả từ **bể chung của phe** (tối đa 200, khởi đầu 80, +20 mỗi lượt).
-Luật chung thầy chốt: **Q luôn yếu hơn E** (ở mọi bậc).
+Luật chung thầy chốt: **Q luôn yếu hơn E**.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Afterimage | | | | Mỗi chiêu Mirri tung (cả chiêu copy) **nạp tổng sát thương nó gây ra** (cộng mọi mục tiêu) vào Gương. Lá **Q hoặc E kế tiếp** xả Gương: gây thêm **25% lượng trong Gương** lên mục tiêu của nó (phép), rồi Gương về 0. Lượng xả thêm không nạp lại vào Gương; sát thương gốc của Q/E đó thì có. Gương mất khi Mirri chết |
-| Q | Hex Palm | thường | 15 | **1 địch bất kỳ** | Cấu rỉa: sát thương phép {70 + 50% Phép} |
-| E | Mirror Feast | thường | 30 | **kẻ đối diện** | Đánh như đấu sĩ: sát thương phép {70 + 60% Phép} + **8% Máu tối đa** mục tiêu, Mirri hồi **40%** sát thương gây ra |
-| R | Copycat | **Quick** (thầy chốt) | **giá R bị copy + 20** (thầy chốt) | kẻ đối diện | Copy chiêu R của kẻ đối diện và thi hành ngay như của Mirri |
+| Passive | Afterimage | | | | Mỗi chiêu Mirri tung (cả chiêu copy) **nạp tổng sát thương nó gây ra** (cộng mọi mục tiêu) vào Gương. Lá **Q hoặc E kế tiếp** xả **{p1} Gương**: gây thêm {p1} × lượng trong Gương lên mục tiêu của nó (phép), rồi Gương về 0. Lượng xả thêm không nạp lại vào Gương; sát thương gốc của Q/E đó thì có. Gương mất khi Mirri chết |
+| Q | Hex Palm | thường | {q0} | **1 địch bất kỳ** | Cấu rỉa: sát thương phép {q1 + q2 × Phép} |
+| E | Mirror Feast | thường | {e0} | **kẻ đối diện** | Đánh như đấu sĩ: sát thương phép {e1 + e2 × Phép} + **{e3} × Máu tối đa** mục tiêu, Mirri hồi **{e4}** sát thương gây ra |
+| R | Copycat | **Quick** (thầy chốt) | **giá R bị copy + {r0}** (thầy chốt) | kẻ đối diện | Copy chiêu R của kẻ đối diện và thi hành ngay như của Mirri |
 
-Q và E chỉ đọc Phép (AP gốc của Mirri là 0, lên từ đồ), để Q không bao giờ vượt E: cùng mức cơ bản, E có tỉ lệ Phép cao hơn
-và thêm % Máu tối đa.
+## Tham số (balance)
 
-## Bậc chiêu (q0, q1, q2)
+| Tham số | Giá trị | Nghĩa |
+|---|---|---|
+| Máu | 340 | Máu tối đa |
+| Công | 62 | Công gốc |
+| Phép | 0 | Phép gốc, lên từ đồ |
+| Giáp | 30 | Giáp gốc |
+| Kháng | 34 | Kháng phép gốc |
+| p1 | 0.25 | Phần Gương mà lá Q hoặc E kế tiếp xả ra (25%) |
+| q0 | 15 | Mana của Q |
+| q1 | 70 | Sát thương cơ bản của Q |
+| q2 | 0.5 | Tỉ lệ Phép của Q (50%) |
+| e0 | 30 | Mana của E |
+| e1 | 70 | Sát thương cơ bản của E |
+| e2 | 0.6 | Tỉ lệ Phép của E (60%) |
+| e3 | 0.08 | Sát thương thêm theo Máu tối đa mục tiêu (8%) |
+| e4 | 0.4 | Phần sát thương E gây ra mà Mirri hồi (40%) |
+| r0 | 20 | Mana cộng thêm vào giá R bị copy |
 
-Q và E lên bậc theo số lần Mirri **tự tung** (3 lần mỗi bậc). R chỉ có 2 lá nên lên bậc sau 1 lần dùng: lá R thứ hai luôn mạnh hơn lá đầu.
-Chiêu copy, chiêu cướp không cộng điểm bậc cho ai (luật mượn 3).
+Buff/nerf: chỉ sửa số trong `packages/shared/src/content/balance.ts`.
 
-| Chiêu | q0 | q1 | q2 |
-|---|---|---|---|
-| Q Hex Palm (3 điểm/bậc) | {70 + 50% Phép} | {80 + 55% Phép} | {90 + 60% Phép} |
-| E Mirror Feast (3 điểm/bậc) | {70 + 60% Phép} + 8% Máu tối đa, hồi 40% | {85 + 65% Phép} + 9%, hồi 50% | {100 + 70% Phép} + 10%, hồi 60%; phần hồi thừa thành **Khiên** tới hết lượt đối thủ |
-| R Copycat (1 điểm/bậc) | Copy R của **kẻ đối diện**, chạy ở bậc người giữ R gốc đang có | Copy R của **bất kỳ địch nào trên sân** (Mirri chọn), mọi con số của chiêu copy **+20%** | (không có: chỉ 2 lá R) |
-
-Ở mọi bậc, E ≥ Q kể cả khi E đánh mục tiêu máu thấp: cơ bản và tỉ lệ Phép của E luôn bằng hoặc cao hơn Q, cộng thêm % Máu.
+Q và E chỉ đọc Phép (Phép gốc của Mirri là 0, lên từ đồ), để Q không bao giờ vượt E: cùng mức cơ bản (q1 = e1), E có tỉ lệ Phép
+cao hơn (e2 > q2) và thêm % Máu tối đa (e3). E ≥ Q kể cả khi E đánh mục tiêu máu thấp.
 
 Ví dụ không đồ (Phép 0):
-- Q q0 = 70 (khoảng 1/5 máu một pháp sư). E q0 lên Valbrand đầy máu (450) = 70 + 36 = 106, hồi 42.
-- Copycat copy Lirien Shardfall trúng 4 địch, mỗi địch 130 = 520 vào Gương. Q kế tiếp lên pháp sư địch đã bị thương = 70 + 130 = 200.
-- Copycat copy Vanguard's Verdict (1 mục tiêu) = 228 vào Gương; E kế tiếp = 106 + 57.
+- Q = 70 (khoảng 1/5 máu một pháp sư). E lên Valbrand đầy máu (450) = 70 + 36 = 106, hồi 42.
+- Copycat copy Lirien Shardfall trúng 4 địch không có Lăng Kính. Chiêu mượn đọc max(Công, Phép) = 62: mỗi địch 80 + 0.6 × 62 = 117, tổng 468 vào Gương. Q kế tiếp lên pháp sư địch đã bị thương = 70 + 117 = 187.
+- Copycat copy Vanguard's Verdict lên Valbrand đối diện (450 máu) = (60 + 54) × 2 = 228 vào Gương; E kế tiếp = 106 + 57.
 
-Copy R đánh cả bàn nạp Gương nhiều nhất: đó là lối chơi. Bot tự đấu cần đo tỉ lệ 25%.
+Copy R đánh cả bàn nạp Gương nhiều nhất: đó là lối chơi. Bot tự đấu cần đo tỉ lệ p1.
 
 ## Luật của Copycat
 
-- **Giá** = giá R của tướng bị copy lúc đó + 20, trả từ bể chung. R gốc giá 0 (Valbrand) thì tốn 20. R có giá tự chọn (Aurelle Sunbeam chi 40–120): Mirri chọn mức chi như Aurelle, trả mức đó + 20.
-- **Không dùng được** (lá mờ, không tốn lá): không có địch đối diện (đường trống hoặc tướng chết); hoặc chiêu bị copy là Copycat (Mirri gặp Mirri: chặn đệ quy, không phải danh sách loại trừ). Ở q1: không có địch nào trên sân có R copy được.
+- **Giá** = giá R của tướng bị copy lúc đó + r0, trả từ bể chung. R gốc giá 0 (Valbrand) thì tốn r0. R có giá tự chọn (Aurelle Sunbeam chi 40–120): Mirri chọn mức chi như Aurelle, trả mức đó + r0.
+- **Chỉ copy kẻ đối diện.** Không chọn địch khác.
+- **Không dùng được** (lá mờ, không tốn lá): không có địch đối diện (đường trống hoặc tướng chết); hoặc chiêu bị copy là Copycat (Mirri gặp Mirri: chặn đệ quy, không phải danh sách loại trừ).
+- **Số của chiêu copy** đọc từ balance của tướng gốc, như khi tướng gốc tung.
 - **Mục tiêu của chiêu copy:** người chơi Mirri chọn lúc tung lá, theo kiểu mục tiêu của chiêu gốc. "Kẻ đối diện" trong chiêu gốc là kẻ đối diện **Mirri**; "phe mình" là phe Mirri.
 - **Luật mượn** (`docs/ENGINE.md`): Công/Phép đọc max(Công, Phép) của Mirri; vật lý và phép thành phép, chuẩn giữ chuẩn; nội tại của tướng gốc không chạy; dấu trên mục tiêu (Lăng Kính, Phân Rã, Cô Lập) đọc được.
 - **R khó khi bị copy** (các R còn lại chạy thẳng):
 
 | R bị copy | Khi Mirri copy |
 |---|---|
-| Aurelle Sunbeam | Mirri chọn mức chi 40–120, trả mức đó + 20. Không cộng Ánh Sáng |
+| Aurelle Sunbeam | Mirri chọn mức chi 40–120, trả mức đó + r0. Không cộng Ánh Sáng |
 | Kaszhra Leaf Veil | Mirri Tàng Hình, né đòn đang nhắm, nhận **1 lá Leaf Reap tạm** (chiêu gốc, biến mất cuối lượt) |
 | Malus Orchard Guardian | Cây non vào ô triệu hồi phụ của phe Mirri, đánh kẻ đối diện Mirri |
-| Mordrek Last Rites | Đốt 3 lá bộ đối thủ; sát thương chuẩn đọc Hồn **của Mirri** (0) |
+| Mordrek Last Rites | Đốt lá bộ đối thủ theo số của Mordrek; sát thương chuẩn đọc Hồn **của Mirri** (0) |
 | Ravessa Emerald Lotus | Bỏ qua điều kiện "lượt này đã nhặt Dao" |
 | Sangrath Demon Rebirth | **Mirri trả 50% Máu hiện tại của mình**, hoá quỷ 2 lượt (+50% sức mạnh thích ứng) |
 
@@ -61,20 +72,19 @@ R không gây sát thương (Zephyra, Seluna, Clasp, Kaszhra) không nạp Gươ
 
 1. **Chiêu cuối diện rộng của địch thành đạn của bạn.** Đội địch có Lirien, Velothur, Solenne, Cinderclaw, Borvik: copy R đánh cả bàn, Gương nạp tổng sát thương lên mọi mục tiêu, rồi một lá Q 15 mana xả cả trăm sát thương vào đúng kẻ bạn muốn hạ.
 2. **Quick bất kể lúc nào.** Copycat đánh giữa Chuỗi, trong lượt đối thủ: copy Avalanche Choáng cả bàn để mắt xích của địch hụt, hoặc copy chiêu hồi cả đội để cứu đồng minh. Không ai biết lá R trên tay Mirri sẽ thành gì.
-3. **Lá R thứ hai do bạn chọn.** Copycat lên q1: chọn R của bất kỳ địch nào, mạnh hơn 20%. Gọi tướng úp mặt không còn là canh may rủi một lần.
-4. **Q cấu rỉa, E đứng lane.** Chưa có R tốt để copy: Q 15 mana đánh mọi mục tiêu, E đánh kẻ trước mặt theo % Máu và hồi máu như đấu sĩ, giữ Mirri sống tới lúc copy.
+3. **Q cấu rỉa, E đứng lane.** Chưa có R tốt để copy: Q 15 mana đánh mọi mục tiêu, E đánh kẻ trước mặt theo % Máu và hồi máu như đấu sĩ, giữ Mirri sống tới lúc copy.
 
 ## Điểm yếu và cách khắc chế
 
 - **Đắt:** R 40–60 + 20 là 3–4 lượt hồi mana của cả đội. Copy R yếu là phí bể chung.
-- **Phụ thuộc đối thủ:** kẻ đối diện chết hoặc đường trống thì lá R mờ (q0). Đối thủ có thể đặt tướng R yếu trước mặt Mirri, hoặc chọn đội ít R diện rộng.
+- **Phụ thuộc đối thủ:** kẻ đối diện chết hoặc đường trống thì lá R mờ. Đối thủ có thể đặt tướng R yếu trước mặt Mirri, hoặc chọn đội ít R diện rộng.
 - **Bị vô hiệu:** Clasp E cướp và vô hiệu được Copycat. Choáng hoặc Câm Lặng Mirri lúc Chuỗi đang giải thì chiêu copy hụt, mana không hoàn lại. Hạ Mirri trước khi nàng xả thì Gương mất.
 - **Máu 340, không đồ thì Q/E yếu** (Phép 0): Mirri cần đồ Phép.
 
 ## Code
 
-Đã code đúng bản này (29/11/2026) trong `packages/shared/src/content/heroes/mirri.ts`: Gương là stack `mirri.mirror` trên Mirri,
-Q/E có bậc q0–q2, Copycat lên q1 sau lá đầu (chọn địch bất kỳ, `amp` 1.2). Test trong `engine/engine.test.ts` giữ luật Q yếu hơn E ở mọi bậc.
+`packages/shared/src/content/heroes/mirri.ts` đọc mọi con số từ `BALANCE.mirri` (`packages/shared/src/content/balance.ts`). Không có bậc.
+Gương là stack `mirri.mirror` trên Mirri. Copycat chỉ copy kẻ đối diện. Test trong `engine/engine.test.ts` giữ luật Q yếu hơn E.
 
 ## Bài học từ bản cũ
 
