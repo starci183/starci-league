@@ -195,3 +195,7 @@ registerSkillVfx(
     flash(ctx.layer, end, [p.main], 40, 110, 0.16, 0.8);
     sparks(ctx.layer, end, 6, [p.core, p.accent], [100, 240]);
     await settle(ctx.layer, 0.2);
+  },
+  "Nhặt Vỏ",
+);
+
