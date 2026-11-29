@@ -6,7 +6,7 @@ thing in the square, and the geometry is logical. Like Q: ONE single eye-catchin
 
 | Slot | Name | What the icon shows |
 |---|---|---|
-| Passive | Prism Shatter | One upright hexagonal prism in the center with clear plain facets, glowing cracks, three small prism shards orbiting it (the stacks), a ring of frost mist |
+| Passive | Prism Shatter | One upright hexagonal prism in the center with clear plain facets, glowing cracks, glowing cracks from a bright core, a ring of frost mist; nothing else around it (owner: no orbiting shards) |
 | Q | Shard Bolt | One sharp crystal shard with clear plain facets flying diagonally, a spiraling frost-mist trail and ice splinters |
 | E | Crystal Ward | Owner's layout: a crystal wall on the right with a simple light silhouette of Lirien inside; a violet beam enters from the upper left, hits the wall, and reflects back to the lower left as ice blue, a sideways V (<) |
 | R | Shardfall | A volley of ice-blue shards flying diagonally from the upper left into a group of small dark enemy soldiers at the lower right (owner, 2026-11-29: hits every enemy) |
