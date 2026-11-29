@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
-import { attack, chooseSummon, createGame, endTurn, pass, playSkill } from "./game.ts";
+import { attack, chooseSummon, createGame, endTurn, heroAction, pass, playSkill } from "./game.ts";
 import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost, type World } from "./host.ts";
 import { kill } from "./combat.ts";
 import { resolveSkill } from "./cast.ts";
 import { RULES } from "./rules.ts";
 import { MIRROR } from "../content/heroes/mirri.ts";
 import { PRISM } from "../content/heroes/lirien.ts";
+import { scrapOf } from "../content/heroes/cinderclaw.ts";
 import type { Side, Unit } from "./types.ts";
 
 const contentHost = (): PluginHost => {
@@ -302,4 +303,86 @@ test("Copycat earns q1 from its first own cast", () => {
   const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
   resolveSkill(world, mirri, "mirri.r", "own", [], [valbrand]);
   assert.deepEqual(mirri.skills["mirri.r"], { rank: 1, points: 0 });
+});
+
+/** Puts skill cards straight into a side's graveyard. */
+const toGrave = (world: World, side: Side, skillId: string, heroId: string, count = 1): string[] =>
+  Array.from({ length: count }, () => {
+    const cid = `g-${world.state.nextId++}`;
+    world.state.players[side].grave.push({ cid, kind: "skill", skillId, heroId });
+    return cid;
+  });
+
+test("Cinderclaw's Scrap: Flame Pipe adds 1 per skill card in his side's graveyard", () => {
+  const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
+  toGrave(world, "A", "mirri.q", "mirri", 10);
+  toGrave(world, "B", "valbrand.q", "valbrand", 50); // the enemy graveyard does not count
+  assert.equal(scrapOf(world, "A"), 10);
+  const before = valbrand.hp;
+  resolveSkill(world, cinder, "cinderclaw.q", "own", [valbrand]);
+  // 20 + 10 = 30 magic vs 30 MR → 23.
+  assert.equal(before - valbrand.hp, 23);
+});
+
+test("Shell: once a turn Cinderclaw trades a hand skill for a graveyard skill and recasts it cheaper without crowd control", () => {
+  const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
+  const player = world.state.players.A;
+  const junk = giveSkill(world, "A", "mirri.e", "mirri");
+  const [strike] = toGrave(world, "A", "valbrand.q", "valbrand");
+  heroAction(world, "A", cinder.uid, "pickShell", [junk, strike as string]);
+  const shell = player.hand.find((c) => c.kind === "skill" && c.shell);
+  assert.ok(shell && shell.kind === "skill" && shell.skillId === "valbrand.q");
+  assert.ok(player.grave.some((c) => c.cid === junk), "the discarded card went to the graveyard");
+  const again = giveSkill(world, "A", "mirri.e", "mirri");
+  assert.throws(() => heroAction(world, "A", cinder.uid, "pickShell", [again, junk]), /đã nhặt Vỏ/);
+  const mana = player.mana;
+  const before = valbrand.hp;
+  playSkill(world, "A", shell.cid, cinder.uid, [valbrand.uid]);
+  pass(world, "B");
+  pass(world, "A");
+  assert.equal(player.mana, mana, "Silencing Strike costs 0, minus 15, floored at 0");
+  // 20 + 0.9 × max(60, 0) = 74, magic (Cinderclaw's type) vs 30 MR → 56.9 → 57.
+  assert.equal(before - valbrand.hp, 57);
+  assert.equal(valbrand.statuses.length, 0, "a recycled cast applies no silence");
+  assert.ok(!player.grave.some((c) => c.cid === shell.cid), "the Shell melts instead of going to the graveyard");
+});
+
+test("Eruption mills 3 skill cards from his own deck, preferring skills the graveyard lacks, then hits on the new Scrap", () => {
+  const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
+  const player = world.state.players.A;
+  toGrave(world, "A", "lirien.q", "lirien");
+  player.deck = [
+    { cid: "d1", kind: "skill", skillId: "lirien.q", heroId: "lirien" },
+    { cid: "d2", kind: "skill", skillId: "lirien.q", heroId: "lirien" },
+    { cid: "d3", kind: "skill", skillId: "mirri.q", heroId: "mirri" },
+    { cid: "d4", kind: "skill", skillId: "mirri.e", heroId: "mirri" },
+    { cid: "d5", kind: "skill", skillId: "valbrand.q", heroId: "valbrand" },
+    { cid: "d6", kind: "attack" },
+  ];
+  const before = valbrand.hp;
+  resolveSkill(world, cinder, "cinderclaw.r", "own", []);
+  assert.deepEqual(player.deck.map((c) => c.cid).sort(), ["d1", "d2", "d6"], "the three fresh skills were milled");
+  assert.equal(scrapOf(world, "A"), 4);
+  // 80 + 4 × 4 = 96 magic vs 30 MR → 73.8 → 74.
+  assert.equal(before - valbrand.hp, 74);
+});
+
+test("Magma Shell answers a skill aimed at Cinderclaw: shield on Scrap, and the attacker burns for 30% of the shield it breaks", () => {
+  const { world, ua: valbrand, ub: cinder } = duel("valbrand", "cinderclaw");
+  const ward = giveSkill(world, "B", "cinderclaw.e", "cinderclaw");
+  endTurn(world, "A");
+  assert.throws(() => playSkill(world, "B", ward, cinder.uid), /chưa dùng được/, "nothing aims at him");
+  const { world: w, ua: v, ub: c } = duel("valbrand", "cinderclaw");
+  playSkill(w, "A", giveSkill(w, "A", "valbrand.r", "valbrand"), v.uid, [c.uid]);
+  playSkill(w, "B", giveSkill(w, "B", "cinderclaw.e", "cinderclaw"), c.uid);
+  const cBefore = c.hp;
+  const vBefore = v.hp;
+  pass(w, "A");
+  pass(w, "B");
+  // The played Magma Shell card is already in the graveyard: 1 Scrap, shield 60 + 4 = 64.
+  // Verdict: (60 + 12% of 330) × 2 = 199.2 → 199 true; 64 absorbed by the shield, 135 HP lost.
+  assert.equal(cBefore - c.hp, 135);
+  // Burn: 30% of 64 = 19.2 magic vs Valbrand's 30 MR → 14.8 → 15.
+  assert.equal(vBefore - v.hp, 15);
+  assert.ok(valbrand && world);
 });

@@ -58,7 +58,16 @@ export type Unit = {
 
 /** A card in a deck, hand or graveyard. */
 export type Card =
-  | { cid: string; kind: "skill"; skillId: string; heroId: string; temp?: boolean }
+  | {
+      cid: string;
+      kind: "skill";
+      skillId: string;
+      /** The hero that casts the card: the skill's owner, or the recycler for a Shell. */
+      heroId: string;
+      temp?: boolean;
+      /** A Shell: a graveyard card the hero recycled. Cast as `recycled`, costs `RULES.shellDiscount` less, vanishes after use. */
+      shell?: boolean;
+    }
   | { cid: string; kind: "attack" }
   | { cid: string; kind: "gold" }
   | { cid: string; kind: "item"; itemId: string };
@@ -79,8 +88,11 @@ export type Player = {
   pendingSummon: { heroId: string; lane: Lane } | null | undefined;
 };
 
-/** Where a cast comes from. */
-export type Origin = "own" | "copied" | "stolen";
+/**
+ * Where a cast comes from: the hero's own card, a copy cast through another skill (Mirri R), a card taken from a hand,
+ * or a card recycled from a graveyard (Cinderclaw's Shell: no crowd control).
+ */
+export type Origin = "own" | "copied" | "stolen" | "recycled";
 
 /** One link of the chain: a played card waiting to resolve. */
 export type ChainLink = {

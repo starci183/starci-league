@@ -85,9 +85,9 @@ lại chiêu che Khiên và hồi cả đội, rẻ hơn 15 mana.
 
 ## Code
 
-Chưa code. Engine cần thêm: `origin: "recycled"` (bỏ khống chế ở `combat.ts`), lá đặc biệt "Vỏ" trên tay, một hành động "Nhặt Vỏ"
-một lần mỗi lượt, cho module đọc mộ phe người tung (`ctx.world.state.players[side].grave`), và quăng lá ngẫu nhiên từ bộ xuống mộ
-(qua `rng.ts` có seed).
+Đã code (29/11/2026) trong `packages/shared/src/content/heroes/cinderclaw.ts`. Engine thêm: `origin: "recycled"` (bỏ trạng thái có cờ
+`crowdControl`), lá Vỏ (`shell: true`, rẻ hơn `RULES.shellDiscount` = 15, dùng xong biến mất), hành động tướng `heroAction` (Nhặt Vỏ
+là `pickShell`). Lá E vừa tung đã nằm trong mộ nên cũng tính 1 Phế Liệu. Test trong `engine/engine.test.ts`.
 
 ## Art
 

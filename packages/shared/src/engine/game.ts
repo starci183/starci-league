@@ -271,13 +271,28 @@ export const playSkill = (
   const cost = skillCost(world, skill, caster, pickTargets(world, caster, skill.target, chosen.filter(isAlive)));
   if (cost === null) fail(`${skill.name} chưa dùng được lúc này`);
   if (cost !== null) {
-    if (player.mana < cost) fail(`Thiếu mana (cần ${cost}, còn ${player.mana})`);
-    player.mana -= cost;
+    const paid = card.shell ? Math.max(0, cost - RULES.shellDiscount) : cost;
+    if (player.mana < paid) fail(`Thiếu mana (cần ${paid}, còn ${player.mana})`);
+    player.mana -= paid;
   }
   player.hand = player.hand.filter((c) => c !== card);
-  if (!card.temp) player.grave.push(card);
-  pushLink(world, { side, casterUid, skillId: skill.id, origin: "own", targetUids, innerTargetUids });
+  // Temporary cards and Shells vanish after use; every other skill card goes to the graveyard.
+  if (!card.temp && !card.shell) player.grave.push(card);
+  const origin = card.shell ? "recycled" : "own";
+  pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
+};
+
+/** Runs a hero action (see `HeroAction`) after the checks every action shares. */
+export const heroAction = (world: World, side: Side, unitUid: string, actionId: string, args: string[] = []): void => {
+  const { state } = world;
+  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
+  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  const unit = findUnit(world, unitUid);
+  if (unit.side !== side || !isAlive(unit)) fail("Tướng này không hành động được");
+  if (statusFlag(world, unit, "blocksActions")) fail("Tướng đang bị khống chế");
+  const action = getHero(world.host, unit.heroId).actions?.find((a) => a.id === actionId) ?? fail("Tướng này không có hành động đó");
+  action.run(world, unit, args);
 };
 
 /** Who a basic attack may hit, by role: marksmen any enemy, everyone else the enemy opposite. */

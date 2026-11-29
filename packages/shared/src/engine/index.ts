@@ -10,4 +10,17 @@ export type { GameEvent } from "./events.ts";
 export type { CastContext, RankSpec, SkillModule, TargetSpec } from "./skill.ts";
 export { addStack, applyStatus, dealDamage, healUnit, isAlive, kill, mitigate, shieldUnit } from "./combat.ts";
 export { oppositeOf, pickTargets, rankFor, resolveSkill } from "./cast.ts";
-export { RuleError, attack, chooseSummon, createGame, endTurn, firstSide, freeLanes, pass, playSkill, summonable, type GameSetup } from "./game.ts";
+export {
+  RuleError,
+  attack,
+  chooseSummon,
+  createGame,
+  endTurn,
+  firstSide,
+  freeLanes,
+  heroAction,
+  pass,
+  playSkill,
+  summonable,
+  type GameSetup,
+} from "./game.ts";

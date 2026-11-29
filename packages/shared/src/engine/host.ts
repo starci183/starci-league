@@ -41,7 +41,15 @@ export type StatusDef = UnitHooks & {
   blocksSkills?: boolean;
   /** Heals and shields on the carrier are multiplied by this (grievous wounds: 0.5). */
   healingTaken?: number;
+  /** Crowd control (stun, silence...): a recycled cast does not apply it. */
+  crowdControl?: boolean;
 };
+
+/**
+ * An action a hero offers besides its cards (Cinderclaw picks a Shell). The engine checks the common conditions (main phase,
+ * the side's own turn, no open chain, the unit alive and free to act); `run` checks its own and throws a RuleError to refuse.
+ */
+export type HeroAction = { id: string; name: string; run: (world: World, unit: Unit, args: string[]) => void };
 
 /** A playable hero as content: stats, passive hooks and its three skill modules. */
 export type HeroDef = {
@@ -51,6 +59,7 @@ export type HeroDef = {
   damageType: Exclude<DamageType, "true">;
   stats: Stats;
   passive?: UnitHooks;
+  actions?: HeroAction[];
   skills: { Q: SkillModule; E: SkillModule; R: SkillModule };
 };
 

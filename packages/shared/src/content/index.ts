@@ -1,5 +1,6 @@
 import type { Plugin } from "../engine/host.ts";
 import { basePlugin } from "./base.ts";
+import { cinderclaw, magmaShell } from "./heroes/cinderclaw.ts";
 import { lirien } from "./heroes/lirien.ts";
 import { mirri } from "./heroes/mirri.ts";
 import { valbrand } from "./heroes/valbrand.ts";
@@ -7,7 +8,8 @@ import { valbrand } from "./heroes/valbrand.ts";
 /** The heroes written so far, as one plugin; the rest of the 20 join here as they are coded. */
 export const heroesPlugin: Plugin = {
   id: "heroes",
-  heroes: [mirri, lirien, valbrand],
+  heroes: [mirri, lirien, valbrand, cinderclaw],
+  statuses: [magmaShell],
 };
 
 /** Every content plugin of the game, in load order (base statuses first). */

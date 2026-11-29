@@ -1,6 +1,6 @@
 import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, shieldUnit } from "./combat.ts";
 import { evaluate } from "./formula.ts";
-import { getSkill, heroOfSkill, type World } from "./host.ts";
+import { getSkill, getStatus, heroOfSkill, type World } from "./host.ts";
 import type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
 import type { ChainLink, Origin, Unit } from "./types.ts";
 
@@ -95,7 +95,11 @@ export const resolveSkill = (
     },
     heal: (target, amount) => healUnit(world, target, amount * amp),
     shield: (target, amount) => shieldUnit(world, target, amount * amp),
-    status: (target, id, turns) => applyStatus(world, target, id, turns, caster.uid),
+    status: (target, id, turns) => {
+      // A recycled cast keeps its damage but loses its crowd control (Cinderclaw's Shell).
+      if (origin === "recycled" && getStatus(world.host, id).crowdControl) return;
+      applyStatus(world, target, id, turns, caster.uid);
+    },
     addStack: (target, key, amount) => addStack(target, key, amount),
     execute: (target) => kill(world, target, caster),
     opposite: (unit) => oppositeOf(world, unit),

@@ -32,6 +32,8 @@ export const RULES = {
   mana: { max: 200, start: 80, regen: 20 } as const,
   /** Attack speed 1 = 100%: one sure hit; every extra 100% is one more sure hit, the remainder is the chance of one more. */
   baseAttackSpeed: 1,
+  /** Mana a Shell (a recycled graveyard card) costs less than the skill it carries, floored at 0. */
+  shellDiscount: 15,
   /** Borrowed casts (copied or stolen) read AD and AP terms as the caster's adaptive power. */
   borrowAdaptive: true,
 } as const;

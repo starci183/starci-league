@@ -6,8 +6,8 @@ import type { Plugin } from "../engine/host.ts";
 export const basePlugin: Plugin = {
   id: "base",
   statuses: [
-    { id: "stun", name: "Choáng", blocksActions: true },
-    { id: "silence", name: "Câm Lặng", blocksSkills: true },
+    { id: "stun", name: "Choáng", blocksActions: true, crowdControl: true },
+    { id: "silence", name: "Câm Lặng", blocksSkills: true, crowdControl: true },
     { id: "grievous", name: "Vết Thương Sâu", healingTaken: 0.5 },
   ],
 };
