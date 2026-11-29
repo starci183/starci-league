@@ -1,14 +1,76 @@
 # Mordrek, the Gravedigger
 
-Người giữ mộ thây ma, đốt bộ bài đối thủ để mạnh lên. Thay Yorick của source cũ (`yorick`).
+Người giữ mộ thây ma, cầm xẻng lớn và đèn hồn. Thay Yorick của source cũ (`starci-league-2`, hero `yorick`).
 
-| Ô | Tên | Hiệu ứng (đề xuất, chờ thầy chốt) |
-|---|---|---|
-| Passive | Grave Toll | Mọi đòn chỉ nhắm tướng đối diện; đòn trúng đốt 1 lá trên cùng bộ đối thủ, mỗi lá đốt thành 1 Hồn: +2 Công, +10 Máu tối đa vĩnh viễn |
-| Q | Shovel Strike | Bổ xẻng, đốt 1 lá, hồi Máu theo Hồn nhận được |
-| E | Bury | Quick khi bị nhắm: bổ xẻng, Rã Giáp, đốt 2 lá, nhận Khiên |
-| R | Last Rites | Đốt 3 lá rồi bổ xẻng kèm sát thương chuẩn theo số Hồn; mốc 25/50/75 Hồn cho thêm 1 lá R |
+**Lối chơi (đề xuất, chờ thầy chốt): đào mộ bộ bài đối thủ.** Mỗi nhát xẻng trúng kẻ đối diện đốt lá trên cùng bộ bài đối thủ xuống
+mộ của họ; mỗi lá đốt thành **Hồn** trong đèn của Mordrek, làm hắn to dần mãi (không trần). Mordrek có **hai đường thắng**:
+- **Cạn bài:** đối thủ tới lượt rút mà bộ hết là thua. Mordrek đốt 2–3 lá mỗi lượt, cộng đốt của R: ván dài thì bộ đối thủ hết trước.
+- **Hồn:** Hồn thành Công và Máu vĩnh viễn, và R chém kèm sát thương chuẩn theo số Hồn.
+
+Khác Cinderclaw: Cinderclaw dùng lại mộ **phe mình**; Mordrek đào bộ bài **đối thủ**. Hai con gặp nhau thì có tương tác: Mordrek đốt bài
+đối thủ là **nuôi Phế Liệu** cho Cinderclaw phe kia, nên đội có Cinderclaw là khắc chế mềm của Mordrek.
+
+Vai: **Đấu sĩ** (đánh thường 100% Công, nút Đánh không cần lá 66% mỗi lượt) · Máu 450 · Công 70 · Giáp 34 · Kháng 30 (chờ chốt).
+Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
+
+| Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng (q0) |
+|---|---|---|---|---|---|
+| Passive | Grave Toll | | | | **Mọi đòn và chiêu của Mordrek chỉ nhắm kẻ đối diện.** Mỗi lần trúng (đòn đánh hay chiêu): đốt **1 lá trên cùng bộ đối thủ** xuống mộ của họ, nhận **1 Hồn** (lá đốt là lá chiêu: **2 Hồn**). Mỗi Hồn: **+1 Công, +5 Máu tối đa** vĩnh viễn. Không trần; Mordrek bị hạ mất **một nửa** Hồn |
+| Q | Shovel Strike | thường | 15 | kẻ đối diện | Bổ xẻng: {30 + 80% Công} vật lý, đốt thêm 1 lá; Mordrek hồi **10 Máu mỗi Hồn** nhận được từ chiêu này |
+| E | Bury | **Quick khi Mordrek bị nhắm** | 30 | kẻ đối diện | Bổ xẻng đáp trả: {40 + 100% Công} vật lý, **Rã Giáp** 2 lượt, đốt thêm 2 lá, Mordrek nhận Khiên {40 + **3 mỗi Hồn**} |
+| R | Last Rites | thường | 60 | kẻ đối diện | Đốt **3 lá** bộ đối thủ, rồi chém: {80 + 100% Công} vật lý + **3 sát thương chuẩn mỗi Hồn**. Mỗi khi tổng Hồn vượt một mốc **25** (25, 50, 75, ... không trần), Mordrek nhận thêm **1 lá R** lên tay |
+
+Một lần trúng = một lá đốt từ nội tại; chiêu đốt thêm cộng vào: Q trúng đốt 2 lá, E đốt 3, R đốt 4.
+
+## Bậc chiêu (q0, q1, q2)
+
+| Chiêu | q0 | q1 | q2 |
+|---|---|---|---|
+| Q Shovel Strike | {30 + 80% Công}, đốt 1, hồi 10/Hồn | {40 + 85% Công}, đốt 1, hồi 12/Hồn | {50 + 90% Công}, đốt 2, hồi 15/Hồn |
+| E Bury | {40 + 100% Công}, đốt 2, Khiên 40 + 3/Hồn | {50 + 105% Công}, đốt 2, Khiên 50 + 4/Hồn | {60 + 110% Công}, đốt 3, Khiên 60 + 5/Hồn |
+| R Last Rites | đốt 3, {80 + 100% Công} + 3 chuẩn/Hồn | đốt 4, {100 + 110% Công} + 4 chuẩn/Hồn | (không có) |
+
+Q yếu hơn E: Q 86 sát thương (Công 70, 0 Hồn), E 110 kèm Rã Giáp, Khiên và đốt nhiều hơn.
+
+## Ví dụ (chưa đồ, chưa tính Giáp)
+
+Mỗi lượt Mordrek đánh 2 đòn (lá Đánh thường tặng + nút không cần lá) và 1 chiêu: khoảng **3–4 lá đốt, 4–6 Hồn mỗi lượt**.
+
+| Vòng | Hồn | Công | Máu tối đa | Q | R (một người) |
+|---|---|---|---|---|---|
+| 3 | 10 | 80 | 500 | 94 | 160 + 30 chuẩn |
+| 8 | 30 | 100 | 600 | 110 | 180 + 90 chuẩn |
+| 15 | 60 | 130 | 750 | 134 | 210 + 180 chuẩn |
+
+Bộ đối thủ: 170 lá, mỗi vòng rút 1 lá. Tới vòng 15 Mordrek đã đốt khoảng 50 lá, gần một phần ba bộ. Không có Mordrek, bộ
+đối thủ chỉ hết sau khoảng 165 vòng (thực tế không bao giờ); Mordrek đốt đều từ đầu ván thì bộ hết vào khoảng vòng 35–40.
+
+## Khi bị copy hoặc bị cướp
+
+- **Hồn nằm trên Mordrek**, nội tại của Mordrek: chiêu mượn (Mirri copy R, Clasp cướp Q/E, Cinderclaw dùng Vỏ) vẫn đốt số lá ghi trên
+  chiêu, đốt bộ **đối thủ của người tung**, nhưng không ai nhận Hồn; R mượn đọc Hồn **của người tung** (thường là 0).
+- "Chỉ nhắm kẻ đối diện" là của chiêu (`opposite`), nên ai tung cũng nhắm kẻ đối diện người đó.
+
+## Vì sao chọn Mordrek (why pick me)
+
+1. **Hai đường thắng.** Đối thủ vừa phải giữ 7 mạng vừa phải giữ bộ bài; mỗi nhát xẻng là một lá họ không bao giờ rút được.
+2. **To mãi, không trần.** Cuối ván Mordrek 700+ Máu, Công gần gấp đôi, R chém hàng trăm sát thương chuẩn.
+3. **Đánh vào bộ bài, không cần mana.** Đòn đánh thường cũng đốt bài: nút Đánh không cần lá mỗi lượt là một lá đối thủ mất miễn phí.
+4. **Đốt trúng lá chiêu là cắt bài địch:** lá R của đối thủ bị đốt là chiêu cuối họ mất.
+
+## Điểm yếu và cách khắc chế
+
+- **Chỉ đánh kẻ đối diện:** đối thủ đặt tướng trâu trước mặt hoặc đổi chỗ (Rinka, Tốc Biến) là Mordrek hụt nhịp.
+- **Đầu ván yếu:** ít Hồn; dồn hạ sớm, hạ được thì mất nửa Hồn.
+- **Nuôi Cinderclaw phe kia:** lá đốt nằm trong mộ đối thủ, thành Phế Liệu của họ.
+- **Khống chế:** Choáng, Câm Lặng làm mất đòn, mất lá đốt.
+
+## Code
+
+Chưa code. Engine cần: đốt lá trên cùng bộ đối thủ (đưa vào mộ của họ), stack Hồn trên Mordrek cộng Công và Máu tối đa (chỉ số đọc
+qua stack), trạng thái Rã Giáp (giảm Giáp) trong `base.ts`, và đếm mốc 25 Hồn để thêm lá R.
 
 ## Art
 
-Màu: xám xanh rêu, xanh ma, nâu đất. Áo choàng rách, xẻng lớn, đèn hồn. Card: `art/mordrek/final/card.jpg`.
+Màu: xám xanh rêu, xanh ma, nâu đất. Áo choàng rách, xẻng lớn, đèn hồn. Card: `art/mordrek/final/card.jpg` (bản nét anime theo concept
+chốt đang vẽ ở `art/mordrek/anime/`).
