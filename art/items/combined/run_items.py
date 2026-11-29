@@ -3,7 +3,7 @@ sys.path.insert(0, "art/tools")
 os.environ["IMAGE_MODEL"] = "gpt-image-2.5-sunburst"; os.environ["NO_STYLE"] = "1"
 import final_icons as fi
 from PIL import Image
-REF = r"C:/Users/Hi/AppData/Local/Temp/claude/6b255f57ab50a486/ee9e3b3e-dbba-4244-99b2-6897300226da/scratchpad/refs/quy_thu.png,C:/Users/Hi/AppData/Local/Temp/claude/6b255f57ab50a486/ee9e3b3e-dbba-4244-99b2-6897300226da/scratchpad/refs/mat_na_liandry.png"
+REF = "art/items/combined/quy_thu-v1.png,art/items/combined/mat_na_liandry-v1.png"  # the two first-pass icons the owner approved
 PRE = ("Images 1 and 2 are ART STYLE references only, two item icons of this game that the owner approved: match how they draw an"
        " ITEM: one solid object rendered in real materials, big clean shapes, anime cel shading with clean line, the object the hero of"
        " the image and the effect small and secondary. Do NOT copy their subjects or colours. Draw a square MOBA ITEM ICON of: ")
