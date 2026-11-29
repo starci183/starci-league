@@ -70,6 +70,7 @@ export const createGame = (host: PluginHost, setup: GameSetup): World => {
     livesLost: 0,
     mana: RULES.mana.start,
     turnsTaken: 0,
+    actsThisTurn: 0,
     pendingSummon: undefined,
   });
   const state: GameState = {
@@ -202,6 +203,7 @@ const startTurn = (world: World, side: Side): void => {
   const player = state.players[side];
   const turnNumber = player.turnsTaken + 1;
   for (const unit of state.units) if (unit.side === side) unit.cardlessUsed = false;
+  player.actsThisTurn = 0;
   if (player.turnsTaken > 0) {
     for (let i = 0; i < RULES.drawPerTurn; i++) draw(world, side);
     if (state.winner) return;
@@ -278,6 +280,7 @@ export const playSkill = (
   // Temporary cards and Shells vanish after use; every other skill card goes to the graveyard.
   if (!card.temp && !card.shell) player.grave.push(card);
   const origin = card.shell ? "recycled" : "own";
+  if (world.state.turn === side) player.actsThisTurn++;
   pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
 };
@@ -323,6 +326,7 @@ export const attack = (world: World, side: Side, attackerUid: string, targetUid:
     player.hand = player.hand.filter((c) => c !== card);
     player.grave.push(card);
   }
+  player.actsThisTurn++;
   pushLink(world, { side, casterUid: attackerUid, skillId: "attack", origin: "own", targetUids: [targetUid], attack: { cardless: cardId === null } });
 };
 

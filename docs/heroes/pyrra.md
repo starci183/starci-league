@@ -99,9 +99,11 @@ Q yếu hơn E: Q 91 lên mục tiêu, E 172 lên mục tiêu (3 × 36 + 64, Cô
 
 ## Code
 
-Chưa code. Engine cần thêm: bước **Standby** (hoặc cờ "lượt này phe đã đánh lá hay đòn chưa") để hành động đổi súng chỉ chạy đầu lượt;
-Tốc Đánh đọc theo trạng thái (Súng Ráp + Điên); đòn đánh thường nổ lan (Pháo Trống). Súng và Điên là stack trên Pyrra. Mọi số đọc từ
-`BALANCE.pyrra`; số đếm (viên, địch nổ lan, Điên) qua `rollCount`.
+Đã code (29/11/2026) trong `packages/shared/src/content/heroes/pyrra.ts`, mọi số đọc từ `BALANCE.pyrra`. Súng (`pyrra.gun`) và Điên
+(`pyrra.frenzy`) là stack trên Pyrra; Tốc Đánh tính lại mỗi khi đổi súng hay Điên đổi. **Standby** = phe chưa đánh lá hay đòn nào
+trong lượt (`Player.actsThisTurn === 0`): hành động `swapGun` chỉ chạy lúc đó. Pháo Trống nổ lan đòn đánh thường qua nội tại.
+Kẻ khác tung chiêu của Pyrra không cầm súng: Q bắn 1 phát thường, R không có phần theo súng. Test trong `engine/engine.test.ts`.
+
 
 ## Art
 

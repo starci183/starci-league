@@ -96,8 +96,11 @@ quanh vòng 19, nên cạn bài là đường thắng thật: **cần bot tự �
 
 ## Code
 
-Chưa code. Engine cần: đốt lá trên cùng bộ đối thủ (đưa vào mộ của họ), stack Hồn trên Mordrek cộng Công và Máu tối đa (chỉ số đọc
-qua stack), trạng thái Rã Giáp (giảm Giáp) trong `base.ts`, và đếm mốc {r5} Hồn để thêm lá R.
+Đã code (29/11/2026) trong `packages/shared/src/content/heroes/mordrek.ts`, mọi số đọc từ `BALANCE.mordrek`. Hồn là stack
+`mordrek.souls`; mỗi Hồn cộng thẳng vào Công và Máu tối đa của Mordrek, bị hạ thì trừ lại phần Hồn mất. Đòn đánh thường đốt {p1} lá
+qua nội tại; chiêu tự đốt số lá của mình (đã gồm lá của nội tại). Rã Giáp là trạng thái chung `shred` trong `content/base.ts`
+(Giáp tính như giảm 30%). Chiêu mượn vẫn đốt bài nhưng không ai nhận Hồn. Test trong `engine/engine.test.ts`.
+
 
 ## Art
 

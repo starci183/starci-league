@@ -11,6 +11,8 @@ import { BALANCE } from "../content/balance.ts";
 import { MIRROR } from "../content/heroes/mirri.ts";
 import { PRISM } from "../content/heroes/lirien.ts";
 import { scrapOf } from "../content/heroes/cinderclaw.ts";
+import { SOULS } from "../content/heroes/mordrek.ts";
+import { CANNON, FRENZY, GUN } from "../content/heroes/pyrra.ts";
 import type { Side, Unit } from "./types.ts";
 
 const contentHost = (): PluginHost => {
@@ -345,4 +347,103 @@ test("Magma Shell answers a skill aimed at Cinderclaw: shield on Scrap, and the 
   // Burn: 30% of 64 = 19.2 magic vs Valbrand's 30 MR → 14.8 → 15.
   assert.equal(vBefore - v.hp, 15);
   assert.ok(valbrand && world);
+});
+
+/** Adds a second unit of a hero to a side, in another lane, for tests that need more than one enemy. */
+const addUnit = (world: World, side: Side, heroId: string, lane: 0 | 1 | 3 | 4): Unit => {
+  const hero = world.host.heroes.get(heroId);
+  if (!hero) throw new Error(heroId);
+  const unit: Unit = {
+    uid: `t-${world.state.nextId++}`, heroId, side, lane, role: hero.role, damageType: hero.damageType, base: { ...hero.stats },
+    hp: hero.stats.maxHp, shield: 0, statuses: [], stacks: {}, respawnRound: null, cardlessUsed: false,
+  };
+  world.state.units.push(unit);
+  return unit;
+};
+const giveAttack = (world: World, side: Side): string => {
+  const cid = `atk-${world.state.nextId++}`;
+  world.state.players[side].hand.push({ cid, kind: "attack" });
+  return cid;
+};
+const skillCard = (world: World, skillId: string, heroId: string) => ({ cid: `k-${world.state.nextId++}`, kind: "skill" as const, skillId, heroId });
+
+test("Mordrek Q burns q1 cards from the enemy deck into their graveyard and turns them into Souls", () => {
+  const { world, ua: mordrek, ub: valbrand } = duel("mordrek", "valbrand");
+  const B = BALANCE.mordrek;
+  world.state.players.B.deck.unshift(skillCard(world, "valbrand.q", "valbrand"), skillCard(world, "valbrand.e", "valbrand"), { cid: "a1", kind: "attack" });
+  const graveBefore = world.state.players.B.grave.length;
+  const adBefore = mordrek.base.ad;
+  resolveSkill(world, mordrek, "mordrek.q", "own", [valbrand]);
+  assert.equal(world.state.players.B.grave.length - graveBefore, B.q1, "q1 = 3 cards burnt");
+  const souls = 2 * B.p3 + B.p2;
+  assert.equal(mordrek.stacks[SOULS], souls, "two skill cards give p3 each, the attack card p2");
+  assert.equal(mordrek.base.ad - adBefore, B.p4 * souls);
+  assert.equal(mordrek.base.maxHp, B.stats.maxHp + B.p5 * souls);
+});
+
+test("Mordrek: a basic attack burns p1 card; Last Rites adds r4 true damage per Soul and every r5 Souls gives one more R", () => {
+  const { world, ua: mordrek, ub: valbrand } = duel("mordrek", "valbrand");
+  const B = BALANCE.mordrek;
+  const deckBefore = world.state.players.B.deck.length;
+  attack(world, "A", mordrek.uid, valbrand.uid, null);
+  pass(world, "B");
+  pass(world, "A");
+  assert.equal(deckBefore - world.state.players.B.deck.length, B.p1);
+  mordrek.stacks[SOULS] = 24;
+  world.state.players.B.deck.unshift(...Array.from({ length: 5 }, (_, i) => ({ cid: `x${i}`, kind: "attack" as const })));
+  const rBefore = world.state.players.A.hand.filter((c) => c.kind === "skill" && c.skillId === "mordrek.r").length;
+  resolveSkill(world, mordrek, "mordrek.r", "own", []);
+  assert.equal(mordrek.stacks[SOULS], 24 + B.r1 * B.p2, "five attack cards burnt, one Soul each");
+  const rAfter = world.state.players.A.hand.filter((c) => c.kind === "skill" && c.skillId === "mordrek.r").length;
+  assert.equal(rAfter - rBefore, 1, "crossing 25 Souls gives one more Last Rites");
+});
+
+test("Mordrek loses p6 of his Souls and their stats when he dies", () => {
+  const { world, ua: mordrek } = duel("mordrek", "valbrand");
+  const B = BALANCE.mordrek;
+  world.state.players.B.deck.unshift(...Array.from({ length: 3 }, (_, i) => skillCard(world, "valbrand.q", `v${i}`)));
+  resolveSkill(world, mordrek, "mordrek.q", "own", world.state.units.filter((u) => u.side === "B"));
+  const souls = mordrek.stacks[SOULS] ?? 0;
+  kill(world, mordrek, null);
+  assert.equal(mordrek.stacks[SOULS], souls - Math.floor(souls * B.p6));
+  assert.equal(mordrek.base.ad, B.stats.ad + B.p4 * (mordrek.stacks[SOULS] ?? 0));
+});
+
+test("Pyrra swaps guns only at Standby, and the Rattler turns Frenzy into attack speed", () => {
+  const { world, ua: pyrra, ub: valbrand } = duel("pyrra", "valbrand");
+  const B = BALANCE.pyrra;
+  assert.equal(pyrra.base.attackSpeed, 1 + B.p1, "she enters with the Rattler");
+  heroAction(world, "A", pyrra.uid, "swapGun");
+  assert.equal(pyrra.stacks[GUN], CANNON);
+  assert.equal(pyrra.base.attackSpeed, 1, "the Drum Cannon adds no speed");
+  heroAction(world, "A", pyrra.uid, "swapGun");
+  pyrra.stacks[FRENZY] = 7;
+  resolveSkill(world, pyrra, "pyrra.q", "own", [valbrand]); // a resolve alone is not a played card
+  playSkill(world, "A", giveSkill(world, "A", "pyrra.q", "pyrra"), pyrra.uid, [valbrand.uid]);
+  pass(world, "B");
+  pass(world, "A");
+  assert.throws(() => heroAction(world, "A", pyrra.uid, "swapGun"), /Standby/);
+  valbrand.hp = 100; // under p7 of max HP
+  const frenzy = pyrra.stacks[FRENZY] ?? 0;
+  resolveSkill(world, pyrra, "pyrra.e", "own", [valbrand]);
+  assert.ok((pyrra.stacks[FRENZY] ?? 0) > frenzy, "hits on a low-HP enemy add Frenzy");
+  assert.ok(Math.abs((pyrra.base.attackSpeed ?? 0) - (1 + B.p1 + B.p2 * (pyrra.stacks[FRENZY] ?? 0))) < 1e-9);
+});
+
+test("Pyrra's Drum Cannon splashes a basic attack onto other enemies, and Q stays weaker than E", () => {
+  const { world, ua: pyrra, ub: valbrand } = duel("pyrra", "valbrand");
+  const other = addUnit(world, "B", "valbrand", 1);
+  heroAction(world, "A", pyrra.uid, "swapGun");
+  const before = other.hp;
+  attack(world, "A", pyrra.uid, valbrand.uid, giveAttack(world, "A"));
+  pass(world, "B");
+  pass(world, "A");
+  assert.ok(other.hp < before, "the splash hit the other enemy");
+  const dealt = (skillId: string): number => {
+    const d = duel("pyrra", "valbrand");
+    const hp = d.ub.hp;
+    resolveSkill(d.world, d.ua, skillId, "own", [d.ub]);
+    return hp - d.ub.hp;
+  };
+  assert.ok(dealt("pyrra.q") < dealt("pyrra.e"));
 });

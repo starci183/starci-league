@@ -1,10 +1,10 @@
-import { pickTargets } from "../../engine/cast.ts";
 import { dealDamage, isAlive, mitigate } from "../../engine/combat.ts";
 import { RuleError } from "../../engine/game.ts";
 import type { HeroDef, StatusDef, World } from "../../engine/host.ts";
 import { nextId, random, rollCount } from "../../engine/rng.ts";
 import type { Card, Side, Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
+import { targetedNow } from "../targeting.ts";
 
 /** Scrap: the skill cards in a side's graveyard. Read from the graveyard of whoever casts, so any caster's copy works. */
 export const scrapOf = (world: World, side: Side): number => world.state.players[side].grave.filter((c) => c.kind === "skill").length;
@@ -27,18 +27,6 @@ export const magmaShell: StatusDef = {
     world.state.log.push(`Magma Shell: ${hit.source.heroId} bị bỏng ${Math.round(burn)}`);
     dealDamage(world, carrier, hit.source, burn, "magic", BURN_HIT);
   },
-};
-
-/** Whether the top link of the chain is an enemy attack or skill aimed at this unit. */
-const targetedNow = (world: World, unit: Unit): boolean => {
-  const top = world.state.chain.at(-1);
-  if (!top || top.side === unit.side) return false;
-  if (top.attack) return top.targetUids[0] === unit.uid;
-  const enemy = world.state.units.find((u) => u.uid === top.casterUid);
-  const skill = world.host.skills.get(top.skillId);
-  if (!enemy || !skill) return false;
-  const chosen = top.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
-  return pickTargets(world, enemy, skill.target, chosen).includes(unit);
 };
 
 /** Moves up to `count` skill cards from a side's deck to its graveyard, preferring skills the graveyard does not hold yet. */

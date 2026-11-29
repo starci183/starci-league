@@ -22,6 +22,8 @@ The engine reaches content only through hooks:
 | `ctx.answer({ damageScale, reflect })` | a Quick skill module | marks the link it answers (`ChainLink.answers`, the top of the chain when it was played): that link deals `damageScale` of its damage, then the answering unit deals back `reflect` of what it would have dealt (Lirien Crystal Ward: 0.7 and 0.6) |
 | `HeroDef.actions` + `heroAction(world, side, unitUid, actionId, args)` | a hero | a hero action besides cards, in the side's main phase with no open chain (Cinderclaw's `pickShell`) |
 | `StatusDef.crowdControl` | a status | a `recycled` cast (a Shell card, `origin: "recycled"`, cost − the card's `discount`) does not apply it |
+| `Player.actsThisTurn` | the engine | cards and attacks a side played this turn; 0 = still in its Standby (Pyrra swaps guns only then) |
+| `content/targeting.ts` | content helpers | `targetedNow` ("Quick khi bị nhắm") and `otherEnemies` (random splash targets) |
 | status flags `blocksActions`, `blocksSkills`, `healingTaken` | a status | read by the engine when checking an action or a heal |
 
 | File | Owns |

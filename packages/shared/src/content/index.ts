@@ -3,12 +3,14 @@ import { basePlugin } from "./base.ts";
 import { cinderclaw, magmaShell } from "./heroes/cinderclaw.ts";
 import { lirien } from "./heroes/lirien.ts";
 import { mirri } from "./heroes/mirri.ts";
+import { mordrek } from "./heroes/mordrek.ts";
+import { pyrra } from "./heroes/pyrra.ts";
 import { valbrand } from "./heroes/valbrand.ts";
 
 /** The heroes written so far, as one plugin; the rest of the 20 join here as they are coded. */
 export const heroesPlugin: Plugin = {
   id: "heroes",
-  heroes: [mirri, lirien, valbrand, cinderclaw],
+  heroes: [mirri, lirien, valbrand, cinderclaw, mordrek, pyrra],
   statuses: [magmaShell],
 };
 

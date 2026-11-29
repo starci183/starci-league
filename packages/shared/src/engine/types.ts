@@ -81,6 +81,8 @@ export type Player = {
   /** The side's shared mana pool, paid by every hero's skills. */
   mana: number;
   turnsTaken: number;
+  /** Cards and attacks this side has played in its current turn; 0 means it is still in its Standby (Pyrra swaps guns then). */
+  actsThisTurn: number;
   /** The hidden summon choice for this round, revealed when both sides have chosen. */
   pendingSummon: { heroId: string; lane: Lane } | null | undefined;
 };
