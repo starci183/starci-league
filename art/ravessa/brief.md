@@ -8,5 +8,5 @@ small bits only when they tell the skill. The kunai always has the same shape as
 |---|---|---|
 | Passive | Fallen Blades | One big kunai falling point-down from above and stabbing into the ground, a small crack and dust burst at the point (it drops on a lane) |
 | Q | Blade Toss | One big kunai flying diagonally from the lower left to the upper right, an emerald speed trail behind it |
-| E | Shadow Step | Ravessa's dark silhouette (long wavy hair, kunai in hand) bursting out of emerald shadow smoke in a dash, a faded afterimage behind her |
-| R | Emerald Lotus | A ring of kunai spinning blade-out like an open lotus flower, emerald slash arcs around the ring, bright core in the center |
+| E | Shadow Step | Ravessa's dark silhouette (long wavy hair, exactly ONE kunai in her right hand, left hand empty) bursting out of emerald shadow smoke in a dash, a faded afterimage behind her |
+| R | Emerald Lotus | Four or five full-length kunai (same long proportions as in P, long grip) spinning blade-out around a bright core, emerald spin arcs; never many short stubby kunai |
