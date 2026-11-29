@@ -15,6 +15,10 @@ Read [../STYLE.md](../STYLE.md) first. This file is the procedure on Leonardo, a
 
 ## Sketch first, then generate
 
+Sketches are made with Codex imagegen, one image per skill, the hero cards attached as references:
+`codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write -C <dir> -i <card>.jpg -- "<prompt>"`
+(the config default model is refused on a ChatGPT account). The images land in `~/.codex/generated_images/<session>/`; copy them to `art/sketches/`.
+
 Before any generation, draw a layout sketch of every image (where the body, each hand and the prop are, and where each
 limb enters the frame) and get the owner's approval. Generate only the approved layouts. Why: a generated image that is not
 logical (a hand floating off the body, a ghost hand with six fingers) costs credits and the owner's time.
