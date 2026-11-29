@@ -52,7 +52,8 @@ the hero's palette. No frame, no border, no text.
 | Painterly, many colors, complex scenes | Simple anime, 1-2 hero colors |
 | Full body on the card | Three-quarter crop, hips up |
 | Empty or flat background on the card | Magic background, mysterious mood |
-| Q drawn as claw slashes | Mirri's Q is a simple grab (Pounce) |
+| Q drawn as claw slashes, then as a bright white grab | Mirri's Q is a magic palm strike (Hex Palm) |
+| One skill brighter or lighter than the others | Every skill on the same dark background of the hero's color |
 | A real cat in a skill | Only Mirri's own hand or silhouette |
 | Hands in violet sleeves | Mirri has bare furry arms |
 | R shows a human girl with long hair | R shows Mirri's cat silhouette (ears, hat, tail) |
