@@ -35,7 +35,7 @@ services:
         traefik.enable: "true"
         traefik.swarm.network: edge
         traefik.docker.network: edge
-        traefik.http.routers.league-production-server.rule: Host(`api.league.starci.net`)
+        traefik.http.routers.league-production-server.rule: Host(`api.league.starci.org`)
         traefik.http.routers.league-production-server.entrypoints: websecure
         traefik.http.routers.league-production-server.tls.certresolver: cf
         traefik.http.services.league-production-server.loadbalancer.server.port: "2667"

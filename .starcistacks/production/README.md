@@ -5,8 +5,8 @@ The game online: the Colyseus server with PostgreSQL 16 and Redis 7 as the Swarm
 
 | what | where |
 |---|---|
-| web | https://league.starci.net (Cloudflare Pages project `starci-league`, `.github/workflows/web.yml`) |
-| api | https://api.league.starci.net/health, wss://api.league.starci.net (the shared edge Traefik of sv-hk-1 on 103.130.216.201) |
+| web | https://league.starci.org (Cloudflare Pages project `starci-league`, `.github/workflows/web.yml`) |
+| api | https://api.league.starci.org/health, wss://api.league.starci.org (the shared edge Traefik of sv-hk-1 on 103.130.216.201) |
 | stack | `league-production` on sv-hk-1: `server`, `postgres`, `redis` (`infra/swarm/stack.yaml`) |
 | deploy user | `deploy-starci-league-production` (docker group, key only, no sudo, password locked); operator alias `ssh sv-hk-1-league` |
 | image | `ghcr.io/starci183/starci-league-server`, tagged `sha-<commit>`, deployed by digest |
@@ -26,7 +26,7 @@ the shared edge for the public door, and a deploy user of its own.
 | status | `ssh sv-hk-1-league 'docker service ls --filter label=com.docker.stack.namespace=league-production'` | desired = running replicas |
 | logs | `ssh sv-hk-1-league 'docker service logs --since 30m --tail 200 league-production_server'` | names and counts only; no value is logged |
 | down | never by default. Stopping it is `docker stack rm league-production` by the owner; volumes and secrets survive it | the named volumes stay |
-| verify | `curl -fsS https://api.league.starci.net/health` and open https://league.starci.net | `{"ok":true,"checks":{"database":"up","redis":"up"}}` |
+| verify | `curl -fsS https://api.league.starci.org/health` and open https://league.starci.org | `{"ok":true,"checks":{"database":"up","redis":"up"}}` |
 
 **Rollback.** Each service rolls back by itself when its new task fails its healthcheck (`update_config.failure_action:
 rollback`). To return to an older release, run `server` again from that commit (workflow_dispatch on its sha), or
@@ -37,7 +37,7 @@ rollback`). To return to an older release, run `server` again from that commit (
 `.github/workflows/web.yml` builds `cocos/` with Cocos Creator 3.8.8 on `windows-latest` (the editor is downloaded from
 download.cocos.com, checked against its sha256 and cached) and deploys `cocos/build/web-desktop` with `wrangler pages
 deploy`. The page picks its server at runtime (`cocos/assets/scripts/net/server-url.ts`): `?server=` first, the local
-`ws://localhost:2667` on a localhost page, `wss://api.league.starci.net` everywhere else.
+`ws://localhost:2667` on a localhost page, `wss://api.league.starci.org` everywhere else.
 
 The local fallback, the same output from the owner's machine (the editor installed by Cocos Dashboard):
 
@@ -82,11 +82,11 @@ a destructive change waits until no running release reads the column or table.
 
 ## Owner steps
 
-- **DNS.** `api.league.starci.net`: an A record to `103.130.216.201`, DNS only (grey cloud), in the zone of the domain;
-  Traefik then issues its certificate by DNS-01, so its Cloudflare token must cover that zone. `league.starci.net`: the
+- **DNS.** `api.league.starci.org`: an A record to `103.130.216.201`, DNS only (grey cloud), in the zone of the domain;
+  Traefik then issues its certificate by DNS-01, so its Cloudflare token must cover that zone. `league.starci.org`: the
   custom domain of the Pages project (Pages adds its CNAME).
 - **Pages.** `npx wrangler login`, then `npx wrangler pages project create starci-league --production-branch main`, and the
-  custom domain `league.starci.net` in the dashboard (Workers & Pages > starci-league > Custom domains).
+  custom domain `league.starci.org` in the dashboard (Workers & Pages > starci-league > Custom domains).
 - **CI token.** A Cloudflare API token with Account / Cloudflare Pages / Edit, set as the `production` secret
   `CLOUDFLARE_API_TOKEN` (`gh secret set CLOUDFLARE_API_TOKEN --env production --repo starci183/starci-league`, pasted at
   its prompt) and the account id as the variable `CLOUDFLARE_ACCOUNT_ID`.

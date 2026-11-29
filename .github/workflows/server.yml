@@ -24,7 +24,7 @@ env:
   IMAGE: ghcr.io/starci183/starci-league-server
   STACK: league-production
   STACK_FILE: .starcistacks/production/infra/swarm/stack.yaml
-  API_HEALTH_URL: https://api.league.starci.net/health
+  API_HEALTH_URL: https://api.league.starci.org/health
 jobs:
   check:
     uses: ./.github/workflows/ci.yml
@@ -142,7 +142,7 @@ jobs:
             echo "- outcome: ${{ job.status }}"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The public door, apart from the deploy: it is red while api.league.starci.net has no DNS record or certificate,
+  # The public door, apart from the deploy: it is red while api.league.starci.org has no DNS record or certificate,
   # and that never hides whether the release itself is healthy.
   public:
     needs: deploy

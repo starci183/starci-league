@@ -1,7 +1,7 @@
 # The web client: Cocos Creator 3.8.8 builds cocos/ for web-desktop on a GitHub-hosted Windows runner (the editor has
-# no Linux build), and Cloudflare Pages serves it as the project starci-league at league.starci.net.
+# no Linux build), and Cloudflare Pages serves it as the project starci-league at league.starci.org.
 # The editor comes from the official Cocos download, checked against its sha256 and cached between runs.
-# The page finds its server at runtime (cocos/assets/scripts/net/server-url.ts): wss://api.league.starci.net.
+# The page finds its server at runtime (cocos/assets/scripts/net/server-url.ts): wss://api.league.starci.org.
 name: web
 on:
   push:

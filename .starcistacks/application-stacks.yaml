@@ -49,15 +49,15 @@ environments:
       certResolver: cf
       entrypoint: websecure
       routes:
-        - { host: api.league.starci.net, service: server, port: 2667 }
+        - { host: api.league.starci.org, service: server, port: 2667 }
     web:
       provider: cloudflare-pages
       project: starci-league
-      host: league.starci.net
+      host: league.starci.org
       workflow: .github/workflows/web.yml
     dns:
-      - { host: api.league.starci.net, record: "A 103.130.216.201, DNS only (Traefik issues the certificate)", owner: owner }
-      - { host: league.starci.net, record: "the Pages custom domain (CNAME starci-league.pages.dev)", owner: owner }
+      - { host: api.league.starci.org, record: "A 103.130.216.201, DNS only (Traefik issues the certificate)", owner: owner }
+      - { host: league.starci.org, record: "the Pages custom domain (CNAME starci-league.pages.dev)", owner: owner }
     secrets:
       - name: db
         keys: [POSTGRES_PASSWORD, DATABASE_URL]
@@ -74,7 +74,7 @@ environments:
       volumes: [league-production-db-data, league-production-redis-data]
       verify:
         - { name: server healthy with its stores, how: "the deploy job reads /health inside the new task: database up, redis up" }
-        - { name: public door, url: "https://api.league.starci.net/health", status: 200 }
+        - { name: public door, url: "https://api.league.starci.org/health", status: 200 }
 ci:
   secrets:
     - { name: VPS_SSH_KEY, scope: environment, environment: production, purpose: "the private key of deploy-starci-league-production on sv-hk-1" }
