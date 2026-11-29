@@ -12,7 +12,7 @@ Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung của phe. Luật chun
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng (q0) |
 |---|---|---|---|---|---|
-| Passive | Prism Shatter | | | | **Mỗi lần** chiêu của Lirien gây sát thương lên một tướng địch (mỗi mảnh, mỗi tia là một lần): lần đó gây thêm **0,5% Máu tối đa mỗi Lăng Kính** kẻ đó đang mang (sát thương phép), rồi kẻ đó nhận **1 Lăng Kính**. Tối đa **10 Lăng Kính** mỗi địch. Kẻ mang chết thì mất hết |
+| Passive | Prism Shatter | | | | **Mỗi lần** chiêu của Lirien gây sát thương lên một tướng địch (mỗi mảnh, mỗi tia là một lần): lần đó gây thêm **0,5% Máu tối đa mỗi Lăng Kính** kẻ đó đang mang (sát thương phép), rồi kẻ đó nhận **1 Lăng Kính**. **Không có trần** (luật chung: game không có trần tích lũy). Kẻ mang chết thì mất hết |
 | Q | Shard Bolt | thường | 15 | 1 địch bất kỳ | Bắn **3 mảnh** pha lê vào mục tiêu, mỗi mảnh {20 + 15% Phép} sát thương phép: 3 lần trúng, 3 Lăng Kính |
 | E | Crystal Ward | **Quick khi địch tung chiêu** nhắm phe Lirien | **80** | theo chiêu bị phản | **Phản lại chiêu đó:** Lirien tung lại đúng chiêu ấy về phe địch. Chiêu **1 mục tiêu**: trúng **chính tướng địch đã tung**. Chiêu **nhiều mục tiêu hoặc cả bàn**: phe địch **ăn trọn** (mọi mục tiêu tương ứng bên địch). Chiêu gốc bị vô hiệu |
 | R | Shardfall | thường | 60 | mọi địch | Mưa pha lê: {80 + 60% Phép} + **15 mỗi Lăng Kính** sát thương phép lên từng địch (mỗi địch là 1 lần trúng: cộng thêm % Máu theo Lăng Kính, rồi +1 Lăng Kính) |
@@ -36,7 +36,11 @@ Q yếu hơn E: Q là 3 mảnh nhỏ để tích dấu; E trả lại nguyên m�
 Mục tiêu đấu sĩ 450 Máu (0,5% = 2,25 mỗi Lăng Kính mỗi lần trúng):
 - Q đầu tiên: 3 mảnh × 20 = 60, cộng 0 + 2,25 + 4,5 = 67. Mục tiêu mang 3 Lăng Kính.
 - Q thứ ba (đang mang 6): 60 + (6 + 7 + 8) × 2,25 = 107. Mục tiêu mang 9.
-- Đủ 10 Lăng Kính: mỗi Q = 60 + 3 × 22,5 = 127 (khoảng 28% Máu). R lên kẻ đó = 80 + 150 + 22,5 = 252 (khoảng 56%).
+- Mang 10 Lăng Kính: Q = 60 + (10 + 11 + 12) × 2,25 = 134 (khoảng 30% Máu). R lên kẻ đó = 80 + 150 + 22,5 = 252 (khoảng 56%).
+- Mang 20 Lăng Kính (khoảng 7 lá Q): Q = 60 + (20 + 21 + 22) × 2,25 = 202 (45%). R = 80 + 300 + 45 = 425: **một R hạ gọn** đấu sĩ đầy máu.
+
+Không có trần nên sát thương mỗi lần trúng tăng đều theo số Lăng Kính, và mỗi lá Q tăng nhanh dần: đó là đồng hồ đếm ngược của
+Lirien. Cách giải duy nhất của đối thủ là hạ Lirien sớm, hoặc để kẻ mang chết rồi hồi sinh sạch dấu. Số 0,5% cần đo bằng bot tự đấu.
 
 Chiêu càng nhiều lần trúng (Q 3 mảnh, chiêu nhiều tia của Velothur khi Lirien phản lại) càng tích nhanh và càng ăn nhiều % Máu.
 
@@ -77,7 +81,7 @@ Chiêu càng nhiều lần trúng (Q 3 mảnh, chiêu nhiều tia của Velothur
 ## Code
 
 Chưa code bản này. Khác với `packages/shared/src/content/heroes/lirien.ts`:
-- Nội tại: bỏ hạ theo ngưỡng; thêm 0,5% Máu tối đa mỗi Lăng Kính mỗi lần trúng, trần 10, mất khi chết.
+- Nội tại: bỏ hạ theo ngưỡng; thêm 0,5% Máu tối đa mỗi Lăng Kính mỗi lần trúng, không trần, mất khi chết.
 - Q: 3 mảnh, 15 mana, đọc Phép, có bậc.
 - E: 80 mana, Quick khi địch tung chiêu nhắm phe mình, vô hiệu và phản lại. **Engine cần thêm:** cho chiêu Quick biết mắt xích nó đang
   trả lời (chiêu, người tung, mục tiêu) và vô hiệu được mắt xích đó.

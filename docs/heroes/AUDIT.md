@@ -21,6 +21,7 @@ Các dòng dưới đây đè lên đề xuất ở các mục sau nếu khác.
 | 7 | Ravessa dời đường | Tính sau | Giữ mở |
 | 8 | Giới hạn 3 đòn mỗi lượt (luật V2 mục 6) | **Bỏ hẳn.** Số đòn mỗi lượt chỉ còn giới hạn bởi lá Đánh thường trên tay, nút Đánh không cần lá của Đấu sĩ (1 lần mỗi lượt) và Tốc Đánh | Mọi chỗ trong tài liệu này nhắc "giới hạn 3 đòn" không còn đúng. Cần theo dõi khi cân bằng: Tốc Đánh (Pyrra, Rinka, Zephyra) và lá Đánh thường tặng mỗi lượt giờ cộng thẳng vào sát thương; Owl Eyes của Noctua bớt nặng (đòn trượt không còn ăn mất suất); nhặt Dao của Ravessa và đòn trúng mọi địch của Krillmaw E không còn vướng giới hạn. `rules.ts` bỏ `attackLimit` | Phần lớn lỗi là lỗi chung (mục A), mỗi lỗi lặp ở nhiều tướng; sửa mục A trước thì
 | 9 | Sức mạnh Q và E | **Q luôn yếu hơn E** (mọi tướng, mọi bậc) | Khi đặt số cho từng tướng: Q rẻ và nhẹ (cấu rỉa, tiện ích), E mạnh hơn. Kiểm lại mọi thẻ khi chốt số |
+| 10 | Trần tích lũy | **Game không có trần tích lũy** (stack, dấu, Gương...) | Bỏ mọi đề xuất "đặt trần" trong tài liệu này (Seluna Thánh Quang, số Dao của Ravessa, Lăng Kính của Lirien). Cân bằng bằng con số mỗi tầng, cách mất tầng (chết, tiêu), không bằng trần |
 phần riêng của từng tướng ngắn lại.
 
 ## A. Lỗi chung (áp cho nhiều tướng)
@@ -136,7 +137,7 @@ phần riêng của từng tướng ngắn lại.
 
 ### Ravessa, the Emerald Blade · sát thủ · **cần thầy quyết**
 - Cả bộ dựa trên dời đường: Dao rơi vào đường, vào đường có Dao thì nhặt, E dời tới đường có Dao không giới hạn, R chém 3 đường. Luật V3 (Tốc Biến) chỉ còn **đổi chỗ với tướng mình đang trên sân**, không dời vào đường trống; đường có tướng chết được giữ chỗ. Thầy quyết Ravessa có được ngoại lệ dời đường không (Q7).
-- Nếu không: Dao thành **lá đặc biệt "Dao"** trên tay (luật có sẵn loại lá này): đầu lượt nhận 1 Dao (tối đa 3); tung Dao = chém 1 địch, không tính đòn đánh. E = đổi chỗ với đồng minh, Quick khi bị nhắm thì đổi chỗ để né. R dùng khi lượt này đã tung Dao, `upTo(3)`, kẻ đối diện 150%.
+- Nếu không: Dao thành **lá đặc biệt "Dao"** trên tay (luật có sẵn loại lá này): đầu lượt nhận 1 Dao (không trần, thầy chốt 10); tung Dao = chém 1 địch, không tính đòn đánh. E = đổi chỗ với đồng minh, Quick khi bị nhắm thì đổi chỗ để né. R dùng khi lượt này đã tung Dao, `upTo(3)`, kẻ đối diện 150%.
 - Nếu có ngoại lệ: phải giới hạn số Dao trên sân (đang chờ), vì mỗi lần nhặt là một đòn ngoài giới hạn 3, và E không giới hạn lần.
 - Mirri copy R Emerald Lotus: điều kiện "lượt này đã nhặt Dao" đọc người dùng, Mirri không bao giờ nhặt thì R vô dụng. Đề xuất: chiêu mượn bỏ qua điều kiện (`origin !== "own"`).
 
@@ -153,7 +154,7 @@ phần riêng của từng tướng ngắn lại.
 
 ### Seluna, the Starhealer · trợ thủ · **fix**
 - "Ra sân lần đầu nhận Q và E" nằm lẫn trong phần Art: xoá (A10).
-- Nội tại Thánh Quang +3% mỗi tầng, không giới hạn: đặt trần (ví dụ 10 tầng).
+- Nội tại Thánh Quang +3% mỗi tầng: không trần (thầy chốt 10). Nếu quá mạnh thì giảm % mỗi tầng.
 - E Life Exchange: Quick khi đồng minh bị nhắm, đúng luật. Là `ctx.caster` trả 40 Máu (A9). Không trả được xuống dưới 1 Máu.
 - Trùng vai hồi máu với Malus, và trùng điều kiện "Quick khi đồng minh bị nhắm" với Borvik E, Malus E (mục C).
 - R ổn.
