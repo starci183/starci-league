@@ -1,4 +1,4 @@
-# Gearhook, the Brass Golem
+# Clasp, the Brass Golem
 
 Người máy đồng chạy hơi nước, đỡ đòn cướp bài, vô hiệu chiêu giữa Chuỗi. Thay Blitzcrank của source cũ (`blitzcrank`).
 
