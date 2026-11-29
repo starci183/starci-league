@@ -13,7 +13,7 @@ Các dòng dưới đây đè lên đề xuất ở các mục sau nếu khác.
 | # | Câu hỏi | Thầy chốt | Hệ quả |
 |---|---|---|---|
 | 1 | Kiểu mana | **Bể mana chung cả đội** (như `heroGuides.ts`: tối đa 200, khởi đầu 80, +20 mỗi lượt, chờ chốt số) | A1 xong: Aurelle R "chi 40–120 từ bể chung", nội tại "mana phe mình tiêu", Borvik "chừa 25", Clasp "chừa 30", Valbrand và Sangrath "0 mana" đều **đúng**, giữ. A2 mở rộng: **mọi tướng** cần giá mana cho Q/E/R (0 là một giá hợp lệ). `ENGINE.md` phải đổi: `cost` không còn "mages only", lượt không còn "mages +10 mana", luật mượn 6 (kẻ cướp trả từ bể của phe mình) |
-| 2 | Tốc Đánh | **Có.** Gốc 100% = chắc chắn đánh 1 phát. Mỗi 100% vượt thêm là chắc thêm 1 phát; phần lẻ là tỉ lệ đánh thêm 1 phát. Ví dụ 160% = 1 phát + 60% có phát thứ 2; 230% = 2 phát + 30% có phát thứ 3 | A5 xong: Pyrra Súng Ráp +60%, Rinka, Zephyra giữ "Tốc Đánh". Còn hỏi lại thầy: phát thêm có tính vào giới hạn 3 đòn không (trò đề xuất **không**, như đòn nằm trong chiêu); Tốc Đánh dưới 100% (bị làm chậm) có thành tỉ lệ đánh hụt không |
+| 2 | Tốc Đánh | **Có.** Gốc 100% = chắc chắn đánh 1 phát. Mỗi 100% vượt thêm là chắc thêm 1 phát; phần lẻ là tỉ lệ đánh thêm 1 phát. Ví dụ 160% = 1 phát + 60% có phát thứ 2; 230% = 2 phát + 30% có phát thứ 3 | A5 xong: Pyrra Súng Ráp +60%, Rinka, Zephyra giữ "Tốc Đánh". Phát thêm **không tính** vào giới hạn 3 đòn (thầy chốt 29/11), như đòn nằm trong chiêu. Còn hỏi: Tốc Đánh dưới 100% (bị làm chậm) có thành tỉ lệ đánh hụt không |
 | 3 | Mirri R | **Luôn Quick.** Giá = **giá mana R của tướng bị copy + 20** | Thay luật mượn 6 cho Copycat (chiêu copy không còn miễn phí). R gốc giá 0 thì Copycat tốn 20. Thiếu mana trong bể thì lá mờ, kể cả trong lượt đối thủ. Aurelle R khi bị copy: Mirri trả giá R của Aurelle + 20, lượng "đã chi" để tính sát thương = phần giá R của Aurelle (đề xuất mức thấp nhất 40) |
 | 4 | Lá bị cướp | **Để như hiện tại** (theo `ENGINE.md`: lá giữ chiêu gốc) | Câu chữ "thành Q/E của tướng mình" ở thẻ Clasp tạm để nguyên, chưa sửa. Clasp E chưa giảm |
 | 5 | Tên | **Clasp** | Thẻ Clasp đổi tiêu đề thành "Clasp, the Brass Golem". Tên chiêu (xích, móc trái ảnh) và "Soi" của Noctua chưa chốt |
@@ -202,7 +202,7 @@ phần riêng của từng tướng ngắn lại.
 
 ## E. Câu hỏi chỉ thầy quyết được
 
-Câu 1–5 thầy đã trả lời (xem "Thầy đã chốt" ở đầu). Còn mở: 6, 7, tên chiêu Clasp, "Soi" của Noctua, và hai câu hỏi lại về Tốc Đánh.
+Câu 1–5 thầy đã trả lời (xem "Thầy đã chốt" ở đầu). Còn mở: 6, 7, tên chiêu Clasp, "Soi" của Noctua, và Tốc Đánh dưới 100%.
 
 1. **Mana:** chỉ pháp sư (100/người, +10/lượt, như `ENGINE.md`) hay bể chung cả đội (200, khởi đầu 80, +20, như `heroGuides.ts`)? Câu trả lời quyết định Aurelle R, nội tại Aurelle, Borvik, Clasp.
 2. **Tốc Đánh:** bỏ hẳn (đổi thành % sát thương đòn đánh) hay định nghĩa lại? Dính Pyrra, Rinka, Zephyra.
