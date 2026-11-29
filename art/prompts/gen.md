@@ -73,3 +73,4 @@ the hero's palette. No frame, no border, no text.
 | A hand with two claws per finger, a missing or sixth finger, or no claws at all; a hand floating off the body | Exactly five fingers (four and a thumb), one short dark claw at each fingertip, the same hand in every skill as on the card; count fingers and claws on every hand before keeping it |
 | A curled clawed hand "fixed" into a flat, spread, human-looking hand | Keep the hero's hand form (Mirri: curled, clawed, cat-like); fix only the finger count, never the pose |
 | Rune circles and sigils around an open-palm skill | One plain shockwave from the palm; nothing else around the hand |
+| A mage holding a shield or a weapon | A hero holds only what their kit and role allow; a mage casts: Lirien controls floating crystals with her hands |

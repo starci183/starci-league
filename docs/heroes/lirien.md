@@ -15,4 +15,4 @@ Công chúa pha lê. Trả chiêu của địch về đúng kẻ tung: đánh v�
 
 ## Art
 
-Màu: xanh pha lê và bạc. Bố cục đã duyệt: card 3/4 với khiên lăng kính; Passive lăng kính bẻ tia sáng ngược; Q tay bắn mảnh pha lê chéo; E khiên lục giác; R Lirien từ sau lưng giơ khiên lớn hắt chiêu.
+Màu: xanh pha lê và bạc. Lirien là pháp sư điều khiển pha lê: không cầm vũ khí, không cầm khiên; mọi pha lê bay quanh cô và tụ lại theo tay cô. Card 3/4, hai tay đang điều khiển pha lê; Passive lăng kính bẻ tia sáng ngược; Q tay búng mảnh pha lê bay chéo; E các mảnh pha lê bay tụ thành bức chắn trước đồng minh; R Lirien từ sau lưng giang tay, pha lê tụ thành tấm gương lớn hắt chiêu địch ngược lại.
