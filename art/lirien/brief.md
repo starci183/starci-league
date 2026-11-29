@@ -11,4 +11,4 @@ thing in the square, and the geometry is logical. Like Q: ONE single eye-catchin
 | E | Crystal Ward | Owner's layout: a crystal wall on the right with a simple light silhouette of Lirien inside; a violet beam enters from the upper left, hits the wall, and reflects back to the lower left as ice blue, a sideways V (<) |
 | R | Shardfall | A volley of ice-blue shards flying diagonally from the upper left into a group of small dark enemy soldiers at the lower right (owner, 2026-11-29: hits every enemy) |
 
-**Locked 2026-11-29 (owner).** P, Q and E are the Leonardo Seedream 5.5 versions the owner picked; R is redrawn on Leonardo Seedream 5.5 as a shard volley into a group of soldiers. Finals live in `final/`, the contact sheet is `final/lirien-final.jpg`.
+**Locked 2026-11-29 (owner).** All four icons are Leonardo Seedream 5.5: E as first picked, R as a shard volley into soldiers, P and Q redrawn with plain facets and no decorative bits. Finals live in `final/`, the contact sheet is `final/lirien-final.jpg`.

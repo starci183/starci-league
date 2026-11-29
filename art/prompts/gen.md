@@ -92,4 +92,4 @@ shoulder height, modest, no low angle, no upskirt" or it may frame from below.
 | Icons with several elements, runes or characters | Like Lirien's Q: one single eye-catching element on a plain dark background |
 | An icon that is only a bare crystal on an empty background (too plain) | Keep one subject but give it energy around it: mist swirls, splinters, light rays, orbiting pieces |
 | Filigree, engraving or fine patterns on the subject | Never draw patterns on skill art: an icon shows at about 40-64 px, so fine detail turns to noise; the subject stays big clean shapes and light |
-| Small extra bits around the subject (orbiting shards, scattered pieces, decorative specks) | Avoid every small detail that adds nothing at icon size: one subject, its light and at most one large motion shape (a mist swirl, a trail); nothing small and redundant |
+| Small extra bits around the subject (orbiting shards, scattered pieces, decorative specks) | Avoid every small detail that adds nothing at icon size. Small bits are fine only when they tell the skill (splinters breaking off a flying shard, shards bursting from an impact); decorative bits are not |
