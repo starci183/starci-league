@@ -270,6 +270,18 @@ export const BALANCE = {
      *  a kill sends the card back to the hand, otherwise it goes into the top r6 cards of the deck. */
     r0: 60, r1: 120, r2: 0.8, r3: 0.06, r4: 15, r5: 0.5, r6: 5,
   },
+  tiffany: {
+    stats: { maxHp: 340, ad: 60, ap: 0, armor: 28, mr: 32 },
+    /** Passive Fan Love: p1 of every damage she deals heals her lowest-HP ally; every other living hero gives p2 Fan points at
+     *  the start of each of her side's turns (no cap); dying loses p3 of them. */
+    p1: 0.3, p2: 1, p3: 0.5,
+    /** Q Encore Note: q0 mana, {q1 + q2 × AP} on one enemy, then it bounces to another enemy for q3 of it. */
+    q0: 15, q1: 70, q2: 0.5, q3: 0.6,
+    /** E Healing Ballad: e0 mana, {e1 + e2 × AP} on every enemy. */
+    e0: 30, e1: 75, e2: 0.5,
+    /** R Grand Concert: r0 mana, {r1 + r2 × AP} + r3 per Fan point on every enemy. */
+    r0: 60, r1: 110, r2: 0.6, r3: 3,
+  },
 } as const;
 
 /**

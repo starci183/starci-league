@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T18:25:29.495Z",
+  "generated": "2026-11-29T18:49:53.706Z",
   "heroes": [
     {
       "id": "mirri",
@@ -2757,6 +2757,127 @@
         "r4": "R: sát thương chuẩn mỗi Vết Khía",
         "r5": "R: hệ số theo phần Máu đã mất",
         "r6": "R không hạ: lá R vào trong r6 lá trên cùng bộ"
+      },
+      "art": {
+        "card": "art/brannoch/final/card.jpg",
+        "passive": "art/brannoch/final/p-deep-notch.png",
+        "Q": [
+          "art/brannoch/final/q-felling-arc.png"
+        ],
+        "E": [
+          "art/brannoch/final/e-timber-hook.png"
+        ],
+        "R": [
+          "art/brannoch/final/r-last-fell.png"
+        ],
+        "other": []
+      }
+    },
+    {
+      "id": "tiffany",
+      "title": "Tiffany, the Pop Star",
+      "role": "mage",
+      "damageType": "magic",
+      "stats": {
+        "maxHp": 340,
+        "ad": 60,
+        "ap": 0,
+        "armor": 28,
+        "mr": 32
+      },
+      "passive": {
+        "name": "Fan Love",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "**{p1}** mọi sát thương Tiffany gây ra hồi máu cho đồng minh **thấp máu nhất** (theo phần trăm Máu, tính cả nàng). Đầu mỗi lượt của phe nàng, **mỗi tướng khác còn sống trên sân** cho nàng **{p2} Hâm Mộ**. Không trần; bị hạ mất {p3} số Hâm Mộ"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "tiffany.q",
+          "name": "Encore Note",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Encore Note",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Nốt nhạc: {q1 + q2 × Phép} sát thương phép, rồi nảy sang một địch khác **{q3}** lượng đó"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "tiffany.e",
+          "name": "Healing Ballad",
+          "speed": "normal",
+          "cost": 30,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Healing Ballad",
+            "speed": "thường",
+            "mana": "{e0}",
+            "target": "mọi địch",
+            "effect": "Sóng âm: {e1 + e2 × Phép} sát thương phép lên mọi địch (qua Fan Love, hồi máu cho đồng minh yếu nhất)"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "tiffany.r",
+          "name": "Grand Concert",
+          "speed": "normal",
+          "cost": 60,
+          "target": "allEnemies",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Grand Concert",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "mọi địch",
+            "effect": "Đại nhạc hội: {r1 + r2 × Phép} + **{r3} mỗi Hâm Mộ** sát thương phép lên mọi địch"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 340,
+          "ad": 60,
+          "ap": 0,
+          "armor": 28,
+          "mr": 32
+        },
+        "p1": 0.3,
+        "p2": 1,
+        "p3": 0.5,
+        "q0": 15,
+        "q1": 70,
+        "q2": 0.5,
+        "q3": 0.6,
+        "e0": 30,
+        "e1": 75,
+        "e2": 0.5,
+        "r0": 60,
+        "r1": 110,
+        "r2": 0.6,
+        "r3": 3
+      },
+      "paramMeanings": {
+        "p1": "Phần sát thương thành máu cho đồng minh yếu nhất",
+        "p2": "Hâm Mộ mỗi tướng khác trên sân, mỗi lượt",
+        "p3": "Phần Hâm Mộ mất khi bị hạ",
+        "q0": "Mana của Q",
+        "q3": "Q: phần sát thương khi nảy",
+        "e0": "Mana của E",
+        "r0": "Mana của R",
+        "r3": "R: sát thương thêm mỗi Hâm Mộ"
       },
       "art": {}
     }
