@@ -62,11 +62,17 @@ for h in heroes:
     h["otherImgs"] = [{"name": os.path.basename(p)[:-4], "src": img(p, f"{d}-{os.path.basename(p)[:-4]}", 256)}
                       for p in h["art"].get("other", [])]
 
-items = {}
-for g, label in [("components", "Mảnh ghép"), ("combined", "Đồ hoàn chỉnh"), ("support", "Thẻ hỗ trợ")]:
-    items[label] = [{"name": os.path.basename(p)[:-4].replace("_", " ").replace("-", " "),
-                     "src": img(p, f"item-{g}-{os.path.basename(p)[:-4]}", 200)}
-                    for p in sorted(glob.glob(f"art/items/{g}/*.png")) if not p.endswith("-256.png") and "-v1" not in p]
+items = {"Mảnh ghép": [], "Đồ hoàn chỉnh": []}
+for it in data.get("items", []):
+    if not os.path.exists(it["art"]):
+        continue
+    g = "components" if it["component"] else "combined"
+    it["src"] = img(it["art"], f"item-{g}-{it['id']}", 200)
+    items["Mảnh ghép" if it["component"] else "Đồ hoàn chỉnh"].append(it)
+items["Thẻ hỗ trợ"] = [{"id": os.path.basename(p)[:-4], "name": os.path.basename(p)[:-4].replace("-", " "), "stats": {}, "effect": "", "balance": {}, "paramMeanings": {},
+                       "src": img(p, f"item-support-{os.path.basename(p)[:-4]}", 200)}
+                      for p in sorted(glob.glob("art/items/support/*.png")) if not p.endswith("-256.png")]
+NAMES = {it["id"]: it["name"] for it in data.get("items", [])}
 
 spells = []
 for line in open("art/spells/BRIEF.md", encoding="utf-8"):
@@ -75,7 +81,7 @@ for line in open("art/spells/BRIEF.md", encoding="utf-8"):
         spells.append({"id": m.group(1), "name": m.group(2), "kind": m.group(3), "effect": m.group(4),
                        "src": img(f"art/spells/{m.group(1)}.png", f"spell-{m.group(1)}", 300)})
 
-payload = {"generated": data.get("generated"), "heroes": heroes, "items": items, "spells": spells}
+payload = {"itemNames": NAMES, "generated": data.get("generated"), "heroes": heroes, "items": items, "spells": spells}
 tpl = open(os.path.join(ROOT, "art", "gallery", "template.html"), encoding="utf-8").read()
 page = tpl.replace("/*DATA*/null", json.dumps(payload, ensure_ascii=False))
 open(f"{OUT}/index.html", "w", encoding="utf-8").write(page)
