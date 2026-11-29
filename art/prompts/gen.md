@@ -34,11 +34,11 @@ the hero's palette. No frame, no border, no text.
 
 ## Skill art
 
-- **A motif, not a painting.** Skill art is a minimalist illustrated motif: flat shapes, a bold clean outline, 1-2 flat
-  colors, no fur texture, no rendered shading, like an emblem the eye reads in one glance. Prompt words: `minimalist flat
-  illustration motif, simple bold shapes, thick clean outline, flat colors, no texture, no detailed rendering`.
+- **Read at a glance.** One subject, nothing else in the square, so the player understands the skill instantly. Keep the
+  hero's real look (Mirri's fur and stripes stay); simple means few elements, not flat.
 - **Simple.** One subject, one idea: say exactly what happens and nothing else ("grabs", "drains", "copies").
-- **The hand only.** A hand skill shows the hand alone, cropped at the wrist, never the whole arm.
+- **The hand, not the arm.** A hand skill shows the hand, at most a little of the wrist.
+- **The hero in full is fine** when the skill is about the hero (the ultimate): the whole silhouette, as long as it is the hero.
 - **Exactly the hero.** A hand is the hero's own hand as in the card art (Mirri: bare striped furry arm, no sleeve). A
   silhouette is the hero's own silhouette (Mirri: cat ears through the hat, tail), never a generic girl.
 - Anime cel shading, the hero's 1-2 colors, bright core, dark corners, full bleed. No frame, no border, no text.
@@ -57,5 +57,5 @@ the hero's palette. No frame, no border, no text.
 | Hands in violet sleeves | Mirri has bare furry arms |
 | R shows a human girl with long hair | R shows Mirri's cat silhouette (ears, hat, tail) |
 | Two or more variants per prompt | One generation per image |
-| A whole arm in a hand skill | The hand only, cropped at the wrist |
-| Detailed painted skill art (fur, shading) | Minimalist flat motif, illustrative |
+| A whole arm in a hand skill | The hand, at most a little of the wrist |
+| Flat minimalist motif without fur | Keep the hero's fur; simple means one subject, readable at a glance |
