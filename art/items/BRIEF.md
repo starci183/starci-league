@@ -92,7 +92,7 @@ a product shot, gritty painted metal, gold everywhere. The owner had every item 
 Colour audit before the final pass: the names win (Áo Choàng **Bạc** is silver cloth with a teal glow, not teal cloth; Đao Tím
 violet, Bùa Xanh blue, Tim Băng ice, Áo Choàng Lửa fire, Khăn Giải Thuật silver). Giáp Lưới is neutral steel grey, never blue
 (blue is Nước Mắt's). Blue was on eight items, so Vọng Âm Luden moved to magenta and Lời Thề Hiệp Sĩ to silver and gold;
-Bùa Xanh keeps the blue. Giáp Máu Warmog stays green (health) despite "Máu" in its name.
+Bùa Xanh keeps the blue. Giáp Máu Warmog was green like Giáp Gai and the owner could not tell them apart: it is now blood red, a rounded plate with dome pauldrons and a ruby core, no spikes; Giáp Gai keeps green and the thorns. Two items of one kind (armour, sword) must differ in both colour and silhouette.
 
 Scripts: `combined/to_hero_look.py` (design reference = the item itself, style = Clasp passive + Crab Q),
 `components/run_components.py` (style = three converted items). Prompts: `combined/prompts-hero-look.json`,

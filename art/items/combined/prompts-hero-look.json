@@ -166,11 +166,6 @@
  ],
  [
   "art/items/combined",
-  "giap_warmog",
-  "Item: Life Armour, green-gold chestplate with leaf shoulders and an emerald crystal. Hue: emerald glow."
- ],
- [
-  "art/items/combined",
   "day_chuyen_chuoc_toi",
   "Item: Redemption Pendant, gold halo ring with small wings around a white crystal. Hue: warm white-gold glow."
  ],
@@ -178,5 +173,10 @@
   "art/items/combined",
   "bua_lam",
   "Item: Mana Charm, blue spirit flame in a small silver cage on a cord. Hue: deep blue glow."
+ ],
+ [
+  "art/items/combined",
+  "giap_warmog",
+  "Item: Blood Armour, a massive rounded heavy breastplate seen straight from the front, smooth bulging crimson plates with huge round dome-shaped shoulder pauldrons, NO spikes and NO thorns, one very large round ruby set in the middle of the chest glowing like a beating core, dark gold rims. Hue: deep blood red glow; no green anywhere. This is not a thorn armour."
  ]
 ]
