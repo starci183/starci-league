@@ -13,6 +13,16 @@ Read [../STYLE.md](../STYLE.md) first. This file is the procedure on Leonardo, a
 - Every prompt starts with which image is what, for example: `Image 1 is the CHARACTER reference: keep her exact body, fur,
   outfit and colors. Images 2-5 are ART STYLE references only.`
 
+## Sketch first, then generate
+
+Before any generation, draw a layout sketch of every image (where the body, each hand and the prop are, and where each
+limb enters the frame) and get the owner's approval. Generate only the approved layouts. Why: a generated image that is not
+logical (a hand floating off the body, a ghost hand with six fingers) costs credits and the owner's time.
+
+Before showing any image, check it is logical: every hand is attached to an arm that goes to the body or out of the frame
+edge, every hand (ghost copies too) has five fingers with one claw each, nothing floats. A failing image is regenerated, not
+shown.
+
 ## The character lock
 
 Each hero has a character lock: one block of words, copied unchanged into every prompt of that hero. Write it from the
@@ -60,4 +70,4 @@ the hero's palette. No frame, no border, no text.
 | Two or more variants per prompt | One generation per image |
 | A whole arm in a hand skill | The hand, at most a little of the wrist |
 | Flat minimalist motif without fur | Keep the hero's fur; simple means one subject, readable at a glance |
-| A hand with two claws per finger, a missing finger, or no claws at all | Exactly five fingers (four and a thumb), one short dark claw at each fingertip, the same hand in every skill as on the card; count fingers and claws on every hand before keeping it |
+| A hand with two claws per finger, a missing or sixth finger, or no claws at all; a hand floating off the body | Exactly five fingers (four and a thumb), one short dark claw at each fingertip, the same hand in every skill as on the card; count fingers and claws on every hand before keeping it |
