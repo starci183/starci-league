@@ -15,11 +15,19 @@ export const WEIGHTS = {
   presence: 150,
   /** One point of shield, a little less than HP because shields are often temporary. */
   shield: 0.8,
-  /** One point of mana in the pool. */
-  mana: 0.4,
-  /** One card held, up to `handCap` cards: past that a card is close to burning and worth nothing. */
-  card: 15,
+  /** One point of mana in the pool: low, so unspent mana does not beat a useful play (the bot hoarded mana and cards). */
+  mana: 0.15,
+  /**
+   * Cards held, by kind, up to `handCap` cards (owner, 2026-11-30: the hand limit is 8, the End phase discards the rest).
+   * A finished item is worth more than its parts so combining pays; a skill of a hero that is not on the board counts less.
+   */
+  card: { skill: 6, skillOffBoard: 3, spell: 6, attack: 4, gold: 3, item: 4, itemFinished: 25 },
   handCap: 8,
+  /** Each card held past `handCap`: it will be discarded, so holding it is a loss. */
+  overCap: 12,
+  /** A living unit's stats: offense (AD, AP) and defense (armor, MR), so wearing an item is worth its stats. */
+  offense: 1.2,
+  defense: 0.8,
   /** A living unit that cannot act (a status with `blocksActions`, a stun). */
   stunned: 60,
   /** A living unit that cannot cast (a status with `blocksSkills`, a silence). */
@@ -66,14 +74,26 @@ const sideValue = (world: World, side: Side): number => {
     // A token (a summon that is no hero) is worth its HP and shield only: it never acts nor costs a life.
     const token = "token" in unit && unit.token === true;
     value += (token ? 0 : WEIGHTS.presence) + unit.hp + unit.shield * WEIGHTS.shield;
+    if (!token) {
+      const b = unit.base;
+      value += (b.ad + b.ap) * WEIGHTS.offense * (b.attackSpeed ?? RULES.baseAttackSpeed) + (b.armor + b.mr) * WEIGHTS.defense;
+    }
     const defs = unit.statuses.map((s) => host.statuses.get(s.id));
     if (defs.some((d) => d?.blocksActions)) value -= WEIGHTS.stunned;
     if (defs.some((d) => d?.blocksSkills)) value -= WEIGHTS.silenced;
   }
   value += player.mana * WEIGHTS.mana;
-  // Temporary cards vanish at the end of the turn, so only lasting cards count.
-  const cards = player.hand.filter((c) => !(c.kind === "skill" && c.temp)).length;
-  value += Math.min(cards, WEIGHTS.handCap) * WEIGHTS.card;
+  // Temporary cards vanish soon, so only lasting cards count; the best ones up to the cap, a loss for each past it.
+  const worth = player.hand
+    .filter((c) => !(c.kind === "skill" && c.temp))
+    .map((c) => {
+      const w = WEIGHTS.card;
+      if (c.kind === "skill") return state.units.some((u) => u.side === side && u.heroId === c.heroId && !u.token) ? w.skill : w.skillOffBoard;
+      if (c.kind === "item") return host.items.get(c.itemId)?.component ? w.item : w.itemFinished;
+      return w[c.kind];
+    })
+    .sort((a, b) => b - a);
+  value += worth.slice(0, WEIGHTS.handCap).reduce((a, b) => a + b, 0) - Math.max(0, worth.length - WEIGHTS.handCap) * WEIGHTS.overCap;
   return value;
 };
 
