@@ -256,6 +256,7 @@ export const playSkill = (
   casterUid: string,
   targetUids: string[] = [],
   innerTargetUids: string[] = [],
+  spend?: number,
 ): void => {
   const player = world.state.players[side];
   const card = player.hand.find((c) => c.cid === cardId) ?? fail("Không có lá này trên tay");
@@ -271,17 +272,24 @@ export const playSkill = (
   const chosen = targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
   const cost = skillCost(world, skill, caster, pickTargets(world, caster, skill.target, chosen.filter(isAlive)));
   if (cost === null) fail(`${skill.name} chưa dùng được lúc này`);
+  let spent = 0;
+  if (skill.spend) {
+    const { min, max, step } = skill.spend;
+    spent = spend ?? min;
+    if (spent < min || spent > max || (spent - min) % step !== 0) fail(`Chọn chi từ ${min} đến ${max} mana, mỗi bước ${step}`);
+  }
   if (cost !== null) {
-    const paid = Math.max(0, cost - (card.discount ?? 0));
+    const paid = Math.max(0, cost + spent - (card.discount ?? 0));
     if (player.mana < paid) fail(`Thiếu mana (cần ${paid}, còn ${player.mana})`);
     player.mana -= paid;
+    if (paid > 0) emit(world, { type: "manaSpent", side, amount: paid });
   }
   player.hand = player.hand.filter((c) => c !== card);
   // Temporary cards and Shells vanish after use; every other skill card goes to the graveyard.
   if (!card.temp && !card.shell) player.grave.push(card);
   const origin = card.shell ? "recycled" : "own";
   if (world.state.turn === side) player.actsThisTurn++;
-  pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids });
+  pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids, spent });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
 };
 
@@ -378,7 +386,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   const inner = (link.innerTargetUids ?? []).map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
   const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
   const damageScale = link.mod?.damageScale ?? 1;
-  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered });
+  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered, spent: link.spent });
   reflectBack(world, link, caster, dealt);
 };
 

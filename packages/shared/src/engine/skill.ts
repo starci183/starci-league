@@ -40,6 +40,8 @@ export type CastContext = {
    * the copy deals, heals or shields (1 = unchanged), for copy skills that strengthen what they copy.
    */
   castCopied: (skillId: string, targets: Unit[], amp?: number) => void;
+  /** Mana the player chose to spend on a `spend` skill (0 for other skills). */
+  spent: number;
   /** The chain link this cast answers (a Quick answer), or null. */
   answered: ChainLink | null;
   /** Puts a modifier on the answered link: scale its damage, reflect a share back at its caster. No-op without one. */
@@ -59,6 +61,11 @@ export type SkillModule = {
    */
   cost: number | ((world: World, caster: Unit, targets: Unit[]) => number | null);
   target: TargetSpec;
+  /**
+   * A chosen mana cost (Aurelle's Sunbeam): the player picks how much to spend, from `min` to `max` in steps of `step`; the
+   * module reads it as `ctx.spent`. A copy (Mirri) spends `min`.
+   */
+  spend?: { min: number; max: number; step: number };
   /** A skill that changes with its caster's state (Pyrra's Q by gun): the name and icon key the client shows now. */
   form?: (caster: Unit) => { key: string; name: string };
   resolve: (ctx: CastContext) => void;

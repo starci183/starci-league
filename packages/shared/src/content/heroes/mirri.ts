@@ -85,7 +85,7 @@ export const mirri: HeroDef = {
         const copied = copyableR(world, oppositeOf(world, caster));
         if (!copied) return null;
         const base = typeof copied.cost === "number" ? copied.cost : copied.cost(world, caster, []);
-        return base === null ? null : base + B.r0;
+        return base === null ? null : base + (copied.spend?.min ?? 0) + B.r0;
       },
       resolve: (ctx) => {
         const source = ctx.targets[0] ?? null;

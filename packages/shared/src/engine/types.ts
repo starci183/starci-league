@@ -104,6 +104,8 @@ export type ChainLink = {
   innerTargetUids?: string[];
   /** Set when the link is a basic attack instead of a skill; `cardless` is a fighter's attack without a card. */
   attack?: { cardless: boolean };
+  /** Mana chosen for a `spend` skill. */
+  spent?: number;
   /** Index of the link this one answers (the top of the chain when it was played); absent for the first link. */
   answers?: number;
   /** Changes a Quick answer put on this link before it resolves (see `LinkMod`). */

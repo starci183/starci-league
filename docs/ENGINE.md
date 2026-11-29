@@ -23,6 +23,8 @@ The engine reaches content only through hooks:
 | `HeroDef.actions` + `heroAction(world, side, unitUid, actionId, args)` | a hero | a hero action besides cards, in the side's main phase with no open chain (Cinderclaw's `pickShell`) |
 | `StatusDef.crowdControl` | a status | a `recycled` cast (a Shell card, `origin: "recycled"`, cost − the card's `discount`) does not apply it |
 | `Player.actsThisTurn` | the engine | cards and attacks a side played this turn; 0 = still in its Standby (Pyrra swaps guns only then) |
+| `SkillModule.spend` + `playSkill(..., spend)` | a skill | a chosen mana cost (Aurelle's Sunbeam); the module reads `ctx.spent`; a copy spends the minimum |
+| event `manaSpent` | the engine | emitted whenever a side pays mana from its pool (Aurelle learns Light from it) |
 | `content/targeting.ts` | content helpers | `targetedNow` ("Quick khi bị nhắm") and `otherEnemies` (random splash targets) |
 | status flags `blocksActions`, `blocksSkills`, `healingTaken` | a status | read by the engine when checking an action or a heal |
 

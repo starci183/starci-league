@@ -77,4 +77,15 @@ export const BALANCE = {
      *  every other enemy for r5. */
     r0: 60, r1: 100, r2: 0.8, r3: 0.2, r4: 0.4, r5: 0.5,
   },
+  aurelle: {
+    stats: { maxHp: 320, ad: 60, ap: 0, armor: 28, mr: 34 },
+    /** Passive Lumen Study: 1 Light per p1 mana her side spends; every Light +p2 damage on her skills; dying loses p3 of it. */
+    p1: 5, p2: 1, p3: 0.5,
+    /** Q Light Bind, Quick when Aurelle is targeted: q0 mana, {q1 + q2 × AP} on the one targeting her, shield {q3 + q4 × AP}. */
+    q0: 15, q1: 40, q2: 0.5, q3: 50, q4: 0.4,
+    /** E Lucent Orb: e0 mana, {e1 + e2 × AP}; from e3 Light it stuns e4 turns. */
+    e0: 30, e1: 80, e2: 0.6, e3: 40, e4: 1,
+    /** R Sunbeam: spend r0 to r1 mana in steps of r5; {r2 + r3 × AP} + r4 per mana spent. */
+    r0: 40, r1: 120, r2: 70, r3: 0.7, r4: 1.6, r5: 10,
+  },
 } as const;

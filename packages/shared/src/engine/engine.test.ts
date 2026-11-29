@@ -13,6 +13,7 @@ import { PRISM } from "../content/heroes/lirien.ts";
 import { scrapOf } from "../content/heroes/cinderclaw.ts";
 import { SOULS } from "../content/heroes/mordrek.ts";
 import { CANNON, FRENZY, GUN } from "../content/heroes/pyrra.ts";
+import { LIGHT } from "../content/heroes/aurelle.ts";
 import type { Side, Unit } from "./types.ts";
 
 const contentHost = (): PluginHost => {
@@ -470,4 +471,35 @@ test("Pyrra E Double Barrel: Quick when she is shot, the hit deals e1 and she fi
   assert.equal(lost, Math.round((75 * 0.66 * B.e1 * 100) / 128));
   // Fire back: 23 / e1 × e2 = 19.2 → 19 physical vs Valbrand's 36 armor → 14.
   assert.equal(vBefore - valbrand.hp, Math.round((Math.round((lost / B.e1) * B.e2) * 100) / 136));
+});
+
+test("Aurelle learns 1 Light per p1 mana her side spends, and Light adds p2 to her skills", () => {
+  const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
+  const B = BALANCE.aurelle;
+  const mirri = addUnit(world, "A", "mirri", 1);
+  playSkill(world, "A", giveSkill(world, "A", "mirri.q", "mirri"), mirri.uid, [valbrand.uid]); // 15 mana from the shared pool
+  pass(world, "B");
+  pass(world, "A");
+  assert.equal(aurelle.stacks[LIGHT], Math.floor(BALANCE.mirri.q0 / B.p1));
+  aurelle.stacks[LIGHT] = 40;
+  const before = valbrand.hp;
+  resolveSkill(world, aurelle, "aurelle.e", "own", [valbrand]);
+  // 80 + 40 Light = 120 magic vs 30 MR → 92.3 → 92; 40 Light reaches e3: stun.
+  assert.equal(before - valbrand.hp, Math.round(((B.e1 + 40 * B.p2) * 100) / 130));
+  assert.ok(valbrand.statuses.some((s) => s.id === "stun"));
+});
+
+test("Sunbeam: the player chooses r0 to r1 mana in steps of r5, and the damage follows the mana spent", () => {
+  const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
+  const B = BALANCE.aurelle;
+  world.state.players.A.mana = 200;
+  assert.throws(() => playSkill(world, "A", giveSkill(world, "A", "aurelle.r", "aurelle"), aurelle.uid, [valbrand.uid], [], 45), /mỗi bước/);
+  const before = valbrand.hp;
+  playSkill(world, "A", giveSkill(world, "A", "aurelle.r", "aurelle"), aurelle.uid, [valbrand.uid], [], 120);
+  assert.equal(world.state.players.A.mana, 200 - 120);
+  assert.equal(aurelle.stacks[LIGHT], 120 / B.p1, "the mana spent on Sunbeam is Light too");
+  pass(world, "B");
+  pass(world, "A");
+  // 70 + 1.6 × 120 = 262, + 24 Light = 286 magic vs 30 MR → 220.
+  assert.equal(before - valbrand.hp, Math.round(((B.r2 + B.r4 * 120 + 24 * B.p2) * 100) / 130));
 });

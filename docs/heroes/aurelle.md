@@ -3,7 +3,7 @@
 Nữ học viên học viện ánh sáng, pháp sư. Thay Lux của source cũ (`starci-league-2`, hero `lux`): giữ cơ chế, tên, hình và chiêu là của
 mình. Vũ khí: gậy phép ánh sáng, đầu gậy là một khối sáng hình mặt trời.
 
-**Lối chơi (đề xuất, chờ thầy chốt): pháp sư "học" từ bể mana chung.** Mỗi khi phe mình tiêu mana (bất kỳ ai tiêu, kể cả Aurelle),
+**Lối chơi (thầy duyệt 29/11/2026): pháp sư "học" từ bể mana chung.** Mỗi khi phe mình tiêu mana (bất kỳ ai tiêu, kể cả Aurelle),
 Aurelle học được **Ánh Sáng**. Ánh Sáng không trần và cộng sát thương cho mọi chiêu của nàng. Vì mana là bể chung, đội càng tung chiêu
 đắt (Copycat của Mirri, E 80 mana của Lirien, R của Cinderclaw) thì Aurelle càng mạnh. Cuối ván, R Sunbeam cho chọn chi bao nhiêu mana
 thì đau bấy nhiêu.
@@ -75,8 +75,10 @@ Một ván 5v5: bể chung hồi 20 mana mỗi lượt, đội tiêu gần hết
 
 ## Code
 
-Chưa code. Engine cần: sự kiện "phe tiêu mana" (bên, số mana) để nội tại nghe; và **chiêu giá tự chọn** (người chơi chọn số mana chi
-khi đánh lá, trong khoảng {r0} đến {r1}, theo bước {r5}).
+Đã code (29/11/2026) trong `packages/shared/src/content/heroes/aurelle.ts`, mọi số đọc từ `BALANCE.aurelle`. Ánh Sáng là stack
+`aurelle.light`, học từ sự kiện `manaSpent` (mỗi lần phe mình trả mana); phần mana lẻ chưa đủ {p1} được giữ lại. R dùng **giá tự chọn**
+(`SkillModule.spend`): người chơi chọn số mana khi đánh lá (`playSkill(..., spend)`); Mirri copy Sunbeam thì chi mức thấp nhất {r0}.
+Q trúng kẻ của mắt xích nó trả lời (`ctx.answered`). Test trong `engine/engine.test.ts`.
 
 ## Art
 

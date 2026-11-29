@@ -47,7 +47,7 @@ export const resolveSkill = (
   chosen: Unit[],
   innerChosen: Unit[] = [],
   amp = 1,
-  opts: { damageScale?: number; answered?: ChainLink | null } = {},
+  opts: { damageScale?: number; answered?: ChainLink | null; spent?: number } = {},
 ): number => {
   const damageScale = opts.damageScale ?? 1;
   const answered = opts.answered ?? null;
@@ -82,6 +82,8 @@ export const resolveSkill = (
     castCopied: (innerId, innerTargets, innerAmp = 1) => {
       dealt += resolveSkill(world, caster, innerId, "copied", innerTargets, [], innerAmp, { damageScale });
     },
+    // A copied `spend` skill (Mirri copying Sunbeam) resolves at its minimum spend.
+    spent: opts.spent ?? (origin === "copied" ? (skill.spend?.min ?? 0) : 0),
     answered,
     answer: (mod) => {
       if (answered) answered.mod = { ...mod, byUid: caster.uid, bySkillId: skillId };
