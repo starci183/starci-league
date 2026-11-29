@@ -1,0 +1,93 @@
+# Engine system design
+
+The rules engine lives in `packages/shared/src/engine/`. The server runs it and the client renders its state; neither re-implements a rule.
+The game rules are the V3 rules of the old repo (`starci-league-2/docs/LUAT_THE_BAI.md`) with the owner's changes listed in `rules.ts`
+(respawn after **3 rounds**, so a team that wins a fight has time to sweep).
+
+## The engine is a host, content is plugins
+
+`packages/shared/src/engine/` knows the rules (turns, lanes, chain, damage, death, respawn, win) and nothing about any hero,
+skill, status or item. Content arrives as plugins: `loadPlugin(host, plugin)` for code in `packages/shared/src/content/`, or
+`loadPluginSource(host, code, api)` for plugin code kept as text (server side, trusted content: it is evaluated, not sandboxed).
+A plugin is `{ id, heroes?, skills?, statuses?, items? }`; ids must be unique across plugins.
+
+The engine reaches content only through hooks:
+
+| Hook | Where it is declared | Called |
+|---|---|---|
+| `onEvent(world, carrier, event)` | a hero's `passive`, a status, an item | for every event while the carrier is alive (`skillResolved`, `damageDealt`, `basicAttack`, `unitDied`, `turnStart`) |
+| `beforeHitDealt(world, carrier, hit)` | same | before a hit the carrier deals lands; may change or cancel it |
+| `beforeHitTaken(world, carrier, hit)` | same | before a hit lands on the carrier (Crystal Ward reflects here) |
+| status flags `blocksActions`, `blocksSkills`, `healingTaken` | a status | read by the engine when checking an action or a heal |
+
+| File | Owns |
+|---|---|
+| `engine/rules.ts` | every number of the rules (respawn 3 rounds, hand 10, 3 attacks, mana) |
+| `engine/types.ts` | the serialisable `GameState` |
+| `engine/host.ts` | `PluginHost`, the plugin and content types, `loadPlugin`, `loadPluginSource` |
+| `engine/rng.ts` | the seeded random generator kept in the state |
+| `engine/formula.ts` | scaling formulas and the borrow rules for AD and AP |
+| `engine/combat.ts` | damage, heal, shield, status, stacks, death, and the hook dispatch |
+| `engine/cast.ts` | target picking, rank snapshot, building the `CastContext`, resolving a skill |
+| `engine/game.ts` | game flow: create, hidden summon, draw, play, attack, chain, end turn, respawn, win |
+| `content/base.ts` | the shared statuses (stun, silence, grievous) |
+| `content/heroes/<id>.ts` | one hero: stats, passive hooks, Q/E/R modules, its own statuses |
+
+## A skill is a self-contained module
+
+```ts
+type SkillModule = {
+  id: "mirri.q";            // globally unique
+  slot: "Q" | "E" | "R";
+  speed: "normal" | "quick";
+  cost: number;             // mana, mages only
+  target: TargetSpec;       // opposite | oneEnemy | upTo(n) | allEnemies | oneAlly | allAllies | self
+  ranks?: RankSpec;         // optional q0/q1/q2 tiers
+  resolve: (ctx: CastContext) => void;
+};
+```
+
+A module never looks up "its hero". Everything it needs arrives in the `CastContext`:
+
+| Field | Meaning |
+|---|---|
+| `caster` | the unit casting now (Mirri, when Mirri copies) |
+| `origin` | `own`, `copied` (cast through another skill, Mirri R) or `stolen` (a card taken from a hand) |
+| `nativeHeroId` | the hero the skill belongs to (for log text and art only) |
+| `rank` | the tier to resolve at |
+| `targets` | the units chosen when the card was played, re-checked at resolution |
+| `power(formula)` | evaluates a formula against the caster, applying the borrow rules below |
+| `deal / heal / shield / status / stack` | the combat primitives, already bound to the caster |
+
+Because the module only talks to `ctx` (and content may call the engine's exported primitives from its hooks), the same code runs for its owner, for Mirri's Copycat and for any future thief, and no
+exclusion list (the old `OWNER_BOUND`) is needed.
+
+## Borrow rules (copied and stolen casts)
+
+1. **Scaling, AD to AP.** A formula term reads a stat of the caster (`ad`, `ap`, `maxHp`, `targetMaxHp`, ...). For an own cast it
+   reads it as written. For a borrowed cast every `ad` and `ap` term reads the caster's **adaptive power = max(AD, AP)**, so a mage
+   copying a fighter's AD skill still scales on her own strength. Example: Valbrand Q `20 + 90% AD`, cast by Mirri (AD 62, AP 40 from
+   items) = `20 + 0.9 × 62`.
+2. **Damage type follows the caster.** Physical or magic damage of a borrowed skill becomes the caster's native type (Mirri is a mage:
+   magic). True damage stays true.
+3. **Rank is a snapshot of the owner.** q0, q1, q2 belong to the hero who owns the skill (`unit.skillState[skillId]`). A copy resolves at
+   the rank the original holder has at that moment (q0 if nobody on the board holds it), and a borrowed cast never adds rank points to
+   anyone.
+4. **Passives listen to their own hero.** A passive subscribes with `caster === me`. Lirien's Prism is not added when Mirri casts a stolen
+   Shardfall; Mirri's Afterimage does trigger, because Mirri cast a skill.
+5. **Stacks live on the target.** Marks such as Prism are stored on the unit that carries them, so any caster's Shardfall reads them.
+6. **Cost and speed come from the carrier.** A copied cast is free and takes the carrier's speed (Copycat is always Quick). A stolen
+   card is paid by the thief: mana if the thief is a mage, nothing otherwise.
+
+## Turn flow (V3 + owner's changes)
+
+Round start: open the next lane, both sides pick a hero and lane face down, reveal together. Each turn: draw 1 (not on a side's first
+turn), the side gets a free basic-attack card from its second turn, mages +10 mana and one temporary Q or E card, then the main phase,
+then end of turn (statuses tick, temporary cards vanish). A dead unit stays grey in its lane, cannot be targeted, and respawns full HP
+in the same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
+
+## Chain
+
+Playing a card opens a chain link. Priority passes to the other side, which may answer with a Quick card; answers stack. When both
+sides pass in a row, links resolve last-in first-out. A link whose caster is dead or stunned at resolution fizzles; its targets are
+re-checked and dead or untargetable ones are dropped.

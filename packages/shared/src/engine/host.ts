@@ -1,0 +1,130 @@
+import type { GameEvent } from "./events.ts";
+import type { Role } from "./rules.ts";
+import type { SkillModule } from "./skill.ts";
+import type { DamageType, GameState, Stats, Unit } from "./types.ts";
+
+/**
+ * A hit on its way to a target, before mitigation. Hooks may change the amount, the type, or cancel it,
+ * and may deal damage of their own (a reflect) through the world they receive.
+ */
+export type Hit = {
+  source: Unit | null;
+  target: Unit;
+  amount: number;
+  type: DamageType;
+  skillId: string | null;
+  cancelled: boolean;
+};
+
+/** The game state together with the plugin host it runs on. Every engine function takes a world. */
+export type World = { host: PluginHost; state: GameState };
+
+/** Reactions a plugin may attach to a unit (a hero's passive) or to a status it carries. */
+export type UnitHooks = {
+  /** Called for every game event while the carrier is alive; filter on the carrier yourself. */
+  onEvent?: (world: World, carrier: Unit, event: GameEvent) => void;
+  /** Called before a hit lands on the carrier (the hit's target is the carrier). */
+  beforeHitTaken?: (world: World, carrier: Unit, hit: Hit) => void;
+  /** Called before a hit the carrier deals lands. */
+  beforeHitDealt?: (world: World, carrier: Unit, hit: Hit) => void;
+};
+
+/** A status as content: its name, the generic flags the engine checks, and optional hooks. */
+export type StatusDef = UnitHooks & {
+  id: string;
+  name: string;
+  /** The carrier cannot play cards or attack (stun). */
+  blocksActions?: boolean;
+  /** The carrier cannot cast skills (silence). */
+  blocksSkills?: boolean;
+  /** Heals and shields on the carrier are multiplied by this (grievous wounds: 0.5). */
+  healingTaken?: number;
+};
+
+/** A playable hero as content: stats, passive hooks and its three skill modules. */
+export type HeroDef = {
+  id: string;
+  name: string;
+  role: Role;
+  damageType: Exclude<DamageType, "true">;
+  stats: Stats;
+  passive?: UnitHooks;
+  skills: { Q: SkillModule; E: SkillModule; R: SkillModule };
+};
+
+/** An item as content: the stats it adds and optional hooks on its wearer. */
+export type ItemDef = UnitHooks & { id: string; name: string; stats: Partial<Stats> };
+
+/** A bundle of content loaded into a host. */
+export type Plugin = {
+  id: string;
+  heroes?: HeroDef[];
+  skills?: SkillModule[];
+  statuses?: StatusDef[];
+  items?: ItemDef[];
+};
+
+/** The registry a game runs on. The engine reads content only through it. */
+export type PluginHost = {
+  plugins: string[];
+  heroes: Map<string, HeroDef>;
+  skills: Map<string, SkillModule>;
+  statuses: Map<string, StatusDef>;
+  items: Map<string, ItemDef>;
+};
+
+/** An empty host. */
+export const createHost = (): PluginHost => ({
+  plugins: [],
+  heroes: new Map(),
+  skills: new Map(),
+  statuses: new Map(),
+  items: new Map(),
+});
+
+const put = <T extends { id: string }>(map: Map<string, T>, value: T, kind: string): void => {
+  if (map.has(value.id)) throw new Error(`duplicate ${kind} id ${value.id}`);
+  map.set(value.id, value);
+};
+
+/** Loads a plugin into a host; every id must be new, so two plugins never silently override each other. */
+export const loadPlugin = (host: PluginHost, plugin: Plugin): PluginHost => {
+  if (host.plugins.includes(plugin.id)) throw new Error(`plugin ${plugin.id} already loaded`);
+  for (const hero of plugin.heroes ?? []) {
+    put(host.heroes, hero, "hero");
+    for (const skill of Object.values(hero.skills)) put(host.skills, skill, "skill");
+  }
+  for (const skill of plugin.skills ?? []) put(host.skills, skill, "skill");
+  for (const status of plugin.statuses ?? []) put(host.statuses, status, "status");
+  for (const item of plugin.items ?? []) put(host.items, item, "item");
+  host.plugins.push(plugin.id);
+  return host;
+};
+
+/**
+ * Loads a plugin from source text: the code runs as a function body that receives `api` and must `return` a Plugin.
+ * Server side only, for trusted content (it is plain JavaScript, not a sandbox).
+ */
+export const loadPluginSource = (host: PluginHost, source: string, api: Record<string, unknown>): PluginHost => {
+  const factory = new Function("api", `"use strict";\n${source}`) as (api: Record<string, unknown>) => Plugin;
+  return loadPlugin(host, factory(api));
+};
+
+const need = <T>(map: Map<string, T>, id: string, kind: string): T => {
+  const value = map.get(id);
+  if (!value) throw new Error(`unknown ${kind} ${id}`);
+  return value;
+};
+
+/** The hero with this id; an unknown id throws so a typo fails loudly. */
+export const getHero = (host: PluginHost, id: string): HeroDef => need(host.heroes, id, "hero");
+/** The skill module with this id. */
+export const getSkill = (host: PluginHost, id: string): SkillModule => need(host.skills, id, "skill");
+/** The status definition with this id. */
+export const getStatus = (host: PluginHost, id: string): StatusDef => need(host.statuses, id, "status");
+
+/** The hero a skill belongs to: the hero whose kit lists it. */
+export const heroOfSkill = (host: PluginHost, skillId: string): string | null => {
+  for (const hero of host.heroes.values()) if (Object.values(hero.skills).some((s) => s.id === skillId)) return hero.id;
+  return null;
+};

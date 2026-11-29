@@ -1,0 +1,349 @@
+import type { Lane } from "../index.ts";
+import { aliveOf, oppositeOf, resolveSkill } from "./cast.ts";
+import { dealDamage, emit, isAlive, log, statusFlag } from "./combat.ts";
+import { getHero, getSkill, type PluginHost, type World } from "./host.ts";
+import { nextId, random, shuffle } from "./rng.ts";
+import { RULES } from "./rules.ts";
+import { otherSide, type Card, type ChainLink, type GameState, type Player, type Side, type Unit } from "./types.ts";
+
+/** A rule a player broke; the server turns it into a message for that player. */
+export class RuleError extends Error {}
+
+const fail = (message: string): never => {
+  throw new RuleError(message);
+};
+
+/** Options of a new game: the seed and each side's five heroes in pick order. */
+export type GameSetup = {
+  seed: number;
+  rosters: Record<Side, string[]>;
+  /** Basic-attack cards in each side's shared deck (the other support cards arrive as content later). */
+  sharedAttacks?: number;
+};
+
+const skillCards = (world: World, heroId: string): Card[] => {
+  const hero = getHero(world.host, heroId);
+  const cards: Card[] = [];
+  for (const slot of ["Q", "E", "R"] as const) {
+    for (let i = 0; i < RULES.skillCopies[slot]; i++) {
+      cards.push({ cid: nextId(world.state, "c"), kind: "skill", skillId: hero.skills[slot].id, heroId });
+    }
+  }
+  return cards;
+};
+
+const handCount = (player: Player): number => player.hand.filter((c) => !(c.kind === "skill" && c.temp)).length;
+
+/** Puts a card in a hand, burning it to the graveyard when the hand is full. Temporary cards never count. */
+const giveCard = (world: World, player: Player, card: Card): void => {
+  const temp = card.kind === "skill" && card.temp === true;
+  if (!temp && handCount(player) >= RULES.handLimit) {
+    player.grave.push(card);
+    log(world, `Tay ${player.side} đầy: một lá bị đốt vào mộ`);
+    return;
+  }
+  player.hand.push(card);
+};
+
+/** Draws one card; a side that must draw from an empty deck loses. */
+const draw = (world: World, side: Side): void => {
+  const player = world.state.players[side];
+  const card = player.deck.shift();
+  if (!card) {
+    world.state.winner = otherSide(side);
+    world.state.phase = "over";
+    log(world, `${side} cạn bài và thua`);
+    return;
+  }
+  giveCard(world, player, card);
+};
+
+/** Creates a game on a plugin host: builds and shuffles both decks, deals the opening hands and starts round 1. */
+export const createGame = (host: PluginHost, setup: GameSetup): World => {
+  const blankPlayer = (side: Side): Player => ({
+    side,
+    roster: setup.rosters[side],
+    deck: [],
+    hand: [],
+    grave: [],
+    livesLost: 0,
+    attacksUsed: 0,
+    turnsTaken: 0,
+    pendingSummon: undefined,
+  });
+  const state: GameState = {
+    round: 0,
+    turn: "A",
+    phase: "summon",
+    openLanes: [],
+    players: { A: blankPlayer("A"), B: blankPlayer("B") },
+    units: [],
+    chain: [],
+    priority: null,
+    passes: 0,
+    rngSeed: setup.seed,
+    nextId: 1,
+    log: [],
+    winner: null,
+  };
+  const world: World = { host, state };
+  for (const side of ["A", "B"] as const) {
+    const player = state.players[side];
+    for (let i = 0; i < (setup.sharedAttacks ?? 80); i++) player.deck.push({ cid: nextId(state, "c"), kind: "attack" });
+    for (const heroId of player.roster) player.deck.push(...skillCards(world, heroId));
+    shuffle(state, player.deck);
+    for (let i = 0; i < RULES.startHand; i++) draw(world, side);
+  }
+  startRound(world);
+  return world;
+};
+
+/** The side that opens a round: A on odd rounds, B on even rounds, so neither always goes first. */
+export const firstSide = (round: number): Side => (round % 2 === 1 ? "A" : "B");
+
+/** Starts a round: opens the next lane, respawns units whose wait is over, and asks both sides to summon. */
+const startRound = (world: World): void => {
+  const { state } = world;
+  state.round++;
+  const lane = RULES.laneOrder[state.round - 1];
+  if (lane !== undefined && !state.openLanes.includes(lane)) state.openLanes.push(lane);
+  for (const unit of state.units) {
+    if (unit.respawnRound !== null && unit.respawnRound <= state.round) {
+      unit.respawnRound = null;
+      unit.hp = unit.base.maxHp;
+      unit.mana = unit.mana === null ? null : RULES.mage.start;
+      log(world, `${unit.heroId} hồi sinh ở đường ${unit.lane}`);
+    }
+  }
+  state.phase = "summon";
+  for (const side of ["A", "B"] as const) {
+    const player = state.players[side];
+    player.pendingSummon = summonable(world, side).length === 0 ? null : undefined;
+  }
+  revealIfReady(world);
+};
+
+/** Heroes a side may still summon (picked but never summoned). */
+export const summonable = (world: World, side: Side): string[] => {
+  const onBoard = new Set(world.state.units.filter((u) => u.side === side).map((u) => u.heroId));
+  return world.state.players[side].roster.filter((id) => !onBoard.has(id));
+};
+
+/** Open lanes where a side has no unit, alive or dead (a dead unit keeps its lane). */
+export const freeLanes = (world: World, side: Side): Lane[] =>
+  world.state.openLanes.filter((lane) => !world.state.units.some((u) => u.side === side && u.lane === lane));
+
+/**
+ * A side's hidden summon for this round: a hero and a lane, or null to skip. A side with no living unit must summon.
+ * When both sides have chosen, the choices are revealed and placed together.
+ */
+export const chooseSummon = (world: World, side: Side, choice: { heroId: string; lane: Lane } | null): void => {
+  const { state } = world;
+  if (state.phase !== "summon") fail("Không phải bước gọi tướng");
+  const player = state.players[side];
+  if (player.pendingSummon !== undefined) fail("Đã chọn tướng cho vòng này");
+  if (choice === null) {
+    if (aliveOf(world, side).length === 0 && summonable(world, side).length > 0) fail("Chưa có tướng trên sân: phải gọi ít nhất 1");
+  } else {
+    if (!summonable(world, side).includes(choice.heroId)) fail("Tướng này không gọi được");
+    if (!freeLanes(world, side).includes(choice.lane)) fail("Đường này chưa mở hoặc đã có tướng");
+  }
+  player.pendingSummon = choice;
+  revealIfReady(world);
+};
+
+const revealIfReady = (world: World): void => {
+  const { state } = world;
+  if (state.players.A.pendingSummon === undefined || state.players.B.pendingSummon === undefined) return;
+  for (const side of ["A", "B"] as const) {
+    const choice = state.players[side].pendingSummon;
+    if (choice) placeUnit(world, side, choice.heroId, choice.lane);
+  }
+  state.phase = "main";
+  startTurn(world, firstSide(state.round));
+};
+
+const placeUnit = (world: World, side: Side, heroId: string, lane: Lane): void => {
+  const hero = getHero(world.host, heroId);
+  const unit: Unit = {
+    uid: nextId(world.state, "u"),
+    heroId,
+    side,
+    lane,
+    role: hero.role,
+    damageType: hero.damageType,
+    base: { ...hero.stats },
+    hp: hero.stats.maxHp,
+    shield: 0,
+    statuses: [],
+    stacks: {},
+    skills: {},
+    mana: hero.role === "mage" ? RULES.mage.start : null,
+    respawnRound: null,
+    cardlessUsed: false,
+  };
+  world.state.units.push(unit);
+  log(world, `${side} gọi ${heroId} vào đường ${lane}`);
+};
+
+/** Starts a side's turn: draw (not on its first turn), free basic attack, mage mana and temporary skill card. */
+const startTurn = (world: World, side: Side): void => {
+  const { state } = world;
+  state.turn = side;
+  const player = state.players[side];
+  player.attacksUsed = 0;
+  for (const unit of state.units) if (unit.side === side) unit.cardlessUsed = false;
+  if (player.turnsTaken > 0) {
+    for (let i = 0; i < RULES.drawPerTurn; i++) draw(world, side);
+    if (state.winner) return;
+    if (player.turnsTaken % RULES.freeBasicEvery === 0) giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
+  }
+  for (const unit of aliveOf(world, side)) {
+    if (unit.mana === null) continue;
+    unit.mana = Math.min(RULES.mage.max, unit.mana + (player.turnsTaken > 0 ? RULES.mage.regen : 0));
+    const hero = getHero(world.host, unit.heroId);
+    const skill = random(state) < 0.5 ? hero.skills.Q : hero.skills.E;
+    player.hand.push({ cid: nextId(state, "c"), kind: "skill", skillId: skill.id, heroId: unit.heroId, temp: true });
+  }
+  player.turnsTaken++;
+  emit(world, { type: "turnStart", side });
+};
+
+const findUnit = (world: World, uid: string): Unit => world.state.units.find((u) => u.uid === uid) ?? fail("Không có tướng này");
+
+/** Whether a side may add a link now: the active side on an empty chain, or the side holding priority on an open chain. */
+const mayAct = (world: World, side: Side, quick: boolean): void => {
+  const { state } = world;
+  if (state.phase !== "main") fail("Không phải bước đánh bài");
+  if (state.chain.length === 0) {
+    if (state.turn !== side) fail("Chưa tới lượt của bạn");
+  } else {
+    if (state.priority !== side) fail("Chưa tới quyền phản ứng của bạn");
+    if (!quick) fail("Chỉ chiêu Quick mới nối được chuỗi");
+  }
+};
+
+const pushLink = (world: World, link: ChainLink): void => {
+  world.state.chain.push(link);
+  world.state.priority = otherSide(link.side);
+  world.state.passes = 0;
+};
+
+/** Plays a skill card from the hand: checks speed, caster, statuses and mana, pays, and adds the link to the chain. */
+export const playSkill = (
+  world: World,
+  side: Side,
+  cardId: string,
+  casterUid: string,
+  targetUids: string[] = [],
+  innerTargetUids: string[] = [],
+): void => {
+  const player = world.state.players[side];
+  const card = player.hand.find((c) => c.cid === cardId) ?? fail("Không có lá này trên tay");
+  if (card.kind !== "skill") fail("Đây không phải lá chiêu");
+  if (card.kind !== "skill") return;
+  const skill = getSkill(world.host, card.skillId);
+  mayAct(world, side, skill.speed === "quick");
+  const caster = findUnit(world, casterUid);
+  if (caster.side !== side || caster.heroId !== card.heroId) fail("Lá này không thuộc tướng đó");
+  if (!isAlive(caster)) fail("Tướng đang chờ hồi sinh");
+  if (statusFlag(world, caster, "blocksActions")) fail("Tướng đang bị khống chế");
+  if (statusFlag(world, caster, "blocksSkills")) fail("Tướng đang bị Câm Lặng");
+  if (caster.mana !== null) {
+    if (caster.mana < skill.cost) fail(`Thiếu mana (cần ${skill.cost}, còn ${caster.mana})`);
+    caster.mana -= skill.cost;
+  }
+  player.hand = player.hand.filter((c) => c !== card);
+  if (!card.temp) player.grave.push(card);
+  pushLink(world, { side, casterUid, skillId: skill.id, origin: "own", targetUids, innerTargetUids });
+  log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
+};
+
+/** Who a basic attack may hit, by role: marksmen any enemy, everyone else the enemy opposite. */
+const attackTargets = (world: World, attacker: Unit): Unit[] => {
+  const enemies = aliveOf(world, otherSide(attacker.side));
+  if (attacker.role === "marksman") return enemies;
+  const opposite = oppositeOf(world, attacker);
+  return opposite ? [opposite] : [];
+};
+
+/**
+ * A basic attack, with an attack card or (fighters, once per turn) without one. It goes on the chain so a Quick answer
+ * such as a reflect can respond to it. Counts toward the limit of attacks per turn.
+ */
+export const attack = (world: World, side: Side, attackerUid: string, targetUid: string, cardId: string | null): void => {
+  mayAct(world, side, false);
+  const player = world.state.players[side];
+  if (player.attacksUsed >= RULES.attackLimit) fail(`Đã đủ ${RULES.attackLimit} đòn đánh lượt này`);
+  const attacker = findUnit(world, attackerUid);
+  if (attacker.side !== side || !isAlive(attacker)) fail("Tướng này không đánh được");
+  if (statusFlag(world, attacker, "blocksActions")) fail("Tướng đang bị khống chế");
+  const target = findUnit(world, targetUid);
+  if (!attackTargets(world, attacker).includes(target)) fail("Không đánh được mục tiêu này");
+  if (cardId === null) {
+    if (attacker.role !== "fighter") fail("Chỉ Đấu sĩ được đánh không cần lá");
+    if (attacker.cardlessUsed) fail("Đấu sĩ đã đánh không cần lá lượt này");
+    attacker.cardlessUsed = true;
+  } else {
+    const card = player.hand.find((c) => c.cid === cardId && c.kind === "attack") ?? fail("Không có lá Đánh thường này");
+    player.hand = player.hand.filter((c) => c !== card);
+    player.grave.push(card);
+  }
+  player.attacksUsed++;
+  pushLink(world, { side, casterUid: attackerUid, skillId: "attack", origin: "own", targetUids: [targetUid], attack: { cardless: cardId === null } });
+};
+
+const resolveLink = (world: World, link: ChainLink): void => {
+  const caster = world.state.units.find((u) => u.uid === link.casterUid);
+  if (!caster || !isAlive(caster) || statusFlag(world, caster, "blocksActions")) {
+    log(world, `Một mắt xích bị hụt: người dùng không còn hành động được`);
+    return;
+  }
+  const targets = link.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
+  if (link.attack) {
+    const target = targets[0];
+    if (!target) return;
+    const mult = RULES.roleAttack[caster.role] * (link.attack.cardless ? RULES.fighterCardlessMult : 1);
+    const lost = dealDamage(world, caster, target, caster.base.ad * mult, caster.damageType, null);
+    emit(world, { type: "basicAttack", attacker: caster, target, damageDealt: lost });
+    return;
+  }
+  if (statusFlag(world, caster, "blocksSkills")) {
+    log(world, `Một mắt xích bị hụt: người dùng bị Câm Lặng`);
+    return;
+  }
+  const inner = (link.innerTargetUids ?? []).map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
+  resolveSkill(world, caster, link.skillId, link.origin, targets, inner);
+};
+
+/** Passes priority on the open chain. Two passes in a row resolve the whole chain, last link first. */
+export const pass = (world: World, side: Side): void => {
+  const { state } = world;
+  if (state.chain.length === 0) fail("Không có chuỗi nào đang mở");
+  if (state.priority !== side) fail("Chưa tới quyền của bạn");
+  state.passes++;
+  if (state.passes < 2) {
+    state.priority = otherSide(side);
+    return;
+  }
+  while (state.chain.length > 0 && !state.winner) resolveLink(world, state.chain.pop() as ChainLink);
+  state.chain = [];
+  state.priority = null;
+  state.passes = 0;
+};
+
+/** Ends a side's turn: its units' statuses count down, its temporary cards vanish, then the next turn or round starts. */
+export const endTurn = (world: World, side: Side): void => {
+  const { state } = world;
+  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
+  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  for (const unit of state.units) {
+    if (unit.side !== side) continue;
+    for (const status of unit.statuses) status.turns--;
+    unit.statuses = unit.statuses.filter((s) => s.turns > 0);
+  }
+  const player = state.players[side];
+  player.hand = player.hand.filter((c) => !(c.kind === "skill" && c.temp));
+  if (side === firstSide(state.round)) startTurn(world, otherSide(side));
+  else startRound(world);
+};

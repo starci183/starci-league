@@ -1,0 +1,114 @@
+import type { Lane } from "../index.ts";
+import type { Role } from "./rules.ts";
+
+/** The two players. */
+export type Side = "A" | "B";
+
+/** The other side. */
+export const otherSide = (side: Side): Side => (side === "A" ? "B" : "A");
+
+/** How damage is mitigated: physical by armor, magic by magic resist, true not at all. */
+export type DamageType = "physical" | "magic" | "true";
+
+/** The base stats of a hero; AP is always 0 at base and only comes from items. */
+export type Stats = {
+  maxHp: number;
+  ad: number;
+  ap: number;
+  armor: number;
+  mr: number;
+};
+
+/** A status on a unit with the rounds it has left (turn ends count down). */
+export type Status = { id: StatusId; turns: number; sourceUid?: string };
+
+/** A status id. Statuses are content: each is defined by a plugin (`StatusDef`), the engine only reads their flags and hooks. */
+export type StatusId = string;
+
+/** A skill slot on a card. */
+export type Slot = "Q" | "E" | "R";
+
+/** The rank state a unit keeps for one of its own skills: tier q0, q1, q2 and points toward the next. */
+export type SkillState = { rank: number; points: number };
+
+/** A hero on the board: alive in a lane, or dead and waiting to respawn in the same lane. */
+export type Unit = {
+  uid: string;
+  heroId: string;
+  side: Side;
+  lane: Lane;
+  role: Role;
+  /** Native damage type of the hero's own attacks and the type borrowed skills convert to. */
+  damageType: Exclude<DamageType, "true">;
+  base: Stats;
+  hp: number;
+  shield: number;
+  statuses: Status[];
+  /** Counters stored on this unit, keyed by name and owned by the plugin that writes them. Marks live on the unit that carries them. */
+  stacks: Record<string, number>;
+  /** Rank state of this unit's own skills, keyed by skill id. */
+  skills: Record<string, SkillState>;
+  mana: number | null;
+  /** Round number in which a dead unit comes back; null while alive. */
+  respawnRound: number | null;
+  /** Whether the fighter's cardless attack was used this turn. */
+  cardlessUsed: boolean;
+};
+
+/** A card in a deck, hand or graveyard. */
+export type Card =
+  | { cid: string; kind: "skill"; skillId: string; heroId: string; temp?: boolean }
+  | { cid: string; kind: "attack" };
+
+/** One player's cards and counters. */
+export type Player = {
+  side: Side;
+  /** Heroes picked for this game, in pick order; each is summoned once and then respawns. */
+  roster: string[];
+  deck: Card[];
+  hand: Card[];
+  grave: Card[];
+  livesLost: number;
+  attacksUsed: number;
+  turnsTaken: number;
+  /** The hidden summon choice for this round, revealed when both sides have chosen. */
+  pendingSummon: { heroId: string; lane: Lane } | null | undefined;
+};
+
+/** Where a cast comes from. */
+export type Origin = "own" | "copied" | "stolen";
+
+/** One link of the chain: a played card waiting to resolve. */
+export type ChainLink = {
+  side: Side;
+  casterUid: string;
+  skillId: string;
+  origin: Origin;
+  targetUids: string[];
+  /** Targets for a skill cast through this one (a copy skill picks the copied skill's targets when played). */
+  innerTargetUids?: string[];
+  /** Set when the link is a basic attack instead of a skill; `cardless` is a fighter's attack without a card. */
+  attack?: { cardless: boolean };
+};
+
+/** The phase of the game flow. */
+export type Phase = "summon" | "main" | "over";
+
+/** The whole game, serialisable: the server keeps it and sends each player their view. */
+export type GameState = {
+  round: number;
+  turn: Side;
+  phase: Phase;
+  openLanes: Lane[];
+  players: Record<Side, Player>;
+  units: Unit[];
+  chain: ChainLink[];
+  /** The side that may act on the chain now; null when no chain is open. */
+  priority: Side | null;
+  /** Consecutive passes on the open chain; two in a row resolve it. */
+  passes: number;
+  rngSeed: number;
+  nextId: number;
+  log: string[];
+  winner: Side | null;
+};

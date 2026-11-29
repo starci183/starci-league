@@ -1,0 +1,169 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { allPlugins } from "../content/index.ts";
+import { attack, chooseSummon, createGame, endTurn, pass, playSkill } from "./game.ts";
+import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost, type World } from "./host.ts";
+import { kill } from "./combat.ts";
+import { resolveSkill } from "./cast.ts";
+import { RULES } from "./rules.ts";
+import type { Side, Unit } from "./types.ts";
+
+const contentHost = (): PluginHost => {
+  const host = createHost();
+  for (const plugin of allPlugins) loadPlugin(host, plugin);
+  return host;
+};
+
+/** A game where A summons `a` and B summons `b` into the middle lane, now in A's main phase. */
+const duel = (a: string, b: string, host = contentHost()): { world: World; ua: Unit; ub: Unit } => {
+  const world = createGame(host, { seed: 7, rosters: { A: [a], B: [b] } });
+  chooseSummon(world, "A", { heroId: a, lane: 2 });
+  chooseSummon(world, "B", { heroId: b, lane: 2 });
+  const [ua, ub] = world.state.units as [Unit, Unit];
+  return { world, ua, ub };
+};
+
+const giveSkill = (world: World, side: Side, skillId: string, heroId: string): string => {
+  const cid = `test-${world.state.nextId++}`;
+  world.state.players[side].hand.push({ cid, kind: "skill", skillId, heroId });
+  return cid;
+};
+
+test("the engine holds no content: an empty host knows no hero", () => {
+  const host = createHost();
+  assert.throws(() => createGame(host, { seed: 1, rosters: { A: ["mirri"], B: ["lirien"] } }), /unknown hero mirri/);
+});
+
+test("own cast: Valbrand Q reads his AD and deals physical damage", () => {
+  const { world, ua, ub } = duel("valbrand", "mirri");
+  const before = ub.hp;
+  resolveSkill(world, ua, "valbrand.q", "own", [ub]);
+  // 20 + 0.9 × 75 = 87.5 physical, mitigated by Mirri's 30 armor: 87.5 × 100 / 130 = 67.3 → 67.
+  assert.equal(before - ub.hp, 67);
+});
+
+test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and deals magic damage", () => {
+  const { world, ua, ub } = duel("mirri", "valbrand");
+  ua.base.ap = 90; // AP from items: adaptive power is now max(62, 90) = 90
+  const before = ub.hp;
+  resolveSkill(world, ua, "valbrand.q", "stolen", [ub]);
+  // 20 + 0.9 × 90 = 101, converted to Mirri's magic type, mitigated by Valbrand's 30 MR: 101 × 100 / 130 = 77.7 → 78.
+  assert.equal(before - ub.hp, 78);
+});
+
+test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and her Afterimage counts it", () => {
+  const { world, ua, ub } = duel("mirri", "valbrand");
+  const before = ub.hp;
+  const cid = giveSkill(world, "A", "mirri.r", "mirri");
+  playSkill(world, "A", cid, ua.uid, [], [ub.uid]);
+  pass(world, "B");
+  pass(world, "A");
+  // Vanguard's Verdict: 60 + 12% of 450 = 114 true damage, doubled in the same lane = 228.
+  assert.equal(before - ub.hp, 228);
+  assert.equal(ua.stacks["mirri.afterimage"], Math.round(228 * 0.3));
+  assert.equal(ua.mana, RULES.mage.start - 60);
+});
+
+test("passives listen to their own hero: Mirri copying Shardfall reads Prisms but adds none", () => {
+  const { world, ua, ub } = duel("lirien", "valbrand");
+  resolveSkill(world, ua, "lirien.q", "own", [ub]);
+  assert.equal(ub.stacks["lirien.prism"], 1);
+  const { world: w2, ua: mirri, ub: target } = duel("mirri", "valbrand");
+  target.stacks["lirien.prism"] = 2;
+  const before = target.hp;
+  resolveSkill(w2, mirri, "lirien.r", "copied", []);
+  assert.equal(target.stacks["lirien.prism"], 2, "no Prism added by a borrowed Shardfall");
+  // 80 + 25 × 2 + 0.6 × 62 = 167.2 magic, mitigated by 30 MR → 128.6 → 129.
+  assert.equal(before - target.hp, 129);
+  assert.ok(world);
+});
+
+test("ranks q0/q1/q2: the owner earns tiers, a copy resolves at the owner's tier snapshot and earns nothing", () => {
+  const seen: number[] = [];
+  const ranker: HeroDef = {
+    id: "ranker",
+    name: "Ranker",
+    role: "fighter",
+    damageType: "physical",
+    stats: { maxHp: 400, ad: 70, ap: 0, armor: 30, mr: 30 },
+    skills: {
+      Q: { id: "ranker.q", slot: "Q", name: "Q", speed: "normal", cost: 0, target: { kind: "self" }, resolve: () => undefined },
+      E: { id: "ranker.e", slot: "E", name: "E", speed: "normal", cost: 0, target: { kind: "self" }, resolve: () => undefined },
+      R: {
+        id: "ranker.r",
+        slot: "R",
+        name: "Tiered",
+        speed: "normal",
+        cost: 0,
+        target: { kind: "self" },
+        ranks: { pointsPerRank: 2, maxRank: 2 },
+        resolve: (ctx) => {
+          seen.push(ctx.rank);
+        },
+      },
+    },
+  };
+  const host = contentHost();
+  loadPlugin(host, { id: "test-ranker", heroes: [ranker] });
+  const { world, ua: owner, ub: mirri } = duel("ranker", "mirri", host);
+  for (let i = 0; i < 4; i++) resolveSkill(world, owner, "ranker.r", "own", []);
+  assert.deepEqual(seen, [0, 0, 1, 1]);
+  assert.deepEqual(owner.skills["ranker.r"], { rank: 2, points: 0 });
+  resolveSkill(world, mirri, "ranker.r", "copied", []);
+  assert.equal(seen.at(-1), 2, "the copy resolves at the owner's q2");
+  assert.equal(mirri.skills["ranker.r"], undefined, "a borrowed cast earns no tier");
+});
+
+test("Quick chain: Lirien answers Valbrand's attack with Crystal Ward and reflects half", () => {
+  const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
+  const vBefore = valbrand.hp;
+  const lBefore = lirien.hp;
+  attack(world, "A", valbrand.uid, lirien.uid, null);
+  const ward = giveSkill(world, "B", "lirien.e", "lirien");
+  playSkill(world, "B", ward, lirien.uid);
+  pass(world, "A");
+  pass(world, "B");
+  // The ward resolves first (last in, first out), then the cardless attack: 75 × 0.66 = 49.5, half reflected.
+  assert.ok(valbrand.hp < vBefore, "Valbrand took the reflect");
+  assert.ok(lBefore - lirien.hp < Math.round((49.5 * 100) / 129), "Lirien took less than a full hit");
+});
+
+test("normal skills cannot answer a chain", () => {
+  const { world, ua, ub } = duel("valbrand", "lirien");
+  attack(world, "A", ua.uid, ub.uid, null);
+  const bolt = giveSkill(world, "B", "lirien.q", "lirien");
+  assert.throws(() => playSkill(world, "B", bolt, ub.uid, [ua.uid]), /Quick/);
+});
+
+test("a dead hero stays in its lane and respawns full HP after 3 rounds", () => {
+  const { world, ub } = duel("valbrand", "lirien");
+  kill(world, ub, null);
+  assert.equal(ub.respawnRound, 1 + RULES.respawnRounds);
+  const advanceRound = () => {
+    endTurn(world, world.state.turn);
+    endTurn(world, world.state.turn);
+  };
+  advanceRound();
+  advanceRound();
+  assert.equal(world.state.round, 3);
+  assert.equal(ub.respawnRound, 4, "still dead in round 3");
+  advanceRound();
+  assert.equal(world.state.round, 4);
+  assert.equal(ub.respawnRound, null);
+  assert.equal(ub.hp, ub.base.maxHp);
+  assert.equal(ub.lane, 2);
+});
+
+test("plugins load from source text (eval), server side", () => {
+  const host = contentHost();
+  loadPluginSource(
+    host,
+    `return { id: "eval-test", statuses: [{ id: "eval.frozen", name: "Frozen", blocksActions: true }] };`,
+    {},
+  );
+  const { world, ua, ub } = duel("valbrand", "lirien", host);
+  ub.statuses.push({ id: "eval.frozen", turns: 1 });
+  endTurn(world, "A");
+  const bolt = giveSkill(world, "B", "lirien.q", "lirien");
+  assert.throws(() => playSkill(world, "B", bolt, ub.uid, [ua.uid]), /khống chế/);
+});
