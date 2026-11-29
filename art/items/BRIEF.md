@@ -55,3 +55,16 @@ prompt was wrapped in the shared prefix (image 1 is a style reference only) and 
 Redraws so far: Giáp Lưới (first try was a dense ring pattern: now about a dozen big rings), Vàng (plain coin: now a glint and
 rays), Tốc Biến (one S streak did not say "swap": now two orbs on two opposite arrows), Kiệt Sức (dark, off-style: now bold cel
 with a glowing crack), Lá Chắn (bare dome: now a hit splashing off it).
+
+## Combined items (art/items/combined)
+
+36 items, one per pair of the recipe table (`CARD_RECIPES` in starci-league-2 `items.ts`), file name = item id. The main
+colour is the first component's, the accent is the second's (Kiếm Dài + Nước Mắt = crimson spear with a deep blue crystal
+head); a doubled component is that one colour alone. The subject shows the passive: crit = a star flash at the tip, revive =
+wings, shield on low HP = a ward ring, burn = ghost flames. Prompts in `combined/prompts.json`, sheets `sheet-combined-*.jpg`.
+
+Redraws: Găng Bảo Thạch (three fingers and a thumb: now four and a thumb), Vô Cực Kiếm (flames made it read as Cuồng Đao: now
+a clean blade with only the crit star).
+
+Many item names still carry Riot names (Rabadon, Nashor, Warmog, Sterak, Shojin, Liandry, Luden, Manamune, Morello,
+Guinsoo, Hextech, Kraken). The art is our own; the names belong to the owner's rename pass.
