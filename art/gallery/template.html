@@ -124,6 +124,12 @@ canvas.beam{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 .params td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}
 .forms{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .forms span{font-size:12px;color:var(--muted)}
+.spells{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:30px}
+.spell{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.spell img{width:100%;aspect-ratio:1;display:block}
+.spell div{padding:8px 10px}
+.spell b{font-family:var(--display);font-size:15px}
+.spell p{margin:4px 0 0;font-size:13px;color:#d9d3e6;line-height:1.4}
 .items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .items figure{margin:0}.items img{width:100%;border-radius:10px;display:block}
 .items figcaption{font-size:12px;color:var(--muted);text-transform:capitalize}
@@ -164,6 +170,7 @@ canvas.beam{position:absolute;inset:0;width:100%;height:100%;pointer-events:none
 <div class="log" id="slog" aria-live="polite"></div></section>
 
 <div id="heroes"></div>
+<section id="spells"><h2>Phép</h2><p class="note" style="color:var(--muted)">Hai loại: Thường (dùng trong lượt mình) và Nhanh (trả lời được trong chuỗi, cả lượt địch).</p><div id="spellList" class="spells"></div></section>
 <section id="items"><h2>Đồ</h2><div id="itemList"></div></section>
 </div>
 <script>
@@ -213,7 +220,8 @@ function heroHtml(h){
 }
 $("#heroes").innerHTML=DATA.heroes.map(heroHtml).join("");
 document.querySelectorAll(".sk").forEach(el=>{const t=()=>{el.classList.toggle("open");el.setAttribute("aria-expanded",el.classList.contains("open"))};el.addEventListener("click",t);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}})});
-$("#nav").innerHTML=`<a class="hot" href="#chain">Chuỗi</a><a class="hot" href="#standby">Standby</a><a class="hot" href="#mana">Mana</a><a class="hot" href="#shell">Nhặt Vỏ</a>`+DATA.heroes.map(h=>`<a href="#h-${h.id}">${esc(NAME(h))}</a>`).join("")+`<a href="#items">Đồ</a>`;
+$("#nav").innerHTML=`<a class="hot" href="#chain">Chuỗi</a><a class="hot" href="#standby">Standby</a><a class="hot" href="#mana">Mana</a><a class="hot" href="#shell">Nhặt Vỏ</a>`+DATA.heroes.map(h=>`<a href="#h-${h.id}">${esc(NAME(h))}</a>`).join("")+`<a class="hot" href="#spells">Phép</a><a href="#items">Đồ</a>`;
+$("#spellList").innerHTML=(DATA.spells||[]).map(s=>`<div class="spell"><img src="${s.src}" alt="${esc(s.name)}"><div><b>${esc(s.name)}</b> <span class="chip ${/Nhanh/.test(s.kind)?"quick":""}">${esc(s.kind)}</span><p>${esc(s.effect)}</p></div></div>`).join("");
 $("#itemList").innerHTML=Object.entries(DATA.items).map(([k,v])=>`<h3 style="margin-top:18px">${k} <span class="chip">${v.length}</span></h3><div class="items">${v.map(i=>`<figure><img src="${i.src}" alt="${esc(i.name)}"><figcaption>${esc(i.name)}</figcaption></figure>`).join("")}</div>`).join("");
 
 /* ---------- small VFX kit ---------- */

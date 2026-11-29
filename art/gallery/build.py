@@ -68,7 +68,14 @@ for g, label in [("components", "Mảnh ghép"), ("combined", "Đồ hoàn chỉ
                      "src": img(p, f"item-{g}-{os.path.basename(p)[:-4]}", 200)}
                     for p in sorted(glob.glob(f"art/items/{g}/*.png")) if not p.endswith("-256.png") and "-v1" not in p]
 
-payload = {"generated": data.get("generated"), "heroes": heroes, "items": items}
+spells = []
+for line in open("art/spells/BRIEF.md", encoding="utf-8"):
+    m = re.match(r"\|\s*\d+\s*\|\s*([\w-]+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|", line)
+    if m and os.path.exists(f"art/spells/{m.group(1)}.png"):
+        spells.append({"id": m.group(1), "name": m.group(2), "kind": m.group(3), "effect": m.group(4),
+                       "src": img(f"art/spells/{m.group(1)}.png", f"spell-{m.group(1)}", 300)})
+
+payload = {"generated": data.get("generated"), "heroes": heroes, "items": items, "spells": spells}
 tpl = open(os.path.join(ROOT, "art", "gallery", "template.html"), encoding="utf-8").read()
 page = tpl.replace("/*DATA*/null", json.dumps(payload, ensure_ascii=False))
 open(f"{OUT}/index.html", "w", encoding="utf-8").write(page)
