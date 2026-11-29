@@ -1,0 +1,11 @@
+{
+    /* Cocos Creator generates temp/tsconfig.cocos.json the first time it opens or builds the project */
+    "extends": "./temp/tsconfig.cocos.json",
+    "compilerOptions": {
+        "strict": true,
+        "skipLibCheck": true,
+        /* the shared rules use Object.entries, Array.flatMap...: they need lib ES2022 */
+        "target": "ES2020",
+        "lib": ["ES2022", "DOM"]
+    }
+}

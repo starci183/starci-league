@@ -1,0 +1,70 @@
+// Copies what the Cocos client shares with the rest of the repo (run again whenever packages/shared or art/ changes):
+// 1. packages/shared/src -> cocos/assets/scripts/shared: the same rules engine, content and bot as the server.
+//    Tests are left out, `.ts` import suffixes are stripped (Cocos resolves bare specifiers), and the .meta files
+//    Creator generated are kept so uuids stay stable between syncs.
+// 2. art/<hero>/final -> cocos/assets/resources/art/heroes/<heroId>/{card,p,q,e,r}.png|jpg, cards scaled to 512 px.
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const COCOS = join(ROOT, 'cocos/assets');
+
+/** Every file under `dir`, as paths relative to it. */
+const walk = (dir) =>
+  existsSync(dir)
+    ? readdirSync(dir, { withFileTypes: true, recursive: true })
+        .filter((e) => e.isFile())
+        .map((e) => relative(dir, join(e.parentPath ?? e.path, e.name)))
+    : [];
+
+/** Replaces `out` with `fill()`'s output while keeping the .meta files Creator generated for files that still exist. */
+const syncKeepingMetas = (out, fill) => {
+  const metas = new Map(walk(out).filter((f) => f.endsWith('.meta')).map((f) => [f, readFileSync(join(out, f))]));
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+  fill();
+  for (const [rel, data] of metas) if (existsSync(join(out, rel.slice(0, -'.meta'.length)))) writeFileSync(join(out, rel), data);
+};
+
+// 1. shared code
+const sharedOut = join(COCOS, 'scripts/shared');
+syncKeepingMetas(sharedOut, () => {
+  cpSync(join(ROOT, 'packages/shared/src'), sharedOut, { recursive: true, filter: (src) => !src.endsWith('.test.ts') });
+  for (const rel of walk(sharedOut).filter((f) => f.endsWith('.ts'))) {
+    const file = join(sharedOut, rel);
+    const code = readFileSync(file, 'utf8');
+    const next = code.replace(/(from\s+["'][^"']+)\.ts(["'])/g, '$1$2').replace(/(import\(\s*["'][^"']+)\.ts(["'])/g, '$1$2');
+    if (next !== code) writeFileSync(file, next);
+  }
+});
+
+// 2. hero art: folder name -> hero id where they differ
+const FOLDER_TO_HERO = { crab: 'cinderclaw' };
+const heroIds = readdirSync(join(ROOT, 'packages/shared/src/content/heroes'))
+  .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+  .map((f) => f.slice(0, -3));
+const artOut = join(COCOS, 'resources/art/heroes');
+const jobs = [];
+syncKeepingMetas(artOut, () => {
+  for (const folder of readdirSync(join(ROOT, 'art'))) {
+    const final = join(ROOT, 'art', folder, 'final');
+    const heroId = FOLDER_TO_HERO[folder] ?? folder;
+    if (!heroIds.includes(heroId) || !existsSync(final)) continue;
+    const dest = join(artOut, heroId);
+    mkdirSync(dest, { recursive: true });
+    const files = readdirSync(final);
+    if (files.includes('card.jpg')) jobs.push([join(final, 'card.jpg'), join(dest, 'card.jpg'), 512]);
+    for (const slot of ['p', 'q', 'e', 'r']) {
+      const prefix = slot === 'p' ? /^(p|passive)-/ : new RegExp(`^${slot}-`);
+      const icon = files.filter((f) => prefix.test(f) && f.endsWith('-256.png')).sort()[0];
+      if (icon) cpSync(join(final, icon), join(dest, `${slot}.png`));
+    }
+  }
+  // Cards are 1024 px; the client never shows them larger than 512, so scale them in one Python call.
+  const script = 'import sys,json\nfrom PIL import Image\nfor s,d,w in json.loads(sys.argv[1]):\n im=Image.open(s).convert("RGB")\n im.thumbnail((w,w*2))\n im.save(d,quality=88)';
+  execFileSync('python', ['-c', script, JSON.stringify(jobs)], { stdio: 'inherit' });
+});
+
+console.log(`sync-cocos: shared code and art for ${jobs.length} heroes copied`);

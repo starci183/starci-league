@@ -1,0 +1,2 @@
+// VFX of Mordrek, the Gravedigger (docs/heroes/mordrek.md, docs/VFX.md). Icons seen: art/mordrek/final/{p-grave-toll,q-shovel-strike,e-bury,r-last-rites}.png.
+// He only ever hits the foe facing him, and every hit b
