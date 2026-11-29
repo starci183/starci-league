@@ -16,6 +16,8 @@ import type { Change, LocalMatch } from "../net/local-match";
 import { engineOf } from "../vfx/particles";
 import { playChangeFx } from "./match-fx";
 import { C, alpha, bar, box, button, clear, image, onTap, rect, skin, text } from "../ui/kit";
+import { drawCard, drawCardBack, type CardFace } from "../ui/card";
+import { SKILL_TEXT } from "../data/skill-text";
 import { Color } from "cc";
 
 /** Lane centres on the board, 0–4 from left to right. */
@@ -316,7 +318,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     // The enemy hand, face down.
     const n = state.players[foe].hand.length;
     const fan = Math.min(n, 10);
-    for (let i = 0; i < fan; i++) image(board, "skin/card/card-back", 24, 34, BOARD_X + (i - (fan - 1) / 2) * 15, 522);
+    for (let i = 0; i < fan; i++) drawCardBack(board, 24, BOARD_X + (i - (fan - 1) / 2) * 15, 522);
     text(board, `Tay đối thủ · ${n} lá`, BOARD_X + 160, 522, { size: 14, color: C.muted });
   };
 
@@ -350,10 +352,10 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const drawPiles = (state: GameState, me: Side, foe: Side): void => {
     const pile = (y: number, label: string, count: number, top: Card | undefined, back: boolean): void => {
       const holder = skin(board, "slot-steel", 84, 112, PILE_X, y, 0.3);
-      if (back) image(holder, "skin/card/card-back", 70, 98, 0, 0);
-      else if (top?.kind === "skill") image(holder, `art/heroes/${skillHero(top.skillId)}/${(skillOf(top.skillId)?.slot ?? "q").toLowerCase()}`, 66, 66, 0, 0);
-      else if (top) text(holder, cardLabel(top), 0, 0, { size: 13, width: 70 });
-      text(holder, String(count), 0, back ? 0 : -40, { size: 26, title: true, color: C.text });
+      if (back && count > 0) drawCardBack(holder, 72, 0, 0);
+      else if (top) drawCard(holder, faceOf(top), 72, 0, 0);
+      const badge = rect(holder, 44, 26, 0, -44, alpha(C.bg, 230), C.gold, 10, 1);
+      text(badge, String(count), 0, 0, { size: 18, title: true, color: C.text });
       text(board, label, PILE_X, y - 70, { size: 13, color: C.muted });
     };
     pile(320, "Bộ bài đối thủ", state.players[foe].deck.length, undefined, true);
@@ -460,7 +462,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const x = -120 + i * 60;
       const secret = hidden[foe]?.heroId === w.heroId && !w.unit;
       skin(panel, "slot-enemy", 54, 54, x, 100, 0.25);
-      if (secret) image(panel, "skin/card/card-back", 38, 50, x, 100);
+      if (secret) drawCardBack(panel, 36, x, 100);
       else image(panel, `art/heroes/${w.heroId}/portrait`, 48, 48, x, 100);
       if (w.unit) text(panel, `V${w.unit.respawnRound}`, x, 100, { size: 16, title: true, color: C.pick });
     });
@@ -483,47 +485,47 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     });
   };
 
+  /** What a card shows, for the code-drawn frames (ui/card.ts). */
+  const faceOf = (card: Card): CardFace => {
+    if (card.kind === "skill") {
+      const skill = skillOf(card.skillId);
+      const owner = skillHero(card.skillId);
+      const cost = typeof skill?.cost === "number" ? Math.max(0, skill.cost - (card.discount ?? 0)) : "?";
+      const extra = `${card.temp ? " · tạm" : ""}${card.shell ? " · Vỏ" : ""}${card.stolen ? " · cướp" : ""}`;
+      return {
+        theme: skill?.speed === "quick" ? "skill-quick" : "skill",
+        art: `art/heroes/${owner}/${(skill?.slot ?? "q").toLowerCase()}`,
+        name: skill?.name ?? card.skillId,
+        type: `${skill?.speed === "quick" ? "Chiêu Quick" : "Chiêu"} · ${heroName(card.heroId)}${extra}`,
+        desc: SKILL_TEXT[card.skillId],
+        mana: cost,
+        key: skill?.slot,
+        quick: skill?.speed === "quick",
+      };
+    }
+    if (card.kind === "attack") return { theme: "basic", art: "art/cards/basic-attack", name: "Đánh Thường", type: "Đòn đánh", desc: "Đánh kẻ đối diện (Xạ thủ: bất kỳ địch) bằng Công của tướng.", mana: 0 };
+    if (card.kind === "gold") return { theme: "gold", art: "art/cards/gold", name: "Vàng", type: "Thẻ vàng", desc: "Nhận vàng để ghép đồ.", mana: 0 };
+    const item = host.items.get(card.itemId);
+    return { theme: item?.component ? "item" : "item-combined", name: item?.name ?? card.itemId, type: item?.component ? "Mảnh ghép" : "Đồ hoàn chỉnh", mana: 0 };
+  };
+
   const drawHand = (state: GameState, side: Side, legal: Action[]): void => {
-    const hidden = match.mode.kind === "bot" && side !== "A";
+    const hiddenHand = match.mode.kind === "bot" && side !== "A";
     const hand = state.players[side].hand;
     const playable = new Set(legal.flatMap((a) => ((a.type === "skill" || a.type === "attack") && a.cardId ? [a.cardId] : [])));
     text(board, `Tay ${hand.length}/${RULES.handLimit}`, -560, HAND_Y + 20, { size: 20, title: true, color: C.gold });
     text(board, `Bộ bài ${state.players[side].deck.length}`, -560, HAND_Y - 14, { size: 16, color: C.muted });
-    // Card frames of the old UI are 500×700; `cards.json` gives the art, name plate and mana badge spots in it.
-    const w = 128;
-    const h = 179;
-    const k = w / 500;
-    const at = (px: number, py: number): [number, number] => [(px - 250) * k, (350 - py) * k];
-    const FRAME: Record<Card["kind"], string> = { skill: "card-skill", attack: "card-basic", gold: "card-gold", item: "card-item" };
-    const gap = Math.min(138, 900 / Math.max(1, hand.length));
+    const w = 130;
+    const h = w * 1.4;
+    const gap = Math.min(140, 900 / Math.max(1, hand.length));
     hand.forEach((card, i) => {
       const x = BOARD_X + (i - (hand.length - 1) / 2) * gap;
       const selected = selection?.kind === "card" && selection.cardId === card.cid;
       const can = playable.has(card.cid);
-      const node = rect(board, w + 8, h + 8, x, selected ? HAND_Y + 24 : HAND_Y, alpha(selected ? C.pick : can ? C.teal : C.dark, selected ? 255 : can ? 170 : 60), undefined, 12);
-      image(node, `skin/card/${hidden ? "card-back" : FRAME[card.kind]}`, w, h, 0, 0);
-      if (hidden) return;
-      const [, plateY] = at(250, 441);
-      const [, typeY] = at(250, 494);
-      const [, descY] = at(250, 571);
-      if (card.kind === "skill") {
-        const skill = skillOf(card.skillId);
-        const [, artY] = at(250, 241);
-        // The icon is the skill owner's, also for a stolen card or a Shell cast by another hero.
-        image(node, `art/heroes/${skillHero(card.skillId)}/${(skill?.slot ?? "q").toLowerCase()}`, 78, 78, 0, artY);
-        const cost = typeof skill?.cost === "number" ? `${Math.max(0, skill.cost - (card.discount ?? 0))}` : "?";
-        const [mx, my] = at(63, 58);
-        image(node, "skin/ornament/mana-badge", 28, 28, mx, my);
-        text(node, cost, mx, my, { size: 14, title: true });
-        text(node, skill?.name ?? card.skillId, 0, plateY, { size: 12, width: w - 16, title: true });
-        text(node, `${heroName(card.heroId)} · ${skill?.slot ?? ""}${card.temp ? " · tạm" : ""}${card.shell ? " · Vỏ" : ""}`, 0, typeY, { size: 10, width: w - 16, color: C.muted });
-        if (skill?.speed === "quick") {
-          image(node, "skin/ornament/quick-ribbon", 76, 14, 0, descY);
-          text(node, "Quick", 0, descY, { size: 10, title: true });
-        }
-      } else {
-        text(node, cardLabel(card), 0, plateY, { size: 13, title: true, width: w - 16, color: card.kind === "attack" ? C.text : C.gold });
-      }
+      const y = selected ? HAND_Y + 24 : HAND_Y;
+      // A glow behind a playable or selected card.
+      if (selected || can) rect(board, w + 10, h + 10, x, y, alpha(selected ? C.pick : C.teal, selected ? 230 : 150), undefined, 14);
+      const node = hiddenHand ? drawCardBack(board, w, x, y) : drawCard(board, faceOf(card), w, x, y);
       if (can) onTap(node, () => ((selection = selected ? null : { kind: "card", cardId: card.cid }), (picks = []), (notice = ""), advance()));
     });
   };

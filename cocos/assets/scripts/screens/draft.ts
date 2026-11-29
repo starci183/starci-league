@@ -5,6 +5,7 @@ import type { Node } from "cc";
 import { DRAFT_ORDER, createDraft, draftChoose, draftDone, draftOpen, draftStepHidden, draftTaken, draftTurn, type Draft, type HiddenPick } from "../shared/draft";
 import type { PluginHost, Side } from "../shared/engine/index";
 import { C, alpha, button, clear, image, onTap, rect, skin, text } from "../ui/kit";
+import { drawCard, drawCardBack } from "../ui/card";
 
 /** Who drafts each side: a person, or a bot. */
 export type Drafters = Record<Side, "person" | "bot">;
@@ -88,14 +89,14 @@ export const buildDraft = (root: Node, host: PluginHost, drafters: Drafters, onD
       if (veiled) pickedBy = null;
       const mine = turn && drafters[turn.side] === "person" && !draftTaken(draft, id);
       const frame = pickedBy === "A" ? "slot-ally" : pickedBy === "B" ? "slot-enemy" : banned ? "slot-bronze" : mine ? "slot-gold" : "slot-steel";
-      const card = skin(root, frame, 160, 195, x, y, 0.4);
-      image(card, `art/heroes/${id}/portrait`, 140, 140, 0, 14);
-      text(card, name(id), 0, -80, { size: 17, title: true });
+      // Hero cards are code-drawn frames (ui/card.ts); the old skin frame stays as the state ring around it.
+      const card = skin(root, frame, 152, 204, x, y, 0.35);
+      drawCard(card, { theme: "hero", art: `art/heroes/${id}/portrait`, name: name(id) }, 138, 0, 0);
       if (banned) {
-        rect(card, 140, 140, 0, 14, alpha(C.bg, 190), undefined, 6);
+        rect(card, 126, 126, 0, 14, alpha(C.bg, 190), undefined, 6);
         text(card, "CẤM", 0, 14, { size: 30, title: true, color: C.enemy });
       } else if (veiled) {
-        rect(card, 140, 140, 0, 14, alpha(C.bg, 150), undefined, 6);
+        rect(card, 126, 126, 0, 14, alpha(C.bg, 150), undefined, 6);
         text(card, "?", 0, 24, { size: 64, title: true, color: C.pick });
         text(card, "ứng viên úp", 0, -30, { size: 15, color: C.pick });
       } else if (candidateOf === viewer && !pickedBy) {
@@ -121,7 +122,7 @@ export const buildDraft = (root: Node, host: PluginHost, drafters: Drafters, onD
         const hidden = i === 4 ? draft.hidden[side] : null;
         if (hidden && side !== viewer) {
           // The other side's face-down last pick: a card back and its three candidates.
-          image(slot, "skin/card/card-back", 66, 92, -96, 0);
+          drawCardBack(slot, 66, -96, 0);
           hidden.candidates.forEach((c, k) => image(slot, `art/heroes/${c}/portrait`, 50, 50, -20 + k * 58, 12));
           text(slot, "1 trong 3 · lật khi ra sân", 38, -34, { size: 14, color: C.pick });
         } else if (id) {
