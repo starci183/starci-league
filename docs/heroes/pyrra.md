@@ -111,10 +111,10 @@ Trống), **xanh ngọc** (Súng Ráp), xám than. Không tai, không đuôi g�
 | Card | `card.png` | Bản v3: cầm súng máy chĩa vào người xem, vác pháo trống dán sticker | cam + xanh ngọc |
 | Súng Ráp (ô chọn ở Standby) | `gun-rattler.png` | Súng máy 6 nòng xanh ngọc, sticker ngôi sao và mặt cười | xanh ngọc |
 | Pháo Trống (ô chọn ở Standby) | `gun-cannon.png` | Pháo trống cam viền đồng, sticker đầu lâu, mặt cười chảy | cam |
-| Nội tại Điên | `p-frenzy.png` | **Mặt Pyrra** cười điên (nháy mắt, nanh, bong bóng kẹo), quanh mắt bùng tia lửa cam xanh: tích Điên | cam + xanh ngọc |
+| Nội tại Điên | `p-frenzy.png` | **Mặt Pyrra** cười điên (nháy mắt, nanh, bong bóng kẹo) trong làn sương mềm cam xanh, như nội tại của Lirien | cam + xanh ngọc |
 | Q Rattle Burst (cầm Súng Ráp) | `q-rattle-burst.png` | Loạt đạn vạch sáng xanh ngọc bắn dày từ nòng súng máy, chéo góc, lửa đầu nòng | xanh ngọc |
 | Q Drum Shell (cầm Pháo Trống) | `q-drum-shell.png` | Một quả pháo cam bay chéo, nổ tung thành 1 vụ lớn và 2 vụ nhỏ hai bên (nổ lan) | cam |
-| E Double Barrel | `e-double-barrel.png` | **Chỉ một sóng điện** (thầy chốt): một vòng sóng điện xanh ngọc tỏa ra chéo góc, lõi sáng trắng, vài tia điện. Không súng, không lớp chắn, không mảnh vỡ: đơn giản, đọc được ở 40 px | xanh ngọc |
+| E Double Barrel | `e-double-barrel.png` | **Một tia laze xanh ngọc** (thầy chốt): một tia laze thẳng chéo góc, lõi sáng trắng. Không súng, không lớp chắn, không mảnh vỡ: đơn giản, đọc được ở 40 px | xanh ngọc |
 | R Grand Finale | `r-grand-finale.png` | Tên lửa lớn dán sticker (không mặt cá mập), đuôi lửa dài, sắp nổ: chiêu sáng nhất bộ | cam |
 
 Bỏ: `e-gun-swap` (E không còn là đổi súng), `q-loose-cannon` (Q giờ có 2 dạng riêng), mọi hình người gấu mèo.
