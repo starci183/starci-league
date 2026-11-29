@@ -371,11 +371,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   let targets = link.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
   if (link.mod?.redirect) {
     const guard = world.state.units.find((u) => u.uid === link.mod?.byUid);
-    if (guard && isAlive(guard)) {
-      targets = [guard];
-      // An "opposite" skill resolves its own targets: point the link at the guard by its uid list instead.
-      link.targetUids = [guard.uid];
-    }
+    if (guard && isAlive(guard)) targets = [guard];
   }
   if (link.attack) {
     const target = targets[0];
@@ -398,7 +394,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   const inner = (link.innerTargetUids ?? []).map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
   const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
   const damageScale = link.mod?.damageScale ?? 1;
-  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered, spent: link.spent });
+  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered, spent: link.spent, fixedTargets: !!link.mod?.redirect });
   reflectBack(world, link, caster, dealt);
 };
 

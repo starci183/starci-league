@@ -49,12 +49,13 @@ export const resolveSkill = (
   chosen: Unit[],
   innerChosen: Unit[] = [],
   amp = 1,
-  opts: { damageScale?: number; answered?: ChainLink | null; spent?: number } = {},
+  opts: { damageScale?: number; answered?: ChainLink | null; spent?: number; fixedTargets?: boolean } = {},
 ): number => {
   const damageScale = opts.damageScale ?? 1;
   const answered = opts.answered ?? null;
   const skill = getSkill(world.host, skillId);
-  const targets = pickTargets(world, caster, skill.target, chosen.filter(isAlive));
+  // A redirected link (Borvik's Bulwark) keeps the guard as its target, whatever its target spec would pick.
+  const targets = opts.fixedTargets ? chosen.filter(isAlive) : pickTargets(world, caster, skill.target, chosen.filter(isAlive));
   let dealt = 0;
   const ctx: CastContext = {
     world,

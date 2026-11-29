@@ -139,4 +139,68 @@ export const BALANCE = {
     /** R Depth Charge: r0 mana, {r1 + r2 × AD} + (r3 + r4 per Hunger) × target max HP; a kill gives r5 Hunger (X,Y). */
     r0: 60, r1: 80, r2: 0.8, r3: 0.1, r4: 0.005, r5: 3,
   },
+  zephyra: {
+    stats: { maxHp: 350, ad: 67, ap: 0, armor: 28, mr: 29 },
+    /** Passive Tailwind: every p1 Shield her side receives gives 1 Tailwind (no cap); each Tailwind: new Shields on her side
+     *  +p2, her allies that still have a Shield +p3 attack speed; dying loses p4 of it. */
+    p1: 150, p2: 0.06, p3: 0.08, p4: 0.5,
+    /** Q Gale Burst: q0 mana, {q1 + q2 × AP} + q3 × her side's total Shield (not spent) magic, Stun {q4 + q5 × AP} turns (X,Y). */
+    q0: 25, q1: 40, q2: 0.4, q3: 0.25, q4: 0.6, q5: 0.002,
+    /** E Eye of the Storm (Quick when an ally is targeted): {e1 + e2 × AP} Shield on it, and Eye of the Storm: +AD and +AP equal
+     *  to e3 × its current Shield while it has one. */
+    e0: 25, e1: 70, e2: 0.6, e3: 0.3,
+    /** R Sky Embrace (Quick when an ally is targeted): every ally gains {r1 + r2 × AP} Shield, then heals r3 of that Shield. */
+    r0: 60, r1: 60, r2: 0.6, r3: 0.5,
+  },
+  seluna: {
+    stats: { maxHp: 375, ad: 66, ap: 0, armor: 28, mr: 30 },
+    /** Passive Starlight Grace: 1 Holy Light per p1 HP she restores to her side; every Light +p2 on the heals she gives; her
+     *  side's basic attack, when the attacker still has more HP than its target, deals {p3 + p4 × AP} more; dying loses p5. */
+    p1: 150, p2: 0.03, p3: 12, p4: 0.12, p5: 0.5,
+    /** Q Falling Star: q0 mana, {q1 + q2 × AP} magic; if it dealt damage the caster heals {q3 + q4 × AP}. */
+    q0: 15, q1: 45, q2: 0.5, q3: 30, q4: 0.3,
+    /** E Life Exchange, Quick when an enemy targets exactly one other ally: e0 mana, the caster pays e1 HP (never below 1), the
+     *  ally heals {e2 + e3 × AP}. */
+    e0: 20, e1: 40, e2: 100, e3: 0.7,
+    /** R Constellation Wish: r0 mana, every ally heals {r1 + r2 × AP}, × r4 for those under r3 of their max HP. */
+    r0: 60, r1: 70, r2: 0.7, r3: 0.4, r4: 2,
+  },
+  solenne: {
+    stats: { maxHp: 500, ad: 64, ap: 0, armor: 35, mr: 33 },
+    /** Passive Dawnplate: +p1 of her base armor; every skill scales on armor (Dawn Riposte's temporary armor included). */
+    p1: 0.25,
+    /** Q Sunrise Bash: q0 mana, {q1 + q2 × armor} physical on the enemy opposite, Stun {q3 + q4 × armor} turns (X,Y). */
+    q0: 20, q1: 20, q2: 0.8, q3: 1, q4: 0.004,
+    /** E Dawn Riposte, Quick when Solenne is targeted: e0 mana, {e1 + e2 × armor} magic on the one targeting her, Stun
+     *  {e3 + e4 × armor} turns (X,Y, so its link fizzles), and {e5 + e6 × armor} armor for e7 turns. */
+    e0: 25, e1: 35, e2: 0.6, e3: 1, e4: 0.003, e5: 10, e6: 0.4, e7: 2,
+    /** R Daybreak: r0 mana, {r1 + r2 × armor} magic on every enemy; only the enemy opposite is Stunned {r3 + r4 × armor} turns. */
+    r0: 60, r1: 70, r2: 0.9, r3: 2, r4: 0.005,
+  },
+  borvik: {
+    stats: { maxHp: 500, ad: 64, ap: 0, armor: 35, mr: 34 },
+    /** Passive Frostmark · Twin Armor: an ally (not the placer) hitting a Frostmarked enemy Stuns it p1 turns and gives Borvik p2
+     *  Twin Armor (his own mark); each enemy basic attack on Borvik +p3 Twin Armor; each Twin Armor +p4 armor and MR; dying loses p5. */
+    p1: 1, p2: 2, p3: 1, p4: 1.5, p5: 0.5,
+    /** Q Glacier Toss: q0 mana, {q1 + q2 × max HP} magic, Frostmark q3 turns. */
+    q0: 25, q1: 60, q2: 0.1, q3: 2,
+    /** E Bulwark (Quick when exactly one other ally is targeted): e0 mana, the link moves onto Borvik at e1 of its damage,
+     *  shield {e2 + e3 × max HP + e4 × armor}, e5 Twin Armor. */
+    e0: 25, e1: 0.6, e2: 40, e3: 0.06, e4: 0.5, e5: 2,
+    /** R Avalanche: r0 mana, {r1 + r2 × max HP} magic on every enemy, Stun r3 turns on the enemy opposite, r4 on the others. */
+    r0: 55, r1: 50, r2: 0.08, r3: 2, r4: 1,
+  },
+  sangrath: {
+    stats: { maxHp: 420, ad: 74, ap: 0, armor: 30, mr: 29 },
+    /** Passive Blood Price: +p1 × base AD × missing HP share; a basic attack pays p2 of current HP, then drains p3 (full HP) to
+     *  p4 (no HP) of the damage dealt, linear in missing HP. Paying HP never goes below 1. */
+    p1: 1, p2: 0.1, p3: 0.1, p4: 1,
+    /** Q Crimson Cleave: q0 mana, pays q1 of current HP, {q2 + q3 × AD} + q4 × HP paid on the enemy opposite, drains p3 → p4. */
+    q0: 0, q1: 0.2, q2: 20, q3: 0.9, q4: 1,
+    /** E Blood Guard, Quick when targeted: e0 mana, pays e1 of current HP, {e2 + e3 × AD} + e4 × HP paid on the one targeting
+     *  the caster, shield e5 of the damage dealt. */
+    e0: 0, e1: 0.2, e2: 30, e3: 1, e4: 1, e5: 0.5,
+    /** R Demon Rebirth: r0 mana, pays r1 of current HP, demon r2 turns with +r3 of AD; dying as a demon leaves r4 of max HP. */
+    r0: 0, r1: 0.5, r2: 2, r3: 0.5, r4: 0.3,
+  },
 } as const;
