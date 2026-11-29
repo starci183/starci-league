@@ -1,13 +1,113 @@
 # Velothur, the Abyss Gazer
 
-Hải sâm biển sâu, pháp sư phân rã. Thay Vel'Koz của source cũ (`velkoz`): giữ cơ chế, tên, hình và chiêu là của mình.
+Hải sâm biển sâu, pháp sư phân rã. Thay Vel'Koz của source cũ (`starci-league-2`, hero `velkoz`): giữ cơ chế (tia chiêu gắn Phân Rã,
+đủ tầng thì nổ sát thương chuẩn theo Máu tối đa; chiêu cuối bắn nhiều tia ngẫu nhiên), tên, hình và chiêu là của mình.
 
-| Ô | Tên | Hiệu ứng (đề xuất, chờ thầy chốt) |
+**Lối chơi (đề xuất, chờ thầy chốt): mỗi tia là một hạt giống, nổ thì lây.** Mọi tia chiêu của Velothur gắn **Phân Rã** lên kẻ trúng.
+Đủ {p1} Phân Rã thì kẻ đó **nổ sát thương chuẩn theo Máu tối đa**, và Phân Rã **lây** sang một địch khác ngẫu nhiên. Kẻ được lây mà
+đã có sẵn tầng thì nổ tiếp: một tia đúng lúc có thể châm cả chuỗi nổ dây chuyền. Q và R rơi ngẫu nhiên (gieo tầng khắp bàn), E là chiêu
+duy nhất Velothur tự chọn người (gom tầng rồi châm nổ). Càng ít địch trên sân, tia ngẫu nhiên càng dồn vào ít người. Khác Lirien:
+Lăng Kính của Lirien nằm mãi và cộng % Máu mỗi lần trúng; Phân Rã thì **tiêu đi khi nổ**, gây sát thương **chuẩn**, và lây.
+
+Vai: **Pháp sư** · Máu 330 · Công 60 · Phép 0 · Giáp 28 · Kháng 30 (chờ chốt). Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung.
+Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm theo đơn vị X,Y.
+
+| Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
+|---|---|---|---|---|---|
+| Passive | Unravel | | | | Mỗi **tia** chiêu của Velothur trúng một địch: kẻ đó nhận **1 Phân Rã**. Đủ **{p1} Phân Rã** thì tiêu {p1} tầng và **nổ** {p2 + p3 × Phép} + **{p4} × Máu tối đa** của kẻ đó, sát thương **chuẩn**. Mỗi lần nổ, **{p5} Phân Rã lây** sang địch khác ngẫu nhiên (đủ {p1} thì nổ tiếp). Không trần; kẻ mang bị hạ mất **{p6}** số Phân Rã |
+| Q | Splitting Ray | thường | {q0} | 1 địch, rồi ngẫu nhiên | Tia chạm nhẹ mục tiêu: {q1 + q2 × Phép} sát thương phép. Rồi **tách thành {q3} tia** sang các địch **khác** ngẫu nhiên (không trùng), mỗi tia {q4 + q5 × Phép} sát thương phép. Mỗi tia 1 Phân Rã |
+| E | Abyss Rift | thường | {e0} | tối đa {e1} địch | Khe vực xé các mục tiêu đã chọn: mỗi kẻ {e2 + e3 × Phép} sát thương phép (tia 1). Rồi khe trồi lên: ai còn đứng nhận thêm **{e4} × Máu đã mất** (tính sau tia 1) sát thương phép (tia 2). Mỗi mục tiêu 2 tia, 2 Phân Rã |
+| R | Gaze of the Deep | thường | {r0} | mọi địch (ngẫu nhiên từng tia) | Bắn **{r1} tia**; mỗi tia chọn ngẫu nhiên 1 địch còn đứng (được trùng), {r2 + r3 × Phép} sát thương phép. Mỗi tia 1 Phân Rã |
+
+**Thứ tự:** mỗi tia gây sát thương, rồi gắn Phân Rã, rồi (nếu đủ {p1}) nổ và lây, rồi mới tới tia kế tiếp. Lây không phải tia: tầng lây
+không tính là trúng, không gây sát thương riêng. Vì mỗi lần nổ tiêu {p1} tầng mà chỉ lây {p5} tầng ({p5} < {p1}), chuỗi nổ luôn dừng.
+
+## Tham số (đề xuất)
+
+| Tham số | Giá trị | Nghĩa |
 |---|---|---|
-| Passive | Unravel | Mỗi tia chiêu trúng gắn 1 Phân Rã; đủ 3 thì nổ sát thương chuẩn theo Máu tối đa |
-| Q | Splitting Ray | Tia đánh nhẹ mục tiêu rồi tách sang tối đa 2 địch ngẫu nhiên với sát thương nặng hơn nhiều |
-| E | Abyss Rift | Bắn một tia quét ngang mặt đất qua 3 đường trước mặt, rồi dọc đường kẻ đất trồi lên, nổ theo Máu đã mất của địch trong đó |
-| R | Gaze of the Deep | Bắn 10 tia ngẫu nhiên vào địch |
+| Máu / Công / Phép / Giáp / Kháng | 330 / 60 / 0 / 28 / 30 | Chỉ số gốc |
+| p1 | 3 | Số Phân Rã để nổ |
+| p2, p3 | 40, 0,3 | Nổ: sát thương chuẩn gốc, hệ số Phép |
+| p4 | 0,05 | Nổ: phần Máu tối đa của kẻ nổ (5%) |
+| p5 | 1,0 | Số Phân Rã lây mỗi lần nổ (X,Y); luôn nhỏ hơn p1 |
+| p6 | 100% | Phần Phân Rã kẻ mang mất khi bị hạ |
+| q0 | 15 | Mana của Q |
+| q1, q2 | 30, 0,4 | Q tia chính: sát thương gốc, hệ số Phép |
+| q3 | 2,0 | Q: số tia tách (X,Y) |
+| q4, q5 | 60, 0,5 | Q mỗi tia tách: sát thương gốc, hệ số Phép |
+| e0 | 30 | Mana của E |
+| e1 | 3 | E: số địch chọn tối đa |
+| e2, e3 | 70, 0,6 | E tia 1: sát thương gốc, hệ số Phép |
+| e4 | 0,25 | E tia 2: phần Máu đã mất của mục tiêu (25%) |
+| r0 | 60 | Mana của R |
+| r1 | 10,0 | R: số tia (X,Y) |
+| r2, r3 | 25, 0,2 | R mỗi tia: sát thương gốc, hệ số Phép |
+
+Khi code, các số này vào `BALANCE.velothur` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
+Số đầu lấy theo file balance của Vel'Koz cũ (`velkoz.data.ts`). Đổi: Q tia chính 40 → 30 và tia tách 100 → 60 (giữ Q yếu hơn E),
+R mỗi tia 22 → 25, thêm p5 (lây) và p6.
+
+Q yếu hơn E: Q tổng 30 + 2 × 60 = 150 rải trên 3 người, 3 Phân Rã, không chọn được người nhận đòn nặng. E ít nhất 3 × 70 = 210 cộng
+phần Máu đã mất, 6 Phân Rã, và chọn đúng người. Buff Q thì giữ q1 + q3 × q4 < e1 × e2.
+
+## Ví dụ (Phép 0, chưa tính Kháng; sát thương chuẩn không bị Kháng giảm)
+
+Nổ: kẻ 330 Máu ăn 40 + 16,5 = **56,5**; kẻ 400 Máu ăn 40 + 20 = **60**; đỡ đòn 550 Máu ăn 40 + 27,5 = **67,5**.
+
+**Q rồi E trong một lượt (45 mana).** Địch: A 400 Máu, B 550 Máu, C 330 Máu, chưa ai có Phân Rã.
+
+| Bước | A | B | C |
+|---|---|---|---|
+| Q nhắm A, tách sang B và C | 30 (1 tầng) | 60 (1) | 60 (1) |
+| E tia 1 lên cả ba | 70 (2) | 70 (2) | 70 (2) |
+| E tia 2 lên A: 25% × 100 đã mất = 25 | 25 (3): **nổ 60**, lây sang C | | C lên 3: **nổ 56,5**, lây sang B |
+| (chuỗi tiếp) | | B lên 3: **nổ 67,5**, lây sang A | |
+| E tia 2 lên B: 25% × 197,5 = 49,4 | A còn 1 tầng | 49,4 (1) | |
+| E tia 2 lên C: 25% × 186,5 = 46,6 | | | 46,6 (1) |
+| **Tổng** | **185 (46%)** | **246,9 (45%)** | **233,1 (71%)** |
+
+Chuỗi này là may: lây trúng đúng kẻ đã có 2 tầng. Không lây trúng thì mỗi người chỉ nổ một lần khi tia 2 của chính họ tới.
+
+**R khi bàn địch còn 2 người (60 mana).** A 400 Máu (0 tầng), B 550 Máu (1 tầng). 10 tia, giả sử chia đều 5 và 5, xen kẽ A, B:
+tia 4 đưa B lên 3, B nổ 67,5, lây sang A (A đang 2, lên 3), A nổ 60, lây lại B. Tia 8 lặp đúng chuỗi đó. Kết quả:
+A 5 × 25 + 2 × 60 = **245 (61%)**, B 5 × 25 + 2 × 67,5 = **260 (47%)**. Bàn đủ 5 địch thì mỗi người chỉ khoảng 2 tia (50) cộng một vài
+lần nổ: R thành chiêu gieo tầng cho E kế tiếp.
+
+## Khi bị copy hoặc bị cướp
+
+- **Phân Rã là nội tại của Velothur:** chỉ tia của chính Velothur gắn tầng, châm nổ và lây. Chiêu mượn vẫn bắn đủ số tia và gây đủ
+  sát thương phép, nhưng không gắn tầng; tầng có sẵn trên mục tiêu vẫn nằm đó (luật mượn 4, 5), không nổ.
+- **Mirri copy Gaze of the Deep:** trả {r0} + 20 = 80 mana; mỗi tia đọc max(Công, Phép) của Mirri (Công 62: 25 + 0,2 × 62 = 37,4
+  mỗi tia), vẫn ngẫu nhiên trên phe địch của Mirri.
+- **Clasp cướp Q/E:** Clasp tung đúng chiêu gốc, trả mana từ bể phe Clasp; tia đọc Công/Phép của Clasp theo luật mượn.
+- **Cinderclaw tung lại từ mộ:** chiêu của Velothur không có khống chế nên chạy đủ, chỉ không có Phân Rã.
+
+## Vì sao chọn Velothur (why pick me)
+
+1. **Giết đỡ đòn.** Nổ là sát thương chuẩn theo Máu tối đa: Giáp, Kháng và Máu to không cứu được.
+2. **Nổ dây chuyền.** Một E châm đúng lúc có thể nổ cả ba người; mỗi tia Q, R gieo thêm tầng cho chuỗi sau.
+3. **Đánh cả bàn mà vẫn dồn được.** Q, R rải khắp nơi; E gom vào đúng 3 người mình chọn. Cuối ván bàn địch thưa, R dồn 10 tia vào 2 người.
+4. **Không cần đồng đội nuôi.** Mana thấp (Q 15, E 30), không phụ thuộc mộ hay bể mana đội tiêu.
+
+## Điểm yếu và cách khắc chế
+
+- **Ngẫu nhiên:** Q tách và R có thể rơi vào kẻ đầy máu thay vì kẻ sắp chết. Không kết liễu chắc một người.
+- **Nhiều địch thì loãng:** bàn đủ 5 người, R chia mỗi người 2 tia, khó đủ {p1} tầng.
+- **Khiên và hồi máu** (Malus, Zephyra, Seluna) nuốt các tia nhỏ; kẻ mang bị hạ là mất hết Phân Rã.
+- **Máu 330, Giáp 28:** sát thủ dồn sớm. Velothur bị hạ thì tầng trên địch vẫn còn nhưng không ai châm nổ tới khi hắn hồi sinh.
+
+## Code
+
+Chưa code. Engine cần:
+- Stack `velothur.unravel` trên **kẻ mang** (như `lirien.prism`), kẻ mang bị hạ thì xoá ({p6}).
+- Mỗi tia là **một lần gây sát thương riêng** có đánh dấu tia (tag `velothur.ray`); nội tại nghe `damageDealt` chỉ khi kẻ gây là
+  chính Velothur và có tag đó, nên chiêu mượn không gắn tầng.
+- Nổ: `deal` sát thương chuẩn với tag riêng (không phải tia, không gắn tầng). Lây: `otherEnemies` + `rollCount(p5)` từ `rng.ts`, chạy
+  ngay trong lúc giải tia; một test kiểm p5 < p1 để chuỗi luôn dừng.
+- Q: `oneEnemy`, rồi `otherEnemies` lấy {q3} kẻ khác không trùng. E: `upTo(3)`, tia 2 đọc Máu đã mất **sau** tia 1, bỏ kẻ đã bị hạ.
+  R: `allEnemies` không chọn, mỗi tia `rng` chọn lại trong các địch còn đứng (được trùng), dừng nếu không còn ai.
+- Test trong `engine/engine.test.ts`: nổ đúng {p1}, chuỗi lây, chiêu mượn không gắn tầng, R với 1 và 5 địch.
 
 Hình mẫu: `art/velothur/ref-owner.jpg`.
 

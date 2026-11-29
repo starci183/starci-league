@@ -81,7 +81,7 @@ Q yếu hơn E: Q là chiêu gây sát thương rẻ (91 lên mục tiêu, Công
 1. **Hai súng, hai lối đánh trong một tướng.** Mỗi Standby là một quyết định: nuôi Điên trên cả bàn hay xả Điên vào một người.
 2. **Hạ một người, mạnh hẳn lên.** +{p8} Điên mỗi lần hạ gục, không trần: Pyrra cuối ván bắn 3–4 phát một lá Đánh thường.
 3. **Hợp đồng đội đánh cả bàn.** Sau R của Lirien, Cinderclaw, Velothur, Pháo Trống biến cả đội địch yếu máu thành Điên.
-4. **R theo súng:** kết liễu một người (Súng Ráp) hoặc dọn cả bàn (Pháo Trống), khác R kết liễu của Krillmaw.
+4. **R theo súng:** kết liễu một người (Súng Ráp) hoặc dọn cả bàn (Pháo Trống), khác R của Krillmaw (đánh theo % Máu tối đa).
 
 ## Điểm yếu và cách khắc chế
 

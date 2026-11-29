@@ -82,7 +82,7 @@ Chiêu càng nhiều lần trúng (Q nhiều mảnh, chiêu nhiều nhát khi Li
 ## Vì sao chọn Lirien (why pick me)
 
 1. **Càng đánh lâu càng đau.** Mỗi lần trúng cộng % Máu theo Lăng Kính: tướng đỡ đòn máu dày chịu nhiều nhất.
-2. **E cứu đồng đội và trả đòn về kẻ tung.** Địch chọn 1 tướng phe Lirien để dồn (R kết liễu của Krillmaw, Pyrra, R của Valbrand,
+2. **E cứu đồng đội và trả đòn về kẻ tung.** Địch chọn 1 tướng phe Lirien để dồn (R của Krillmaw, R kết liễu của Pyrra, R của Valbrand,
    Q của sát thủ): sát thương giảm 30% nên đồng đội thường sống, và kẻ tung ăn 60% chính chiêu của mình. Đối thủ phải đếm mana của phe Lirien
    trước khi dồn ai.
 3. **R thu hoạch.** Sau vài lá Q, Shardfall đánh cả bàn, mỗi địch đau theo số Lăng Kính nó mang.
