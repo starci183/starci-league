@@ -8,7 +8,8 @@ làm nhà; Cinderclaw nhặt lá chiêu đã vào mộ làm chiêu của mình. 
   Cinderclaw là pháp sư **mạnh dần về cuối ván**: mọi chiêu cộng sát thương và Khiên theo Phế Liệu.
 - **Biến lá chết thành lá sống:** lá chiêu của đồng minh đã chết (hoặc chưa ra sân) nằm chết trên tay; Cinderclaw vứt nó xuống mộ để
   nhặt một lá chiêu khác trong mộ lên làm **Vỏ** và tung như chiêu của mình.
-- **R phun cả mộ:** đánh cả bàn theo Phế Liệu, rồi chọn có xáo lá trong mộ vào lại bộ bài hay không: đổi sức mạnh lấy chống cạn bài.
+- **R tự nạp mộ (thầy chốt 29/11):** quăng **5 lá chiêu ngẫu nhiên từ bộ bài** phe mình xuống mộ, rồi phun dung nham cả bàn theo
+  Phế Liệu mới. Đổi bộ bài lấy sức mạnh ngay.
 
 Khác Mordrek: Mordrek đốt bộ bài **đối thủ** để mạnh lên; Cinderclaw dùng lại mộ **phe mình**. Khác Mirri: Mirri copy R của địch
 đang sống trên sân; Cinderclaw dùng lại lá đã dùng, của bất kỳ ai phe mình.
@@ -21,7 +22,7 @@ Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
 | Passive | Scrap Shell | | | | **Phế Liệu** = số lá chiêu trong mộ phe mình. **Nhặt Vỏ**, một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu **khác** trong mộ lên tay thành lá **Vỏ**. Cinderclaw tung Vỏ như chiêu của mình (luật mượn), **rẻ hơn 15 mana** (sàn 0) nhưng **không có khống chế**. Vỏ dùng xong thì nung chảy (biến mất, không về mộ) |
 | Q | Flame Pipe | thường | 15 | tối đa 3 địch | Ống đồng phun lửa: mỗi mục tiêu {20 + 25% Phép} + **1 mỗi Phế Liệu**, sát thương phép |
 | E | Magma Shell | Quick khi Cinderclaw bị nhắm | 30 | bản thân | Rụt vào vỏ dung nham tới hết lượt đối thủ: Khiên {60 + 60% Phép} + **4 mỗi Phế Liệu**. Kẻ nào đánh vỡ Khiên bị bỏng: chịu 30% lượng Khiên nó phá, sát thương phép |
-| R | Eruption | thường | 60 | mọi địch | Ống khói phun dung nham: mỗi địch {80 + 60% Phép} + **4 mỗi Phế Liệu**. Sau đó Cinderclaw **có thể** xáo tới 5 lá trong mộ phe mình vào lại bộ bài (Phế Liệu giảm theo) |
+| R | Eruption | thường | 60 | mọi địch | Trước tiên quăng **5 lá chiêu ngẫu nhiên từ bộ bài** phe mình xuống mộ (+5 Phế Liệu; bộ còn ít hơn 5 lá chiêu thì quăng hết số còn lại). Rồi ống khói phun dung nham: mỗi địch {80 + 60% Phép} + **4 mỗi Phế Liệu** |
 
 ## Bậc chiêu (q0, q1, q2)
 
@@ -31,7 +32,7 @@ Q và E lên bậc sau mỗi 3 lần tự tung; R lên q1 sau lá đầu. Vỏ (
 |---|---|---|---|
 | Q Flame Pipe | {20 + 25% Phép} + 1/Phế Liệu | {25 + 28% Phép} + 1,5/Phế Liệu | {30 + 30% Phép} + 2/Phế Liệu |
 | E Magma Shell | Khiên {60 + 60% Phép} + 4/Phế Liệu, bỏng 30% | {75 + 65% Phép} + 5/Phế Liệu, bỏng 40% | {90 + 70% Phép} + 6/Phế Liệu, bỏng 50% |
-| R Eruption | {80 + 60% Phép} + 4/Phế Liệu, xáo tới 5 lá | {100 + 70% Phép} + 5/Phế Liệu, xáo tới 8 lá | (không có) |
+| R Eruption | quăng 5 lá, {80 + 60% Phép} + 4/Phế Liệu | quăng 7 lá, {100 + 70% Phép} + 5/Phế Liệu | (không có) |
 
 Q yếu hơn E: Q chia nhỏ ra tối đa 3 mục tiêu (+1 mỗi Phế Liệu), E dày gấp 3 lần trên một người và đánh trả.
 
@@ -39,11 +40,13 @@ Q yếu hơn E: Q chia nhỏ ra tối đa 3 mục tiêu (+1 mỗi Phế Liệu),
 
 Một ván 5v5, mỗi lượt hai bên dùng 1–2 lá chiêu: mộ phe mình có khoảng **10 lá chiêu ở vòng 5, 20 ở vòng 10, 35 ở vòng 15**.
 
-| Vòng | Phế Liệu | Q mỗi mục tiêu (×3) | Khiên E | R mỗi địch |
+| Vòng | Phế Liệu | Q mỗi mục tiêu (×3) | Khiên E | R mỗi địch (Phế Liệu +5 trước khi đánh) |
 |---|---|---|---|---|
-| 5 | 10 | 30 | 100 | 120 |
-| 10 | 20 | 40 | 140 | 160 |
-| 15 | 35 | 55 | 200 | 220 |
+| 5 | 10 | 30 | 100 | 140 |
+| 10 | 20 | 40 | 140 | 180 |
+| 15 | 35 | 55 | 200 | 240 |
+
+Sau R, Q và E của Cinderclaw cũng mạnh thêm (+5 Phế Liệu); lá R thứ hai (q1) quăng 7 lá nữa.
 
 Vỏ: vứt lá Q của Valbrand đã chết (lá chết, vô dụng) xuống mộ, nhặt lá R Sky Embrace của Zephyra đã dùng lúc trước: Cinderclaw tung
 lại chiêu che Khiên và hồi cả đội, rẻ hơn 15 mana.
@@ -60,7 +63,7 @@ lại chiêu che Khiên và hồi cả đội, rẻ hơn 15 mana.
 
 ## Khi bị copy hoặc bị cướp
 
-- **Mirri copy Eruption:** đánh cả bàn theo Phế Liệu của **phe Mirri** (mộ của phe người tung). Có xáo mộ thì xáo mộ phe Mirri.
+- **Mirri copy Eruption:** quăng 5 lá chiêu từ bộ **phe Mirri** xuống mộ phe Mirri, rồi đánh cả bàn theo Phế Liệu của phe Mirri.
 - **Clasp cướp Q, E, R của Cinderclaw:** đọc Phế Liệu theo mộ phe Clasp.
 - Phế Liệu đọc mộ phe người tung, nên chiêu nào cũng chạy được ở tay ai cũng được (không cần danh sách loại trừ).
 
@@ -69,19 +72,22 @@ lại chiêu che Khiên và hồi cả đội, rẻ hơn 15 mana.
 1. **Mạnh dần, không trần.** Mộ chỉ đầy thêm; cuối ván một R đánh cả bàn 200+, Khiên E dày như tướng đỡ đòn.
 2. **Lá chết thành lá sống.** Đồng đội chết, lá của họ trên tay vô dụng 3 vòng: Cinderclaw đổi chúng thành chiêu dùng được ngay.
 3. **Dùng lại chiêu hay nhất đội.** R của đồng minh đã dùng (chỉ có 2 lá) quay lại thêm lần nữa, rẻ hơn 15 mana.
-4. **Chống cạn bài.** R xáo lá trong mộ vào bộ: đội có Cinderclaw khó thua vì hết bài.
+4. **R tự nạp mộ.** Mộ còn trống cũng không sao: R quăng 5 lá chiêu từ bộ xuống rồi mới đánh, và mỗi lá quăng xuống còn là một
+   lá mới để Nhặt Vỏ.
 
 ## Điểm yếu và cách khắc chế
 
 - **Yếu đầu ván:** mộ trống, Q chỉ 20 mỗi mục tiêu.
 - **Vỏ không có khống chế:** dùng lại chiêu Choáng của đồng đội chỉ còn phần sát thương.
-- **R tự trừ sức mạnh nếu xáo mộ:** chống cạn bài thì mất Phế Liệu.
+- **R ăn vào bộ bài:** mỗi R bớt 5–7 lá của bộ phe mình (2 lá R: tới 12 lá trên 170). Ván dài, đội có Cinderclaw cạn bài sớm hơn;
+  lá chiêu bị quăng là lá mình không còn rút được.
 - **Máu 330, pháp sư:** hạ sớm trước khi mộ đầy. Clasp cướp Vỏ thì Vỏ biến mất.
 
 ## Code
 
 Chưa code. Engine cần thêm: `origin: "recycled"` (bỏ khống chế ở `combat.ts`), lá đặc biệt "Vỏ" trên tay, một hành động "Nhặt Vỏ"
-một lần mỗi lượt, và cho module đọc mộ phe người tung (`ctx.world.state.players[side].grave`).
+một lần mỗi lượt, cho module đọc mộ phe người tung (`ctx.world.state.players[side].grave`), và quăng lá ngẫu nhiên từ bộ xuống mộ
+(qua `rng.ts` có seed).
 
 ## Art
 
