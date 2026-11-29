@@ -9,4 +9,4 @@ thing in the square, and the geometry is logical. Like Q: ONE single eye-catchin
 | Passive | Prism Shatter | One upright hexagonal prism in the center, front view, glowing cracks about to shatter (stacks, then execute) |
 | Q | Shard Bolt | One sharp crystal shard flying diagonally with a light trail |
 | E | Crystal Ward | Owner's layout: a crystal wall on the right with a simple light silhouette of Lirien inside; a violet beam enters from the upper left, hits the wall, and reflects back to the lower left as ice blue, a sideways V (<) |
-| R | Shardfall | One giant crystal spear falling tip-down, exploding where it hits the ground |
+| R | Shardfall | One huge ice shard flying diagonally from the upper left and stabbing through an enemy soldier silhouette at the lower right (owner picked sketch 1) |
