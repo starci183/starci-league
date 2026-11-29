@@ -1,5 +1,5 @@
 import type { Lane } from "../index.ts";
-import { attack, chooseSummon, endTurn, heroAction, pass, playSkill, playSpell } from "../engine/game.ts";
+import { attack, chooseSummon, combineItems, endTurn, equipItem, heroAction, pass, playSkill, playSpell } from "../engine/game.ts";
 import type { World } from "../engine/host.ts";
 import type { Side } from "../engine/types.ts";
 
@@ -16,6 +16,10 @@ export type Action =
   | { type: "skill"; cardId: string; casterUid: string; targetUids: string[]; innerTargetUids: string[]; spend?: number }
   /** Plays a spell card from the hand on the targets its target kind takes (none for engine-chosen targets). */
   | { type: "spell"; cardId: string; targetUids: string[] }
+  /** Wears an item card on one of the side's heroes on the board. */
+  | { type: "equip"; cardId: string; unitUid: string }
+  /** Combines two component item cards and a gold card into the finished item they make. */
+  | { type: "combine"; cardIds: [string, string]; goldId: string }
   /** A basic attack with an attack card, or without one (`cardId` null, fighters once per turn). */
   | { type: "attack"; attackerUid: string; targetUid: string; cardId: string | null }
   /** A hero action besides cards (`HeroDef.actions`), with the string arguments its hero reads. */
@@ -39,6 +43,11 @@ export const applyAction = (world: World, side: Side, action: Action): void => {
       return playSkill(world, side, action.cardId, action.casterUid, action.targetUids, action.innerTargetUids, action.spend);
     case "spell":
       return playSpell(world, side, action.cardId, action.targetUids);
+    case "equip":
+      return equipItem(world, side, action.cardId, action.unitUid);
+    case "combine":
+      combineItems(world, side, action.cardIds[0], action.cardIds[1], action.goldId);
+      return;
     case "attack":
       return attack(world, side, action.attackerUid, action.targetUid, action.cardId);
     case "heroAction":

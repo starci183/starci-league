@@ -11,7 +11,7 @@
 import { Graphics, Node, tween } from "cc";
 import type { Action } from "../shared/bot/index";
 import type { HiddenPick } from "../shared/draft";
-import { RULES, TOKEN_LANE, type Card, type ChainLink, type GameState, type Side, type Unit } from "../shared/engine/index";
+import { recipeResult, RULES, TOKEN_LANE, type Card, type ChainLink, type GameState, type Side, type Unit } from "../shared/engine/index";
 import type { Change, LocalMatch } from "../net/local-match";
 import { engineOf } from "../vfx/particles";
 import { playChangeFx } from "./match-fx";
@@ -52,6 +52,8 @@ const stackName = (key: string): string => key.split(".").pop() ?? key;
 const FIELDS: Record<string, string[]> = {
   skill: ["casterUid", "targetUids", "innerTargetUids", "spend"],
   spell: ["targetUids"],
+  equip: ["unitUid"],
+  combine: ["cardIds", "goldId"],
   attack: ["attackerUid", "targetUid"],
   heroAction: ["actionId", "args"],
   summon: ["heroId", "lane"],
@@ -162,7 +164,13 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (selection.kind === "summon") return legal.filter((a) => a.type === "summon");
     if (selection.kind === "card") {
       const cardId = selection.cardId;
-      return preferPlain(legal.filter((a) => (a.type === "skill" || a.type === "attack" || a.type === "spell") && a.cardId === cardId));
+      return preferPlain(
+        legal.filter(
+          (a) =>
+            ((a.type === "skill" || a.type === "attack" || a.type === "spell" || a.type === "equip") && a.cardId === cardId) ||
+            (a.type === "combine" && a.cardIds.includes(cardId)),
+        ),
+      );
     }
     const uid = selection.uid;
     return legal.filter((a) => ((a.type === "attack" && a.cardId === null && a.attackerUid === uid) || (a.type === "heroAction" && a.unitUid === uid)) && (!onlyType || a.type === onlyType));
@@ -233,7 +241,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     // Units (and empty slots for a summon) the person may click for the open field.
     const clickUnits = new Map<string, () => void>();
     const clickLanes = new Map<number, () => void>();
-    if (field && (field === "casterUid" || field === "attackerUid" || field === "targetUid")) {
+    if (field && (field === "casterUid" || field === "attackerUid" || field === "targetUid" || field === "unitUid")) {
       for (const a of cands) clickUnits.set(String(fieldOf(a, field)), () => pick(field, String(fieldOf(a, field))));
     } else if (field === "targetUids" || field === "innerTargetUids") {
       for (const a of cands) for (const uid of fieldOf(a, field) as string[]) clickUnits.set(uid, () => pick(field, uid));
@@ -726,7 +734,11 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const drawHand = (state: GameState, side: Side, legal: Action[]): void => {
     const hiddenHand = match.mode.kind === "bot" && side !== "A";
     const hand = state.players[side].hand;
-    const playable = new Set(legal.flatMap((a) => ((a.type === "skill" || a.type === "attack" || a.type === "spell") && a.cardId ? [a.cardId] : [])));
+    const playable = new Set(
+      legal.flatMap((a) =>
+        a.type === "combine" ? a.cardIds : (a.type === "skill" || a.type === "attack" || a.type === "spell" || a.type === "equip") && a.cardId ? [a.cardId] : [],
+      ),
+    );
     text(board, `Tay ${hand.length}/${RULES.handLimit}`, -560, HAND_Y + 20, { size: 20, title: true, color: C.gold });
     text(board, `Bộ bài ${state.players[side].deck.length}`, -560, HAND_Y - 14, { size: 16, color: C.muted });
     const w = 130;
@@ -771,6 +783,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     // Header over the board for the open choice.
     const ask: Record<string, string> = {
       casterUid: "Chọn tướng dùng chiêu",
+      unitUid: "Chọn tướng để đeo đồ",
       attackerUid: "Chọn tướng đánh",
       targetUid: "Chọn mục tiêu hợp lệ",
       targetUids: "Chọn mục tiêu hợp lệ",
@@ -784,10 +797,17 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     }
 
     // A unit selection that mixes kinds (cardless attack, hero actions): one button per kind.
-    if (types.size > 1 || (cands[0]?.type === "heroAction" && field)) {
+    if (types.size > 1 || (cands[0]?.type === "heroAction" && field) || (cands[0]?.type === "combine" && field)) {
       const options: { label: string; picksTo: () => void }[] = [];
       for (const a of cands) {
         if (a.type === "attack" && !options.some((o) => o.label === "Đánh không lá")) options.push({ label: "Đánh không lá", picksTo: () => narrowTo("attack") });
+        if (a.type === "equip" && !options.some((o) => o.label === "Đeo cho một tướng")) options.push({ label: "Đeo cho một tướng", picksTo: () => narrowTo("equip") });
+        if (a.type === "combine") {
+          const [x, y] = a.cardIds.map((cid) => findCard(cid));
+          const result = x?.kind === "item" && y?.kind === "item" ? recipeResult(host, x.itemId, y.itemId) : null;
+          const label = `Ghép ${cardLabel(x)} + ${cardLabel(y)} → ${result?.name ?? "?"}`;
+          if (!options.some((o) => o.label === label)) options.push({ label, picksTo: () => play(a) });
+        }
         if (a.type === "heroAction") {
           const unit = unitBy(a.unitUid);
           const name = unit ? (host.heroes.get(unit.heroId)?.actions?.find((h) => h.id === a.actionId)?.name ?? a.actionId) : a.actionId;

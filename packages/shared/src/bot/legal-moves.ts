@@ -1,4 +1,5 @@
-import { freeLanes, RuleError, SPELL_PICKS, spellCandidates, summonable } from "../engine/game.ts";
+import { freeLanes, recipeResult, RuleError, SPELL_PICKS, spellCandidates, summonable } from "../engine/game.ts";
+import { RULES } from "../engine/rules.ts";
 import type { World } from "../engine/host.ts";
 import { otherSide, type Card, type GameState, type Side } from "../engine/types.ts";
 import { applyAction, canAct, type Action } from "./action.ts";
@@ -127,6 +128,28 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
     const candidates = spellCandidates(world, side, spell.target).map((u) => u.uid);
     const choices = picks === 0 ? [[]] : subsets(candidates, picks);
     for (const targetUids of choices) list.push({ action: { type: "spell", cardId: card.cid, targetUids } });
+  }
+
+  // Items, on the side's own turn with no chain: wear an item card on a hero with a free slot, or combine two components
+  // that make a finished item with a gold card.
+  if (!chainOpen) {
+    for (const card of distinct(player.hand, (c) => c.kind === "item")) {
+      for (const unit of allies) {
+        if (!unit.token && (unit.items?.length ?? 0) < RULES.itemSlots) list.push({ action: { type: "equip", cardId: card.cid, unitUid: unit.uid } });
+      }
+    }
+    const gold = player.hand.find((c) => c.kind === "gold");
+    const parts = player.hand.filter((c) => c.kind === "item");
+    if (gold) {
+      for (let i = 0; i < parts.length; i++) {
+        for (let j = i + 1; j < parts.length; j++) {
+          const [a, b] = [parts[i], parts[j]];
+          if (a?.kind === "item" && b?.kind === "item" && recipeResult(host, a.itemId, b.itemId)) {
+            list.push({ action: { type: "combine", cardIds: [a.cid, b.cid], goldId: gold.cid } });
+          }
+        }
+      }
+    }
   }
 
   if (!chainOpen) {
