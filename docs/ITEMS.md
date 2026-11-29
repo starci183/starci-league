@@ -8,7 +8,7 @@
 
 - **Ghép:** 2 lá mảnh Đồ + 1 lá Vàng trên tay thành 1 lá món đồ lên tay, chưa đeo (`combineItems`). Ghép không tính là một lượt đánh.
 - **Đeo:** một lượt đánh riêng trong lượt của mình, khi chuỗi trống: đánh lá Đồ (món, hoặc mảnh đeo lẻ) lên 1 tướng mình đang sống còn ô đồ, tối đa **3 món** (`RULES.itemSlots`, `equipItem`). Không tháo được; đồ ở lại qua chết và hồi sinh.
-- **Chỉ số:** cộng thẳng vào chỉ số gốc của tướng. Máu của đồ tính **×0,4** khi đeo (`RULES.itemScale`), máu tối đa và máu hiện tại cùng tăng. Tốc Đánh 0,2 = +20%; Chí mạng là tỉ lệ (0,5 = 50%), đòn đánh chí mạng gây ×2,25 (`RULES.critDamage`). Krillmaw không bao giờ chí mạng.
+- **Chỉ số:** cộng thẳng vào chỉ số gốc của tướng. Máu của đồ tính **đúng số ghi** (thầy chốt 30/11: bỏ ×0,4, vì số đồ đã là số của chế độ thẻ bài), máu tối đa và máu hiện tại cùng tăng. Tốc Đánh 0,2 = +20%; Chí mạng là tỉ lệ (0,5 = 50%), đòn đánh chí mạng gây ×2,25 (`RULES.critDamage`). Krillmaw không bao giờ chí mạng.
 - **Lá miễn phí:** lá chiêu tạm của tướng đeo, không tốn mana, tồn tại tới hết lượt đối phương.
 - Hai bản của cùng một món trên một tướng chỉ chạy nội tại 1 lần. `{p1}` trong chữ là tham số, giá trị ở bảng tham số của món; tỉ lệ ghi dạng phân số (0,15 = 15%).
 
@@ -22,7 +22,7 @@
 | Găng Đấu Tập (`glove`) | mảnh | +15% Chí mạng | Không có nội tại. |
 | Giáp Lưới (`chain-vest`) | mảnh | +30 Giáp | Không có nội tại. |
 | Áo Choàng Bạc (`cloak`) | mảnh | +30 Kháng phép | Không có nội tại. |
-| Đai Khổng Lồ (`giants-belt`) | mảnh | +80 Máu (×0,4 = +32 khi đeo) | Không có nội tại. |
+| Đai Khổng Lồ (`giants-belt`) | mảnh | +80 Máu | Không có nội tại. |
 | Nước Mắt Nữ Thần (`tear`) | mảnh | — | Sát thương chiêu của người đeo +{p1}. |
 
 ### Nước Mắt Nữ Thần (`tear`)
@@ -43,7 +43,7 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 | Vô Cực Kiếm (`vo_cuc_kiem`) | Kiếm Dài + Găng Đấu Tập + 1 Vàng | +40 AD, +50% Chí mạng | Cạnh Sắc: đòn chí mạng bỏ qua {p1} Giáp của mục tiêu. |
 | Áo Choàng Bóng Tối (`ao_choang_bong_toi`) | Kiếm Dài + Giáp Lưới + 1 Vàng | +35 AD, +35 Giáp | Thoát Chết: khi sắp bị hạ, giữ lại {p1} máu (1 lần mỗi trận). |
 | Đao Tím (`dao_tim`) | Kiếm Dài + Áo Choàng Bạc + 1 Vàng | +35 AD, +35 Kháng phép | Phòng Tuyến Tím: khi máu vừa tụt từ trên {p1} máu tối đa xuống {p1} hoặc thấp hơn mà còn sống, nhận {p2} Khiên phép (xanh); hồi chiêu {p3} lượt của người đeo. |
-| Móng Vuốt Sterak (`sterak`) | Kiếm Dài + Đai Khổng Lồ + 1 Vàng | +30 AD, +150 Máu (×0,4 = +60 khi đeo) | Càng Đau Càng Mạnh: mỗi {p1} máu tối đa đã mất +{p2} AD (tính lại theo máu đang thiếu). |
+| Móng Vuốt Sterak (`sterak`) | Kiếm Dài + Đai Khổng Lồ + 1 Vàng | +30 AD, +150 Máu | Càng Đau Càng Mạnh: mỗi {p1} máu tối đa đã mất +{p2} AD (tính lại theo máu đang thiếu). |
 | Ngọn Giáo Shojin (`giao_shojin`) | Kiếm Dài + Nước Mắt Nữ Thần + 1 Vàng | +40 AD | Nạp Năng Lượng: mỗi đòn đánh trúng tướng địch, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo, {p3} nhận 1 lá R miễn phí. |
 
 ### Kiếm Súng Hextech (`sung_hextech`)
@@ -117,7 +117,7 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 | Găng Bảo Thạch (`gang_bao_thach`) | Gậy Quá Khổ + Găng Đấu Tập + 1 Vàng | +55 AP, +50% Chí mạng | Phép Thuật Bạo Kích: đòn trúng của lá chiêu người đeo chí mạng được theo tỉ lệ chí mạng (× 2,25, `RULES.critDamage`). |
 | Vương Miện Hoàng Gia (`vuong_mien`) | Gậy Quá Khổ + Giáp Lưới + 1 Vàng | +50 AP, +40 Giáp | Bảo Hộ: lá chiêu đầu tiên người đeo dùng mỗi lượt cho nó {p1} Khiên vật lý (vàng). |
 | Quỷ Thư Morello (`quy_thu`) | Gậy Quá Khổ + Áo Choàng Bạc + 1 Vàng | +50 AP, +35 Kháng phép | Vết Thương Sâu: chiêu gây sát thương khiến mục tiêu bị Vết Thương Sâu (hồi máu và Khiên nhận vào -50%) trong {p1} lượt. |
-| Mặt Nạ Đọa Đày Liandry (`mat_na_liandry`) | Gậy Quá Khổ + Đai Khổng Lồ + 1 Vàng | +40 AP, +150 Máu (×0,4 = +60 khi đeo) | Tro Tàn: chiêu gây sát thương đặt Tro Tàn lên mục tiêu trong {p2} lượt; đầu mỗi lượt của mục tiêu nó nhận sát thương phép bằng {p1} máu tối đa của nó. Tro Tàn vẫn cháy khi người đeo đã chết. |
+| Mặt Nạ Đọa Đày Liandry (`mat_na_liandry`) | Gậy Quá Khổ + Đai Khổng Lồ + 1 Vàng | +40 AP, +150 Máu | Tro Tàn: chiêu gây sát thương đặt Tro Tàn lên mục tiêu trong {p2} lượt; đầu mỗi lượt của mục tiêu nó nhận sát thương phép bằng {p1} máu tối đa của nó. Tro Tàn vẫn cháy khi người đeo đã chết. |
 | Quyền Trượng Thiên Thần (`truong_truong_sinh`) | Gậy Quá Khổ + Nước Mắt Nữ Thần + 1 Vàng | +60 AP | Lá Miễn Phí: mỗi lần người đeo dùng chiêu, {p1} nhận 1 lá Q hoặc E miễn phí của nó, {p2} nhận 1 lá R miễn phí. |
 
 ### Mũ Phù Thủy Rabadon (`mu_rabadon`)
@@ -178,7 +178,7 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 | Diệt Khổng Lồ (`diet_khong_lo`) | Cung Gỗ + Găng Đấu Tập + 1 Vàng | +30% Tốc Đánh, +50% Chí mạng | Chênh Lệch: đòn đánh và chiêu gây thêm {p1} sát thương lên tướng địch có máu tối đa cao hơn người đeo. |
 | Tim Băng (`tim_bang`) | Cung Gỗ + Giáp Lưới + 1 Vàng | +45 Giáp, +25% Tốc Đánh | Hàn Khí: tướng địch ở đường của người đeo và 2 đường kề gây ít hơn {p1} sát thương đòn đánh lên tướng phe bạn (nhiều Tim Băng không nhân lên). |
 | Móc Diệt Thủy Quái (`sat_thu_kraken`) | Cung Gỗ + Áo Choàng Bạc + 1 Vàng | +35 Kháng phép, +30% Tốc Đánh | Dồn Đòn: đòn đánh thứ {p1} liên tiếp trúng cùng 1 tướng địch trong lượt gây thêm {p2} + {p3} × AD sát thương chuẩn (đổi mục tiêu mất nhịp). |
-| Rìu Đại Mãng Xà (`y_chi_titan`) | Cung Gỗ + Đai Khổng Lồ + 1 Vàng | +200 Máu (×0,4 = +80 khi đeo), +30% Tốc Đánh | Sức Nặng: đòn đánh trúng gây thêm {p1} máu tối đa của người đeo làm sát thương vật lý. |
+| Rìu Đại Mãng Xà (`y_chi_titan`) | Cung Gỗ + Đai Khổng Lồ + 1 Vàng | +200 Máu, +30% Tốc Đánh | Sức Nặng: đòn đánh trúng gây thêm {p1} máu tối đa của người đeo làm sát thương vật lý. |
 | Kiếm Manamune (`than_kiem_manamune`) | Cung Gỗ + Nước Mắt Nữ Thần + 1 Vàng | +35 AD, +25% Tốc Đánh | Nạp Lại: khi người đeo dùng chiêu, đòn đánh trúng kế tiếp của nó hồi {p1} mana cho đội; {p2} nhận 1 lá Q hoặc E miễn phí. |
 
 ### Diệt Khổng Lồ (`diet_khong_lo`)
@@ -231,7 +231,7 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 | Súng Hải Tặc (`ke_thu_thap`) | Găng Đấu Tập + Găng Đấu Tập + 1 Vàng | +40 AD, +50% Chí mạng | Đà Săn Mồi: đòn đánh và chiêu lên tướng địch gây thêm tới {p1} sát thương theo phần máu đã mất của mục tiêu. |
 | Giáp Thiên Thần (`giap_thien_than`) | Găng Đấu Tập + Giáp Lưới + 1 Vàng | +45 Giáp, +50% Chí mạng | Phục Sinh: lần đầu bị hạ trong trận, lập tức đứng dậy tại chỗ với {p1} máu tối đa, không mất mạng. |
 | Khăn Giải Thuật (`khan_giai_thuat`) | Găng Đấu Tập + Áo Choàng Bạc + 1 Vàng | +45 Kháng phép, +50% Chí mạng | Thanh Tẩy: huỷ lần khống chế đầu tiên sắp áp lên người đeo, gồm cả khống chế khác của cùng nguồn trong lượt đó; hồi chiêu {p1} lượt của người đeo. |
-| Trái Tim Khổng Thần (`tim_khong_than`) | Găng Đấu Tập + Đai Khổng Lồ + 1 Vàng | +200 Máu (×0,4 = +80 khi đeo), +50% Chí mạng | Nhịp Tim: lần đầu mỗi lượt người đeo đánh chí mạng, +{p1} máu tối đa vĩnh viễn. |
+| Trái Tim Khổng Thần (`tim_khong_than`) | Găng Đấu Tập + Đai Khổng Lồ + 1 Vàng | +200 Máu, +50% Chí mạng | Nhịp Tim: lần đầu mỗi lượt người đeo đánh chí mạng, +{p1} máu tối đa vĩnh viễn. |
 | Vọng Âm Luden (`ban_dong_hanh_luden`) | Găng Đấu Tập + Nước Mắt Nữ Thần + 1 Vàng | +45 AP, +50% Chí mạng | Dội Âm: mỗi đòn chí mạng của người đeo, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí. |
 
 ### Súng Hải Tặc (`ke_thu_thap`)
@@ -281,7 +281,7 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 |---|---|---|---|
 | Giáp Gai (`ao_choang_gai`) | Giáp Lưới + Giáp Lưới + 1 Vàng | +90 Giáp | Gai Nhọn: khi bị đòn đánh trúng, kẻ đánh nhận {p1} + {p2} × Giáp sát thương phép. |
 | Thú Tượng Thạch Giáp (`giap_gargoyle`) | Giáp Lưới + Áo Choàng Bạc + 1 Vàng | +50 Giáp, +50 Kháng phép | Vây Hãm: mỗi tướng địch khác nhau gây sát thương lên người đeo trong lượt, +{p1} Giáp và +{p1} Kháng phép tới hết lượt đó. |
-| Áo Choàng Lửa (`ao_choang_lua`) | Giáp Lưới + Đai Khổng Lồ + 1 Vàng | +200 Máu (×0,4 = +80 khi đeo), +40 Giáp | Hỏa Quyển: đầu lượt của bạn, tướng địch ở đường của người đeo và 2 đường kề nhận sát thương phép bằng {p1} máu tối đa của người đeo. |
+| Áo Choàng Lửa (`ao_choang_lua`) | Giáp Lưới + Đai Khổng Lồ + 1 Vàng | +200 Máu, +40 Giáp | Hỏa Quyển: đầu lượt của bạn, tướng địch ở đường của người đeo và 2 đường kề nhận sát thương phép bằng {p1} máu tối đa của người đeo. |
 | Lời Thề Hiệp Sĩ (`loi_the_ho_ve`) | Giáp Lưới + Nước Mắt Nữ Thần + 1 Vàng | +60 Giáp | Tiếp Sức: đầu lượt của bạn, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo. |
 
 ### Giáp Gai (`ao_choang_gai`)
@@ -323,7 +323,7 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 | Món | Công thức | Chỉ số | Hiệu ứng |
 |---|---|---|---|
 | Vuốt Rồng (`vuot_rong`) | Áo Choàng Bạc + Áo Choàng Bạc + 1 Vàng | +100 Kháng phép | Tái Sinh: cuối lượt của bạn, người đeo hồi {p1} máu tối đa. |
-| Giáp Vai Nguyệt Thần (`khien_hu_vo`) | Áo Choàng Bạc + Đai Khổng Lồ + 1 Vàng | +200 Máu (×0,4 = +80 khi đeo), +50 Kháng phép | Lỗ Hổng: tướng địch đối diện nhận thêm {p1} sát thương từ các đồng minh khác của người đeo. |
+| Giáp Vai Nguyệt Thần (`khien_hu_vo`) | Áo Choàng Bạc + Đai Khổng Lồ + 1 Vàng | +200 Máu, +50 Kháng phép | Lỗ Hổng: tướng địch đối diện nhận thêm {p1} sát thương từ các đồng minh khác của người đeo. |
 | Mũ Thích Nghi (`mu_thich_nghi`) | Áo Choàng Bạc + Nước Mắt Nữ Thần + 1 Vàng | +60 Kháng phép | Thích Nghi: khi bị chiêu của địch nhắm trúng, đội hồi {p1} mana; {p2} nhận 1 lá Quick miễn phí của người đeo. |
 
 ### Vuốt Rồng (`vuot_rong`)
@@ -355,8 +355,8 @@ buff/nerf chỉ sửa số trong `ITEM_BALANCE`.
 
 | Món | Công thức | Chỉ số | Hiệu ứng |
 |---|---|---|---|
-| Giáp Máu Warmog (`giap_warmog`) | Đai Khổng Lồ + Đai Khổng Lồ + 1 Vàng | +500 Máu (×0,4 = +200 khi đeo) | Dưỡng Sức: đầu lượt của bạn, nếu người đeo không mất máu trong lượt địch vừa qua (mất Khiên không tính), hồi {p1} máu tối đa. |
-| Dây Chuyền Chuộc Tội (`day_chuyen_chuoc_toi`) | Đai Khổng Lồ + Nước Mắt Nữ Thần + 1 Vàng | +200 Máu (×0,4 = +80 khi đeo) | Ban Phước: khi chiêu của người đeo hồi máu hoặc tạo Khiên cho đồng minh, đội hồi {p1} mana (1 lần mỗi chiêu); {p2} nhận 1 lá Q hoặc E miễn phí. |
+| Giáp Máu Warmog (`giap_warmog`) | Đai Khổng Lồ + Đai Khổng Lồ + 1 Vàng | +500 Máu | Dưỡng Sức: đầu lượt của bạn, nếu người đeo không mất máu trong lượt địch vừa qua (mất Khiên không tính), hồi {p1} máu tối đa. |
+| Dây Chuyền Chuộc Tội (`day_chuyen_chuoc_toi`) | Đai Khổng Lồ + Nước Mắt Nữ Thần + 1 Vàng | +200 Máu | Ban Phước: khi chiêu của người đeo hồi máu hoặc tạo Khiên cho đồng minh, đội hồi {p1} mana (1 lần mỗi chiêu); {p2} nhận 1 lá Q hoặc E miễn phí. |
 | Bùa Xanh (`bua_lam`) | Nước Mắt Nữ Thần + Nước Mắt Nữ Thần + 1 Vàng | — | Suối Lam: đầu lượt của bạn, đội hồi {p1} mana; {p2} nhận 1 lá Q hoặc E miễn phí của người đeo, {p3} nhận 1 lá R miễn phí. |
 
 ### Giáp Máu Warmog (`giap_warmog`)

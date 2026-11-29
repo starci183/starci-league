@@ -69,7 +69,7 @@ test("equip: stats are added (HP × itemScale, max and current), at most 3 items
   const before = { ...ua.base, hp: ua.hp };
   equipItem(world, "A", giveItem(world, "A", "giap_warmog"), ua.uid);
   const hp = Math.round(IB.giap_warmog.stats.maxHp * RULES.itemScale.maxHp);
-  assert.equal(hp, 200);
+  assert.equal(hp, 500); // owner 2026-11-30: item HP counts as written (no ×0.4)
   assert.equal(ua.base.maxHp, before.maxHp + hp);
   assert.equal(ua.hp, before.hp + hp);
   equipItem(world, "A", giveItem(world, "A", "kiem_tu_than"), ua.uid);

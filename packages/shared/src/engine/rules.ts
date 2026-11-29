@@ -41,8 +41,8 @@ export const RULES = {
   borrowAdaptive: true,
   /** Item slots of a hero (law V2: at most 3 items, kept through death). */
   itemSlots: 3,
-  /** Law V2 (`RULES.itemScale` of the old game): an item's HP counts ×0.4 when worn; the other stats count as written. */
-  itemScale: { maxHp: 0.4 } as const,
+  /** Item HP counts as written (owner, 2026-11-30: no ×0.4, the item numbers are already the card-mode ones). */
+  itemScale: { maxHp: 1 } as const,
   /** A critical hit deals this many times its damage (old `RULES.critBase`). */
   critDamage: 2.25,
 } as const;
