@@ -36,29 +36,6 @@ export const pickTargets = (world: World, caster: Unit, spec: TargetSpec, chosen
 };
 
 /**
- * The tier a cast resolves at. An own cast uses the caster's tier. A borrowed cast uses a snapshot of the tier the owner
- * hero has on the board (the highest copy of it on either side), or q0 if the owner is not on the board.
- */
-export const rankFor = (world: World, caster: Unit, skill: SkillModule, origin: Origin): number => {
-  if (origin === "own") return caster.skills[skill.id]?.rank ?? 0;
-  const owner = heroOfSkill(world.host, skill.id);
-  const holders = world.state.units.filter((u) => u.heroId === owner);
-  return holders.reduce((best, u) => Math.max(best, u.skills[skill.id]?.rank ?? 0), 0);
-};
-
-/** Adds a rank point to the caster's own skill after an own cast and promotes it at the threshold. */
-const earnRank = (caster: Unit, skill: SkillModule): void => {
-  if (!skill.ranks) return;
-  const entry = (caster.skills[skill.id] ??= { rank: 0, points: 0 });
-  if (entry.rank >= skill.ranks.maxRank) return;
-  entry.points++;
-  if (entry.points >= skill.ranks.pointsPerRank) {
-    entry.rank++;
-    entry.points = 0;
-  }
-};
-
-/**
  * Resolves one skill: builds the context with the borrow rules, runs the module, then reports the cast to every passive.
  * Returns the total HP the skill took from enemies.
  */
@@ -83,7 +60,6 @@ export const resolveSkill = (
     origin,
     skillId,
     nativeHeroId: heroOfSkill(world.host, skillId),
-    rank: rankFor(world, caster, skill, origin),
     targets,
     innerTargets: innerChosen.filter(isAlive),
     power: (formula, target = null) => evaluate(formula, caster, target, origin),
@@ -113,7 +89,6 @@ export const resolveSkill = (
     log: (text) => log(world, text),
   };
   skill.resolve(ctx);
-  if (origin === "own") earnRank(caster, skill);
   emit(world, { type: "skillResolved", caster, skillId, origin, targets, damageDealt: dealt });
   return dealt;
 };

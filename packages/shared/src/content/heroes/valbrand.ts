@@ -1,4 +1,7 @@
 import type { HeroDef } from "../../engine/host.ts";
+import { BALANCE } from "../balance.ts";
+
+const B = BALANCE.valbrand;
 
 /**
  * Valbrand, the Iron Vanguard (docs/heroes/valbrand.md). A fighter whose skills scale on AD with physical damage, so it is
@@ -9,19 +12,19 @@ export const valbrand: HeroDef = {
   name: "Valbrand",
   role: "fighter",
   damageType: "physical",
-  stats: { maxHp: 450, ad: 75, ap: 0, armor: 36, mr: 30 },
+  stats: { ...B.stats },
   skills: {
     Q: {
       id: "valbrand.q",
       slot: "Q",
       name: "Silencing Strike",
       speed: "normal",
-      cost: 0,
+      cost: B.q0,
       target: { kind: "opposite" },
       resolve: (ctx) => {
         for (const target of ctx.targets) {
-          ctx.deal(target, ctx.power({ base: 20, terms: [{ stat: "ad", ratio: 0.9 }] }), "physical");
-          ctx.status(target, "silence", 1);
+          ctx.deal(target, ctx.power({ base: B.q1, terms: [{ stat: "ad", ratio: B.q2 }] }), "physical");
+          ctx.status(target, "silence", B.q3);
         }
       },
     },
@@ -30,12 +33,12 @@ export const valbrand: HeroDef = {
       slot: "E",
       name: "Iron Whirl",
       speed: "quick",
-      cost: 0,
+      cost: B.e0,
       target: { kind: "opposite" },
       resolve: (ctx) => {
         for (const target of ctx.targets) {
-          const lost = ctx.deal(target, ctx.power({ base: 15, terms: [{ stat: "ad", ratio: 0.8 }] }), "physical");
-          ctx.heal(ctx.caster, lost * 0.4);
+          const lost = ctx.deal(target, ctx.power({ base: B.e1, terms: [{ stat: "ad", ratio: B.e2 }] }), "physical");
+          ctx.heal(ctx.caster, lost * B.e3);
         }
       },
     },
@@ -44,12 +47,12 @@ export const valbrand: HeroDef = {
       slot: "R",
       name: "Vanguard's Verdict",
       speed: "normal",
-      cost: 0,
+      cost: B.r0,
       target: { kind: "oneEnemy" },
       resolve: (ctx) => {
         for (const target of ctx.targets) {
-          const sameLane = target.lane === ctx.caster.lane ? 2 : 1;
-          ctx.deal(target, ctx.power({ base: 60, terms: [{ stat: "targetMaxHp", ratio: 0.12 }] }, target) * sameLane, "true");
+          const sameLane = target.lane === ctx.caster.lane ? B.r3 : 1;
+          ctx.deal(target, ctx.power({ base: B.r1, terms: [{ stat: "targetMaxHp", ratio: B.r2 }] }, target) * sameLane, "true");
         }
       },
     },

@@ -2,33 +2,18 @@ import { pickTargets } from "../../engine/cast.ts";
 import { dealDamage, isAlive, mitigate } from "../../engine/combat.ts";
 import { RuleError } from "../../engine/game.ts";
 import type { HeroDef, StatusDef, World } from "../../engine/host.ts";
-import { nextId, random } from "../../engine/rng.ts";
+import { nextId, random, rollCount } from "../../engine/rng.ts";
 import type { Card, Side, Unit } from "../../engine/types.ts";
+import { BALANCE } from "../balance.ts";
 
 /** Scrap: the skill cards in a side's graveyard. Read from the graveyard of whoever casts, so any caster's copy works. */
 export const scrapOf = (world: World, side: Side): number => world.state.players[side].grave.filter((c) => c.kind === "skill").length;
 
 /** Stack on Cinderclaw: the turn number (`turnsTaken`) of his last Shell pick, for the once-per-turn limit. */
 const SHELL_TURN = "cinderclaw.shellTurn";
-/** Stack on Cinderclaw: the burn rate of his Magma Shell, in percent of the shield an attacker breaks. */
-const BURN = "cinderclaw.burn";
 const BURN_HIT = "cinderclaw.burn";
 
-const Q_TIERS = [
-  { base: 20, ap: 0.25, perScrap: 1 },
-  { base: 25, ap: 0.28, perScrap: 1.5 },
-  { base: 30, ap: 0.3, perScrap: 2 },
-] as const;
-const E_TIERS = [
-  { base: 60, ap: 0.6, perScrap: 4, burn: 30 },
-  { base: 75, ap: 0.65, perScrap: 5, burn: 40 },
-  { base: 90, ap: 0.7, perScrap: 6, burn: 50 },
-] as const;
-const R_TIERS = [
-  { mill: 3, base: 80, ap: 0.6, perScrap: 4 },
-  { mill: 4, base: 100, ap: 0.7, perScrap: 5 },
-] as const;
-const tier = <T>(tiers: readonly T[], rank: number): T => tiers[Math.min(rank, tiers.length - 1)] as T;
+const B = BALANCE.cinderclaw;
 
 /** Magma Shell: an enemy hit that breaks the carrier's shield burns its source for a share of the shield it broke. */
 export const magmaShell: StatusDef = {
@@ -37,7 +22,7 @@ export const magmaShell: StatusDef = {
   beforeHitTaken: (world, carrier, hit) => {
     if (!hit.source || hit.source.side === carrier.side || hit.skillId === BURN_HIT || carrier.shield <= 0) return;
     const broken = Math.min(carrier.shield, Math.round(mitigate(carrier, hit.amount, hit.type)));
-    const burn = broken * ((carrier.stacks[BURN] ?? 30) / 100);
+    const burn = broken * B.e4;
     if (burn <= 0) return;
     world.state.log.push(`Magma Shell: ${hit.source.heroId} bị bỏng ${Math.round(burn)}`);
     dealDamage(world, carrier, hit.source, burn, "magic", BURN_HIT);
@@ -84,7 +69,7 @@ export const cinderclaw: HeroDef = {
   name: "Cinderclaw",
   role: "mage",
   damageType: "magic",
-  stats: { maxHp: 330, ad: 60, ap: 0, armor: 30, mr: 32 },
+  stats: { ...B.stats },
   actions: [
     {
       id: "pickShell",
@@ -100,7 +85,7 @@ export const cinderclaw: HeroDef = {
         player.hand = player.hand.filter((c) => c !== discard);
         player.grave = player.grave.filter((c) => c !== picked);
         player.grave.push(discard);
-        player.hand.push({ cid: nextId(world.state, "c"), kind: "skill", skillId: picked.skillId, heroId: unit.heroId, shell: true });
+        player.hand.push({ cid: nextId(world.state, "c"), kind: "skill", skillId: picked.skillId, heroId: unit.heroId, shell: true, discount: B.p1 });
         unit.stacks[SHELL_TURN] = player.turnsTaken;
         world.state.log.push(`Cinderclaw nhặt Vỏ: ${picked.skillId}`);
       },
@@ -112,14 +97,12 @@ export const cinderclaw: HeroDef = {
       slot: "Q",
       name: "Flame Pipe",
       speed: "normal",
-      cost: 15,
-      target: { kind: "upToEnemies", count: 3 },
-      ranks: { pointsPerRank: 3, maxRank: 2 },
+      cost: B.q0,
+      target: { kind: "upToEnemies", count: B.q1 },
       resolve: (ctx) => {
-        const t = tier(Q_TIERS, ctx.rank);
         const scrap = scrapOf(ctx.world, ctx.caster.side);
         for (const target of ctx.targets) {
-          ctx.deal(target, ctx.power({ base: t.base + t.perScrap * scrap, terms: [{ stat: "ap", ratio: t.ap }] }), "magic");
+          ctx.deal(target, ctx.power({ base: B.q2 + B.q4 * scrap, terms: [{ stat: "ap", ratio: B.q3 }] }), "magic");
         }
       },
     },
@@ -128,14 +111,11 @@ export const cinderclaw: HeroDef = {
       slot: "E",
       name: "Magma Shell",
       speed: "quick",
-      cost: (world, caster) => (targetedNow(world, caster) ? 30 : null),
+      cost: (world, caster) => (targetedNow(world, caster) ? B.e0 : null),
       target: { kind: "self" },
-      ranks: { pointsPerRank: 3, maxRank: 2 },
       resolve: (ctx) => {
-        const t = tier(E_TIERS, ctx.rank);
         const scrap = scrapOf(ctx.world, ctx.caster.side);
-        ctx.shield(ctx.caster, ctx.power({ base: t.base + t.perScrap * scrap, terms: [{ stat: "ap", ratio: t.ap }] }));
-        ctx.caster.stacks[BURN] = t.burn;
+        ctx.shield(ctx.caster, ctx.power({ base: B.e1 + B.e3 * scrap, terms: [{ stat: "ap", ratio: B.e2 }] }));
         ctx.status(ctx.caster, magmaShell.id, 1);
       },
     },
@@ -144,16 +124,14 @@ export const cinderclaw: HeroDef = {
       slot: "R",
       name: "Eruption",
       speed: "normal",
-      cost: 60,
+      cost: B.r0,
       target: { kind: "allEnemies" },
-      ranks: { pointsPerRank: 1, maxRank: 1 },
       resolve: (ctx) => {
-        const t = tier(R_TIERS, ctx.rank);
-        const milled = millSkills(ctx.world, ctx.caster.side, t.mill);
+        const milled = millSkills(ctx.world, ctx.caster.side, rollCount(ctx.world.state, B.r1));
         ctx.log(`Eruption quăng ${milled.length} lá chiêu xuống mộ`);
         const scrap = scrapOf(ctx.world, ctx.caster.side);
         for (const target of ctx.targets) {
-          ctx.deal(target, ctx.power({ base: t.base + t.perScrap * scrap, terms: [{ stat: "ap", ratio: t.ap }] }), "magic");
+          ctx.deal(target, ctx.power({ base: B.r2 + B.r4 * scrap, terms: [{ stat: "ap", ratio: B.r3 }] }), "magic");
         }
       },
     },

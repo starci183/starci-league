@@ -177,7 +177,6 @@ const placeUnit = (world: World, side: Side, heroId: string, lane: Lane): void =
     shield: 0,
     statuses: [],
     stacks: {},
-    skills: {},
     respawnRound: null,
     cardlessUsed: false,
   };
@@ -271,7 +270,7 @@ export const playSkill = (
   const cost = skillCost(world, skill, caster, pickTargets(world, caster, skill.target, chosen.filter(isAlive)));
   if (cost === null) fail(`${skill.name} chưa dùng được lúc này`);
   if (cost !== null) {
-    const paid = card.shell ? Math.max(0, cost - RULES.shellDiscount) : cost;
+    const paid = Math.max(0, cost - (card.discount ?? 0));
     if (player.mana < paid) fail(`Thiếu mana (cần ${paid}, còn ${player.mana})`);
     player.mana -= paid;
   }

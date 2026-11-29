@@ -7,9 +7,10 @@ export * from "./types.ts";
 export * from "./host.ts";
 export * from "./formula.ts";
 export type { GameEvent } from "./events.ts";
-export type { CastContext, RankSpec, SkillModule, TargetSpec } from "./skill.ts";
+export type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
 export { addStack, applyStatus, dealDamage, healUnit, isAlive, kill, mitigate, shieldUnit } from "./combat.ts";
-export { oppositeOf, pickTargets, rankFor, resolveSkill } from "./cast.ts";
+export { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
+export { rollCount } from "./rng.ts";
 export {
   RuleError,
   attack,

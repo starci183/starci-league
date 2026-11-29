@@ -6,6 +6,8 @@ import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost
 import { kill } from "./combat.ts";
 import { resolveSkill } from "./cast.ts";
 import { RULES } from "./rules.ts";
+import { rollCount } from "./rng.ts";
+import { BALANCE } from "../content/balance.ts";
 import { MIRROR } from "../content/heroes/mirri.ts";
 import { PRISM } from "../content/heroes/lirien.ts";
 import { scrapOf } from "../content/heroes/cinderclaw.ts";
@@ -80,42 +82,6 @@ test("passives listen to their own hero: Mirri copying Shardfall reads Prisms bu
   // 80 + 15 × 2 + 0.6 × max(62, 0) = 147.2 magic, mitigated by 30 MR → 113.2 → 113; no % HP bonus (Lirien's passive).
   assert.equal(before - target.hp, 113);
   assert.ok(world);
-});
-
-test("ranks q0/q1/q2: the owner earns tiers, a copy resolves at the owner's tier snapshot and earns nothing", () => {
-  const seen: number[] = [];
-  const ranker: HeroDef = {
-    id: "ranker",
-    name: "Ranker",
-    role: "fighter",
-    damageType: "physical",
-    stats: { maxHp: 400, ad: 70, ap: 0, armor: 30, mr: 30 },
-    skills: {
-      Q: { id: "ranker.q", slot: "Q", name: "Q", speed: "normal", cost: 0, target: { kind: "self" }, resolve: () => undefined },
-      E: { id: "ranker.e", slot: "E", name: "E", speed: "normal", cost: 0, target: { kind: "self" }, resolve: () => undefined },
-      R: {
-        id: "ranker.r",
-        slot: "R",
-        name: "Tiered",
-        speed: "normal",
-        cost: 0,
-        target: { kind: "self" },
-        ranks: { pointsPerRank: 2, maxRank: 2 },
-        resolve: (ctx) => {
-          seen.push(ctx.rank);
-        },
-      },
-    },
-  };
-  const host = contentHost();
-  loadPlugin(host, { id: "test-ranker", heroes: [ranker] });
-  const { world, ua: owner, ub: mirri } = duel("ranker", "mirri", host);
-  for (let i = 0; i < 4; i++) resolveSkill(world, owner, "ranker.r", "own", []);
-  assert.deepEqual(seen, [0, 0, 1, 1]);
-  assert.deepEqual(owner.skills["ranker.r"], { rank: 2, points: 0 });
-  resolveSkill(world, mirri, "ranker.r", "copied", []);
-  assert.equal(seen.at(-1), 2, "the copy resolves at the owner's q2");
-  assert.equal(mirri.skills["ranker.r"], undefined, "a borrowed cast earns no tier");
 });
 
 test("Crystal Ward: Valbrand's R on Lirien deals 30% less and Lirien reflects 60% of it, adding a Prism", () => {
@@ -267,42 +233,36 @@ test("Mirri's Mirror is lost when she dies", () => {
   assert.equal(mirri.stacks[MIRROR], 0);
 });
 
-test("owner rule: Mirri's Q is weaker than her E at every tier, even on a low-HP target", () => {
-  for (const rank of [0, 1, 2]) {
-    for (const ap of [0, 300]) {
-      const dealt = (skillId: string): number => {
-        const { world, ua: mirri, ub: target } = duel("mirri", "valbrand");
-        target.base.maxHp = target.hp = 300;
-        mirri.base.ap = ap;
-        mirri.skills[skillId] = { rank, points: 0 };
-        mirri.stacks[MIRROR] = 0;
-        const before = target.hp;
-        resolveSkill(world, mirri, skillId, "own", [target]);
-        return before - target.hp;
-      };
-      assert.ok(dealt("mirri.q") < dealt("mirri.e"), `q${rank}, AP ${ap}`);
-    }
+test("owner rule: Mirri's Q is weaker than her E, even on a low-HP target", () => {
+  for (const ap of [0, 300]) {
+    const dealt = (skillId: string): number => {
+      const { world, ua: mirri, ub: target } = duel("mirri", "valbrand");
+      target.base.maxHp = target.hp = 300;
+      mirri.base.ap = ap;
+      mirri.stacks[MIRROR] = 0;
+      const before = target.hp;
+      resolveSkill(world, mirri, skillId, "own", [target]);
+      return before - target.hp;
+    };
+    assert.ok(dealt("mirri.q") < dealt("mirri.e"), `AP ${ap}`);
   }
 });
 
-test("Copycat q1: copies the R of any chosen enemy, not only the one opposite, at +20%", () => {
+test("balance parameters drive the skills: changing q1 changes Mirri's Q", () => {
   const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
-  valbrand.lane = 1; // no longer opposite Mirri
-  const q0 = giveSkill(world, "A", "mirri.r", "mirri");
-  assert.throws(() => playSkill(world, "A", q0, mirri.uid, [valbrand.uid], [valbrand.uid]), /chưa dùng được/, "q0 needs an enemy opposite");
-  mirri.skills["mirri.r"] = { rank: 1, points: 0 };
   const before = valbrand.hp;
-  playSkill(world, "A", q0, mirri.uid, [valbrand.uid], [valbrand.uid]);
-  pass(world, "B");
-  pass(world, "A");
-  // Verdict off-lane: 60 + 12% of 450 = 114 true, not doubled; × 1.2 = 136.8 → 137.
-  assert.equal(before - valbrand.hp, 137);
+  resolveSkill(world, mirri, "mirri.q", "own", [valbrand]);
+  // q1 = 70 magic vs 30 MR → 53.8 → 54.
+  assert.equal(before - valbrand.hp, Math.round((BALANCE.mirri.q1 * 100) / 130));
 });
 
-test("Copycat earns q1 from its first own cast", () => {
-  const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
-  resolveSkill(world, mirri, "mirri.r", "own", [], [valbrand]);
-  assert.deepEqual(mirri.skills["mirri.r"], { rank: 1, points: 0 });
+test("X,Y counts: the whole part is sure, the fraction is the chance of one more", () => {
+  const { world } = duel("mirri", "valbrand");
+  const rolls = Array.from({ length: 2000 }, () => rollCount(world.state, 1.2));
+  assert.ok(rolls.every((n) => n === 1 || n === 2));
+  const share = rolls.filter((n) => n === 2).length / rolls.length;
+  assert.ok(share > 0.15 && share < 0.25, `about 20% rolled 2, got ${share}`);
+  assert.equal(rollCount(world.state, 3), 3);
 });
 
 /** Puts skill cards straight into a side's graveyard. */

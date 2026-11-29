@@ -21,5 +21,15 @@ export const shuffle = <T>(state: GameState, items: T[]): T[] => {
   return items;
 };
 
+/**
+ * A count in X,Y units (owner's notation): the whole part is certain and the fraction is the chance of one more.
+ * `rollCount(state, 1.2)` is 1, or 2 one time in five.
+ */
+export const rollCount = (state: GameState, x: number): number => {
+  const whole = Math.floor(x);
+  const fraction = x - whole;
+  return whole + (fraction > 0 && random(state) < fraction ? 1 : 0);
+};
+
 /** Hands out the next unique id of the game with a prefix (`u7`, `c42`). */
 export const nextId = (state: GameState, prefix: string): string => `${prefix}${state.nextId++}`;

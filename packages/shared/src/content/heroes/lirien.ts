@@ -1,25 +1,15 @@
 import { pickTargets } from "../../engine/cast.ts";
 import { dealDamage, isAlive } from "../../engine/combat.ts";
 import { getSkill, type HeroDef, type World } from "../../engine/host.ts";
+import { rollCount } from "../../engine/rng.ts";
 import type { Unit } from "../../engine/types.ts";
+import { BALANCE } from "../balance.ts";
 
 /** Prisms, stored on the enemy that carries them, so any caster's Shardfall can read them. No cap (owner, 2026-11-29). */
 export const PRISM = "lirien.prism";
-/** Extra damage per Prism on each skill hit by Lirien: share of the target's max HP. */
-export const PRISM_HP = 0.005;
+const B = BALANCE.lirien;
 /** Skill id of the passive's extra damage, so it never counts as a new hit. */
 const PRISM_HIT = "lirien.passive";
-
-const Q_TIERS = [
-  { base: 20, ap: 0.15 },
-  { base: 25, ap: 0.18 },
-  { base: 30, ap: 0.2 },
-] as const;
-const R_TIERS = [
-  { base: 80, ap: 0.6, perPrism: 15 },
-  { base: 100, ap: 0.7, perPrism: 20 },
-] as const;
-const tier = <T>(tiers: readonly T[], rank: number): T => tiers[Math.min(rank, tiers.length - 1)] as T;
 
 /** Crystal Ward answers a skill that selects exactly one champion, when that champion is on Lirien's side. */
 const singleTargetKinds = new Set(["oneEnemy", "opposite"]);
@@ -45,7 +35,7 @@ export const lirien: HeroDef = {
   name: "Lirien",
   role: "mage",
   damageType: "magic",
-  stats: { maxHp: 330, ad: 60, ap: 0, armor: 29, mr: 36 },
+  stats: { ...B.stats },
   passive: {
     onEvent: (world, carrier, event) => {
       // Prism Shatter listens to Lirien's own skill hits (borrow rule 4): a borrowed cast by Lirien counts, Mirri's copy does not.
@@ -54,7 +44,7 @@ export const lirien: HeroDef = {
         if (target.side === carrier.side) return;
         const prisms = target.stacks[PRISM] ?? 0;
         if (prisms > 0 && isAlive(target)) {
-          dealDamage(world, carrier, target, target.base.maxHp * PRISM_HP * prisms, "magic", PRISM_HIT);
+          dealDamage(world, carrier, target, target.base.maxHp * B.p1 * prisms, "magic", PRISM_HIT);
         }
         if (isAlive(target)) target.stacks[PRISM] = prisms + 1;
       }
@@ -68,14 +58,13 @@ export const lirien: HeroDef = {
       slot: "Q",
       name: "Shard Bolt",
       speed: "normal",
-      cost: 15,
+      cost: B.q0,
       target: { kind: "oneEnemy" },
-      ranks: { pointsPerRank: 3, maxRank: 2 },
       resolve: (ctx) => {
-        const t = tier(Q_TIERS, ctx.rank);
         for (const target of ctx.targets) {
-          for (let shard = 0; shard < 3 && isAlive(target); shard++) {
-            ctx.deal(target, ctx.power({ base: t.base, terms: [{ stat: "ap", ratio: t.ap }] }), "magic");
+          const shards = rollCount(ctx.world.state, B.q1);
+          for (let shard = 0; shard < shards && isAlive(target); shard++) {
+            ctx.deal(target, ctx.power({ base: B.q2, terms: [{ stat: "ap", ratio: B.q3 }] }), "magic");
           }
         }
       },
@@ -85,12 +74,12 @@ export const lirien: HeroDef = {
       slot: "E",
       name: "Crystal Ward",
       speed: "quick",
-      // Owner, 2026-11-29: 80 mana, only as an answer to an enemy skill that selects one champion of Lirien's side.
-      cost: (world, caster) => (wardable(world, caster) ? 80 : null),
+      // Owner, 2026-11-29: only as an answer to an enemy skill that selects one champion of Lirien's side.
+      cost: (world, caster) => (wardable(world, caster) ? B.e0 : null),
       target: { kind: "self" },
       resolve: (ctx) => {
-        ctx.answer({ damageScale: 0.7, reflect: 0.6 });
-        ctx.log("Crystal Ward: chiêu bị giảm 30%, Lirien sẽ phản 60%");
+        ctx.answer({ damageScale: B.e1, reflect: B.e2 });
+        ctx.log(`Crystal Ward: chiêu còn ${Math.round(B.e1 * 100)}% sát thương, Lirien sẽ phản ${Math.round(B.e2 * 100)}%`);
       },
     },
     R: {
@@ -98,14 +87,12 @@ export const lirien: HeroDef = {
       slot: "R",
       name: "Shardfall",
       speed: "normal",
-      cost: 60,
+      cost: B.r0,
       target: { kind: "allEnemies" },
-      ranks: { pointsPerRank: 1, maxRank: 1 },
       resolve: (ctx) => {
-        const t = tier(R_TIERS, ctx.rank);
         for (const target of ctx.targets) {
           const prisms = target.stacks[PRISM] ?? 0;
-          ctx.deal(target, ctx.power({ base: t.base + t.perPrism * prisms, terms: [{ stat: "ap", ratio: t.ap }] }), "magic");
+          ctx.deal(target, ctx.power({ base: B.r1 + B.r3 * prisms, terms: [{ stat: "ap", ratio: B.r2 }] }), "magic");
         }
       },
     },

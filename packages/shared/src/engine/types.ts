@@ -30,9 +30,6 @@ export type StatusId = string;
 /** A skill slot on a card. */
 export type Slot = "Q" | "E" | "R";
 
-/** The rank state a unit keeps for one of its own skills: tier q0, q1, q2 and points toward the next. */
-export type SkillState = { rank: number; points: number };
-
 /** A hero on the board: alive in a lane, or dead and waiting to respawn in the same lane. */
 export type Unit = {
   uid: string;
@@ -48,8 +45,6 @@ export type Unit = {
   statuses: Status[];
   /** Counters stored on this unit, keyed by name and owned by the plugin that writes them. Marks live on the unit that carries them. */
   stacks: Record<string, number>;
-  /** Rank state of this unit's own skills, keyed by skill id. */
-  skills: Record<string, SkillState>;
   /** Round number in which a dead unit comes back; null while alive. */
   respawnRound: number | null;
   /** Whether the fighter's cardless attack was used this turn. */
@@ -65,8 +60,10 @@ export type Card =
       /** The hero that casts the card: the skill's owner, or the recycler for a Shell. */
       heroId: string;
       temp?: boolean;
-      /** A Shell: a graveyard card the hero recycled. Cast as `recycled`, costs `RULES.shellDiscount` less, vanishes after use. */
+      /** A Shell: a graveyard card the hero recycled. Cast as `recycled` and vanishes after use. */
       shell?: boolean;
+      /** Mana this card costs less than its skill, floored at 0 (a Shell's discount, set by the hero that made it). */
+      discount?: number;
     }
   | { cid: string; kind: "attack" }
   | { cid: string; kind: "gold" }
