@@ -1,0 +1,351 @@
+<title>StarCi League Skill Gallery</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+/* Layout: a dark card binder. Top: four live rule demos (chain, standby, mana pool, shell); then one row per hero (card left, skill list right); items last. Single dark look by choice. */
+:root{--bg:#0e0d14;--panel:#17151f;--panel2:#1f1c2a;--line:#2c2839;--fg:#ece8f4;--muted:#9a93ad;--accent:#f0a93b;--quick:#43d6c4;--bad:#ff5a6e;--good:#7be08a;
+--display:"Chakra Petch",ui-sans-serif,system-ui,sans-serif;--body:"Be Vietnam Pro",ui-sans-serif,system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1200px;margin:0 auto;padding-block:26px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,5vw,44px);letter-spacing:.02em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:6px 0 16px;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-block:10px;z-index:5;border-bottom:1px solid var(--line)}
+nav a{font-family:var(--display);font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:4px 10px;border:1px solid var(--line);border-radius:6px}
+nav a:hover,nav a:focus-visible{color:var(--fg);border-color:var(--accent);outline:none}
+nav a.hot{color:var(--accent)}
+h2{font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:.03em;margin:0 0 10px}
+h3{font-family:var(--display);font-size:18px;margin:0 0 8px;letter-spacing:.03em}
+section{scroll-margin-top:110px}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-block:22px}
+.demo>p.note{color:var(--muted);margin:0 0 12px;max-width:80ch}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-family:var(--display);letter-spacing:.03em}
+.btn:hover:not(:disabled){border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#1a1206;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-family:var(--display);font-size:12px;letter-spacing:.04em;border-radius:5px;padding:1px 7px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chip.slot{background:var(--accent);color:#1a1206;border-color:var(--accent)}
+.chip.quick{color:var(--quick);border-color:color-mix(in srgb,var(--quick) 50%,transparent)}
+.chip.mana{color:#8fb7ff;border-color:#2f4570}
+.log{font-size:13px;color:var(--muted);max-height:170px;overflow:auto;border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+.log div{padding:2px 0}.log b{color:var(--fg)}
+/* ---------- chain ---------- */
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start}
+.unit{position:relative;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;transition:transform .2s}
+.unit img{width:100%;max-width:170px;aspect-ratio:1;border-radius:10px;display:block;margin:0 auto 8px;object-fit:cover}
+.unit .nm{font-family:var(--display);font-weight:700}
+.hpbar{height:10px;background:#2a1820;border-radius:6px;overflow:hidden;margin:6px 0 2px}
+.hpbar i{display:block;height:100%;background:linear-gradient(90deg,#d43b52,#ff7a6b);transition:width .6s}
+.hptxt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.status{min-height:22px;margin-top:4px}
+.unit.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.prio{font-family:var(--display);font-size:12px;color:var(--accent);min-height:18px}
+.stack{display:flex;flex-direction:column;gap:8px;min-height:150px;padding:10px;border:1px dashed var(--line);border-radius:12px}
+.stack .empty{color:var(--muted);font-size:13px;text-align:center;margin:auto}
+.link{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;animation:drop .35s ease-out}
+.link img{width:46px;height:46px;border-radius:8px;flex:none}
+.link .t{font-size:13px;line-height:1.35;min-width:0}
+.link .t b{font-family:var(--display)}
+.link.active{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 35%,transparent)}
+.link.done{opacity:.45}.link.fizzle{opacity:.45;text-decoration:line-through}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}to{transform:none;opacity:1}}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.float{position:absolute;left:50%;top:30%;transform:translate(-50%,0);font-family:var(--display);font-weight:700;font-size:22px;text-shadow:0 2px 6px #000;animation:floatup 1.3s ease-out forwards}
+@keyframes floatup{to{transform:translate(-50%,-60px);opacity:0}}
+.ring{position:absolute;left:50%;top:40%;width:20px;height:20px;border-radius:50%;transform:translate(-50%,-50%);border:3px solid currentColor;animation:ring .7s ease-out forwards}
+@keyframes ring{to{width:190px;height:190px;opacity:0;border-width:1px}}
+canvas.beam{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* ---------- standby ---------- */
+.phases{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.phase{font-family:var(--display);font-size:13px;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--muted)}
+.phase.on{border-color:var(--accent);color:#1a1206;background:var(--accent)}
+.standby{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:18px;align-items:start}
+.guns{display:flex;gap:12px;flex-wrap:wrap}
+.gun{width:150px;background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:8px;color:var(--fg);text-align:center;transition:border-color .2s,transform .2s}
+.gun img{width:100%;aspect-ratio:1;border-radius:8px;display:block}
+.gun.on{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 8px 22px -8px var(--accent)}
+.slotrow{display:flex;gap:12px;align-items:flex-start;margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.slotrow img{width:72px;height:72px;border-radius:10px;flex:none;transition:transform .3s}
+.slotrow img.swap{animation:flip .45s}
+@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+/* ---------- mana ---------- */
+.pool{position:relative;height:30px;border-radius:15px;background:#141b2e;border:1px solid #2f4570;overflow:hidden}
+.pool i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#3a6cff,#7fb0ff);transition:width .5s}
+.pool span{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.light{display:flex;gap:14px;align-items:center;margin-top:14px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.light img{width:76px;height:76px;border-radius:10px}
+.lightn{font-family:var(--display);font-size:28px;color:#ffd85e;font-variant-numeric:tabular-nums;min-width:2ch}
+.lightn.pop{animation:pop .4s}
+@keyframes pop{50%{transform:scale(1.4);text-shadow:0 0 12px #ffd85e}}
+.spends{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
+.spend{display:flex;gap:8px;align-items:center;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:6px;color:var(--fg)}
+.spend img{width:40px;height:40px;border-radius:7px}
+.spend small{display:block;color:#8fb7ff}
+.slider{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.slider input{flex:1;min-width:160px;accent-color:#ffd85e}
+/* ---------- shell ---------- */
+.zones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.zone{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px}
+.cards{display:flex;flex-wrap:wrap;gap:8px;min-height:120px}
+.sc{width:104px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:5px;color:var(--fg);text-align:center;font-size:12px;line-height:1.3;position:relative;transition:border-color .2s,transform .2s}
+.sc img{width:100%;aspect-ratio:1;border-radius:7px;display:block;margin-bottom:4px}
+.sc.sel{border-color:var(--accent);transform:translateY(-4px)}
+.sc.shell{border-color:#ff8a3d;box-shadow:0 0 16px -4px #ff8a3d}
+.sc .cost{position:absolute;top:2px;right:2px;background:#1c2b50;color:#9cc0ff;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-family:var(--display);font-size:12px}
+.sc .tag{display:block;color:#ff9b5a;font-size:11px}
+.sc b,.sc .who{display:block}
+.spend:disabled{opacity:.4;cursor:not-allowed}
+.sc.melt{animation:melt .6s forwards}
+@keyframes melt{to{transform:translateY(20px) scale(.6);opacity:0;filter:hue-rotate(-30deg) brightness(1.6)}}
+/* ---------- heroes ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:22px;padding-block:26px;border-bottom:1px solid var(--line)}
+.hero .card{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.sk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px;cursor:pointer}
+.sk:hover{border-color:#4a4360}
+.sk:focus-visible{outline:2px solid var(--accent)}
+.sk .ics{display:flex;flex-direction:column;gap:6px}
+.sk .ics img{width:64px;height:64px;border-radius:10px}
+.sk .hd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.sk .hd b{font-family:var(--display);font-size:16px;margin-right:4px}
+.eff{color:#d9d3e6;font-size:14px}
+.eff .v{color:var(--accent);font-weight:600}
+.eff strong{color:var(--fg)}
+.params{display:none;margin-top:8px;overflow-x:auto}
+.sk.open .params{display:block}
+.params table{border-collapse:collapse;font-size:13px;width:100%}
+.params td{border-top:1px solid var(--line);padding:4px 8px;vertical-align:top}
+.params td:first-child{font-family:var(--display);color:var(--accent);white-space:nowrap}
+.params td:nth-child(2){font-variant-numeric:tabular-nums;white-space:nowrap}
+.forms{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.forms span{font-size:12px;color:var(--muted)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.items figure{margin:0}.items img{width:100%;border-radius:10px;display:block}
+.items figcaption{font-size:12px;color:var(--muted);text-transform:capitalize}
+@media (max-width:760px){.board,.zones,.standby,.hero{grid-template-columns:1fr}.hero .card{max-width:320px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="wrap">
+<header><h1>StarCi League · Skill Gallery</h1>
+<p class="lede">Bộ kỹ năng của 20 tướng với số đang dùng trong bảng cân bằng, kèm bốn mô phỏng luật: chuỗi Quick, chọn súng ở Standby, bể mana chung và Nhặt Vỏ. Bấm vào một chiêu để xem bảng tham số.</p></header>
+<nav id="nav" aria-label="Mục lục"></nav>
+
+<section id="chain" class="demo"><h2>Chuỗi (chain link)</h2>
+<p class="note">Tung một lá mở một mắt xích. Quyền ưu tiên chuyển sang đối thủ, họ có thể trả lời bằng lá Quick. Khi cả hai bỏ lượt liên tiếp, chuỗi giải từ mắt xích trên cùng xuống (vào sau, giải trước). Mắt xích có người tung đã chết hoặc bị Choáng lúc giải thì hụt. Số chưa tính Giáp và Kháng.</p>
+<div class="row" style="margin-bottom:12px"><label for="scn">Tình huống</label><select id="scn" class="btn"></select>
+<button class="btn primary" id="cstep">Bước tiếp</button><button class="btn" id="creset">Làm lại</button></div>
+<div class="board"><div class="unit" id="uA"></div><div><div class="prio" id="prio"></div><div class="stack" id="stack"></div></div><div class="unit" id="uB"></div></div>
+<div class="log" id="clog" aria-live="polite"></div></section>
+
+<section id="standby" class="demo"><h2>Standby: Pyrra chọn súng</h2>
+<p class="note">Đầu lượt mình, sau khi rút bài và trước lá hay đòn đầu tiên, Pyrra chọn một trong hai súng. Không chiêu nào đổi súng. Ô Q, nội tại và R đổi theo khẩu đang cầm.</p>
+<div class="phases" id="phases"></div>
+<div class="standby"><img id="pyCard" alt="Pyrra" style="width:100%;border-radius:12px"><div><div class="guns" id="guns"></div><div id="pyslots"></div></div></div></section>
+
+<section id="mana" class="demo"><h2>Bể mana chung và Ánh Sáng của Aurelle</h2>
+<p class="note">Mana dùng chung cho cả phe: tối đa 200, khởi đầu 80, mỗi lượt +20. Mỗi khi phe tiêu mana, Aurelle học Ánh Sáng; mỗi Ánh Sáng làm mọi chiêu của nàng đau thêm. R Sunbeam cho chọn mức chi.</p>
+<div class="row" style="justify-content:space-between"><b class="chip" id="turnTag">Lượt 1</b><button class="btn" id="nextTurn">Lượt mới (+20)</button></div>
+<div class="pool" style="margin-top:10px"><i id="poolBar"></i><span id="poolTxt"></span></div>
+<div class="spends" id="spends"></div>
+<div class="light"><img id="auImg" alt="Aurelle"><div style="flex:1;min-width:0"><div class="row"><span>Ánh Sáng</span><span class="lightn" id="lightN">0</span><span class="chip" id="lightNext"></span></div>
+<div class="slider"><label for="sun">Sunbeam chi</label><input type="range" id="sun"><b id="sunV" class="chip mana"></b></div>
+<div class="row" style="margin-top:6px"><span id="sunDmg" class="eff"></span><button class="btn primary" id="sunCast">Tung Sunbeam</button></div></div></div>
+<div class="log" id="mlog" aria-live="polite"></div></section>
+
+<section id="shell" class="demo"><h2>Nhặt Vỏ của Cinderclaw</h2>
+<p class="note">Một lần mỗi lượt, trong lượt mình: vứt 1 lá chiêu trên tay xuống mộ, rồi lấy 1 lá chiêu khác trong mộ lên tay thành lá Vỏ. Vỏ rẻ hơn, không có khống chế, dùng xong thì nung chảy. Phế Liệu là số lá chiêu trong mộ.</p>
+<div class="zones"><div class="zone"><h3>Trên tay</h3><div class="cards" id="hand"></div></div><div class="zone"><h3>Mộ <span class="chip" id="scrap"></span></h3><div class="cards" id="grave"></div></div></div>
+<div class="row" style="margin-top:12px"><button class="btn primary" id="pick" disabled>Nhặt Vỏ</button><button class="btn" id="castShell" disabled>Tung Vỏ</button><button class="btn" id="shellTurn">Lượt mới</button><span id="pipe" class="eff"></span></div>
+<div class="log" id="slog" aria-live="polite"></div></section>
+
+<div id="heroes"></div>
+<section id="items"><h2>Đồ</h2><div id="itemList"></div></section>
+</div>
+<script>
+const DATA=/*DATA*/null;
+const H=Object.fromEntries(DATA.heroes.map(h=>[h.id,h]));
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const num=v=>typeof v!=="number"?esc(v):(v>0&&v<1&&!Number.isInteger(v)?(Math.round(v*1000)/10+"%").replace(".",","):String(Math.round(v*100)/100).replace(".",","));
+const r1=v=>Math.round(v);
+function resolve(text,bal){
+  let t=esc(text);
+  t=t.replace(/\{([^}]+)\}/g,(m,ex)=>'<span class="v">'+ex.replace(/\b([pqer]\d+)\b/g,k=>k in bal?num(bal[k]):k)+'</span>');
+  return t.replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+}
+const ROLE={mage:"Pháp sư",fighter:"Đấu sĩ",marksman:"Xạ thủ",tank:"Đỡ đòn",support:"Hỗ trợ",assassin:"Sát thủ"};
+const TGT={oneEnemy:"1 địch bất kỳ",opposite:"kẻ đối diện",upToEnemies:"nhiều địch",allEnemies:"mọi địch",self:"bản thân",oneAlly:"1 đồng minh",allAllies:"cả đội"};
+const NAME=h=>h.title.split(",")[0];
+const skillImg=(h,slot)=>{const s=h.skills.find(x=>x.slot===slot);return s&&s.imgs[0]};
+
+/* ---------- hero list ---------- */
+function paramRows(h,prefix){
+  const b=h.balance,m=h.paramMeanings||{};
+  return Object.keys(b).filter(k=>k!=="stats"&&k.startsWith(prefix)).map(k=>`<tr><td>${k}</td><td>${num(b[k])}</td><td>${esc(m[k]||"")}</td></tr>`).join("");
+}
+function skillHtml(h,s){
+  const sh=s.sheet||{},b=h.balance;
+  const mana=sh.mana?resolve(sh.mana,b):(typeof s.cost==="number"?s.cost:esc(s.cost));
+  const quick=s.speed==="quick"?`<span class="chip quick">Quick</span>`:"";
+  const tg=sh.target?resolve(sh.target,b):(TGT[s.target]||"");
+  const forms=s.forms?`<div class="forms">${s.forms.map(f=>`<span>${f.img?`<img src="${f.img}" alt="" style="width:40px;height:40px;border-radius:7px;vertical-align:middle">`:""} ${esc(f.name)}</span>`).join("")}</div>`:"";
+  const icons=(s.forms?[s.imgs[0]]:s.imgs).map(i=>`<img src="${i}" alt="${esc(s.name)}">`).join("");
+  return `<div class="sk" tabindex="0" role="button" aria-expanded="false"><div class="ics">${icons}</div><div style="min-width:0">
+   <div class="hd"><span class="chip slot">${s.slot}</span><b>${esc(s.forms?s.forms.map(f=>f.name).join(" / "):s.name)}</b><span class="chip mana">Mana ${mana}</span>${quick}${tg?`<span class="chip">${tg}</span>`:""}</div>
+   ${sh.speed&&s.speed==="quick"?`<div class="eff" style="color:var(--quick);font-size:13px">${resolve(sh.speed,b)}</div>`:""}
+   <div class="eff">${sh.effect?resolve(sh.effect,b):"<i>Chưa có mô tả</i>"}</div>${forms}
+   <div class="params"><table>${paramRows(h,s.slot.toLowerCase())}</table></div></div></div>`;
+}
+function heroHtml(h){
+  const st=h.stats,b=h.balance;
+  const pass=h.passive?`<div class="sk" tabindex="0" role="button" aria-expanded="false"><div class="ics">${h.passiveImg?`<img src="${h.passiveImg}" alt="">`:""}</div><div style="min-width:0">
+   <div class="hd"><span class="chip slot">Nội tại</span><b>${esc(h.passive.name)}</b></div><div class="eff">${resolve(h.passive.effect,b)}</div>
+   <div class="params"><table>${paramRows(h,"p")}</table></div></div></div>`:"";
+  const other=h.otherImgs.length?`<div class="forms">${h.otherImgs.map(o=>`<span><img src="${o.src}" alt="" style="width:56px;height:56px;border-radius:8px;vertical-align:middle"> ${o.name==="gun-rattler"?"Súng Ráp":o.name==="gun-cannon"?"Pháo Trống":esc(o.name)}</span>`).join("")}</div>`:"";
+  return `<section class="hero" id="h-${h.id}"><img class="card" src="${h.cardImg}" alt="${esc(NAME(h))}"><div style="min-width:0">
+   <h2>${esc(h.title)}</h2><div class="stats"><span class="chip slot">${ROLE[h.role]||h.role}</span><span class="chip">Máu ${st.maxHp}</span><span class="chip">Công ${st.ad}</span><span class="chip">Phép ${st.ap}</span><span class="chip">Giáp ${st.armor}</span><span class="chip">Kháng ${st.mr}</span><span class="chip">Tốc đánh ${num(st.attackSpeed??1)}</span></div>
+   ${pass}${h.skills.map(s=>skillHtml(h,s)).join("")}${other}</div></section>`;
+}
+$("#heroes").innerHTML=DATA.heroes.map(heroHtml).join("");
+document.querySelectorAll(".sk").forEach(el=>{const t=()=>{el.classList.toggle("open");el.setAttribute("aria-expanded",el.classList.contains("open"))};el.addEventListener("click",t);el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();t()}})});
+$("#nav").innerHTML=`<a class="hot" href="#chain">Chuỗi</a><a class="hot" href="#standby">Standby</a><a class="hot" href="#mana">Mana</a><a class="hot" href="#shell">Nhặt Vỏ</a>`+DATA.heroes.map(h=>`<a href="#h-${h.id}">${esc(NAME(h))}</a>`).join("")+`<a href="#items">Đồ</a>`;
+$("#itemList").innerHTML=Object.entries(DATA.items).map(([k,v])=>`<h3 style="margin-top:18px">${k} <span class="chip">${v.length}</span></h3><div class="items">${v.map(i=>`<figure><img src="${i.src}" alt="${esc(i.name)}"><figcaption>${esc(i.name)}</figcaption></figure>`).join("")}</div>`).join("");
+
+/* ---------- small VFX kit ---------- */
+function floatText(unit,text,color){const f=document.createElement("div");f.className="float";f.textContent=text;f.style.color=color;unit.appendChild(f);setTimeout(()=>f.remove(),1400)}
+function ring(unit,color){const r=document.createElement("div");r.className="ring";r.style.color=color;unit.appendChild(r);setTimeout(()=>r.remove(),800)}
+function shake(unit){unit.classList.remove("shake");void unit.offsetWidth;unit.classList.add("shake")}
+function beam(from,to,color){
+  const board=$(".board"),br=board.getBoundingClientRect(),a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+  const c=document.createElement("canvas");c.className="beam";c.width=br.width;c.height=br.height;board.style.position="relative";board.appendChild(c);
+  const x1=a.left+a.width/2-br.left,y1=a.top+a.height*.35-br.top,x2=b.left+b.width/2-br.left,y2=b.top+b.height*.35-br.top,g=c.getContext("2d");let t=0;
+  const parts=Array.from({length:26},()=>({o:Math.random(),s:.6+Math.random()*.8,w:Math.random()*6-3}));
+  (function f(){t+=.05;g.clearRect(0,0,c.width,c.height);const head=Math.min(t,1);
+    g.lineCap="round";g.strokeStyle=color;g.shadowColor=color;g.shadowBlur=18;g.lineWidth=6*(1-Math.max(0,t-1));
+    g.beginPath();g.moveTo(x1,y1);g.lineTo(x1+(x2-x1)*head,y1+(y2-y1)*head);g.stroke();
+    g.fillStyle="#fff";parts.forEach(p=>{const k=(p.o+t*p.s)%1;if(k<head){g.globalAlpha=1-Math.max(0,t-1);g.beginPath();g.arc(x1+(x2-x1)*k,y1+(y2-y1)*k+p.w,2,0,7);g.fill()}});g.globalAlpha=1;
+    if(t<1.6)requestAnimationFrame(f);else c.remove()})();
+}
+
+/* ---------- chain demo ---------- */
+const val=H.valbrand,lir=H.lirien,pyr=H.pyrra,sol=H.solenne;
+const SC=[
+ {name:"Valbrand R Vanguard's Verdict ↔ Lirien E Crystal Ward",a:"valbrand",b:"lirien",
+  links:[{by:"a",slot:"R",txt:`Vanguard's Verdict nhắm Lirien (kẻ đối diện, ×${val.balance.r3})`},
+         {by:"b",slot:"E",txt:`Crystal Ward: đòn chỉ còn ${num(lir.balance.e1)}, phản ${num(lir.balance.e2)} về Valbrand`,mana:lir.balance.e0}],
+  resolve:[(S)=>{S.ward=true;S.say(`<b>Crystal Ward</b> giải: gắn lên mắt xích 1 (giảm và phản). Phe Lirien trả ${lir.balance.e0} mana`)},
+           (S)=>{const raw=(val.balance.r1+val.balance.r2*CS.B.max)*val.balance.r3;const hit=S.ward?raw*lir.balance.e1:raw;
+             S.hurt("B",hit,"#ffd36e");S.beam("A","B","#ffd36e");
+             if(S.ward){setTimeout(()=>{S.hurt("A",raw*lir.balance.e2,"#9be7ff");S.beam("B","A","#9be7ff")},650)}
+             S.say(`<b>Vanguard's Verdict</b> giải: gốc ${r1(raw)} chuẩn → Lirien nhận ${r1(hit)}${S.ward?`, Valbrand ăn phản ${r1(raw*lir.balance.e2)}`:""}`)}]},
+ {name:"Valbrand Q Silencing Strike ↔ Pyrra E Double Barrel",a:"valbrand",b:"pyrra",
+  links:[{by:"a",slot:"Q",txt:"Silencing Strike chém Pyrra, Câm Lặng 1 lượt"},
+         {by:"b",slot:"E",txt:`Double Barrel: đòn còn ${num(pyr.balance.e1)}, bắn trả ${num(pyr.balance.e2)}`,mana:pyr.balance.e0}],
+  resolve:[(S)=>{S.ward=true;S.say(`<b>Double Barrel</b> giải: Pyrra giơ hai nòng. Phe Pyrra trả ${pyr.balance.e0} mana`)},
+           (S)=>{const raw=val.balance.q1+val.balance.q2*val.stats.ad;const hit=raw*pyr.balance.e1;
+             S.hurt("B",hit,"#ffd36e");S.beam("A","B","#cfe0ff");S.status("B","Câm Lặng");
+             setTimeout(()=>{S.hurt("A",raw*pyr.balance.e2,"#43d6c4");S.beam("B","A","#43d6c4")},650);
+             S.say(`<b>Silencing Strike</b> giải: gốc ${r1(raw)} → Pyrra nhận ${r1(hit)}, Câm Lặng; Pyrra bắn trả ${r1(raw*pyr.balance.e2)}`)}]},
+ {name:"Valbrand R ↔ Solenne E Dawn Riposte (Choáng làm hụt)",a:"valbrand",b:"solenne",
+  links:[{by:"a",slot:"R",txt:"Vanguard's Verdict nhắm Solenne"},
+         {by:"b",slot:"E",txt:"Dawn Riposte: đâm kiếm, Choáng kẻ đang nhắm",mana:sol.balance.e0}],
+  resolve:[(S)=>{const d=sol.balance.e1+sol.balance.e2*sol.stats.armor;S.hurt("A",d,"#ffb38a");S.beam("B","A","#ffb38a");S.status("A","Choáng");S.status("B",`+${r1(sol.balance.e5+sol.balance.e6*sol.stats.armor)} Giáp`);
+             S.say(`<b>Dawn Riposte</b> giải: Valbrand nhận ${r1(d)}, bị Choáng. Solenne nhận Giáp tạm`)},
+           (S)=>{S.fizzle();S.say(`<b>Vanguard's Verdict</b> hụt: người tung đang bị Choáng lúc giải`)}]}];
+let CS;
+function unitHtml(id,h,hp,max){return `<div class="fx"></div><img src="${h.cardImg}" alt=""><div class="nm">${esc(NAME(h))}</div><div class="hpbar"><i style="width:${hp/max*100}%"></i></div><div class="hptxt">${r1(hp)} / ${max}</div><div class="status"></div>`}
+function chainReset(){
+  const sc=SC[$("#scn").value];CS={sc,step:0,links:[],A:{h:H[sc.a],hp:H[sc.a].stats.maxHp,max:H[sc.a].stats.maxHp},B:{h:H[sc.b],hp:H[sc.b].stats.maxHp,max:H[sc.b].stats.maxHp},resolving:-1};
+  for(const k of["A","B"])$("#u"+k).innerHTML=unitHtml(k,CS[k].h,CS[k].hp,CS[k].max);
+  $("#clog").innerHTML="";renderStack();$("#prio").textContent=`Lượt của ${NAME(CS.A.h)}. Chuỗi trống.`;$("#cstep").disabled=false;$("#cstep").textContent="Tung lá";
+}
+function renderStack(){
+  const st=$("#stack");if(!CS.links.length){st.innerHTML='<div class="empty">Chuỗi trống</div>';return}
+  st.innerHTML=CS.links.map((l,i)=>({l,i})).reverse().map(({l,i})=>`<div class="link ${l.state||""}"><img src="${skillImg(CS[l.by.toUpperCase()].h,l.slot)}" alt=""><div class="t"><b>Mắt xích ${i+1}</b> · ${esc(NAME(CS[l.by.toUpperCase()].h))} ${l.slot}<br>${esc(l.txt)}</div></div>`).join("");
+}
+const S={say:t=>{$("#clog").insertAdjacentHTML("afterbegin",`<div>${t}</div>`)},
+ hurt:(k,d,c)=>{const u=$("#u"+k);CS[k].hp=Math.max(0,CS[k].hp-d);u.querySelector(".hpbar i").style.width=CS[k].hp/CS[k].max*100+"%";u.querySelector(".hptxt").textContent=`${r1(CS[k].hp)} / ${CS[k].max}`;floatText(u,"-"+r1(d),c);ring(u,c);shake(u)},
+ beam:(f,t,c)=>beam($("#u"+f),$("#u"+t),c),
+ status:(k,t)=>{$("#u"+k+" .status").insertAdjacentHTML("beforeend",`<span class="chip quick">${esc(t)}</span> `)},
+ fizzle:()=>{CS.links[CS.resolving].state="fizzle";renderStack()}};
+function chainStep(){
+  const sc=CS.sc,n=sc.links.length;
+  if(CS.step<n){const l=sc.links[CS.step];CS.links.push({...l});CS.step++;renderStack();
+    const who=CS[l.by.toUpperCase()].h,other=l.by==="a"?CS.B.h:CS.A.h;
+    S.say(`<b>${esc(NAME(who))}</b> ${CS.step===1?"tung":"trả lời Quick bằng"} ${l.slot}: ${esc(l.txt)}`);ring($("#u"+l.by.toUpperCase()),"#f0a93b");
+    $("#prio").textContent=`Quyền ưu tiên: ${NAME(other)}${CS.step<n?" (có lá Quick)":""}`;
+    $("#cstep").textContent=CS.step<n?"Trả lời Quick":"Cả hai bỏ lượt";return}
+  if(CS.step===n){CS.step++;CS.resolving=n;S.say("Cả hai bỏ lượt liên tiếp: giải chuỗi từ trên xuống");$("#prio").textContent="Đang giải chuỗi (vào sau, giải trước)";$("#cstep").textContent="Giải mắt xích trên cùng";return}
+  CS.resolving--;const i=CS.resolving;CS.links.forEach(l=>{if(l.state==="active")l.state="done"});
+  CS.links[i].state="active";renderStack();sc.resolve[n-1-i](S);if(CS.links[i].state!=="fizzle")setTimeout(()=>{CS.links[i].state="done";renderStack()},900);
+  if(i===0){$("#cstep").disabled=true;$("#cstep").textContent="Xong";$("#prio").textContent="Chuỗi đã giải xong"}
+}
+$("#scn").innerHTML=SC.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");
+$("#scn").onchange=chainReset;$("#creset").onclick=chainReset;$("#cstep").onclick=chainStep;chainReset();
+
+/* ---------- standby demo ---------- */
+const pb=pyr.balance,pq=pyr.skills.find(s=>s.slot==="Q");
+const GUN={rattler:{name:"Súng Ráp",img:pyr.otherImgs.find(o=>o.name==="gun-rattler")?.src,form:pq.forms[0],
+  p:`+${num(pb.p1)} Tốc Đánh`,q:`Rattle Burst: ${pb.q1} + ${num(pb.q2)} Công, chia ${pb.q3} viên, mỗi viên một lần tích Điên`,r:`Grand Finale: +${num(pb.r4)} Máu đã mất (kết liễu một người)`},
+ cannon:{name:"Pháo Trống",img:pyr.otherImgs.find(o=>o.name==="gun-cannon")?.src,form:pq.forms[1],
+  p:`Đòn đánh nổ lan ${pb.p3} địch khác, ${num(pb.p4)} sát thương`,q:`Drum Shell: ${pb.q1} + ${num(pb.q2)} Công, 1 quả nổ lan ${pb.q4} địch khác ${num(pb.q5)}`,r:`Grand Finale: nổ lan mọi địch khác ${num(pb.r5)} (dọn bàn)`}};
+$("#pyCard").src=pyr.cardImg;
+$("#phases").innerHTML=["Rút bài","Standby","Chính","Kết thúc"].map((p,i)=>`<span class="phase ${i===1?"on":""}">${p}</span>`).join("");
+$("#guns").innerHTML=Object.entries(GUN).map(([k,g])=>`<button class="gun" data-g="${k}" aria-pressed="false"><img src="${g.img}" alt=""><b>${g.name}</b></button>`).join("");
+let gun="rattler";
+function renderGun(anim){
+  document.querySelectorAll(".gun").forEach(b=>{const on=b.dataset.g===gun;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+  const g=GUN[gun];
+  $("#pyslots").innerHTML=`<div class="slotrow"><img class="${anim?"swap":""}" src="${g.form.img}" alt=""><div><div class="hd row"><span class="chip slot">Q</span><b style="font-family:var(--display)">${esc(g.form.name)}</b><span class="chip mana">Mana ${pb.q0}</span></div><div class="eff">${esc(g.q)}</div></div></div>
+   <div class="slotrow"><img src="${pyr.passiveImg}" alt=""><div><div class="hd row"><span class="chip slot">Nội tại</span><b style="font-family:var(--display)">Điên · ${g.name}</b></div><div class="eff">${esc(g.p)}. Mỗi Điên: mọi đòn và chiêu +${num(pb.p2)} sát thương</div></div></div>
+   <div class="slotrow"><img src="${skillImg(pyr,"R")}" alt=""><div><div class="hd row"><span class="chip slot">R</span><b style="font-family:var(--display)">Grand Finale</b><span class="chip mana">Mana ${pb.r0}</span></div><div class="eff">${esc(g.r)}</div></div></div>`;
+}
+document.querySelectorAll(".gun").forEach(b=>b.onclick=()=>{if(gun!==b.dataset.g){gun=b.dataset.g;renderGun(true)}});renderGun(false);
+
+/* ---------- mana demo ---------- */
+const au=H.aurelle,ab=au.balance,MAX=200;let pool=80,turn=1,spent=0,light=0;
+const SP=[["lirien","Q"],["mirri","E"],["velothur","R"],["aurelle","E"],["borvik","R"]].map(([id,sl])=>{const h=H[id],s=h.skills.find(x=>x.slot===sl);return{h,s,cost:typeof s.cost==="number"?s.cost:0}}).filter(x=>x.cost>0);
+$("#auImg").src=au.cardImg;
+$("#spends").innerHTML=SP.map((x,i)=>`<button class="spend" data-i="${i}"><img src="${x.s.imgs[0]}" alt=""><span><b>${esc(NAME(x.h))} ${x.s.slot}</b><small>${esc(x.s.name)} · ${x.cost} mana</small></span></button>`).join("");
+const sun=$("#sun");sun.min=ab.r0;sun.max=ab.r1;sun.step=ab.r5;sun.value=ab.r0;
+function mlog(t){$("#mlog").insertAdjacentHTML("afterbegin",`<div>${t}</div>`)}
+function spend(n,what){pool-=n;const before=light;spent+=n;light=Math.floor(spent/ab.p1);mlog(`${what}: -${n} mana${light>before?`, Aurelle học <b>+${light-before} Ánh Sáng</b>`:""}`);if(light>before){const e=$("#lightN");e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop")}renderMana()}
+function renderMana(){$("#poolBar").style.width=pool/MAX*100+"%";$("#poolTxt").textContent=`${pool} / ${MAX} mana`;$("#turnTag").textContent=`Lượt ${turn}`;$("#lightN").textContent=light;
+  $("#lightNext").textContent=`còn ${ab.p1-spent%ab.p1} mana nữa thì +1`;
+  document.querySelectorAll(".spend").forEach(b=>b.disabled=SP[b.dataset.i].cost>pool);
+  const x=+sun.value;$("#sunV").textContent=x+" mana";const dmg=ab.r2+ab.r3*au.stats.ap+ab.r4*x+light*ab.p2;
+  $("#sunDmg").innerHTML=`Sunbeam: ${ab.r2} + ${num(ab.r4)} × ${x} + ${light} Ánh Sáng × ${ab.p2} = <span class="v">${r1(dmg)}</span> sát thương phép`;$("#sunCast").disabled=x>pool}
+document.querySelectorAll(".spend").forEach(b=>b.onclick=()=>{const x=SP[b.dataset.i];spend(x.cost,`${NAME(x.h)} tung ${x.s.name}`)});
+sun.oninput=renderMana;
+$("#sunCast").onclick=()=>{const x=+sun.value,dmg=ab.r2+ab.r3*au.stats.ap+ab.r4*x+light*ab.p2;spend(x,`Aurelle tung Sunbeam (${r1(dmg)} sát thương)`)};
+$("#nextTurn").onclick=()=>{turn++;const g=Math.min(20,MAX-pool);pool+=g;mlog(`Lượt ${turn}: bể mana +${g}`);renderMana()};
+renderMana();
+
+/* ---------- shell demo ---------- */
+const cin=H.cinderclaw,cb=cin.balance;
+const card=(id,sl)=>{const h=H[id],s=h.skills.find(x=>x.slot===sl);return{key:id+sl,hero:NAME(h),name:s.name,slot:sl,img:s.imgs[0],cost:typeof s.cost==="number"?s.cost:(s.sheet&&s.sheet.mana?String(s.sheet.mana).replace(/\{(\w+)\}/,(m,k)=>h.balance[k]??"?"):"?")}};
+let hand,grave,selH,selG,used;
+function shellReset(){hand=[card("cinderclaw","Q"),card("lirien","Q"),card("cinderclaw","R")];grave=[card("borvik","R"),card("velothur","E"),card("seluna","Q")];selH=selG=null;used=false;$("#slog").innerHTML="";renderShell()}
+function scHtml(c,zone,i){const sel=(zone==="h"?selH:selG)===i;return `<button class="sc ${sel?"sel":""} ${c.shell?"shell":""}" data-z="${zone}" data-i="${i}" aria-pressed="${sel}"><span class="cost">${esc(c.cost)}</span><img src="${c.img}" alt=""><b>${esc(c.name)}</b><span class="who" style="color:var(--muted)">${esc(c.hero)} ${c.slot}</span>${c.shell?'<span class="tag">Vỏ · không khống chế</span>':""}</button>`}
+function renderShell(){
+  $("#hand").innerHTML=hand.map((c,i)=>scHtml(c,"h",i)).join("");$("#grave").innerHTML=grave.map((c,i)=>scHtml(c,"g",i)).join("");
+  $("#scrap").textContent=`Phế Liệu ${grave.length}`;
+  const ok=!used&&selH!=null&&selG!=null&&hand[selH]&&grave[selG]&&hand[selH].key!==grave[selG].key;
+  $("#pick").disabled=!ok;$("#pick").textContent=used?"Đã Nhặt Vỏ lượt này":"Nhặt Vỏ";
+  $("#castShell").disabled=!hand.some(c=>c.shell);
+  $("#pipe").innerHTML=`Flame Pipe lúc này: ${cb.q2} + ${cb.q4} × ${grave.length} Phế Liệu = <span class="v">${cb.q2+cb.q4*grave.length}</span> mỗi địch`;
+  document.querySelectorAll(".sc").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.dataset.z==="h")selH=selH===i?null:i;else selG=selG===i?null:i;renderShell()});
+}
+$("#pick").onclick=()=>{const out=hand.splice(selH,1)[0],inn=grave.splice(selG,1)[0];grave.push(out);
+  const base=typeof inn.cost==="number"?inn.cost:+inn.cost||0;hand.push({...inn,shell:true,cost:Math.max(0,base-cb.p1)});
+  used=true;selH=selG=null;$("#slog").insertAdjacentHTML("afterbegin",`<div>Vứt <b>${esc(out.name)}</b> xuống mộ, nhặt <b>${esc(inn.name)}</b> thành Vỏ (rẻ hơn ${cb.p1} mana, không khống chế)</div>`);renderShell()};
+$("#castShell").onclick=()=>{const i=hand.findIndex(c=>c.shell);const el=$("#hand").children[i];el.classList.add("melt");
+  setTimeout(()=>{const c=hand.splice(i,1)[0];$("#slog").insertAdjacentHTML("afterbegin",`<div>Cinderclaw tung Vỏ <b>${esc(c.name)}</b> (${c.cost} mana). Vỏ nung chảy, không về mộ</div>`);renderShell()},600)};
+$("#shellTurn").onclick=()=>{used=false;$("#slog").insertAdjacentHTML("afterbegin","<div>Lượt mới: được Nhặt Vỏ lại</div>");renderShell()};
+shellReset();
+</script>
