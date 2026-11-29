@@ -1,0 +1,28 @@
+# Interim web host until Cloudflare Pages has its token: nginx serving the Cocos web build at
+# https://api.league.starci.org/play/ through the shared edge Traefik. Deployed by hand on 2026-11-30 as the Swarm stack
+# league-production-web by the deploy user; the build is unpacked into ~/web-<sha> (a new folder per release, never removed in place).
+version: "3.8"
+services:
+  web:
+    image: nginx:1.27-alpine
+    volumes:
+      - /home/deploy-starci-league-production/web-5b5d735:/usr/share/nginx/html/play:ro
+    networks: [edge]
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      resources:
+        limits: { cpus: "0.5", memory: 64M }
+      labels:
+        traefik.enable: "true"
+        traefik.swarm.network: edge
+        traefik.docker.network: edge
+        traefik.http.routers.league-production-web.rule: Host(`api.league.starci.org`) && PathPrefix(`/play`)
+        traefik.http.routers.league-production-web.priority: "100"
+        traefik.http.routers.league-production-web.entrypoints: websecure
+        traefik.http.routers.league-production-web.tls.certresolver: cf
+        traefik.http.services.league-production-web.loadbalancer.server.port: "80"
+networks:
+  edge:
+    external: true

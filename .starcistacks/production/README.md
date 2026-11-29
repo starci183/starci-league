@@ -90,3 +90,10 @@ a destructive change waits until no running release reads the column or table.
 - **CI token.** A Cloudflare API token with Account / Cloudflare Pages / Edit, set as the `production` secret
   `CLOUDFLARE_API_TOKEN` (`gh secret set CLOUDFLARE_API_TOKEN --env production --repo starci183/starci-league`, pasted at
   its prompt) and the account id as the variable `CLOUDFLARE_ACCOUNT_ID`.
+
+## Interim web (2026-11-30)
+
+Until the Pages token is set, the web build is served by the stack `league-production-web`
+(`infra/swarm/web-stack.yaml`) at https://api.league.starci.org/play/. To update: pack `cocos/build/web-desktop`, unpack into
+a new `~/web-<sha>` on the host, point the bind mount at it, `docker stack deploy -c web-stack.yaml league-production-web`.
+Remove the stack once league.starci.org is live on Pages.
