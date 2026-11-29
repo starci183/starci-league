@@ -2,181 +2,181 @@
  [
   "art/items/combined",
   "kiem_tu_than",
-  "DEATHBLADE: one huge plain greatsword with a dark steel blade and a long bright crimson edge, pointing to the upper right corner, a heavy crimson glow. Crimson red on a dark red-black background."
- ],
- [
-  "art/items/combined",
-  "sung_hextech",
-  "GUNBLADE: one short straight sword whose hilt is a compact pistol with a small barrel under the guard, one round violet crystal set in the guard, crimson blade, pointing to the upper right. Crimson red with violet accents on a dark red-violet background."
- ],
- [
-  "art/items/combined",
-  "cuong_dao",
-  "RAGE BLADE: one wide jagged two-handed blade pointing to the upper right, wrapped in rising golden-yellow flames of rage, crimson blade with a white-hot edge. Crimson red with golden yellow fire on a dark red-black background."
+  "DEATHBLADE, an executioner's greatsword: a very broad black blade that widens toward a squared, slightly hooked tip, a guard shaped like a horned skull with one glowing red gem in an eye socket, bone-white ornamental vein motifs inlaid along the middle of the blade, a long grip wrapped in dark leather with a bone pommel. Pointing to the upper right. Colours: black steel, bone white, blood red gem. Background dark slate grey-violet."
  ],
  [
   "art/items/combined",
   "vo_cuc_kiem",
-  "CRITICAL EDGE: one long clean polished sword pointing to the upper right, a wide golden cross guard, a mirror-bright blade with one long crimson edge highlight and NO flames, a single big sharp four-pointed star of fiery orange light flashing at the very tip of the blade. Crimson red with fiery orange on a dark red-black background."
- ],
- [
-  "art/items/combined",
-  "ao_choang_bong_toi",
-  "NIGHT VEIL: one dagger pointing upward, half wrapped in a dark tattered veil of shadow cloth that flutters around the blade, the blade glowing crimson, silver-grey cloth edges. Crimson red and steel silver on a near-black background."
- ],
- [
-  "art/items/combined",
-  "dao_tim",
-  "WARDED SABRE: one curved sabre pointing to the upper right, a single bright teal ring of protective energy around its hilt, crimson blade. Crimson red with teal on a dark red-teal background."
- ],
- [
-  "art/items/combined",
-  "sterak",
-  "CLAW GAUNTLET: one empty heavy metal gauntlet seen from the side with three long curved blade claws sweeping forward from its knuckles, crimson glow on the claws, emerald green light inside the gauntlet. Crimson red with emerald green on a dark background."
- ],
- [
-  "art/items/combined",
-  "giao_shojin",
-  "MANA SPEAR: one long straight spear running diagonally from lower left to upper right, its spearhead a large deep blue mana crystal, a short crimson ribbon tied below the head. Crimson red with deep blue on a dark background."
- ],
- [
-  "art/items/combined",
-  "mu_rabadon",
-  "ARCHMAGE HAT: one huge wide-brimmed pointed wizard hat with a tall bent tip, deep violet with a bright violet glow pouring from under the brim. Violet on a dark violet background."
- ],
- [
-  "art/items/combined",
-  "nanh_nashor",
-  "FANG: one large curved beast fang made into a dagger with a short wrapped grip, pointing to the upper right, violet glow, small crackles of golden-yellow lightning along the fang. Violet with golden yellow on a dark violet background."
- ],
- [
-  "art/items/combined",
-  "gang_bao_thach",
-  "GEM GAUNTLET: one empty armoured gauntlet seen from the back of the hand, the fingers spread slightly open so all five digits are clearly separate: four fingers side by side and one thumb to the side, one large faceted violet gem set on the back of the hand, a burst of fiery orange sparks around the gem. Violet with fiery orange on a dark violet background."
- ],
- [
-  "art/items/combined",
-  "vuong_mien",
-  "ROYAL CROWN: one tall silver crown seen from the front with one large violet gem in the centre, a faint silver shell of light around it. Steel silver with violet on a dark violet-grey background."
- ],
- [
-  "art/items/combined",
-  "quy_thu",
-  "CURSED TOME: one thick closed spellbook seen at an angle, a heavy dark cover with one large teal gem clasp, dark violet mist leaking from between the pages. Violet with teal on a dark background."
+  "INFINITE EDGE, a holy longsword: a slim straight mirror-bright blade with a gold inlay running down its centre, a very large ornate golden cross guard shaped like spread sun rays with swept wing-like quillons, one big round sapphire in the centre of the guard, a gold-wrapped grip and a star-shaped pommel, a sharp four-pointed star of light at the blade tip. Pointing to the upper right. Colours: gold, polished silver, sapphire blue. Background warm amber-gold."
  ],
  [
   "art/items/combined",
   "mat_na_liandry",
-  "TORMENT MASK: one cracked pale mask with empty eye holes, emerald green ghost flames burning out of the eyes and the crack, violet shadow behind it. Violet with emerald green on a dark background."
+  "TORMENT MASK: one cracked pale bone mask seen three-quarter with empty eye holes, carved swirling tear-line motifs running down from the eyes, a thin dark-iron crown band across the brow, small orange-red ember flames licking out of the eyes and the crack. Colours: bone white, dark iron, ember orange and crimson. Background deep crimson."
  ],
  [
   "art/items/combined",
-  "truong_truong_sinh",
-  "ARCHANGEL STAFF: one tall straight staff running diagonally from lower left to upper right, a large deep blue crystal at its tip sitting exactly on the line of the shaft, violet glow along the shaft. Violet with deep blue on a dark background."
+  "sung_hextech",
+  "GUNBLADE: one short straight sword whose hilt is a compact brass pistol with a small barrel under the guard, brass gear and scroll ornament on the guard, one round glowing cyan crystal set in the guard, a cyan inlay line along the steel blade, pointing to the upper right. Colours: brass gold, steel, cyan crystal. Background deep teal-blue."
  ],
  [
   "art/items/combined",
-  "dai_bac",
-  "CANNON: one small stout bronze cannon on a short mount pointing to the upper right, firing a bright golden-yellow blast from its muzzle. Golden yellow on a dark amber background."
+  "cuong_dao",
+  "RAGE BLADE: one wide jagged two-handed blade with a saw-toothed back, flame-shaped cut-outs along the spine, the steel glowing hot orange near the edge like metal fresh from the forge, a dark iron guard shaped like curling horns, small embers coming off it, pointing to the upper right. Colours: hot orange steel, dark iron. Background deep red-orange."
+ ],
+ [
+  "art/items/combined",
+  "ao_choang_bong_toi",
+  "NIGHT VEIL: one dark hooded veil of heavy black cloth with a silver clasp shaped like a crescent moon at the throat and a silver-trimmed hem, draped over a thin dagger whose curved blade shows below the hem, the veil edges fading into shadow smoke. Colours: black cloth, violet sheen, silver. Background deep indigo-violet."
+ ],
+ [
+  "art/items/combined",
+  "sterak",
+  "CLAW GAUNTLET: one empty heavy bronze gauntlet seen from the side with three long curved steel blade claws sweeping forward from its knuckles, a big ruby set on the back plate, bronze knuckle plates with thorn-shaped ridges, a red leather wrap at the cuff. Colours: bronze, steel, ruby red. Background deep blood red."
  ],
  [
   "art/items/combined",
   "diet_khong_lo",
-  "GIANT SLAYER BOLT: one heavy ballista bolt with a wide sharp arrowhead flying to the upper right, a bright golden-yellow trail behind it, the arrowhead glowing fiery orange. Golden yellow with fiery orange on a dark amber background."
+  "GIANT SLAYER BOLT: one heavy ballista bolt flying to the upper right, a wide barbed steel arrowhead with a gold collar and one emerald set in it, a dark wood shaft with gold bands, green feather fletching. Colours: steel, gold, dark wood, green. Background deep forest green."
+ ],
+ [
+  "art/items/combined",
+  "dao_tim",
+  "WARDED SABRE: one curved purple-steel sabre pointing to the upper right, an ornate silver basket guard shaped like a closed ring of leaves, one round amethyst in the pommel, a glowing violet ward ring hovering around the hilt. Colours: violet steel, silver, amethyst. Background bright magenta-purple."
+ ],
+ [
+  "art/items/combined",
+  "giao_shojin",
+  "DRAGON SPEAR: one long straight spear running diagonally from lower left to upper right, a long leaf-shaped steel spearhead set in a gold collar shaped like a dragon head, a deep blue sapphire in the dragon's brow, a short blue tassel below the head, a dark lacquered shaft with gold bands. Colours: steel, gold, deep blue. Background royal blue."
+ ],
+ [
+  "art/items/combined",
+  "mu_rabadon",
+  "ARCHMAGE HAT: one huge wide-brimmed pointed wizard hat with a tall tip bent over, a wide gold band around the crown with one big amethyst set in a gold star-shaped brooch, the brim edged in gold trim. Colours: deep plum-violet cloth, gold, amethyst. Background deep blue-violet."
+ ],
+ [
+  "art/items/combined",
+  "nanh_nashor",
+  "FANG DAGGER: one large curved ivory beast fang made into a dagger, pointing to the upper right, a jade-green leather grip with gold bands, a gold guard shaped like two small curled horns, one jade gem in the guard. Colours: ivory, jade green, gold. Background deep jade green."
+ ],
+ [
+  "art/items/combined",
+  "gang_bao_thach",
+  "GEM GAUNTLET: one empty ornate gold-and-silver armoured gauntlet seen from the back of the hand, fingers slightly spread so all five are clearly separate (four fingers and one thumb), one large faceted violet gem set on the back of the hand, three smaller gems (red, blue, green) set on the knuckles. Colours: gold, silver, violet gem. Background deep navy blue."
+ ],
+ [
+  "art/items/combined",
+  "vuong_mien",
+  "ROYAL CROWN: one tall gold crown seen from the front, its points shaped like fleur tips, one large ruby in the centre point, a row of small pearls on the band, a thin shell of golden light around it. Colours: gold, ruby red, pearl. Background deep burgundy."
+ ],
+ [
+  "art/items/combined",
+  "quy_thu",
+  "CURSED TOME: one thick closed spellbook seen at an angle, a heavy dark leather cover with gold corner guards and a gold spine, one large teal gem clasp in a gold setting on the front, dark violet mist leaking from between the pages. Colours: dark violet leather, gold, teal gem. Background deep violet."
+ ],
+ [
+  "art/items/combined",
+  "truong_truong_sinh",
+  "ARCHANGEL STAFF: one tall straight white-and-gold staff running diagonally from lower left to upper right, its head a pair of small gold wings cupping a large blue crystal, the crystal and the wings sitting exactly on the line of the shaft, gold bands along the shaft. Colours: white, gold, sky blue crystal. Background soft sky blue."
+ ],
+ [
+  "art/items/combined",
+  "dai_bac",
+  "CANNON: one stout ornate bronze cannon pointing to the upper right on a dark wooden carriage with two wheels, its muzzle shaped like a roaring lion's mouth, gold bands on the barrel, a puff of smoke and a small flash at the muzzle. Colours: bronze, gold, dark wood. Background steel blue-grey."
  ],
  [
   "art/items/combined",
   "tim_bang",
-  "FROZEN HEART: one heart made of solid ice crystal with sharp faceted edges, cold silver-white light inside, a pale golden glow behind it, a few frost splinters breaking off its edges. Silver-white with pale golden yellow on a dark slate background."
+  "FROZEN HEART: one heart carved of clear blue ice set in a silver frame with sharp frost spikes along its rim, a cold white glow inside the ice. Colours: ice blue, silver, white. Background icy pale blue."
  ],
  [
   "art/items/combined",
   "sat_thu_kraken",
-  "KRAKEN HARPOON: one big barbed harpoon head on a short shaft pointing to the upper right, a splash of teal sea water curling around the barb, golden-yellow glint on its point. Teal with golden yellow on a dark teal background."
+  "KRAKEN HARPOON: one big barbed steel harpoon head on a short shaft pointing to the upper right, a gold collar shaped like a curling tentacle, a coil of rope tied below it, a small splash of sea water at the barb. Colours: steel, gold, turquoise. Background ocean turquoise."
  ],
  [
   "art/items/combined",
   "y_chi_titan",
-  "TITAN AXE: one huge double-bladed battle axe standing diagonally, two broad crescent blades, emerald green glow around the blades, a golden-yellow edge highlight. Emerald green with golden yellow on a dark green background."
+  "TITAN AXE: one huge double-bladed battle axe standing diagonally, two broad crescent steel blades with a bronze ram head at the centre where the blades meet, bronze bands on the long haft. Colours: steel, bronze, dark wood. Background earthy brown-orange."
  ],
  [
   "art/items/combined",
   "than_kiem_manamune",
-  "MANA BLADE: one slender straight sword pointing to the upper right, liquid deep blue mana flowing along the blade and dripping off its edge, a golden-yellow cross guard. Deep blue with golden yellow on a dark blue background."
+  "MANA BLADE: one slender straight sword pointing to the upper right, a cobalt blue blade with a silver edge and a glowing blue mana inlay down its middle, a silver cross guard shaped like two curling waves, one round blue gem at the centre of the guard. Colours: cobalt blue, silver. Background deep cobalt blue."
  ],
  [
   "art/items/combined",
   "ke_thu_thap",
-  "PIRATE PISTOL: one long-barrelled flintlock pistol pointing to the upper right, a bright fiery orange muzzle flash at the barrel, warm wood grip. Fiery orange on a dark orange-black background."
+  "PIRATE PISTOL: one long-barrelled flintlock pistol pointing to the upper right, a gold-plated barrel with a flared muzzle, gold scroll ornament on the lock, a dark red wooden grip with a gold skull-shaped butt cap, a small flash at the muzzle. Colours: gold, dark red wood. Background dark wine red."
  ],
  [
   "art/items/combined",
   "giap_thien_than",
-  "ANGEL BREASTPLATE: one silver breastplate standing upright and empty with a pair of white feathered wings spreading from its back, a warm fiery orange-gold glow behind it like a rising sun. Steel silver and white with fiery orange on a dark background."
+  "ANGEL BREASTPLATE: one white-and-gold breastplate standing upright and empty, a pair of large white feathered wings spreading from its back, one glowing blue gem in the centre of the chest, gold trim on every edge. Colours: white, gold, sky blue gem. Background soft warm gold."
  ],
  [
   "art/items/combined",
   "khan_giai_thuat",
-  "QUICKSILVER SASH: one long flowing silk sash curling in an S through the air, teal cloth with a bright fiery orange shimmer along its edge. Teal with fiery orange on a dark teal background."
+  "QUICKSILVER SASH: one long flowing silver silk sash curling in an S through the air, its two ends finished with gold caps and small hanging gems, a liquid mirror-silver sheen along the cloth. Colours: silver, white, gold. Background cool silver-blue."
  ],
  [
   "art/items/combined",
   "tim_khong_than",
-  "GIANT HEART: one massive heart forged of dark iron, glowing emerald green cracks across it and a fiery orange core pulsing inside. Emerald green with fiery orange on a dark background."
+  "GIANT HEART: one massive heart forged of dark iron plates riveted together, a glowing red core showing through the gaps, a gold band wrapped around it. Colours: dark iron, ruby red, gold. Background dark red-brown."
  ],
  [
   "art/items/combined",
   "ban_dong_hanh_luden",
-  "ECHO ORB: one round deep blue orb floating, three bright fiery orange rings of sound rippling outward from it. Deep blue with fiery orange on a dark blue background."
+  "ECHO ORB: one round electric blue orb held in an ornate gold claw setting on a short handle, three bright rings of sound rippling outward from the orb. Colours: electric blue, gold. Background bright deep blue."
  ],
  [
   "art/items/combined",
   "ao_choang_gai",
-  "THORN ARMOUR: one silver chestplate standing upright and empty, covered in a few big sharp metal spikes pointing outward, a cold steel glow. Steel silver on a dark slate background."
+  "THORN ARMOUR: one dark green-steel chestplate standing upright and empty, covered with big curved thorns like a bramble, a vine motif along its edges. Colours: dark green steel, bone-white thorns. Background bramble green."
  ],
  [
   "art/items/combined",
   "giap_gargoyle",
-  "GARGOYLE PLATE: one heavy breastplate of grey carved stone shaped with a snarling gargoyle face on its chest, teal light glowing from its eyes and cracks. Stone grey and steel silver with teal on a dark background."
+  "GARGOYLE PLATE: one heavy breastplate of grey carved stone with a snarling gargoyle face on its chest, small stone wings on the shoulders, teal light glowing from the eyes and cracks. Colours: stone grey, teal. Background grey-teal."
  ],
  [
   "art/items/combined",
   "ao_choang_lua",
-  "FIRE CAPE: one steel-collared cape flaring outward, its cloth burning with emerald green flames along the hem. Steel silver with emerald green fire on a dark green background."
+  "SUN CAPE: one flaring cape of red cloth with a big gold sun-shaped clasp at the collar, its hem burning with orange flames. Colours: red cloth, gold, orange fire. Background fiery orange."
  ],
  [
   "art/items/combined",
   "loi_the_ho_ve",
-  "KNIGHT SHIELD: one tall kite-shaped knight shield seen from the front, smooth silver face with one large deep blue gem in the centre, a bright blue glow. Steel silver with deep blue on a dark blue background. The face of the shield is plain, no emblem."
+  "KNIGHT SHIELD: one tall kite-shaped knight shield seen from the front, a polished silver face with a raised gold cross-shaped band and a gold rim, one large sapphire where the band crosses. Colours: silver, gold, sapphire. Background royal blue."
  ],
  [
   "art/items/combined",
   "vuot_rong",
-  "DRAGON CLAW: one big scaled dragon talon with three curved claws, cut off at the wrist by a metal cuff, teal scales and a soft teal healing glow. Teal on a dark teal background."
+  "DRAGON CLAW: one big scaled dragon talon with three curved ivory claws, ending at the wrist in a gold cuff with one emerald, emerald green scales. Colours: emerald, ivory, gold. Background jade teal."
  ],
  [
   "art/items/combined",
   "khien_hu_vo",
-  "MOON PAULDRON: one shoulder pauldron shaped like a crescent moon, teal metal with an emerald green glow from its inner curve. Teal with emerald green on a dark background."
+  "MOON PAULDRON: one shoulder pauldron shaped like a crescent moon, polished silver-blue metal with a gold rim, one pale moonstone set in its centre. Colours: silver-blue, gold, moonstone. Background midnight navy."
  ],
  [
   "art/items/combined",
   "mu_thich_nghi",
-  "ADAPTIVE HELM: one sleek closed knight helmet seen three-quarter, teal metal with a bright deep blue glowing visor slit. Teal with deep blue on a dark background."
+  "ADAPTIVE HELM: one sleek closed knight helmet seen three-quarter, steel with a tall cyan crest fin on top, gold trim around a bright cyan visor slit. Colours: steel, cyan, gold. Background steel cyan."
  ],
  [
   "art/items/combined",
   "giap_warmog",
-  "LIFE ARMOUR: one bulky heavy chestplate standing upright and empty, one large glowing emerald green crystal set in its chest, green light pulsing outward. Emerald green on a dark green background."
+  "LIFE ARMOUR: one bulky heavy chestplate standing upright and empty, green-gold plates with leaf-shaped shoulder guards, one large glowing emerald crystal in the chest. Colours: emerald green, gold. Background emerald green."
  ],
  [
   "art/items/combined",
   "day_chuyen_chuoc_toi",
-  "REDEMPTION PENDANT: one pendant on a short chain, a round emerald green stone held in a ring, a beam of soft deep blue light falling down onto it. Emerald green with deep blue on a dark background."
+  "REDEMPTION PENDANT: one pendant on a short gold chain, a gold ring shaped like a halo with small wings, a clear white crystal inside it glowing warm, a soft beam of light falling on it. Colours: gold, white. Background warm pale gold."
  ],
  [
   "art/items/combined",
   "bua_lam",
-  "MANA CHARM: one swirling orb of deep blue spirit flame floating in the middle, a bright white core, a few blue flame wisps curling off it. Deep blue on a dark blue background."
+  "MANA CHARM: one swirling orb of deep blue spirit flame held in a small ornate silver cage on a cord, a bright white core. Colours: deep blue, silver. Background deep blue."
  ]
 ]

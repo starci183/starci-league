@@ -56,15 +56,23 @@ Redraws so far: Giáp Lưới (first try was a dense ring pattern: now about a d
 rays), Tốc Biến (one S streak did not say "swap": now two orbs on two opposite arrows), Kiệt Sức (dark, off-style: now bold cel
 with a glowing crack), Lá Chắn (bare dome: now a hit splashing off it).
 
-## Combined items (art/items/combined)
+## Combined items (art/items/combined), second pass
 
-36 items, one per pair of the recipe table (`CARD_RECIPES` in starci-league-2 `items.ts`), file name = item id. The main
-colour is the first component's, the accent is the second's (Kiếm Dài + Nước Mắt = crimson spear with a deep blue crystal
-head); a doubled component is that one colour alone. The subject shows the passive: crit = a star flash at the tip, revive =
-wings, shield on low HP = a ward ring, burn = ghost flames. Prompts in `combined/prompts.json`, sheets `sheet-combined-*.jpg`.
+36 items, one per pair of the recipe table (`CARD_RECIPES` in starci-league-2 `items.ts`), file name = item id.
 
-Redraws: Găng Bảo Thạch (three fingers and a thumb: now four and a thumb), Vô Cực Kiếm (flames made it read as Cuồng Đao: now
-a clean blade with only the crit star).
+The owner rejected the first pass (glow and flames wrapping every weapon, a whole row in one colour, Kiếm Tử Thần and Vô Cực
+Kiếm alike) and kept the two that read as solid objects: Mặt Nạ and Quỷ Thư. The second pass follows them and League item icons:
+
+| Wrong (first pass) | Right (owner, 2026-11-29) |
+|---|---|
+| Neon glow, flames or aura wrapping the object | One solid object in real materials (steel, gold, leather, bone, gem), effects small |
+| Near-black background | A rich painted gradient of the item's colour with a soft light swash |
+| Colour fixed by the recipe, so a whole row is red | Every item its own colour, the set varied |
+| Plain shapes, two swords that look the same | Legendary ornament readable at icon size (trims, inlaid gems, skull, wing, thorn motifs) and a distinct silhouette per item. The "no patterns" rule is for skill icons, not items |
+| Small object in empty space | The object huge, close-up, cropped by the edges, on a diagonal |
+
+Script: `combined/run_items.py <jobs.json>` (style references: the two approved first-pass icons, `*-v1.png`). Prompts in
+`combined/prompts.json`, sheets `sheet-combined-*.jpg`.
 
 Many item names still carry Riot names (Rabadon, Nashor, Warmog, Sterak, Shojin, Liandry, Luden, Manamune, Morello,
 Guinsoo, Hextech, Kraken). The art is our own; the names belong to the owner's rename pass.
