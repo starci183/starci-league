@@ -1,6 +1,6 @@
 # Aurelle, the Light Scholar
 
-Nữ học viên học viện ánh sáng, pháp sư. Không cầm vũ khí: phép sáng phát ra từ tay.
+Nữ học viên học viện ánh sáng, pháp sư. Vũ khí: gậy phép ánh sáng, đầu gậy là một khối sáng hình mặt trời.
 
 | Ô | Tên | Hiệu ứng (đề xuất, chờ thầy chốt) |
 |---|---|---|

@@ -74,3 +74,4 @@ the hero's palette. No frame, no border, no text.
 | A curled clawed hand "fixed" into a flat, spread, human-looking hand | Keep the hero's hand form (Mirri: curled, clawed, cat-like); fix only the finger count, never the pose |
 | Rune circles and sigils around an open-palm skill | One plain shockwave from the palm; nothing else around the hand |
 | A mage holding a shield or a weapon | A hero holds only what their kit and role allow; a mage casts: Lirien controls floating crystals with her hands |
+| A hero with empty hands and no weapon | Every hero holds a signature weapon that fits the role: a mage a wand, staff, scepter or tome (never a shield); Mirri the hand mirror |
