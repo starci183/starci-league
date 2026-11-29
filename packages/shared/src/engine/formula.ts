@@ -2,7 +2,7 @@ import type { Origin, Unit } from "./types.ts";
 import { RULES } from "./rules.ts";
 
 /** A stat a formula term can scale on. `target*` reads the unit being hit, the rest read the caster. */
-export type ScaleStat = "ad" | "ap" | "maxHp" | "missingHp" | "targetMaxHp" | "targetMissingHp" | "targetHp";
+export type ScaleStat = "ad" | "ap" | "maxHp" | "missingHp" | "armor" | "mr" | "targetMaxHp" | "targetMissingHp" | "targetHp";
 
 /** A scaling formula: `base + Σ ratio × stat`, for example Valbrand Q `20 + 90% AD`. */
 export type Formula = { base: number; terms?: { stat: ScaleStat; ratio: number }[] };
@@ -39,6 +39,10 @@ export const evaluate = (formula: Formula, caster: Unit, target: Unit | null, or
         return caster.base.maxHp;
       case "missingHp":
         return caster.base.maxHp - caster.hp;
+      case "armor":
+        return caster.base.armor;
+      case "mr":
+        return caster.base.mr;
       case "targetMaxHp":
         return target?.base.maxHp ?? 0;
       case "targetMissingHp":
