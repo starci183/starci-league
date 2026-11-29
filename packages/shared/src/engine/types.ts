@@ -112,7 +112,7 @@ export type Player = {
   /** The side's shared mana pool, paid by every hero's skills. */
   mana: number;
   turnsTaken: number;
-  /** Cards and attacks this side has played in its current turn; 0 means it is still in its Standby (Pyrra swaps guns then). */
+  /** Cards, attacks and item equips this side has played in its current turn (a counter only: the step is `GameState.step`). */
   actsThisTurn: number;
   /** The hidden summon choice for this round, revealed when both sides have chosen. */
   pendingSummon: { heroId: string; lane: Lane } | null | undefined;
@@ -145,6 +145,11 @@ export type ChainLink = {
   cardCid?: string;
   /** A spell link: `skillId` is the spell id and `casterUid` is empty (a spell is played by the side, not a hero). */
   spell?: boolean;
+  /**
+   * A trigger link (`activateTrigger`): a passive's, a status's or an item's effect that chose its targets when it triggered
+   * (a Standby trigger aimed at an enemy). `skillId` is the `TriggerDef` id, `casterUid` the unit whose effect it is.
+   */
+  trigger?: boolean;
 };
 
 /**
@@ -167,14 +172,28 @@ export type LinkMod = {
   excludeUids?: string[];
 };
 
-/** The phase of the game flow. */
+/** The phase of the game flow: the hidden summon of a round, the sides' turns, or the end of the game. */
 export type Phase = "summon" | "main" | "over";
+
+/**
+ * The step of a side's turn while `phase` is "main" (docs/CARD_TEXT.md, Yu-Gi-Oh style): Draw Phase (draw, rewards, mana,
+ * mage cards), Standby Phase ("Trong Standby Phase của bạn" effects, Pyrra's gun), Main Phase (normal cards, attacks, items,
+ * hero actions), End Phase (statuses count down, temporary cards vanish). A turn rests only in "standby" or "main".
+ */
+export type TurnStep = "draw" | "standby" | "main" | "end";
 
 /** The whole game, serialisable: the server keeps it and sends each player their view. */
 export type GameState = {
   round: number;
   turn: Side;
   phase: Phase;
+  /** The step of `turn`'s turn (see `TurnStep`); null outside a turn (the summon phase). */
+  step: TurnStep | null;
+  /**
+   * The End-Phase discard (RULES.handLimit): `side` holds more lasting cards than the limit and must discard `count` of them
+   * with `discardCards` before its turn passes. null when no discard is pending.
+   */
+  pendingDiscard: { side: Side; count: number } | null;
   openLanes: Lane[];
   players: Record<Side, Player>;
   units: Unit[];

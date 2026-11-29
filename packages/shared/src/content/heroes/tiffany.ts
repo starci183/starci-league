@@ -30,9 +30,9 @@ export const tiffany: HeroDef = {
         const weakest = allies.sort((a, b) => a.hp / a.base.maxHp - b.hp / b.base.maxHp)[0];
         if (weakest) healUnit(world, carrier, weakest, event.amount * B.p1);
       }
-      // Fans: at the start of each of her side's turns, every other living hero on the field gives p2 Fan points, and the longer
-      // she keeps singing the more come (owner: "thêm stack hâm mộ theo thời gian"): +p4 per turn of her current streak.
-      if (event.type === "turnStart" && event.side === carrier.side) {
+      // Fans: in her side's Standby Phase, every other living hero on the field gives p2 Fan points, and the longer she keeps
+      // singing the more come (owner: "thêm stack hâm mộ theo thời gian"): +p4 per turn of her current streak.
+      if (event.type === "standby" && event.side === carrier.side) {
         const others = world.state.units.filter((u) => u !== carrier && !u.token && isAlive(u)).length;
         const streak = (carrier.stacks[STREAK] ?? 0) + 1;
         carrier.stacks[STREAK] = streak;

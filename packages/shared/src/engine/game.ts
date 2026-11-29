@@ -1,7 +1,7 @@
 import type { Lane } from "../index.ts";
 import { aliveOf, oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 import { applyStatus, attackSpeedOf, dealDamage, emit, healUnit, isAlive, log, removeStatusWhere, removeToken, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
-import { getHero, getSkill, getSpell, type ItemDef, type PluginHost, type World } from "./host.ts";
+import { getHero, getSkill, getSpell, getTrigger, type ItemDef, type PluginHost, type World } from "./host.ts";
 import { addItemStats, critChanceOf, wearsAnyTarget } from "./items.ts";
 import type { SpellDef, SpellTarget } from "./spell.ts";
 import type { SkillModule } from "./skill.ts";
@@ -37,14 +37,11 @@ const skillCards = (world: World, heroId: string): Card[] => {
 
 const handCount = (player: Player): number => player.hand.filter((c) => !(c.kind === "skill" && c.temp)).length;
 
-/** Puts a card in a hand, burning it to the graveyard when the hand is full. Temporary cards never count. */
-const giveCard = (world: World, player: Player, card: Card): void => {
-  const temp = card.kind === "skill" && card.temp === true;
-  if (!temp && handCount(player) >= RULES.handLimit) {
-    player.grave.push(card);
-    log(world, `Tay ${player.side} đầy: một lá bị đốt vào mộ`);
-    return;
-  }
+/**
+ * Puts a card in a hand. Nothing burns any more (owner, 2026-11-30): a hand above RULES.handLimit discards down to it in the
+ * End Phase (`discardCards`).
+ */
+const giveCard = (_world: World, player: Player, card: Card): void => {
   player.hand.push(card);
 };
 
@@ -79,6 +76,8 @@ export const createGame = (host: PluginHost, setup: GameSetup): World => {
     round: 0,
     turn: "A",
     phase: "summon",
+    step: null,
+    pendingDiscard: null,
     openLanes: [],
     players: { A: blankPlayer("A"), B: blankPlayer("B") },
     units: [],
@@ -124,6 +123,7 @@ const startRound = (world: World): void => {
     }
   }
   state.phase = "summon";
+  state.step = null;
   for (const side of ["A", "B"] as const) {
     const player = state.players[side];
     player.pendingSummon = summonIndex < 0 || summonable(world, side).length === 0 ? null : undefined;
@@ -195,7 +195,7 @@ const placeUnit = (world: World, side: Side, heroId: string, lane: Lane): void =
 
 /**
  * Support privilege (law V2, owner's version): a support summoned for the first time (a respawn is no summon) brings 1 Q and
- * 1 E card of its own into the hand: taken from the deck when one is there, else created. A full hand burns it as usual.
+ * 1 E card of its own into the hand: taken from the deck when one is there, else created.
  */
 const supportCards = (world: World, side: Side, heroId: string): void => {
   const player = world.state.players[side];
@@ -218,12 +218,15 @@ const rewardCard = (world: World): Card => {
 };
 
 /**
- * Starts a side's turn: draw (not on its first turn), from turn 2 the free basic attack every turn and an item or gold card every
- * RULES.rewardItemEvery turns, mana regeneration of the shared pool, and a temporary skill card for each living mage.
+ * Starts a side's turn. Draw Phase: draw (not on its first turn), from turn 2 the free basic attack every turn and an item or
+ * gold card every RULES.rewardItemEvery turns, mana regeneration of the shared pool, a temporary skill card for each living mage,
+ * then the engine's `turnStart` bookkeeping. Standby Phase: the `standby` event, where every "Trong Standby Phase của bạn" effect
+ * resolves or puts its trigger on the chain; then the Main Phase when nothing in the Standby is pending (`settleStandby`).
  */
 const startTurn = (world: World, side: Side): void => {
   const { state } = world;
   state.turn = side;
+  state.step = "draw";
   const player = state.players[side];
   const turnNumber = player.turnsTaken + 1;
   for (const unit of state.units) if (unit.side === side) unit.cardlessUsed = false;
@@ -247,16 +250,69 @@ const startTurn = (world: World, side: Side): void => {
   }
   player.turnsTaken++;
   emit(world, { type: "turnStart", side });
+  if (state.winner) return;
+  state.step = "standby";
+  emit(world, { type: "standby", side });
+  settleStandby(world);
+};
+
+/** Whether a side has a Standby choice left: a living hero free to act with a `step: "standby"` action (Pyrra's gun). */
+const standbyChoice = (world: World, side: Side): boolean =>
+  aliveOf(world, side).some(
+    (u) => !statusFlag(world, u, "blocksActions") && (getHero(world.host, u.heroId).actions ?? []).some((a) => a.step === "standby"),
+  );
+
+/**
+ * Ends the Standby Phase by itself when nothing in it is pending: no open chain (a Standby trigger waiting for answers) and
+ * no Standby choice of the side. Otherwise the turn stays in Standby until the chain resolves, then until the side makes a
+ * Main-Phase move or calls `endStandby`.
+ */
+const settleStandby = (world: World): void => {
+  const { state } = world;
+  if (state.phase !== "main" || state.step !== "standby" || state.chain.length > 0 || state.winner) return;
+  if (!standbyChoice(world, state.turn)) state.step = "main";
+};
+
+/** A side ends its own Standby Phase (after Pyrra's gun choice, say) and enters its Main Phase. */
+export const endStandby = (world: World, side: Side): void => {
+  const { state } = world;
+  if (state.phase !== "main" || state.turn !== side || state.step !== "standby") fail("Không phải Standby Phase của bạn");
+  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  state.step = "main";
+};
+
+/**
+ * The checks of a Main-Phase move of the side on an empty chain (a normal card, an attack, an item, a Main hero action, the end
+ * of the turn): its own turn, in its Standby or Main Phase. `enterMain` then makes it the Main Phase: a Main-Phase move taken
+ * from the Standby ends the Standby first. It is called only once the move has passed every check, so a refused move changes
+ * nothing.
+ */
+const mainMove = (world: World, side: Side): void => {
+  const { state } = world;
+  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
+  if (state.pendingDiscard) fail(discardMessage(state.pendingDiscard.count));
+  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  if (state.step !== "standby" && state.step !== "main") fail("Không phải Main Phase của bạn");
+};
+const enterMain = (world: World): void => {
+  if (world.state.step === "standby") world.state.step = "main";
 };
 
 const findUnit = (world: World, uid: string): Unit => world.state.units.find((u) => u.uid === uid) ?? fail("Không có tướng này");
 
-/** Whether a side may add a link now: the active side on an empty chain, or the side holding priority on an open chain. */
+/**
+ * Whether a side may add a link now: the active side on an empty chain (a Quick card in its Standby or Main Phase, a normal
+ * card or an attack in its Main Phase: from the Standby it ends the Standby, see `enterMain`), or the side holding priority on
+ * an open chain with a Quick card, in any step and on either side's turn.
+ */
 const mayAct = (world: World, side: Side, quick: boolean): void => {
   const { state } = world;
   if (state.phase !== "main") fail("Không phải bước đánh bài");
   if (state.chain.length === 0) {
-    if (state.turn !== side) fail("Chưa tới lượt của bạn");
+    if (quick) {
+      if (state.turn !== side) fail("Chưa tới lượt của bạn");
+      if (state.step !== "standby" && state.step !== "main") fail("Không phải Main Phase của bạn");
+    } else mainMove(world, side);
   } else {
     if (state.priority !== side) fail("Chưa tới quyền phản ứng của bạn");
     if (!quick) fail("Chỉ chiêu Quick mới nối được chuỗi");
@@ -315,6 +371,7 @@ export const playSkill = (
   if (!card.temp && !card.shell && !card.stolen) player.grave.push(card);
   const origin = card.shell ? "recycled" : card.stolen ? "stolen" : "own";
   if (world.state.turn === side) player.actsThisTurn++;
+  if (skill.speed !== "quick") enterMain(world);
   pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids, spent, cardCid: card.cid });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
 };
@@ -407,6 +464,7 @@ export const playSpell = (world: World, side: Side, cardId: string, targetUids: 
   player.hand = player.hand.filter((c) => c !== card);
   player.grave.push(card);
   if (world.state.turn === side) player.actsThisTurn++;
+  if (spell.speed !== "quick") enterMain(world);
   pushLink(world, { side, casterUid: "", skillId: spell.id, origin: "own", targetUids: targets.map((u) => u.uid), spell: true, cardCid: card.cid });
   log(world, `${side}: dùng phép ${spell.name}`);
 };
@@ -434,16 +492,65 @@ const resolveSpell = (world: World, link: ChainLink): void => {
   emit(world, { type: "spellResolved", side: link.side, spellId: spell.id, targets });
 };
 
+/**
+ * Puts a triggered effect on the chain (see `TriggerDef`): `carrier`'s effect `triggerId`, aimed at `targets` (chosen now,
+ * re-checked when it resolves). Content calls it from a hook, typically on the `standby` event; the opponent of the carrier
+ * gets priority and may answer with a Quick card. Nothing is put on the chain without a target.
+ */
+export const activateTrigger = (world: World, carrier: Unit, triggerId: string, targets: Unit[]): void => {
+  const trigger = getTrigger(world.host, triggerId);
+  if (targets.length === 0 || world.state.winner) return;
+  pushLink(world, { side: carrier.side, casterUid: carrier.uid, skillId: trigger.id, origin: "own", targetUids: targets.map((u) => u.uid), trigger: true });
+  log(world, `${carrier.side}: ${carrier.heroId} kích hoạt ${trigger.name}`);
+};
+
+/** Resolves a trigger link: fizzles when its carrier is gone, else runs the trigger on its re-checked targets. */
+const resolveTrigger = (world: World, link: ChainLink, carrier: Unit | undefined, targets: Unit[]): void => {
+  const trigger = getTrigger(world.host, link.skillId);
+  if (!carrier || !isAlive(carrier)) {
+    log(world, `${trigger.name} bị hụt: nguồn không còn trên sân`);
+    return;
+  }
+  const scale = link.mod?.damageScale ?? 1;
+  let dealt = 0;
+  trigger.resolve({
+    world,
+    carrier,
+    targets,
+    link,
+    deal: (target, amount, type) => {
+      const lost = dealDamage(world, carrier, target, amount * scale, type, trigger.skillId ?? null);
+      if (target.side !== carrier.side) dealt += lost;
+      return lost;
+    },
+    status: (target, id, turns) => applyStatus(world, target, id, turns, carrier.uid, trigger.skillId),
+    log: (text) => log(world, text),
+  });
+  reflectBack(world, link, carrier, dealt);
+};
+
 /** Runs a hero action (see `HeroAction`) after the checks every action shares. */
 export const heroAction = (world: World, side: Side, unitUid: string, actionId: string, args: string[] = []): void => {
   const { state } = world;
-  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
-  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  mainMove(world, side);
   const unit = findUnit(world, unitUid);
   if (unit.side !== side || !isAlive(unit)) fail("Tướng này không hành động được");
   if (statusFlag(world, unit, "blocksActions")) fail("Tướng đang bị khống chế");
   const action = getHero(world.host, unit.heroId).actions?.find((a) => a.id === actionId) ?? fail("Tướng này không có hành động đó");
-  action.run(world, unit, args);
+  if (action.step === "standby") {
+    if (state.step !== "standby") fail(`${action.name}: chỉ dùng trong Standby Phase của bạn`);
+    action.run(world, unit, args);
+    return;
+  }
+  // A Main-Phase action taken from the Standby ends the Standby, unless the action refuses (then nothing changed).
+  const before = state.step;
+  enterMain(world);
+  try {
+    action.run(world, unit, args);
+  } catch (error) {
+    state.step = before;
+    throw error;
+  }
 };
 
 /** The finished item two components make (`ItemDef.recipe`, order free), or null. */
@@ -461,8 +568,7 @@ export const recipeResult = (host: PluginHost, a: string, b: string): ItemDef | 
  */
 export const combineItems = (world: World, side: Side, cardA: string, cardB: string, goldCard: string): Card => {
   const { state } = world;
-  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
-  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  mainMove(world, side);
   const player = state.players[side];
   const find = (cid: string) => player.hand.find((c) => c.cid === cid) ?? fail("Không có lá này trên tay");
   const [a, b, gold] = [find(cardA), find(cardB), find(goldCard)];
@@ -471,6 +577,7 @@ export const combineItems = (world: World, side: Side, cardA: string, cardB: str
   if (gold.kind !== "gold") fail("Cần 1 lá Vàng");
   if (a.kind !== "item" || b.kind !== "item") return fail("Cần 2 lá mảnh Đồ");
   const result = recipeResult(world.host, a.itemId, b.itemId) ?? fail("Hai mảnh này không ghép được");
+  enterMain(world);
   player.hand = player.hand.filter((c) => c !== a && c !== b && c !== gold);
   player.grave.push(gold);
   const card: Card = { cid: nextId(state, "c"), kind: "item", itemId: result.id };
@@ -486,8 +593,7 @@ export const combineItems = (world: World, side: Side, cardA: string, cardB: str
  */
 export const equipItem = (world: World, side: Side, cardId: string, unitUid: string): void => {
   const { state } = world;
-  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
-  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  mainMove(world, side);
   const player = state.players[side];
   const card = player.hand.find((c) => c.cid === cardId) ?? fail("Không có lá này trên tay");
   if (card.kind !== "item") return fail("Đây không phải lá Đồ");
@@ -496,6 +602,7 @@ export const equipItem = (world: World, side: Side, cardId: string, unitUid: str
   if (unit.side !== side || unit.token || !isAlive(unit)) fail("Chỉ đeo được cho tướng mình đang trên sân");
   const worn = (unit.items ??= []);
   if (worn.length >= RULES.itemSlots) fail(`Tướng đã đủ ${RULES.itemSlots} món`);
+  enterMain(world);
   player.hand = player.hand.filter((c) => c !== card);
   worn.push(item.id);
   addItemStats(unit, item);
@@ -549,6 +656,7 @@ export const attack = (world: World, side: Side, attackerUid: string, targetUid:
     player.grave.push(card);
   }
   player.actsThisTurn++;
+  enterMain(world);
   pushLink(world, { side, casterUid: attackerUid, skillId: "attack", origin: "own", targetUids: [targetUid], attack: { cardless: cardId === null } });
 };
 
@@ -582,6 +690,15 @@ const resolveLink = (world: World, link: ChainLink): void => {
     return;
   }
   const caster = world.state.units.find((u) => u.uid === link.casterUid);
+  if (link.trigger) {
+    // A trigger is no action: a stun does not stop it, and its targets were fixed when it triggered.
+    let targets = link.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
+    const guard = link.mod?.redirect ? world.state.units.find((u) => u.uid === link.mod?.byUid) : undefined;
+    if (guard && isAlive(guard)) targets = [guard];
+    const excluded = link.mod?.excludeUids ?? [];
+    resolveTrigger(world, link, caster, targets.filter((u) => !excluded.includes(u.uid)));
+    return;
+  }
   if (!caster || !isAlive(caster) || statusFlag(world, caster, "blocksActions")) {
     log(world, `Một mắt xích bị hụt: người dùng không còn hành động được`);
     return;
@@ -646,16 +763,20 @@ export const pass = (world: World, side: Side): void => {
   state.chain = [];
   state.priority = null;
   state.passes = 0;
+  // A chain opened in the Standby (a Standby trigger, a Quick card) has resolved: the Standby ends unless a choice is left.
+  settleStandby(world);
 };
 
 /**
- * Ends a side's turn: its units' statuses count down (an expired one leaves through `onRemove`), its token's own turns count
- * down (at 0 it leaves the board), its temporary cards vanish, then the next turn or round starts.
+ * Ends a side's turn from its Main Phase (or its Standby, which then ends first). End Phase: the `turnEnd` event, its units'
+ * statuses count down (an expired one leaves through `onRemove`), its token's own turns count down (at 0 it leaves the board),
+ * its temporary cards vanish, then the next turn or round starts.
  */
 export const endTurn = (world: World, side: Side): void => {
   const { state } = world;
-  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
-  if (state.chain.length > 0) fail("Chuỗi chưa giải quyết xong");
+  if (state.pendingDiscard?.side === side) fail(discardMessage(state.pendingDiscard.count));
+  mainMove(world, side);
+  state.step = "end";
   emit(world, { type: "turnEnd", side });
   for (const unit of [...state.units]) {
     if (unit.side !== side) continue;
@@ -667,6 +788,42 @@ export const endTurn = (world: World, side: Side): void => {
   for (const p of [state.players.A, state.players.B]) {
     p.hand = p.hand.filter((c) => !(c.kind === "skill" && c.temp && (c.tempUntil ? c.tempUntil === side : p.side === side)));
   }
-  if (side === firstSide(state.round)) startTurn(world, otherSide(side));
+  // Hand limit: above RULES.handLimit lasting cards, the turn waits in the End Phase for the discard.
+  const excess = handCount(state.players[side]) - RULES.handLimit;
+  if (excess > 0) {
+    state.pendingDiscard = { side, count: excess };
+    log(world, `${side} phải bỏ ${excess} lá trên tay xuống Mộ (tối đa ${RULES.handLimit} lá)`);
+    return;
+  }
+  passTurn(world, side);
+};
+
+const discardMessage = (count: number): string => `Phải bỏ ${count} lá trên tay xuống Mộ trước khi hết lượt (tối đa ${RULES.handLimit} lá)`;
+
+/** The End Phase is over: the next side's turn, or the next round. */
+const passTurn = (world: World, side: Side): void => {
+  if (side === firstSide(world.state.round)) startTurn(world, otherSide(side));
   else startRound(world);
+};
+
+/**
+ * The End-Phase discard (RULES.handLimit): the side named by `pendingDiscard` sends exactly `count` distinct lasting cards of
+ * its hand (any kind; temporary cards cannot be chosen, they never count) to its graveyard, then its turn passes.
+ */
+export const discardCards = (world: World, side: Side, cardIds: string[]): void => {
+  const { state } = world;
+  const pending = state.pendingDiscard;
+  if (!pending || pending.side !== side) fail("Không có lá nào phải bỏ");
+  if (!pending) return;
+  const ids = [...new Set(cardIds)];
+  if (ids.length !== cardIds.length) fail("Mỗi lá chỉ chọn một lần");
+  if (ids.length !== pending.count) fail(`Chọn đúng ${pending.count} lá để bỏ`);
+  const player = state.players[side];
+  const cards = ids.map((cid) => player.hand.find((c) => c.cid === cid) ?? fail("Không có lá này trên tay"));
+  if (cards.some((c) => c.kind === "skill" && c.temp)) fail("Lá tạm không cần bỏ: nó tự biến mất");
+  player.hand = player.hand.filter((c) => !cards.includes(c));
+  player.grave.push(...cards);
+  state.pendingDiscard = null;
+  log(world, `${side} bỏ ${cards.length} lá xuống Mộ`);
+  passTurn(world, side);
 };

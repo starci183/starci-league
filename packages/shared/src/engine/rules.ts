@@ -7,8 +7,12 @@ export const RULES = {
   lives: 7,
   /** Cards in a fresh hand, dealt before the first summon. */
   startHand: 5,
-  /** Hand limit; a card drawn above it is burnt to the graveyard. */
-  handLimit: 10,
+  /**
+   * Hand limit, Yu-Gi-Oh style (owner, 2026-11-30: "max 8 lá nếu không endphase phải discard"; was 10 with burn-on-draw):
+   * drawing and receiving cards never burn; in its End Phase a side holding more lasting cards than this (temporary cards
+   * never count) must discard down to it (`GameState.pendingDiscard`, `discardCards`) before the turn passes.
+   */
+  handLimit: 8,
   /** Cards drawn at the start of every turn except a side's first. */
   drawPerTurn: 1,
   /** Owner, 2026-11-29: from its second turn, a side receives one free basic-attack card every turn. */

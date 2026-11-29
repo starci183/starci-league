@@ -6,7 +6,10 @@ export type GameEvent =
   | { type: "damageDealt"; source: Unit | null; target: Unit; amount: number; skillId: string | null }
   | { type: "basicAttack"; attacker: Unit; target: Unit; damageDealt: number }
   | { type: "unitDied"; unit: Unit; killer: Unit | null }
+  /** Engine bookkeeping at the end of a side's Draw Phase (statuses that last "until the next turn" leave here). */
   | { type: "turnStart"; side: GameState["turn"] }
+  /** A side's Standby Phase starts: every "Trong Standby Phase của bạn" effect listens to this (filter on the side yourself). */
+  | { type: "standby"; side: GameState["turn"] }
   /** A unit changed lane (a swap or a pull). */
   | { type: "unitMoved"; unit: Unit; from: number; to: number }
   /** A side paid mana from its shared pool (Aurelle learns from it). */

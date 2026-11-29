@@ -2,7 +2,7 @@ import type { GameEvent } from "./events.ts";
 import type { SpellDef } from "./spell.ts";
 import type { Role } from "./rules.ts";
 import type { SkillModule } from "./skill.ts";
-import type { DamageType, GameState, Stats, Status, Unit } from "./types.ts";
+import type { ChainLink, DamageType, GameState, Stats, Status, Unit } from "./types.ts";
 
 /**
  * A hit on its way to a target, before mitigation. Hooks may change the amount, the type, or cancel it,
@@ -101,10 +101,43 @@ export type StatusDef = UnitHooks & {
 };
 
 /**
- * An action a hero offers besides its cards (Cinderclaw picks a Shell). The engine checks the common conditions (main phase,
- * the side's own turn, no open chain, the unit alive and free to act); `run` checks its own and throws a RuleError to refuse.
+ * An action a hero offers besides its cards (Cinderclaw picks a Shell). The engine checks the common conditions (the side's own
+ * turn, the action's step, no open chain, the unit alive and free to act); `run` checks its own and throws a RuleError to refuse.
+ * `step` is the turn step it belongs to: "main" (default, "trong Main Phase của bạn": Cinderclaw's Shell, Malus's Apple; taken
+ * from the Standby it ends the Standby) or "standby" ("trong Standby Phase của bạn": Pyrra's gun; while such an action is
+ * possible the side's Standby waits for a Main-Phase move or `endStandby`).
  */
-export type HeroAction = { id: string; name: string; run: (world: World, unit: Unit, args: string[]) => void };
+export type HeroAction = { id: string; name: string; step?: "standby" | "main"; run: (world: World, unit: Unit, args: string[]) => void };
+
+/** What a trigger link's `resolve` receives (see `TriggerDef`). */
+export type TriggerContext = {
+  world: World;
+  /** The unit whose effect it is (a passive's hero, a status's carrier, an item's wearer, a token). */
+  carrier: Unit;
+  /** The targets chosen when it triggered, re-checked now (alive; a redirect or a partial dodge already applied). */
+  targets: Unit[];
+  /** The link itself (its `answers`, its `mod`). */
+  link: ChainLink;
+  /** Deals damage from the carrier, scaled by an answer's `damageScale`, tagged `TriggerDef.skillId`. Returns the HP lost. */
+  deal: (target: Unit, amount: number, type: DamageType) => number;
+  /** Applies a status from the carrier, tagged `TriggerDef.skillId`. */
+  status: (target: Unit, id: string, turns: number) => void;
+  log: (text: string) => void;
+};
+
+/**
+ * A triggered effect that goes on the chain (Yu-Gi-Oh style): content calls `activateTrigger(world, carrier, id, targets)` from
+ * a hook (a Standby trigger aimed at an enemy), the targets are chosen then, the opponent gets priority and may answer with a
+ * Quick card, and `resolve` runs when the link resolves (negated, dodged or redirected like any link; it fizzles when the carrier
+ * is gone). Effects that choose no target resolve in the hook itself, off the chain.
+ */
+export type TriggerDef = {
+  id: string;
+  name: string;
+  /** The skill or item id its damage and statuses are tagged with (the client shows that icon); absent = none. */
+  skillId?: string;
+  resolve: (ctx: TriggerContext) => void;
+};
 
 /** A playable hero as content: stats, passive hooks and its three skill modules. */
 export type HeroDef = {
@@ -148,6 +181,7 @@ export type Plugin = {
   items?: ItemDef[];
   spells?: SpellDef[];
   marks?: MarkDef[];
+  triggers?: TriggerDef[];
 };
 
 /** The registry a game runs on. The engine reads content only through it. */
@@ -160,6 +194,8 @@ export type PluginHost = {
   spells: Map<string, SpellDef>;
   /** Player-facing counters by stack key (see `MarkDef`). */
   marks: Map<string, MarkDef>;
+  /** Triggered effects that go on the chain (see `TriggerDef`). */
+  triggers: Map<string, TriggerDef>;
 };
 
 /** An empty host. */
@@ -171,6 +207,7 @@ export const createHost = (): PluginHost => ({
   items: new Map(),
   spells: new Map(),
   marks: new Map(),
+  triggers: new Map(),
 });
 
 const put = <T extends { id: string }>(map: Map<string, T>, value: T, kind: string): void => {
@@ -190,6 +227,7 @@ export const loadPlugin = (host: PluginHost, plugin: Plugin): PluginHost => {
   for (const item of plugin.items ?? []) put(host.items, item, "item");
   for (const spell of plugin.spells ?? []) put(host.spells, spell, "spell");
   for (const mark of plugin.marks ?? []) host.marks.set(mark.key, mark);
+  for (const trigger of plugin.triggers ?? []) put(host.triggers, trigger, "trigger");
   host.plugins.push(plugin.id);
   return host;
 };
@@ -216,6 +254,8 @@ export const getSpell = (host: PluginHost, id: string): SpellDef => need(host.sp
 export const getHero = (host: PluginHost, id: string): HeroDef => need(host.heroes, id, "hero");
 /** The skill module with this id. */
 export const getSkill = (host: PluginHost, id: string): SkillModule => need(host.skills, id, "skill");
+/** The trigger with this id. */
+export const getTrigger = (host: PluginHost, id: string): TriggerDef => need(host.triggers, id, "trigger");
 /** The status definition with this id. */
 export const getStatus = (host: PluginHost, id: string): StatusDef => need(host.statuses, id, "status");
 

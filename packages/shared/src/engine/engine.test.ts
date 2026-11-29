@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
-import { attack, attackTargets, chooseSummon, createGame, endTurn, heroAction, pass, playSkill } from "./game.ts";
+import { attack, attackTargets, chooseSummon, createGame, discardCards, endTurn, heroAction, pass, playSkill } from "./game.ts";
 import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost, type World } from "./host.ts";
 import { applyStatus, attackSpeedOf, dealDamage, hasStatus, healUnit, kill, removeStatus, shieldUnit, summonToken, tokenOf } from "./combat.ts";
 import { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
@@ -29,6 +29,19 @@ const duel = (a: string, b: string, host = contentHost()): { world: World; ua: U
   chooseSummon(world, "B", { heroId: b, lane: 2 });
   const [ua, ub] = world.state.units as [Unit, Unit];
   return { world, ua, ub };
+};
+
+/**
+ * Ends the active side's turn, discarding down to the hand limit when the End Phase asks for it (the first lasting cards), so
+ * long loops of turns go on as before the owner's 8-card hand limit (2026-11-30).
+ */
+const nextTurn = (world: World): void => {
+  const side = world.state.turn;
+  endTurn(world, side);
+  const pending = world.state.pendingDiscard;
+  if (!pending) return;
+  const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
+  discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
 };
 
 const giveSkill = (world: World, side: Side, skillId: string, heroId: string): string => {
@@ -151,8 +164,8 @@ test("a dead hero stays in its lane and respawns full HP after 3 rounds", () => 
   kill(world, ub, null);
   assert.equal(ub.respawnRound, 1 + RULES.respawnRounds);
   const advanceRound = () => {
-    endTurn(world, world.state.turn);
-    endTurn(world, world.state.turn);
+    nextTurn(world);
+    nextTurn(world);
   };
   advanceRound();
   advanceRound();
@@ -196,7 +209,7 @@ test("rewards from turn 2: a basic attack card every turn and an item or gold ca
   assert.equal(world.state.players.A.turnsTaken, 2);
   assert.equal(kinds().length, 2);
   assert.ok(kinds().includes("attack"));
-  // Empty the hand so the hand limit (10) does not burn the reward card.
+  // Empty the hand so the reward cards are easy to find (nothing burns any more).
   world.state.players.A.hand = [];
   const rewardsBefore = 0;
   // Round 2 opened with B, so A's turn ends the round and round 3 opens with A: A's 3rd turn.
@@ -671,7 +684,7 @@ test("Taunt: a marksman's basic attack must hit a living, targetable enemy tank 
   assert.deepEqual(attackTargets(world, valbrand), [clasp], "a fighter hits the enemy opposite, the tank here");
 });
 
-test("a support's first summon brings 1 Q and 1 E card of its own: from the deck, else new; a full hand burns them; respawn brings none", () => {
+test("a support's first summon brings 1 Q and 1 E card of its own: from the deck, else new, even into a full hand; respawn brings none", () => {
   const count = (world: World, skillId: string) =>
     (["deck", "hand", "grave"] as const).reduce((n, zone) => n + world.state.players.A[zone].filter((c) => c.kind === "skill" && c.skillId === skillId).length, 0);
   // From the deck: the 8 copies stay 8, one of each is now in the hand.
@@ -682,17 +695,19 @@ test("a support's first summon brings 1 Q and 1 E card of its own: from the deck
   assert.ok(inHand(world, "seluna.q") >= 1 && inHand(world, "seluna.e") >= 1);
   // A respawn is no summon.
   kill(world, seluna, null);
-  for (let i = 0; i < 2 * RULES.respawnRounds; i++) endTurn(world, world.state.turn);
+  for (let i = 0; i < 2 * RULES.respawnRounds; i++) nextTurn(world);
   assert.equal(seluna.respawnRound, null);
   assert.equal(count(world, "seluna.q") + count(world, "seluna.e"), RULES.skillCopies.Q + RULES.skillCopies.E, "no card was created");
-  // No copy left in the deck: new cards; a full hand: they burn to the graveyard.
+  // No copy left in the deck: new cards; a full hand still takes them (nothing burns: the End Phase discards down to the limit).
   const fresh = createGame(contentHost(), { seed: 7, rosters: { A: ["seluna"], B: ["valbrand"] } });
   const a = fresh.state.players.A;
   a.deck = a.deck.filter((c) => !(c.kind === "skill" && c.heroId === "seluna" && c.skillId !== "seluna.r"));
   a.hand = Array.from({ length: RULES.handLimit }, (_, i) => ({ cid: `fill-${i}`, kind: "attack" as const }));
   chooseSummon(fresh, "A", { heroId: "seluna", lane: 2 });
   chooseSummon(fresh, "B", { heroId: "valbrand", lane: 2 });
-  assert.deepEqual(a.grave.map((c) => (c.kind === "skill" ? c.skillId : c.kind)), ["seluna.q", "seluna.e"]);
+  assert.deepEqual(a.grave, []);
+  assert.equal(a.hand.filter((c) => c.kind === "skill" && (c.skillId === "seluna.q" || c.skillId === "seluna.e")).length, 2);
+  assert.equal(a.hand.length, RULES.handLimit + 2);
 });
 
 test("summon slot: one token per side, hit by every role's basic attack and all-enemy skills, never by single-target skills; it expires and costs no life", () => {
@@ -712,7 +727,7 @@ test("summon slot: one token per side, hit by every role's basic attack and all-
   assert.equal(token.expiresTurns, 2);
   endTurn(world, "B");
   assert.equal(token.expiresTurns, 1);
-  for (let i = 0; i < 2; i++) endTurn(world, world.state.turn);
+  for (let i = 0; i < 2; i++) nextTurn(world);
   assert.equal(tokenOf(world, "B"), null, "expired after 2 of its side's turns");
   // Killed: it leaves the board and no life is lost.
   const third = summonToken(world, lirien, { kind: "test.wisp", maxHp: 30 });
@@ -805,7 +820,7 @@ test("summon rounds: only rounds 1, 3, 6, 10, 15 summon and open a lane; the oth
       chooseSummon(world, "B", null);
       continue;
     }
-    endTurn(world, world.state.turn);
+    nextTurn(world);
   }
   assert.deepEqual(summonAt, [3, 6]);
   assert.equal(lanesAt[2], 1);

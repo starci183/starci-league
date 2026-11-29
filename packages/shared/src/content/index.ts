@@ -11,9 +11,9 @@ import { cinderclaw, magmaShell } from "./heroes/cinderclaw.ts";
 import { clasp } from "./heroes/clasp.ts";
 import { lirien } from "./heroes/lirien.ts";
 import { mirri } from "./heroes/mirri.ts";
-import { isolated, kaszhra, stealth } from "./heroes/kaszhra.ts";
+import { isolated, isolatedPrey, kaszhra, stealth } from "./heroes/kaszhra.ts";
 import { krillmaw, torrent } from "./heroes/krillmaw.ts";
-import { bloomShield, malus, orchardGuardian } from "./heroes/malus.ts";
+import { bloomShield, guardianStrike, malus, orchardGuardian } from "./heroes/malus.ts";
 import { mordrek } from "./heroes/mordrek.ts";
 import { lit, noctua } from "./heroes/noctua.ts";
 import { pyrra } from "./heroes/pyrra.ts";
@@ -34,6 +34,8 @@ export const heroesPlugin: Plugin = {
   skills: [dagger],
   statuses: [magmaShell, torrent, charm, isolated, stealth, dawnguard, eyeOfTheStorm, frostmark, demonForm, lit, bloomShield, orchardGuardian],
   marks: MARKS,
+  /** Standby triggers that target an enemy and so go on the chain (`activateTrigger`). */
+  triggers: [isolatedPrey, guardianStrike],
 };
 
 /** Every content plugin of the game, in load order (base statuses first). */

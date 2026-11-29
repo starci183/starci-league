@@ -245,7 +245,7 @@ export const BALANCE = {
   },
   ravessa: {
     stats: { maxHp: 320, ad: 76, ap: 0, armor: 28, mr: 28 },
-    /** Passive Fallen Blades: p1 Dagger cards (X,Y) at the start of each own turn, no cap (the hand limit still burns extras).
+    /** Passive Fallen Blades: p1 Dagger cards (X,Y) in each own Standby Phase, no cap (a hand above the limit discards in the End Phase).
      *  A Dagger card: p2 mana, {p3 + p4 × AD} physical on one enemy; not a basic attack. */
     p1: 1, p2: 0, p3: 18, p4: 0.35,
     /** Q Blade Toss: q0 mana, {q1 + q2 × AD} physical on one enemy, then Ravessa gets q3 Dagger cards (X,Y). */

@@ -35,10 +35,13 @@ export { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 export { rollCount } from "./rng.ts";
 export {
   RuleError,
+  activateTrigger,
   attack,
   attackTargets,
   chooseSummon,
   createGame,
+  discardCards,
+  endStandby,
   endTurn,
   firstSide,
   freeLanes,

@@ -38,6 +38,15 @@ const addUnit = (world: World, side: Side, heroId: string, lane: 0 | 1 | 3 | 4):
   return unit;
 };
 
+/** A side's Standby Phase effects: the `standby` event, then both sides pass on any trigger link it put on the chain. */
+const standby = (world: World, side: Side): void => {
+  emit(world, { type: "standby", side });
+  const first = world.state.priority;
+  if (!first) return;
+  pass(world, first);
+  pass(world, first === "A" ? "B" : "A");
+};
+
 const giveSkill = (world: World, side: Side, skillId: string, heroId: string): string => {
   const cid = `test-${world.state.nextId++}`;
   world.state.players[side].hand.push({ cid, kind: "skill", skillId, heroId });
@@ -50,13 +59,15 @@ const giveAttack = (world: World, side: Side): string => {
   return cid;
 };
 
-test("Harvest: +1 Apple per own turn start, none on the enemy's; giving one heals 25 + 4% max HP and removes the Stun, once per turn", () => {
+test("Harvest: +1 Apple in each own Standby Phase, none in the enemy's; giving one heals 25 + 4% max HP and removes the Stun, once per turn", () => {
   const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
   const ally = addUnit(world, "A", "valbrand", 1);
   const start = malus.stacks[APPLES] ?? 0;
   emit(world, { type: "turnStart", side: "A" });
-  emit(world, { type: "turnStart", side: "B" });
-  emit(world, { type: "turnStart", side: "A" });
+  assert.equal(malus.stacks[APPLES] ?? 0, start, "turnStart is bookkeeping only: no Apple");
+  standby(world, "A");
+  standby(world, "B");
+  standby(world, "A");
   assert.equal(malus.stacks[APPLES], start + 2 * B.p1);
   ally.hp = 260;
   applyStatus(world, ally, "stun", 1, mirri.uid);
@@ -104,7 +115,7 @@ test("Blossom Ward answers an attack on an ally: Bloom Shield 80; when a hit bre
   assert.throws(() => playSkill(world, "B", spare, malus.uid, [malus.uid]), /chưa dùng được|Chưa tới/, "nothing aims at an ally");
 });
 
-test("Orchard Guardian: a tree in the summon slot strikes 110 magic on the enemy opposite Malus at his next 2 own turn starts, then a random enemy, then withers", () => {
+test("Orchard Guardian: a tree in the summon slot strikes 110 magic on the enemy opposite Malus in his next 2 own Standby Phases (a trigger link), then a random enemy, then withers", () => {
   const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
   const other = addUnit(world, "B", "valbrand", 4);
   resolveSkill(world, malus, "malus.r", "own", []);
@@ -115,18 +126,23 @@ test("Orchard Guardian: a tree in the summon slot strikes 110 magic on the enemy
   assert.equal(tree.stacks[GUARDIAN_STRIKES], B.r1);
   assert.equal(hasStatus(malus, GUARDIAN), false);
   const before = mirri.hp;
-  emit(world, { type: "turnStart", side: "B" });
-  assert.equal(mirri.hp, before, "the enemy's turn start does nothing");
-  emit(world, { type: "turnStart", side: "A" });
+  standby(world, "B");
+  assert.equal(mirri.hp, before, "the enemy's Standby does nothing");
+  emit(world, { type: "standby", side: "A" });
+  const link = world.state.chain.at(-1);
+  assert.ok(link?.trigger && link.casterUid === tree.uid && link.targetUids[0] === mirri.uid, "the strike waits on the chain, aimed at Mirri");
+  assert.equal(mirri.hp, before, "nothing before it resolves");
+  pass(world, "B");
+  pass(world, "A");
   assert.equal(before - mirri.hp, Math.round(mitigate(mirri, B.r2, "magic")));
   // The enemy opposite is gone: the second strike finds the other enemy.
   kill(world, mirri, malus);
   const otherHp = other.hp;
-  emit(world, { type: "turnStart", side: "A" });
+  standby(world, "A");
   assert.equal(otherHp - other.hp, Math.round(mitigate(other, B.r2, "magic")));
   assert.equal(tokenOf(world, "A"), null, "out of strikes: the tree leaves the board");
   assert.equal(world.state.players.A.livesLost, 0, "a token never costs a life");
-  emit(world, { type: "turnStart", side: "A" });
+  standby(world, "A");
   assert.equal(otherHp - other.hp, Math.round(mitigate(other, B.r2, "magic")), "no third strike");
 });
 
@@ -146,7 +162,7 @@ test("Orchard Guardian tree: any basic attack may hit it, single-target skills m
   // Malus falls, the tree stays and strikes opposite his lane.
   kill(world, malus, mirri);
   assert.equal(tokenOf(world, "A"), tree);
-  emit(world, { type: "turnStart", side: "A" });
+  standby(world, "A");
   assert.equal(mirri.base.maxHp - mirri.hp, Math.round(mitigate(mirri, B.r2, "magic")));
   // Cut down: it leaves the board and A loses only Malus's life.
   dealDamage(world, mirri, tree, 1000, "true", null);

@@ -15,7 +15,10 @@ The engine reaches content only through hooks:
 
 | Hook | Where it is declared | Called |
 |---|---|---|
-| `onEvent(world, carrier, event)` | a hero's `passive`, a status, an item | for every event while the carrier is alive (`skillResolved`, `damageDealt`, `basicAttack`, `unitDied`, `turnStart`, `unitMoved`, `manaSpent`, `healed`, `shielded`, `tokenGone`) |
+| `onEvent(world, carrier, event)` | a hero's `passive`, a status, an item | for every event while the carrier is alive (`skillResolved`, `damageDealt`, `basicAttack`, `unitDied`, `turnStart`, `standby`, `turnEnd`, `unitMoved`, `manaSpent`, `healed`, `shielded`, `spellResolved`, `tokenGone`, `crit`, `itemEquipped`) |
+| event `standby` | the engine | a side's **Standby Phase** starts (`{ side }`, filter on it yourself). Every effect whose text says "Trong Standby Phase của bạn" (or "đầu lượt của bạn") listens here, not on `turnStart`: Tiffany's Fans, Malus's Apples and tree, Ravessa's Daggers, Krillmaw's Hunger, Kaszhra's Isolated Prey, Brannoch's bleed (the Standby of the side that carries the Notches), Liandry's Ashes, Áo Choàng Lửa, Lời Thề Hiệp Sĩ, Warmog, Bùa Xanh, the Ignite burn and Sanctuary spells. An effect that chooses no target resolves in the hook; one aimed at an enemy goes on the chain (`activateTrigger`) |
+| event `turnStart` | the engine | engine bookkeeping at the end of the side's Draw Phase, before `standby`: statuses that last "until the start of the next turn" leave here (`endsThisTurn`, `endsAtOwnTurnStart` in `content/spells.ts`), Gargoyle and Redemption reset their per-turn counters. No card-text effect listens to it |
+| `activateTrigger(world, carrier, triggerId, targets)` + `Plugin.triggers: TriggerDef[]` | content (`game.ts` exports it) | a triggered effect as a chain link (`ChainLink.trigger: true`, `skillId` = the `TriggerDef` id, `casterUid` = the unit whose effect it is, `targetUids` chosen now; no link without a target). The carrier's opponent gets priority and may answer with a Quick card; `targetedNow` / `aimedAtSide` / `topLinkIsSingleTarget` see its fixed targets (Lirien's Crystal Ward, Stealth and Clasp's Overload Clamp answer skill cards only). At resolution it fizzles when the carrier is gone (a stun does not stop it), its targets are re-checked, a negate / redirect / partial dodge / `damageScale` / reflect applies as on any link, then `TriggerDef.resolve({ world, carrier, targets, link, deal, status, log })` runs (`deal` and `status` are tagged `TriggerDef.skillId`). Kaszhra's Isolated Prey (the roll happens at resolution), Malus's Guardian strike, Áo Choàng Lửa's Hỏa Quyển |
 | `beforeHitDealt(world, carrier, hit)` | same | before a hit the carrier deals lands; may change or cancel it |
 | `beforeHitTaken(world, carrier, hit)` | same | before a hit lands on the carrier (Crystal Ward reflects here) |
 | `onDeath(world, carrier)` | same | once when the carrier dies (`onEvent` no longer reaches a dead unit); Mirri drops her Mirror here |
@@ -28,10 +31,10 @@ The engine reaches content only through hooks:
 | `ctx.answer({ ..., exclude: [uid] })` | a Quick skill module | a partial dodge (`LinkMod.excludeUids`): at resolution the answered link's targets are resolved from its target spec (auto specs like `allEnemies` too), the excluded units are taken out, and the rest is passed as fixed targets; a basic attack on an excluded unit hits nothing (Kaszhra R, Ravessa E) |
 | `ChainLink.cardCid` | the engine | the card `playSkill` played for the link (absent for an attack); Clasp's Overload Clamp takes exactly that card from the graveyard |
 | `summonToken(world, owner, { kind, maxHp, armor?, mr?, expiresTurns? })` | content | the side's summon slot (law: "Ô triệu hồi phụ"): one token per side (`token: true`, `lane: TOKEN_LANE` = -1, no passive, never acts), a new one replaces the old. Every role's basic attack may hit it, `oneEnemy` / `upToEnemies` may not unless the skill sets `targetsTokens`, `allEnemies` hits it, `allAllies` / `oneAlly` / `opposite` never see it, `aliveOf` lists heroes only (`tokenOf` finds the token). It never counts for lives: killed, expired (`expiresTurns` of its side's turn ends) or replaced, it leaves the board (`removeToken`, event `tokenGone`, no `unitDied`). Malus's Orchard Guardian tree |
-| role rules in `game.ts` | the engine | Taunt: while the enemy has a living, targetable tank, a marksman's basic attack must hit a tank (`attackTargets`). A support's first summon (not a respawn) brings 1 Q and 1 E card of its own into the hand, taken from the deck if there, else created; a full hand burns them |
-| `HeroDef.actions` + `heroAction(world, side, unitUid, actionId, args)` | a hero | a hero action besides cards, in the side's main phase with no open chain (Cinderclaw's `pickShell`) |
+| role rules in `game.ts` | the engine | Taunt: while the enemy has a living, targetable tank, a marksman's basic attack must hit a tank (`attackTargets`). A support's first summon (not a respawn) brings 1 Q and 1 E card of its own into the hand, taken from the deck if there, else created (a full hand still takes them: the End Phase discards) |
+| `HeroDef.actions` + `heroAction(world, side, unitUid, actionId, args)` | a hero | a hero action besides cards, on the side's own turn with no open chain. `HeroAction.step` = `"main"` (default: "Một lần mỗi lượt, trong Main Phase của bạn": Cinderclaw's `pickShell`, Malus's `giveApple`; taken from the Standby it ends the Standby, a refused one changes nothing) or `"standby"` (only while `GameState.step` is `"standby"`: Pyrra's `chooseGun`) |
 | `StatusDef.crowdControl` | a status | a `recycled` cast (a Shell card, `origin: "recycled"`, cost − the card's `discount`) does not apply it |
-| `Player.actsThisTurn` | the engine | cards and attacks a side played this turn; 0 = still in its Standby (Pyrra swaps guns only then) |
+| `GameState.step` + `endStandby(world, side)` | the engine | the turn step: `"draw"`, `"standby"`, `"main"`, `"end"` (null during the hidden summon); a turn rests only in `"standby"` or `"main"` (see Turn flow). `Player.actsThisTurn` is now only a counter of the side's plays this turn |
 | `SkillModule.spend` + `playSkill(..., spend)` | a skill | a chosen mana cost (Aurelle's Sunbeam); the module reads `ctx.spent`; a copy spends the minimum |
 | event `manaSpent` | the engine | emitted whenever a side pays mana from its pool (Aurelle learns Light from it) |
 | `content/targeting.ts` | content helpers | `targetedNow` ("Quick khi bị nhắm") and `otherEnemies` (random splash targets) |
@@ -40,12 +43,13 @@ The engine reaches content only through hooks:
 | crit | the engine | a basic attack hit rolls `critChanceOf` (base `crit`, 0 for `HeroDef.noCrit`: Krillmaw; no roll at 0) and deals × `RULES.critDamage`; `Hit.crit` tells hooks, event `crit` follows the hit |
 | `beforeAnyHit(world, carrier, hit)` | an item, a status, a passive | on every living unit after the source's and target's hooks (auras: Frozen Heart, Abyssal Mask) |
 | `beforeStatusTaken(world, carrier, s)` | same | before a status lands on the carrier; `s.cancelled = true` refuses it (Quicksilver Sash) |
-| event `turnEnd` | the engine | emitted by `endTurn` before the side's statuses count down (Dragon's Claw) |
+| `GameState.pendingDiscard` + `discardCards(world, side, cardIds)` | the engine | the hand limit, Yu-Gi-Oh style (owner, 2026-11-30, `RULES.handLimit` 8; was 10 with burn-on-draw): drawing and receiving cards (draws, rewards, support cards, Daggers, Clasp's steals, Foresight) never burn. At the end of the End Phase, a side holding more than 8 lasting cards (temporary cards never count; they vanish first as before) gets `pendingDiscard = { side, count }` (count = the excess) and its turn waits in `step` `"end"`. `discardCards` takes exactly `count` distinct lasting card ids from that side's hand (any kind), puts them in its graveyard (Mordrek's and Cinderclaw's graveyard rules see them), clears `pendingDiscard` and passes the turn. Errors (RuleError): `endTurn` or any Main move while pending: "Phải bỏ N lá trên tay xuống Mộ trước khi hết lượt (tối đa 8 lá)"; `discardCards` with nothing pending for that side: "Không có lá nào phải bỏ"; a repeated id: "Mỗi lá chỉ chọn một lần"; a wrong count: "Chọn đúng N lá để bỏ"; an id not in hand: "Không có lá này trên tay"; a temporary card: "Lá tạm không cần bỏ: nó tự biến mất" |
+| event `turnEnd` | the engine | the side's End Phase (`step` `"end"`), emitted by `endTurn` before the side's statuses count down (Dragon's Claw) |
 | `ItemDef.anyTarget` | an item | the wearer's basic attack picks targets like a marksman (Rapid Firecannon) |
 
 | File | Owns |
 |---|---|
-| `engine/rules.ts` | every number of the rules (respawn 3 rounds, hand 10, no attack limit, mana) |
+| `engine/rules.ts` | every number of the rules (respawn 3 rounds, hand limit 8 checked in the End Phase, no attack limit, mana) |
 | `engine/types.ts` | the serialisable `GameState` |
 | `engine/host.ts` | `PluginHost`, the plugin and content types, `loadPlugin`, `loadPluginSource` |
 | `engine/rng.ts` | the seeded random generator kept in the state, and `rollCount` for X,Y counts (whole part sure, fraction = chance of one more) |
@@ -102,24 +106,42 @@ exclusion list (the old `OWNER_BOUND`) is needed.
    passes `amp` 1.2 to `castCopied`, which scales every amount the copy deals, heals or shields. A stolen card is paid from the thief's pool
    at its own cost.
 
-## Turn flow (V3 + owner's changes, 2026-11-29)
+## Turn flow (V3 + owner's changes, 2026-11-29; phases Yu-Gi-Oh style, 2026-11-30)
 
-Round start: open the next lane, respawn units whose wait is over, both sides pick a hero and lane face down, reveal together. The
-first side alternates (A on odd rounds, B on even). Each turn: draw 1 (not on a side's first turn), from a side's second turn **+1 basic-attack card every
-turn** and **+1 item component or gold card every 3 turns** (components come from the loaded item plugins), the shared mana pool
-regenerates (200 max, 80 start, +20 per turn, still to tune), each living mage gets one temporary Q or E card, then the main phase,
-then end of turn (that side's statuses tick, its token's `expiresTurns` ticks, temporary cards vanish). A support summoned for the
-first time brings 1 Q and 1 E card of its own into the hand; a marksman facing a living, targetable tank must basic-attack a tank (Taunt). **There is no limit of attacks per turn**: a basic attack makes
-one hit per full 100% attack speed plus one more with the chance of the remainder. A dead unit stays grey in its lane, cannot be
-targeted, and respawns full HP in the same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
+Round start: open the next lane, respawn units whose wait is over, both sides pick a hero and lane face down, reveal together
+(`phase` `"summon"`, `step` null). The first side alternates (A on odd rounds, B on even). Then each side's turn runs four phases,
+kept in `GameState.step` while `phase` is `"main"`, the same order the card text uses (`docs/CARD_TEXT.md`):
+
+1. **Draw Phase** (`"draw"`, passes by itself): draw 1 (not on a side's first turn), from a side's second turn **+1 basic-attack
+   card every turn** and **+1 item component or gold card every 3 turns** (components come from the loaded item plugins), the shared
+   mana pool regenerates (200 max, 80 start, +20 per turn, still to tune), each living mage gets one temporary Q or E card, then the
+   engine's `turnStart` bookkeeping.
+2. **Standby Phase** (`"standby"`): the `standby` event; every "Trong Standby Phase của bạn" effect resolves, or, when it targets
+   an enemy, goes on the chain (`activateTrigger`) and the opponent may answer it with Quick cards. The active side may also play
+   Quick cards here. The Standby ends by itself as soon as nothing in it is pending; it waits while a chain is open, and while the
+   side has a Standby choice left (a living hero free to act with a `step: "standby"` action: Pyrra's gun). Then the side calls
+   `endStandby(world, side)`, or simply makes a Main-Phase move, which ends the Standby first (a refused move changes nothing).
+3. **Main Phase** (`"main"`): normal-speed cards, spells, attacks, items (equip, combine) and Main hero actions, only here and only
+   for the active side on an empty chain; Quick cards too, and Quick answers on any open chain, in any step and on either side's turn.
+4. **End Phase** (`"end"`, by `endTurn` from the Main Phase or the Standby): the `turnEnd` event, that side's statuses tick, its
+   token's `expiresTurns` ticks, temporary cards vanish; then, when the side holds more than `RULES.handLimit` (8) lasting
+   cards, the discard step (`pendingDiscard`, `discardCards`); then the next turn or round.
+
+A support summoned for the first time brings 1 Q and 1 E card of its own into the hand; a marksman facing a living, targetable tank
+must basic-attack a tank (Taunt). **There is no limit of attacks per turn**: a basic attack makes one hit per full 100% attack speed
+plus one more with the chance of the remainder. A dead unit stays grey in its lane, cannot be targeted, and respawns full HP in the
+same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
 
 Summon rounds (owner, 2026-11-30): only rounds 1, 3, 6, 10 and 15 summon a new hero and open a new lane (`RULES.summonRounds`, lanes in `RULES.laneOrder`); every other round goes straight to the card play, and respawns still come back on their own.
 
 ## Chain
 
-Playing a card opens a chain link. Priority passes to the other side, which may answer with a Quick card; answers stack. When both
-sides pass in a row, links resolve last-in first-out. A link whose caster is dead or stunned at resolution fizzles; its targets are
-re-checked and dead or untargetable ones are dropped. A link with `mod.excludeUids` (a partial dodge) resolves without those units.
+Playing a card opens a chain link, and so does a Standby trigger aimed at an enemy (a trigger link). Targets are chosen when the
+card is played or the trigger triggers (the part before `;` in the card text) and re-checked when the link resolves (the part after
+it). Priority passes to the other side, which may answer with a Quick card; answers stack. When both sides pass in a row, links
+resolve last-in first-out; a chain opened in the Standby then lets the Standby end (see Turn flow). A link whose caster is dead or
+stunned at resolution fizzles (a trigger link only when its carrier is gone); its targets are re-checked and dead or untargetable
+ones are dropped. A link with `mod.excludeUids` (a partial dodge) resolves without those units.
 
 ## Spells (owner, 2026-11-30)
 

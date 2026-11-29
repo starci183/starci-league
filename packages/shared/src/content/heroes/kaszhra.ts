@@ -1,6 +1,7 @@
 import { oppositeOf } from "../../engine/cast.ts";
 import { applyStatus, hasStatus, isAlive, removeStatus } from "../../engine/combat.ts";
-import { getStatus, type HeroDef, type StatusDef, type World } from "../../engine/host.ts";
+import { activateTrigger } from "../../engine/game.ts";
+import { getStatus, type HeroDef, type StatusDef, type TriggerDef, type World } from "../../engine/host.ts";
 import { nextId, random } from "../../engine/rng.ts";
 import { BALANCE } from "../balance.ts";
 import { otherEnemies, targetedNow } from "../targeting.ts";
@@ -35,6 +36,34 @@ const LEAF_REAP = "kaszhra.q";
  * harder: the passive tries the enemy opposite each turn, E Pounce Isolates any enemy, and R Leaf Veil dodges the link aimed at
  * her, hides her in Stealth and hands her a free Leaf Reap.
  */
+/** Trigger id of Isolated Prey (a chain link: it targets the enemy opposite, so the opponent may answer it). */
+export const ISOLATED_PREY = "kaszhra.isolatedPrey";
+
+/**
+ * Isolated Prey as a trigger link: the prey (the enemy opposite) was chosen in Kaszhra's Standby; at resolution a stealthed
+ * prey is revealed and surely Isolated, any other one is Isolated by chance.
+ */
+export const isolatedPrey: TriggerDef = {
+  id: ISOLATED_PREY,
+  name: "Isolated Prey",
+  resolve: ({ world, carrier, targets }) => {
+    const prey = targets[0];
+    if (!prey) return;
+    if (hasStatus(prey, stealth.id)) {
+      removeStatus(world, prey, stealth.id);
+      applyStatus(world, prey, isolated.id, B.p6, carrier.uid);
+      return;
+    }
+    const debuffed = prey.statuses.some((s) => isDebuff(world, s.id));
+    const buffed = prey.statuses.some((s) => !isDebuff(world, s.id));
+    const chance = B.p1 + (prey.shield <= 0 && !buffed ? B.p2 : 0) + (debuffed ? B.p3 : 0);
+    if (random(world.state) < chance) {
+      applyStatus(world, prey, isolated.id, B.p6, carrier.uid);
+      world.state.log.push(`Isolated Prey: ${prey.heroId} bị Cô Lập`);
+    }
+  },
+};
+
 export const kaszhra: HeroDef = {
   id: "kaszhra",
   name: "Kaszhra",
@@ -43,22 +72,10 @@ export const kaszhra: HeroDef = {
   stats: { ...B.stats },
   passive: {
     onEvent: (world, carrier, event) => {
-      if (event.type !== "turnStart" || event.side !== carrier.side) return;
+      // Trong Standby Phase của bạn: the enemy opposite is chosen now; the roll happens when the link resolves.
+      if (event.type !== "standby" || event.side !== carrier.side) return;
       const prey = oppositeOf(world, carrier);
-      if (!prey) return;
-      if (hasStatus(prey, stealth.id)) {
-        // A stealthed prey is revealed and surely Isolated.
-        removeStatus(world, prey, stealth.id);
-        applyStatus(world, prey, isolated.id, B.p6, carrier.uid);
-        return;
-      }
-      const debuffed = prey.statuses.some((s) => isDebuff(world, s.id));
-      const buffed = prey.statuses.some((s) => !isDebuff(world, s.id));
-      const chance = B.p1 + (prey.shield <= 0 && !buffed ? B.p2 : 0) + (debuffed ? B.p3 : 0);
-      if (random(world.state) < chance) {
-        applyStatus(world, prey, isolated.id, B.p6, carrier.uid);
-        world.state.log.push(`Isolated Prey: ${prey.heroId} bị Cô Lập`);
-      }
+      if (prey) activateTrigger(world, carrier, ISOLATED_PREY, [prey]);
     },
     beforeHitDealt: (_world, carrier, hit) => {
       // Only her basic attacks (skill id null) on an Isolated enemy.

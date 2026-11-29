@@ -25,10 +25,20 @@ const duel = (a: string, b: string, host = contentHost()): { world: World; ua: U
   chooseSummon(world, "A", { heroId: a, lane: 2 });
   chooseSummon(world, "B", { heroId: b, lane: 2 });
   const [ua, ub] = world.state.units as [Unit, Unit];
-  // The passive rolled at A's first turn start; tests begin from a clean board.
+  // Isolated Prey triggered in A's first Standby (a chain link aimed at the enemy opposite): both pass, it resolves, and
+  // the tests begin from a clean board in A's Main Phase.
+  resolveStandby(world);
   ua.statuses = [];
   ub.statuses = [];
   return { world, ua, ub };
+};
+
+/** Both sides pass on the chain a Standby trigger opened. */
+const resolveStandby = (world: World): void => {
+  const side = world.state.priority;
+  if (!side) return;
+  pass(world, side);
+  pass(world, side === "A" ? "B" : "A");
 };
 
 const giveSkill = (world: World, side: Side, skillId: string, heroId: string): string => {
@@ -113,10 +123,14 @@ test("Kaszhra R Leaf Veil: dodges the link aimed at her, Stealth, Isolates the e
   assert.ok(!hasStatus(ua, "stealth"));
 });
 
-test("Isolated Prey: a stealthed enemy opposite is revealed and surely Isolated at the start of Kaszhra's turn", () => {
+test("Isolated Prey: a stealthed enemy opposite is revealed and surely Isolated in Kaszhra's Standby Phase", () => {
   const { world, ua, ub } = duel("kaszhra", "valbrand");
   ub.statuses.push({ id: "stealth", turns: 1 });
-  emit(world, { type: "turnStart", side: ua.side });
+  emit(world, { type: "standby", side: ua.side });
+  assert.equal(world.state.chain.at(-1)?.trigger, true, "a trigger link aimed at the prey");
+  assert.deepEqual(world.state.chain.at(-1)?.targetUids, [ub.uid]);
+  assert.ok(hasStatus(ub, "stealth"), "nothing happens before the link resolves");
+  resolveStandby(world);
   assert.ok(!hasStatus(ub, "stealth"));
   assert.ok(hasStatus(ub, "isolated"));
 });
@@ -154,7 +168,8 @@ test("Isolated Prey reads the harmful label: a harmful status adds p3 (and keeps
   const tryIsolate = (status: string): boolean => {
     valbrand.statuses = [{ id: status, turns: 3 }];
     world.state.rngSeed = seed;
-    emit(world, { type: "turnStart", side: "A" });
+    emit(world, { type: "standby", side: "A" });
+    resolveStandby(world);
     return hasStatus(valbrand, "isolated");
   };
   assert.equal(tryIsolate("grievous"), true, "grievous is harmful: a debuffed prey");

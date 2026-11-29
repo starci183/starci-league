@@ -57,7 +57,7 @@ test("Fans: every other living hero gives p2 at the start of her turn, no cap; R
   endTurn(world, "A");
   endTurn(world, "B");
   endTurn(world, "B");
-  assert.ok((tiffany.stacks[FANS] ?? 0) >= 2 * B.p2, "two other heroes cheered at her turn start");
+  assert.ok((tiffany.stacks[FANS] ?? 0) >= 2 * B.p2, "two other heroes cheered in her Standby Phase");
   tiffany.stacks[FANS] = 100;
   const before = valbrand.hp;
   resolveSkill(world, tiffany, "tiffany.r", "own", []);
@@ -69,7 +69,7 @@ test("Fans grow with time: the n-th turn of her alive streak adds n × p4 more, 
   tiffany.stacks[FANS] = 0;
   tiffany.stacks[STREAK] = 3;
   world.state.turn = "A";
-  for (const hooks of [world.host.heroes.get("tiffany")?.passive]) hooks?.onEvent?.(world, tiffany, { type: "turnStart", side: "A" });
+  for (const hooks of [world.host.heroes.get("tiffany")?.passive]) hooks?.onEvent?.(world, tiffany, { type: "standby", side: "A" });
   // 1 other hero (Valbrand) × p2 + streak 4 × p4.
   assert.equal(tiffany.stacks[FANS], 1 * B.p2 + 4 * B.p4);
   world.host.heroes.get("tiffany")?.passive?.onDeath?.(world, tiffany);

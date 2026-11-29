@@ -1,6 +1,7 @@
 import { oppositeOf } from "../engine/cast.ts";
 import { applyStatus, dealDamage, healUnit, isAlive, shieldUnit } from "../engine/combat.ts";
-import { getHero, getStatus, type ItemDef, type Plugin, type StatusDef, type World } from "../engine/host.ts";
+import { activateTrigger } from "../engine/game.ts";
+import { getHero, getStatus, type ItemDef, type Plugin, type StatusDef, type TriggerDef, type World } from "../engine/host.ts";
 import { critChanceOf } from "../engine/items.ts";
 import { nextId, random } from "../engine/rng.ts";
 import { RULES } from "../engine/rules.ts";
@@ -125,7 +126,7 @@ RECIPE_ROWS.forEach((row, i) =>
 );
 
 // ---------------------------------------------------------------- statuses of items
-/** Status of Liandry's Torment: at each of the carrier's turn starts it burns, per source, even once the wearer is dead. */
+/** Status of Liandry's Torment: in each Standby Phase of the carrier's side it burns, per source, even once the wearer is dead. */
 export const ASHES = "item.mat_na_liandry.ashes";
 const ashes: StatusDef = {
   id: ASHES,
@@ -133,12 +134,23 @@ const ashes: StatusDef = {
   harmful: true,
   perSource: true,
   onEvent: (world, carrier, event) => {
-    if (event.type !== "turnStart" || event.side !== carrier.side) return;
+    if (event.type !== "standby" || event.side !== carrier.side) return;
     for (const entry of carrier.statuses.filter((s) => s.id === ASHES)) {
       if (!isAlive(carrier)) return;
       const source = world.state.units.find((u) => u.uid === entry.sourceUid) ?? null;
       dealDamage(world, source, carrier, B.mat_na_liandry.p1 * carrier.base.maxHp, "magic", PROC("mat_na_liandry"));
     }
+  },
+};
+
+/** Trigger id of Áo Choàng Lửa's Hỏa Quyển: the burn of the enemy opposite the wearer, on the chain. */
+export const HOA_QUYEN = "item.ao_choang_lua.hoaQuyen";
+const hoaQuyen: TriggerDef = {
+  id: HOA_QUYEN,
+  name: "Hỏa Quyển",
+  skillId: PROC("ao_choang_lua"),
+  resolve: (ctx) => {
+    for (const foe of ctx.targets) ctx.deal(foe, B.ao_choang_lua.p1 * ctx.carrier.base.maxHp, "magic");
   },
 };
 
@@ -404,15 +416,16 @@ const finished: ItemDef[] = [
   }),
   item("ao_choang_lua", "Áo Choàng Lửa", {
     onEvent: (world, me, e) => {
-      // Owner, 2026-11-30: burns only the enemy opposite (no lane geometry).
-      if (e.type !== "turnStart" || e.side !== me.side || !isAlive(me)) return;
+      // Owner, 2026-11-30: burns only the enemy opposite (no lane geometry). In the wearer's Standby Phase, as a trigger link
+      // aimed at that enemy (the opponent may answer it).
+      if (e.type !== "standby" || e.side !== me.side || !isAlive(me)) return;
       const foe = oppositeOf(world, me);
-      if (foe) dealDamage(world, me, foe, B.ao_choang_lua.p1 * me.base.maxHp, "magic", PROC("ao_choang_lua"));
+      if (foe) activateTrigger(world, me, HOA_QUYEN, [foe]);
     },
   }),
   item("loi_the_ho_ve", "Lời Thề Hiệp Sĩ", {
     onEvent: (world, me, e) => {
-      if (e.type !== "turnStart" || e.side !== me.side) return;
+      if (e.type !== "standby" || e.side !== me.side) return;
       gainMana(world, me, B.loi_the_ho_ve.p1);
       rollFree(world, me, B.loi_the_ho_ve.p2);
     },
@@ -444,7 +457,7 @@ const finished: ItemDef[] = [
     onEvent: (world, me, e) => {
       const lost = K("giap_warmog", "lost");
       if (e.type === "damageDealt" && e.target === me && e.amount > 0 && world.state.turn !== me.side) me.stacks[lost] = 1;
-      else if (e.type === "turnStart" && e.side === me.side) {
+      else if (e.type === "standby" && e.side === me.side) {
         if (!me.stacks[lost]) healUnit(world, me, me, B.giap_warmog.p1 * me.base.maxHp);
         me.stacks[lost] = 0;
       }
@@ -464,7 +477,7 @@ const finished: ItemDef[] = [
   }),
   item("bua_lam", "Bùa Xanh", {
     onEvent: (world, me, e) => {
-      if (e.type !== "turnStart" || e.side !== me.side) return;
+      if (e.type !== "standby" || e.side !== me.side) return;
       gainMana(world, me, B.bua_lam.p1);
       rollFree(world, me, B.bua_lam.p2, B.bua_lam.p3);
     },
@@ -475,4 +488,4 @@ const finished: ItemDef[] = [
 export const ITEMS: ItemDef[] = [...components, ...finished];
 
 /** The items as one plugin. */
-export const itemsPlugin: Plugin = { id: "items", items: ITEMS, statuses: [ashes] };
+export const itemsPlugin: Plugin = { id: "items", items: ITEMS, statuses: [ashes], triggers: [hoaQuyen] };

@@ -1,5 +1,5 @@
 import type { Lane } from "../index.ts";
-import { attack, chooseSummon, combineItems, endTurn, equipItem, heroAction, pass, playSkill, playSpell } from "../engine/game.ts";
+import { attack, chooseSummon, combineItems, discardCards, endStandby, endTurn, equipItem, heroAction, pass, playSkill, playSpell } from "../engine/game.ts";
 import type { World } from "../engine/host.ts";
 import type { Side } from "../engine/types.ts";
 
@@ -24,6 +24,10 @@ export type Action =
   | { type: "attack"; attackerUid: string; targetUid: string; cardId: string | null }
   /** A hero action besides cards (`HeroDef.actions`), with the string arguments its hero reads. */
   | { type: "heroAction"; unitUid: string; actionId: string; args: string[] }
+  /** Ends the Standby Phase (when it waited for a Standby choice such as Pyrra's gun) and enters the Main Phase. */
+  | { type: "endStandby" }
+  /** The End-Phase discard (hand limit 8): exactly the count the engine asks for, lasting cards only. */
+  | { type: "discard"; cardIds: string[] }
   /** Passes priority on the open chain; two passes in a row resolve it. */
   | { type: "pass" }
   /** Ends the side's turn. */
@@ -52,6 +56,10 @@ export const applyAction = (world: World, side: Side, action: Action): void => {
       return attack(world, side, action.attackerUid, action.targetUid, action.cardId);
     case "heroAction":
       return heroAction(world, side, action.unitUid, action.actionId, action.args);
+    case "endStandby":
+      return endStandby(world, side);
+    case "discard":
+      return discardCards(world, side, action.cardIds);
     case "pass":
       return pass(world, side);
     case "endTurn":
@@ -66,6 +74,8 @@ export const applyAction = (world: World, side: Side, action: Action): void => {
 export const canAct = (world: World, side: Side): boolean => {
   const { state } = world;
   if (state.phase === "over" || state.winner) return false;
+  // The End-Phase discard waits on its side alone.
+  if (state.pendingDiscard) return state.pendingDiscard.side === side;
   if (state.phase === "summon") return state.players[side].pendingSummon === undefined;
   if (state.chain.length > 0) return state.priority === side;
   return state.turn === side;

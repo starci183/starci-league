@@ -1,7 +1,6 @@
 import { isAlive, log, pullToLane } from "../../engine/combat.ts";
 import type { HeroDef, World } from "../../engine/host.ts";
 import { random, rollCount } from "../../engine/rng.ts";
-import { RULES } from "../../engine/rules.ts";
 import type { CastContext } from "../../engine/skill.ts";
 import { otherSide, type Card, type Side, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -18,12 +17,10 @@ const gainPart = (thief: Unit): void => {
   thief.base.mr += B.p1;
 };
 
-const handCount = (hand: Card[]): number => hand.filter((c) => !(c.kind === "skill" && c.temp)).length;
-
 /**
  * Moves a card taken from `owner` into the thief's hand (owner, 2026-11-29, Q4): a skill card keeps its native skill and becomes
- * the thief's stolen card, an ordinary card joins the hand as it is, a temporary card vanishes. A full hand sends the card back
- * to its owner's graveyard. Every taken card counts as a steal for Spare Parts.
+ * the thief's stolen card, an ordinary card joins the hand as it is, a temporary card vanishes. The hand limit is checked only
+ * in the End Phase (owner, 2026-11-30). Every taken card counts as a steal for Spare Parts.
  */
 export const takeCard = (world: World, thief: Unit, card: Card, owner: Side): void => {
   gainPart(thief);
@@ -31,12 +28,8 @@ export const takeCard = (world: World, thief: Unit, card: Card, owner: Side): vo
     log(world, `${thief.heroId} cướp một lá tạm: lá biến mất`);
     return;
   }
+  // No hand-limit check: a hand above RULES.handLimit discards in its End Phase (owner, 2026-11-30).
   const hand = world.state.players[thief.side].hand;
-  if (handCount(hand) >= RULES.handLimit) {
-    world.state.players[owner].grave.push(card);
-    log(world, `Tay ${thief.side} đầy: lá cướp về mộ ${owner}`);
-    return;
-  }
   hand.push(card.kind === "skill" ? { cid: card.cid, kind: "skill", skillId: card.skillId, heroId: thief.heroId, stolen: true } : card);
   log(world, `${thief.heroId} cướp một lá của ${owner}`);
 };
@@ -105,7 +98,7 @@ export const clasp: HeroDef = {
       // Quick only as an answer to an enemy skill card on top of the chain (an R included; never a basic attack).
       cost: (world, caster) => {
         const top = world.state.chain.at(-1);
-        return top && !top.attack && top.side !== caster.side ? B.e0 : null;
+        return top && !top.attack && !top.trigger && top.side !== caster.side ? B.e0 : null;
       },
       target: { kind: "self" },
       resolve: (ctx) => {

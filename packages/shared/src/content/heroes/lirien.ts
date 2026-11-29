@@ -15,7 +15,7 @@ const PRISM_HIT = "lirien.passive";
 const singleTargetKinds = new Set(["oneEnemy", "opposite"]);
 const wardable = (world: World, caster: Unit): boolean => {
   const top = world.state.chain.at(-1);
-  if (!top || top.attack || top.side === caster.side) return false;
+  if (!top || top.attack || top.spell || top.trigger || top.side === caster.side) return false;
   const enemy = world.state.units.find((u) => u.uid === top.casterUid);
   if (!enemy) return false;
   const skill = getSkill(world.host, top.skillId);

@@ -1,7 +1,7 @@
 import { aliveOf, oppositeOf } from "../../engine/cast.ts";
 import { dealDamage, healUnit, isAlive, log, removeStatus, removeToken, statusFlag, summonToken } from "../../engine/combat.ts";
-import { RuleError } from "../../engine/game.ts";
-import { getStatus, type HeroDef, type StatusDef, type World } from "../../engine/host.ts";
+import { activateTrigger, RuleError } from "../../engine/game.ts";
+import { getStatus, type HeroDef, type StatusDef, type TriggerDef, type World } from "../../engine/host.ts";
 import { random, rollCount } from "../../engine/rng.ts";
 import { otherSide, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -91,25 +91,45 @@ const guardianTarget = (world: World, tree: Unit, planter: Unit | undefined): Un
   return pickable[Math.floor(random(world.state) * pickable.length)] ?? null;
 };
 
+/** The tree leaves once its strikes are spent (a token leaves the board; a hero carrier just loses the status). */
+const spendGuardian = (world: World, carrier: Unit): void => {
+  if ((carrier.stacks[GUARDIAN_STRIKES] ?? 0) > 0) return;
+  if (carrier.token) removeToken(world, carrier, null);
+  else drop(world, carrier, GUARDIAN, [GUARDIAN_STRIKES, GUARDIAN_POWER]);
+};
+
+/** Trigger id of the tree's strike (a chain link: it targets an enemy, so the opponent may answer it). */
+export const GUARDIAN_STRIKE = "malus.guardianStrike";
+
+/** The tree's strike as a trigger link: the target was chosen in the Standby; the tree leaves after its last strike. */
+export const guardianStrike: TriggerDef = {
+  id: GUARDIAN_STRIKE,
+  name: "Cây Hộ Vệ",
+  skillId: "malus.r",
+  resolve: (ctx) => {
+    for (const target of ctx.targets) ctx.deal(target, ctx.carrier.stacks[GUARDIAN_POWER] ?? 0, ctx.carrier.damageType);
+    spendGuardian(ctx.world, ctx.carrier);
+  },
+};
+
 /**
- * Orchard Guardian (docs/heroes/malus.md, R): the status that makes the tree in the summon slot strike. At the start of each
- * of its side's turns the tree hits the enemy opposite its planter, until its strikes run out; then it leaves the board. The
- * tree has its own HP (r4): any basic attack or all-enemy skill may cut it down first.
+ * Orchard Guardian (docs/heroes/malus.md, R): the status that makes the tree in the summon slot strike. In each Standby Phase
+ * of its side the tree uses one strike and aims it at the enemy opposite its planter (a trigger link the opponent may answer);
+ * when its strikes run out it leaves the board after the last one. The tree has its own HP (r4): any basic attack or all-enemy
+ * skill may cut it down first.
  */
 export const orchardGuardian: StatusDef = {
   id: GUARDIAN,
   name: "Cây Hộ Vệ",
   harmful: false,
   onEvent: (world, carrier, event) => {
-    if (event.type !== "turnStart" || event.side !== carrier.side) return;
+    if (event.type !== "standby" || event.side !== carrier.side) return;
     const planterUid = carrier.statuses.find((s) => s.id === GUARDIAN)?.sourceUid;
     const planter = world.state.units.find((u) => u.uid === planterUid);
     const target = guardianTarget(world, carrier, planter);
-    if (target) dealDamage(world, carrier, target, carrier.stacks[GUARDIAN_POWER] ?? 0, carrier.damageType, "malus.r");
-    const left = (carrier.stacks[GUARDIAN_STRIKES] ?? 0) - 1;
-    if (left > 0) carrier.stacks[GUARDIAN_STRIKES] = left;
-    else if (carrier.token) removeToken(world, carrier, null);
-    else drop(world, carrier, GUARDIAN, [GUARDIAN_STRIKES, GUARDIAN_POWER]);
+    carrier.stacks[GUARDIAN_STRIKES] = (carrier.stacks[GUARDIAN_STRIKES] ?? 0) - 1;
+    if (target) activateTrigger(world, carrier, GUARDIAN_STRIKE, [target]);
+    else spendGuardian(world, carrier);
   },
 };
 
@@ -129,6 +149,8 @@ export const malus: HeroDef = {
     {
       id: "giveApple",
       name: "Trao Táo",
+      // Một lần mỗi lượt, trong Main Phase của bạn.
+      step: "main",
       // args: [allyUid]
       run: (world, unit, [allyUid]) => {
         const player = world.state.players[unit.side];
@@ -147,7 +169,7 @@ export const malus: HeroDef = {
   ],
   passive: {
     onEvent: (world, carrier, event) => {
-      if (event.type !== "turnStart" || event.side !== carrier.side) return;
+      if (event.type !== "standby" || event.side !== carrier.side) return;
       const grown = rollCount(world.state, B.p1);
       if (grown > 0) carrier.stacks[APPLES] = (carrier.stacks[APPLES] ?? 0) + grown;
     },

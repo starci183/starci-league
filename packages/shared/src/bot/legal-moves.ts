@@ -80,6 +80,23 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
     return list;
   }
   const player = state.players[side];
+  // The End-Phase discard is the only move while it waits: the least useful lasting cards go (a skill of a hero not on
+  // the board first, then gold, basic attacks, item parts, spells, skills of heroes on the board, finished items).
+  if (state.pendingDiscard) {
+    if (state.pendingDiscard.side !== side) return list;
+    const rank = (c: (typeof player.hand)[number]): number => {
+      if (c.kind === "skill") return state.units.some((u) => u.side === side && u.heroId === c.heroId && !u.token) ? 5 : 0;
+      if (c.kind === "gold") return 1;
+      if (c.kind === "attack") return 2;
+      if (c.kind === "item") return host.items.get(c.itemId)?.component ? 3 : 6;
+      return 4;
+    };
+    const lasting = player.hand.filter((c) => !(c.kind === "skill" && c.temp)).sort((x, y) => rank(x) - rank(y));
+    list.push({ action: { type: "discard", cardIds: lasting.slice(0, state.pendingDiscard.count).map((c) => c.cid) } });
+    return list;
+  }
+  // A Standby that waits for a choice (Pyrra's gun, a Standby trigger) can be ended; any Main move ends it too.
+  if (state.step === "standby" && state.turn === side && state.chain.length === 0) list.push({ action: { type: "endStandby" } });
   // Every living unit of each side, whatever kind it is: the engine refuses the ones a move may not use.
   const living = state.units.filter((u) => u.respawnRound === null);
   const allies = living.filter((u) => u.side === side);

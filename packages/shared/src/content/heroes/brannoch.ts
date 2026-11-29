@@ -46,8 +46,8 @@ export const brannoch: HeroDef = {
       if (event.type === "damageDealt" && event.source === carrier && event.target.side !== carrier.side && !event.target.token) {
         if (event.skillId !== BLEED && isAlive(event.target)) event.target.stacks[NOTCH] = notches(event.target) + rollCount(world.state, B.p1);
       }
-      // Notches bleed at the start of the carrier's own turn.
-      if (event.type === "turnStart") {
+      // Notches bleed in the Standby Phase of the side that carries them (no target is chosen: off the chain).
+      if (event.type === "standby") {
         for (const foe of world.state.units) {
           if (foe.side !== event.side || foe.side === carrier.side || !isAlive(foe) || notches(foe) <= 0) continue;
           dealDamage(world, carrier, foe, B.p3 * notches(foe), "true", BLEED);

@@ -9,6 +9,8 @@ export const targetedNow = (world: World, unit: Unit): boolean => {
   const top = world.state.chain.at(-1);
   if (!top || top.side === unit.side) return false;
   if (top.attack) return top.targetUids[0] === unit.uid;
+  // A trigger link (a Standby trigger) aims at the targets it chose when it triggered.
+  if (top.trigger) return top.targetUids.includes(unit.uid) && isAlive(unit);
   const enemy = world.state.units.find((u) => u.uid === top.casterUid);
   const skill = world.host.skills.get(top.skillId);
   if (!enemy || !skill) return false;
@@ -32,7 +34,7 @@ export const aimedAtSide = (world: World, side: Unit["side"]): Unit[] => {
   const top = world.state.chain.at(-1);
   if (!top || top.side === side) return [];
   const resolveUnit = (uid: string) => world.state.units.find((u) => u.uid === uid);
-  if (top.attack) return top.targetUids.map(resolveUnit).filter((u): u is Unit => !!u && isAlive(u) && u.side === side);
+  if (top.attack || top.trigger) return top.targetUids.map(resolveUnit).filter((u): u is Unit => !!u && isAlive(u) && u.side === side);
   const enemy = resolveUnit(top.casterUid);
   const skill = world.host.skills.get(top.skillId);
   if (!enemy || !skill) return [];
@@ -45,6 +47,7 @@ export const topLinkIsSingleTarget = (world: World): boolean => {
   const top = world.state.chain.at(-1);
   if (!top) return false;
   if (top.attack) return true;
+  if (top.trigger) return top.targetUids.length === 1;
   const kind = world.host.skills.get(top.skillId)?.target.kind;
   return kind === "oneEnemy" || kind === "opposite";
 };

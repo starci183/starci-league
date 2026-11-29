@@ -44,9 +44,10 @@ export const pyrra: HeroDef = {
     {
       id: "chooseGun",
       name: "Chọn súng",
+      // Only in her side's Standby Phase (the engine checks `step`); while she may choose, the Standby waits for her side.
+      step: "standby",
       // args: ["rattler"] or ["cannon"]
       run: (world, unit, [name]) => {
-        if (world.state.players[unit.side].actsThisTurn > 0) throw new RuleError("Chỉ chọn súng ở Standby, trước lá hay đòn đầu tiên");
         const gun = GUN_BY_NAME[name ?? ""];
         if (gun === undefined) throw new RuleError("Chọn Súng Ráp hoặc Pháo Trống");
         unit.stacks[GUN] = gun;

@@ -117,6 +117,9 @@ const simulateInner = (o: SimOptions): SimResult => {
     ...o.foes.slice(0, 5).map((h, i) => unitOf(world, "B", h, i as Lane)),
   ];
   state.phase = "main";
+  // The engine's turn steps: the preview plays straight in the Main Phase with no discard waiting.
+  state.step = "main";
+  state.pendingDiscard = null;
   state.turn = "A";
   state.round = 6;
   for (const side of ["A", "B"] as const) {

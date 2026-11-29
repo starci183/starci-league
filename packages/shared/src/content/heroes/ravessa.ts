@@ -1,7 +1,6 @@
 import { swapLanes } from "../../engine/combat.ts";
 import type { HeroDef, World } from "../../engine/host.ts";
 import { nextId, rollCount } from "../../engine/rng.ts";
-import { RULES } from "../../engine/rules.ts";
 import type { SkillModule } from "../../engine/skill.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -14,17 +13,13 @@ export const DAGGER_TURN = "ravessa.daggerTurn";
 
 /**
  * Hands `count` Dagger cards to the unit's side. Dagger cards are ordinary skill cards (not temporary), so they count towards
- * the hand limit; one above it burns to the graveyard like an overflowing draw (the engine's own `giveCard` is not exported).
+ * the hand limit, which is checked only in the End Phase (the side discards down to RULES.handLimit); nothing burns.
  */
 export const giveDaggers = (world: World, unit: Unit, count: number): void => {
   const player = world.state.players[unit.side];
   for (let i = 0; i < count; i++) {
     const card = { cid: nextId(world.state, "c"), kind: "skill" as const, skillId: DAGGER, heroId: unit.heroId };
-    const held = player.hand.filter((c) => !(c.kind === "skill" && c.temp)).length;
-    if (held >= RULES.handLimit) {
-      player.grave.push(card);
-      world.state.log.push(`Tay ${player.side} đầy: một lá Dao bị đốt vào mộ`);
-    } else player.hand.push(card);
+    player.hand.push(card);
   }
 };
 
@@ -58,7 +53,8 @@ export const ravessa: HeroDef = {
   stats: { ...B.stats },
   passive: {
     onEvent: (world, carrier, event) => {
-      if (event.type === "turnStart" && event.side === carrier.side) {
+      // Trong Standby Phase của bạn: p1 Dagger cards.
+      if (event.type === "standby" && event.side === carrier.side) {
         giveDaggers(world, carrier, rollCount(world.state, B.p1));
         return;
       }

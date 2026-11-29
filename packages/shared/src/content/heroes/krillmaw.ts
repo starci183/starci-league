@@ -58,7 +58,7 @@ export const krillmaw: HeroDef = {
   noCrit: true,
   passive: {
     onEvent: (world, carrier, event) => {
-      if (event.type === "turnStart" && event.side === carrier.side) gainHunger(world, carrier, B.p1);
+      if (event.type === "standby" && event.side === carrier.side) gainHunger(world, carrier, B.p1);
       if (event.type === "unitDied" && event.unit !== carrier) gainHunger(world, carrier, B.p2);
     },
     // Each Hunger: every basic attack hit (and Torrent splash hit) deals p3 of the target's max HP + p4 more.

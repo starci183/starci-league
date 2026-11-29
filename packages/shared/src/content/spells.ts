@@ -108,9 +108,9 @@ export const spellStatuses: StatusDef[] = [
     id: S.burn,
     name: "Thiêu Đốt",
     harmful: true,
-    // Burns at the start of each of its carrier's turns.
+    // Burns in each Standby Phase of its carrier's side.
     onEvent: (world, carrier, event) => {
-      if (event.type === "turnStart" && event.side === carrier.side && isAlive(carrier)) {
+      if (event.type === "standby" && event.side === carrier.side && isAlive(carrier)) {
         // No source unit: a spell's burn.
         dealDamage(world, null, carrier, B.ignite.perTurn, "magic", "ignite");
       }
@@ -179,7 +179,7 @@ export const spellStatuses: StatusDef[] = [
     name: "Thánh Địa",
     harmful: false,
     onEvent: (world, carrier, event) => {
-      if (event.type === "turnStart" && event.side === carrier.side && isAlive(carrier)) {
+      if (event.type === "standby" && event.side === carrier.side && isAlive(carrier)) {
         healUnit(world, null, carrier, carrier.base.maxHp * B.sanctuary.maxHp);
       }
     },
@@ -198,7 +198,7 @@ const enemyTop = (world: World, side: Side): ChainLink | null => {
 /** An enemy skill on top of the chain that targets exactly one hero, and that hero is ours. */
 const singleTargetSkillOnUs = (world: World, side: Side): boolean => {
   const top = enemyTop(world, side);
-  if (!top || top.attack || top.spell || top.targetUids.length !== 1) return false;
+  if (!top || top.attack || top.spell || top.trigger || top.targetUids.length !== 1) return false;
   const kind = getSkill(world.host, top.skillId).target.kind;
   if (kind !== "oneEnemy" && kind !== "opposite") return false;
   const target = world.state.units.find((u) => u.uid === top.targetUids[0]);
@@ -450,8 +450,7 @@ export const spells: SpellDef[] = [
       if (pick === undefined) return;
       const [card] = p.deck.splice(pick, 1);
       if (!card) return;
-      if (p.hand.filter((c) => !(c.kind === "skill" && c.temp)).length >= RULES.handLimit) p.grave.push(card);
-      else p.hand.push(card);
+      p.hand.push(card);
     },
   },
   {

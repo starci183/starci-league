@@ -163,6 +163,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   /** What the pointer is over: shown in the left panel instead of the inspected unit while it lasts. */
   type Peek = { kind: "card"; card: Card; side: Side } | { kind: "unit"; uid: string } | { kind: "hero"; heroId: string; side: Side };
   let peek: Peek | null = null;
+  /** Cards picked for the End-Phase discard (hand limit 8). */
+  let discardPick = new Set<string>();
 
   const heroName = (heroId: string): string => host.heroes.get(heroId)?.name ?? heroId;
   const skillOf = (skillId: string) => host.skills.get(skillId);
@@ -374,8 +376,10 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     block(me, 500, true);
     text(board, `Vòng ${state.round}`, BOARD_X, 482, { size: 26, title: true, color: C.gold });
     const turnText = state.phase === "summon" ? "TRIỆU HỒI ÚP" : state.phase === "over" ? "HẾT TRẬN" : state.turn === me ? (match.mode.kind === "bot" ? "LƯỢT CỦA BẠN" : `LƯỢT ${sideLabel(me).toUpperCase()}`) : `LƯỢT ${sideLabel(foe).toUpperCase()}`;
-    const pill = rect(board, 260, 34, BOARD_X, 445, alpha(C.teal, 60), C.teal, 16, 2);
-    text(pill, turnText, 0, 0, { size: 16, title: true, color: C.teal });
+    const STEP: Record<string, string> = { draw: "DRAW", standby: "STANDBY", main: "MAIN", end: "END" };
+    const stepText = state.phase === "main" && state.step ? ` · ${STEP[state.step] ?? state.step}` : "";
+    const pill = rect(board, 320, 34, BOARD_X, 445, alpha(C.teal, 60), C.teal, 16, 2);
+    text(pill, turnText + stepText, 0, 0, { size: 16, title: true, color: C.teal });
     // The enemy hand, face down.
     const n = state.players[foe].hand.length;
     const fan = Math.min(n, 10);
@@ -777,7 +781,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       if (spell) image(card, `art/cards/${spell.id}`, 60, 60, -105, 0);
       else if (skill) image(card, `art/heroes/${skillHero(skill.id)}/${skill.slot.toLowerCase()}`, 60, 60, -105, 0);
       else image(card, "skin/card/card-basic", 44, 62, -105, 0);
-      const what = link.attack ? (link.attack.cardless ? "Đánh không lá" : "Đánh thường") : (spell?.name ?? skill?.name ?? link.skillId);
+      const trigger = link.trigger ? host.triggers.get(link.skillId) : undefined;
+      const what = link.attack ? (link.attack.cardless ? "Đánh không lá" : "Đánh thường") : (trigger ? `Kích hoạt: ${trigger.name}` : (spell?.name ?? skill?.name ?? link.skillId));
       text(card, `${n} · ${what}`, 35, 20, { size: 16, title: true, align: "left", width: 200, color: mine ? C.ally : C.enemy });
       const targets = link.targetUids.map((uid) => heroName(unitBy(uid)?.heroId ?? "")).filter(Boolean).join(", ");
       text(card, `${spell ? `Phép · ${sideLabel(link.side)}` : caster ? heroName(caster.heroId) : "?"}${targets ? ` → ${targets}` : ""}`, 35, -4, { size: 13, align: "left", width: 200, color: C.muted });
@@ -905,7 +910,15 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       if (selected || can) rect(board, w + 10, h + 10, x, y, alpha(selected ? C.pick : C.teal, selected ? 230 : 150), undefined, 14);
       const node = hiddenHand ? drawCardBack(board, w, x, y) : drawCard(board, faceOf(card), w, x, y);
       if (!hiddenHand) peekAt(node, () => ({ kind: "card", card, side }));
-      if (can) onTap(node, () => ((selection = selected ? null : { kind: "card", cardId: card.cid }), (picks = []), (notice = ""), advance()));
+      const discarding = !!legal.find((a) => a.type === "discard") || (S().pendingDiscard?.side === side && match.controlled() === side);
+      if (discarding && !(card.kind === "skill" && card.temp)) {
+        if (discardPick.has(card.cid)) rect(board, w + 10, h + 10, x, y, alpha(C.enemy, 200), undefined, 14).setSiblingIndex(node.getSiblingIndex());
+        onTap(node, () => {
+          if (discardPick.has(card.cid)) discardPick.delete(card.cid);
+          else discardPick.add(card.cid);
+          render();
+        });
+      } else if (can) onTap(node, () => ((selection = selected ? null : { kind: "card", cardId: card.cid }), (picks = []), (notice = ""), advance()));
     });
   };
 
@@ -922,6 +935,21 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const passAction = has("pass");
     const endAction = has("endTurn");
     const skip = has("skipSummon");
+    // End-Phase discard (hand limit 8): pick exactly `count` cards in the hand, then confirm.
+    const pending = state.pendingDiscard;
+    if (pending && pending.side === side) {
+      const panel = skin(board, "panel", 640, 120, BOARD_X, -250, 0.35);
+      rect(panel, 600, 84, 0, 0, alpha(C.bg, 235), undefined, 10);
+      text(panel, `Tay tối đa ${RULES.handLimit} lá: chọn ${pending.count} lá để bỏ xuống Mộ (đã chọn ${discardPick.size})`, -60, 14, { size: 18, title: true, width: 440 });
+      const ready = discardPick.size === pending.count;
+      button(panel, "Bỏ lá đã chọn", 200, 46, 190, -18, () => {
+        const cardIds = [...discardPick];
+        discardPick = new Set();
+        play({ type: "discard", cardIds });
+      }, "danger", ready);
+    } else if (discardPick.size) discardPick = new Set();
+    const standby = has("endStandby");
+    if (standby) button(board, "Vào Main Phase", 300, 50, RIGHT_X, -270, () => play(standby), "gold");
     // Bottom-right buttons.
     if (endAction) button(board, "Kết thúc lượt", 300, 60, RIGHT_X, -330, () => play(endAction), "primary");
     else if (skip) button(board, "Không triệu hồi", 300, 60, RIGHT_X, -330, () => play(skip), "ghost");
