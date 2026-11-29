@@ -198,25 +198,19 @@ test("Copycat cannot be played against another Copycat (recursion block)", () =>
   assert.throws(() => playSkill(world, "A", cid, ua.uid), /chưa dùng được/);
 });
 
-test("rewards from turn 2: a basic attack card every turn and an item or gold card every 3 turns", () => {
+test("no reward cards (owner, 2026-11-30): a turn draws one card and regenerates RULES.mana.regen mana, nothing else", () => {
   const { world } = duel("valbrand", "lirien");
-  const kinds = () => world.state.players.A.hand.map((c) => c.kind);
-  world.state.players.A.hand = [];
-  endTurn(world, "A");
-  endTurn(world, "B");
-  endTurn(world, "B");
-  // A's second turn (round 2, B opened): one drawn card plus the free basic attack.
-  assert.equal(world.state.players.A.turnsTaken, 2);
-  assert.equal(kinds().length, 2);
-  assert.ok(kinds().includes("attack"));
-  // Empty the hand so the reward cards are easy to find (nothing burns any more).
-  world.state.players.A.hand = [];
-  const rewardsBefore = 0;
-  // Round 2 opened with B, so A's turn ends the round and round 3 opens with A: A's 3rd turn.
-  endTurn(world, "A");
-  // A has now started its 3rd turn: one reward card (gold here, no item content is loaded yet).
-  assert.equal(world.state.players.A.turnsTaken, 3);
-  assert.equal(kinds().filter((k) => k === "gold" || k === "item").length, rewardsBefore + 1);
+  const a = world.state.players.A;
+  for (let i = 0; i < 3; i++) {
+    a.hand = [];
+    a.mana = 50;
+    // Ends turns until A's next turn starts (B may open the next round, so it can be one or two of B's turns).
+    do endTurn(world, world.state.turn);
+    while (world.state.turn !== "A");
+    assert.equal(world.state.phase, "main");
+    assert.equal(a.hand.filter((c) => !(c.kind === "skill" && c.temp)).length, RULES.drawPerTurn, "only the draw");
+    assert.equal(a.mana, 50 + RULES.mana.regen);
+  }
 });
 
 test("no limit of attacks per turn, and attack speed adds hits", () => {
@@ -805,13 +799,13 @@ test("mage temporary card: Q 60% / E 30% / R 10%, kept through the opponent's ne
   assert.ok(counts.R / total > 0.04 && counts.R / total < 0.16, `R ${counts.R}`);
 });
 
-test("summon rounds: only rounds 1, 3, 6, 10, 15 summon and open a lane; the others go straight to the card play", () => {
+test("summon rounds: only rounds 1, 5, 12, 21, 30 summon and open a lane; the others go straight to the card play", () => {
   const world = createGame(contentHost(), { seed: 4, rosters: { A: ["valbrand", "lirien"], B: ["mirri", "borvik"] } });
   chooseSummon(world, "A", { heroId: "valbrand", lane: 2 });
   chooseSummon(world, "B", { heroId: "mirri", lane: 2 });
   const lanesAt: Record<number, number> = {};
   const summonAt: number[] = [];
-  while (world.state.round < 7) {
+  while (world.state.round < 13) {
     const { round } = world.state;
     lanesAt[round] = world.state.openLanes.length;
     if (world.state.phase === "summon") {
@@ -822,11 +816,11 @@ test("summon rounds: only rounds 1, 3, 6, 10, 15 summon and open a lane; the oth
     }
     nextTurn(world);
   }
-  assert.deepEqual(summonAt, [3, 6]);
-  assert.equal(lanesAt[2], 1);
-  assert.equal(lanesAt[3], 2);
+  assert.deepEqual(summonAt, [5, 12]);
+  assert.equal(lanesAt[4], 1);
   assert.equal(lanesAt[5], 2);
-  assert.equal(lanesAt[6], 3);
+  assert.equal(lanesAt[11], 2);
+  assert.equal(lanesAt[12], 3);
 });
 
 test("Cinderclaw cannot pick an ultimate (R) as a Shell (owner)", () => {

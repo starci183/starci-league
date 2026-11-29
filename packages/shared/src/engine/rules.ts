@@ -15,20 +15,16 @@ export const RULES = {
   handLimit: 8,
   /** Cards drawn at the start of every turn except a side's first. */
   drawPerTurn: 1,
-  /** Owner, 2026-11-29: from its second turn, a side receives one free basic-attack card every turn. */
-  freeBasicEvery: 1,
-  /** The first own turn that receives reward cards (owner, 2026-11-29: from turn 2). */
-  rewardsFromTurn: 2,
-  /** Owner, 2026-11-29: every this many turns a side also receives one item component or gold card. */
-  rewardItemEvery: 3,
+  // No reward cards (owner, 2026-11-30: "bỏ cơ chế thưởng đi"): the free basic attack every turn and the item or gold card
+  // every 3 turns are gone; attacks and items come only from the deck. There is no gold card any more (combining needs none).
   // No attack limit (owner, 2026-11-29): attacks are bounded by cards, the fighter's cardless attack and attack speed.
   /** Rounds a dead hero waits before it respawns. Owner, 2026-11-29: 3 (was 2), so a winning team can sweep. */
   respawnRounds: 3,
   /**
-   * Owner, 2026-11-30 (the game felt rushed): new heroes are summoned, and a new lane opens, only in these rounds; the other
-   * rounds go straight to the card play (respawns still return on their own).
+   * New heroes are summoned, and a new lane opens, only in these rounds; the other rounds go straight to the card play
+   * (respawns still return on their own). Owner, 2026-11-30: 1, 5, 12, 21, 30 (was 1, 3, 6, 10, 15: still too rushed).
    */
-  summonRounds: [1, 3, 6, 10, 15] as const,
+  summonRounds: [1, 5, 12, 21, 30] as const,
   /** The order lanes open in, one per summon round: middle first, then outward. */
   laneOrder: [2, 1, 3, 0, 4] as const,
   /** Skill cards each hero brings into the deck. */
@@ -42,8 +38,8 @@ export const RULES = {
   roleAttack: { fighter: 1, tank: 1, assassin: 2, marksman: 1.5, mage: 1, support: 1 } as const,
   /** A fighter's cardless attack: share of its basic attack, once per turn per fighter. */
   fighterCardlessMult: 0.66,
-  /** Owner, 2026-11-29: one mana pool per side, shared by its heroes (numbers still to be tuned). */
-  mana: { max: 200, start: 80, regen: 20 } as const,
+  /** One mana pool per side, shared by its heroes. Owner, 2026-11-30: +5 per turn (was +20), so mana is a real choice. */
+  mana: { max: 200, start: 80, regen: 5 } as const,
   /** Attack speed 1 = 100%: one sure hit; every extra 100% is one more sure hit, the remainder is the chance of one more. */
   baseAttackSpeed: 1,
   /** Borrowed casts (copied or stolen) read AD and AP terms as the caster's adaptive power. */

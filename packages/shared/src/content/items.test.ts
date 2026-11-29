@@ -45,23 +45,19 @@ test("items: 8 components and 36 finished items, every finished item has a recip
   }
 });
 
-test("combine: 2 component cards + 1 gold in hand become one finished item card", () => {
+test("combine: 2 component cards in hand become one finished item card, no gold (owner, 2026-11-30)", () => {
   const { world } = duel("mirri", "valbrand");
   const hand = () => world.state.players.A.hand;
   const sword = giveItem(world, "A", "long-sword");
   const bow = giveItem(world, "A", "recurve-bow");
-  assert.throws(() => combineItems(world, "A", sword, bow, sword), /Vàng|khác nhau/);
-  const gold = `test-${world.state.nextId++}`;
-  hand().push({ cid: gold, kind: "gold" });
-  const card = combineItems(world, "A", bow, sword, gold);
+  assert.throws(() => combineItems(world, "A", sword, sword), /khác nhau/);
+  const card = combineItems(world, "A", bow, sword);
   assert.deepEqual(card.kind === "item" && card.itemId, "cuong_dao");
   assert.ok(hand().includes(card));
-  assert.ok(![sword, bow, gold].some((cid) => hand().some((c) => c.cid === cid)));
+  assert.ok(![sword, bow].some((cid) => hand().some((c) => c.cid === cid)));
   // A finished item is no component: it does not combine again.
   const other = giveItem(world, "A", "tear");
-  const gold2 = `test-${world.state.nextId++}`;
-  hand().push({ cid: gold2, kind: "gold" });
-  assert.throws(() => combineItems(world, "A", card.cid, other, gold2), /không ghép được/);
+  assert.throws(() => combineItems(world, "A", card.cid, other), /không ghép được/);
 });
 
 test("equip: stats are added (HP × itemScale, max and current), at most 3 items, they stay through death", () => {

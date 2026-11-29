@@ -134,7 +134,7 @@ test("Clasp R Static Burst: magic on every enemy, Silence, the opponent discards
 
 test("Spare Parts: only Clasp gains them, dying loses half; a borrowed Magnet Grab steals for its caster", () => {
   const { world, ua: clasp, ub: valbrand } = duel("clasp", "valbrand");
-  for (let i = 0; i < 3; i++) takeCard(world, clasp, { cid: `g${i}`, kind: "gold" }, "B");
+  for (let i = 0; i < 3; i++) takeCard(world, clasp, { cid: `g${i}`, kind: "attack" }, "B");
   assert.equal(clasp.base.armor, B.stats.armor + 3 * B.p1);
   kill(world, clasp, valbrand);
   assert.equal(clasp.stacks[PARTS], 2, "3 - floor(3 × 50%)");

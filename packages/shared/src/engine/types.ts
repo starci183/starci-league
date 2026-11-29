@@ -97,7 +97,6 @@ export type Card =
     }
   | { cid: string; kind: "attack" }
   | { cid: string; kind: "spell"; spellId: string }
-  | { cid: string; kind: "gold" }
   | { cid: string; kind: "item"; itemId: string };
 
 /** One player's cards and counters. */

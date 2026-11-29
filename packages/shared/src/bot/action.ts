@@ -18,8 +18,8 @@ export type Action =
   | { type: "spell"; cardId: string; targetUids: string[] }
   /** Wears an item card on one of the side's heroes on the board. */
   | { type: "equip"; cardId: string; unitUid: string }
-  /** Combines two component item cards and a gold card into the finished item they make. */
-  | { type: "combine"; cardIds: [string, string]; goldId: string }
+  /** Combines two component item cards into the finished item they make (no gold). */
+  | { type: "combine"; cardIds: [string, string] }
   /** A basic attack with an attack card, or without one (`cardId` null, fighters once per turn). */
   | { type: "attack"; attackerUid: string; targetUid: string; cardId: string | null }
   /** A hero action besides cards (`HeroDef.actions`), with the string arguments its hero reads. */
@@ -50,7 +50,7 @@ export const applyAction = (world: World, side: Side, action: Action): void => {
     case "equip":
       return equipItem(world, side, action.cardId, action.unitUid);
     case "combine":
-      combineItems(world, side, action.cardIds[0], action.cardIds[1], action.goldId);
+      combineItems(world, side, action.cardIds[0], action.cardIds[1]);
       return;
     case "attack":
       return attack(world, side, action.attackerUid, action.targetUid, action.cardId);

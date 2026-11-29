@@ -109,6 +109,8 @@ export const chooseAction = (world: World, side: Side, level: BotLevel = "normal
   const seed = Math.floor(random() * 0x7fffffff);
   const options: Expanded[] = expandActions(world, side, { seed });
   if (options.length === 0) return null;
+  // The End-Phase discard (hand limit) is a forced move: legalActions lists exactly one, never weighed against ending the turn.
+  if (world.state.pendingDiscard) return options[0]?.action ?? null;
   if (level === "easy") return options[Math.floor(random() * options.length)]?.action ?? null;
   // Hard also prices the basic attacks each side threatens, so lanes, threats and focus fire matter to it.
   const look: EvaluateOptions = { threat: level === "hard" };
@@ -156,7 +158,7 @@ export const playTurn = (world: World, side: Side, level: BotLevel = "normal", m
   const played: Action[] = [];
   while (canAct(world, side)) {
     let action: Action | null;
-    if (played.length >= maxActions && world.state.phase === "main") {
+    if (played.length >= maxActions && world.state.phase === "main" && !world.state.pendingDiscard) {
       action = world.state.chain.length > 0 ? { type: "pass" } : { type: "endTurn" };
       applyAction(world, side, action);
     } else {

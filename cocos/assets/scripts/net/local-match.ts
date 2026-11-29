@@ -70,10 +70,12 @@ const BOT_PACE_MS = 650;
 export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>): LocalMatch => {
   const host = contentHost();
   const world = createGame(host, { seed: Math.floor(Math.random() * 2 ** 31), rosters });
-  // Until decks exist (10 starter decks come next): each side's deck gets one copy of every spell, shuffled in.
+  // Until decks exist (10 starter decks come next): each side's deck gets one copy of every spell and, since reward cards are
+  // gone (owner, 2026-11-30), one copy of every item component (no gold cards: combining needs none), shuffled in.
   for (const side of ["A", "B"] as const) {
     const deck = world.state.players[side].deck;
     for (const spellId of host.spells.keys()) deck.push({ cid: nextId(world.state, "c"), kind: "spell", spellId });
+    for (const item of host.items.values()) if (item.component) deck.push({ cid: nextId(world.state, "c"), kind: "item", itemId: item.id });
     shuffle(world.state, deck);
   }
   const listeners: ((change: Change) => void)[] = [];

@@ -86,7 +86,6 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
     if (state.pendingDiscard.side !== side) return list;
     const rank = (c: (typeof player.hand)[number]): number => {
       if (c.kind === "skill") return state.units.some((u) => u.side === side && u.heroId === c.heroId && !u.token) ? 5 : 0;
-      if (c.kind === "gold") return 1;
       if (c.kind === "attack") return 2;
       if (c.kind === "item") return host.items.get(c.itemId)?.component ? 3 : 6;
       return 4;
@@ -148,22 +147,19 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
   }
 
   // Items, on the side's own turn with no chain: wear an item card on a hero with a free slot, or combine two components
-  // that make a finished item with a gold card.
+  // that make a finished item (no gold needed).
   if (!chainOpen) {
     for (const card of distinct(player.hand, (c) => c.kind === "item")) {
       for (const unit of allies) {
         if (!unit.token && (unit.items?.length ?? 0) < RULES.itemSlots) list.push({ action: { type: "equip", cardId: card.cid, unitUid: unit.uid } });
       }
     }
-    const gold = player.hand.find((c) => c.kind === "gold");
     const parts = player.hand.filter((c) => c.kind === "item");
-    if (gold) {
-      for (let i = 0; i < parts.length; i++) {
-        for (let j = i + 1; j < parts.length; j++) {
-          const [a, b] = [parts[i], parts[j]];
-          if (a?.kind === "item" && b?.kind === "item" && recipeResult(host, a.itemId, b.itemId)) {
-            list.push({ action: { type: "combine", cardIds: [a.cid, b.cid], goldId: gold.cid } });
-          }
+    for (let i = 0; i < parts.length; i++) {
+      for (let j = i + 1; j < parts.length; j++) {
+        const [a, b] = [parts[i], parts[j]];
+        if (a?.kind === "item" && b?.kind === "item" && recipeResult(host, a.itemId, b.itemId)) {
+          list.push({ action: { type: "combine", cardIds: [a.cid, b.cid] } });
         }
       }
     }

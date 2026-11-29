@@ -220,8 +220,8 @@ const negate = (link: ChainLink | null, spellId: string): void => {
 
 const playerOf = (world: World, side: Side) => world.state.players[side];
 
-/** Card order a Foresight keeps: the first skill card, else spell, attack, gold, item. */
-const FORESIGHT_ORDER = ["skill", "spell", "attack", "gold", "item"];
+/** Card order a Foresight keeps: the first skill card, else spell, attack, item. */
+const FORESIGHT_ORDER = ["skill", "spell", "attack", "item"];
 
 // ---------- the 30 spells ----------
 
@@ -442,7 +442,7 @@ export const spells: SpellDef[] = [
     speed: "normal",
     cost: B.foresight.cost,
     target: "none",
-    // Looks at the top cards and takes the best kind (first skill card, else spell, attack, gold, item); the rest stay on top.
+    // Looks at the top cards and takes the best kind (first skill card, else spell, attack, item); the rest stay on top.
     resolve: (ctx) => {
       const p = playerOf(ctx.world, ctx.side);
       const top = p.deck.slice(0, B.foresight.look);

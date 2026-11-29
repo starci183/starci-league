@@ -209,17 +209,8 @@ const supportCards = (world: World, side: Side, heroId: string): void => {
   log(world, `${heroId} (Trợ thủ) mang 1 lá Q và 1 lá E lên tay`);
 };
 
-/** A reward card every RULES.rewardItemEvery turns: an item component from the loaded content, or gold. */
-const rewardCard = (world: World): Card => {
-  const components = [...world.host.items.values()].filter((item) => item.component);
-  const pick = Math.floor(random(world.state) * (components.length + 1));
-  const item = components[pick];
-  return item ? { cid: nextId(world.state, "c"), kind: "item", itemId: item.id } : { cid: nextId(world.state, "c"), kind: "gold" };
-};
-
 /**
- * Starts a side's turn. Draw Phase: draw (not on its first turn), from turn 2 the free basic attack every turn and an item or
- * gold card every RULES.rewardItemEvery turns, mana regeneration of the shared pool, a temporary skill card for each living mage,
+ * Starts a side's turn. Draw Phase: draw (not on its first turn), mana regeneration of the shared pool (no reward cards), a temporary skill card for each living mage,
  * then the engine's `turnStart` bookkeeping. Standby Phase: the `standby` event, where every "Trong Standby Phase của bạn" effect
  * resolves or puts its trigger on the chain; then the Main Phase when nothing in the Standby is pending (`settleStandby`).
  */
@@ -235,10 +226,6 @@ const startTurn = (world: World, side: Side): void => {
     for (let i = 0; i < RULES.drawPerTurn; i++) draw(world, side);
     if (state.winner) return;
     player.mana = Math.min(RULES.mana.max, player.mana + RULES.mana.regen);
-  }
-  if (turnNumber >= RULES.rewardsFromTurn) {
-    if (turnNumber % RULES.freeBasicEvery === 0) giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
-    if (turnNumber % RULES.rewardItemEvery === 0) giveCard(world, player, rewardCard(world));
   }
   for (const unit of aliveOf(world, side)) {
     if (unit.role !== "mage") continue;
@@ -563,23 +550,22 @@ export const recipeResult = (host: PluginHost, a: string, b: string): ItemDef | 
 };
 
 /**
- * Combines items (law V2): 2 component item cards + 1 gold card in the hand become 1 finished item card in the hand, not worn
+ * Combines items: 2 component item cards in the hand become 1 finished item card in the hand (owner, 2026-11-30: no gold card
+ * any more, "ghép đồ k cần vàng"), not worn
  * yet. In the side's own main phase with no open chain; it is no play (Standby stays). Returns the new card.
  */
-export const combineItems = (world: World, side: Side, cardA: string, cardB: string, goldCard: string): Card => {
+export const combineItems = (world: World, side: Side, cardA: string, cardB: string): Card => {
   const { state } = world;
   mainMove(world, side);
   const player = state.players[side];
   const find = (cid: string) => player.hand.find((c) => c.cid === cid) ?? fail("Không có lá này trên tay");
-  const [a, b, gold] = [find(cardA), find(cardB), find(goldCard)];
+  const [a, b] = [find(cardA), find(cardB)];
   if (a === b) fail("Cần 2 lá Đồ khác nhau");
   if (a.kind !== "item" || b.kind !== "item") fail("Cần 2 lá mảnh Đồ");
-  if (gold.kind !== "gold") fail("Cần 1 lá Vàng");
   if (a.kind !== "item" || b.kind !== "item") return fail("Cần 2 lá mảnh Đồ");
   const result = recipeResult(world.host, a.itemId, b.itemId) ?? fail("Hai mảnh này không ghép được");
   enterMain(world);
-  player.hand = player.hand.filter((c) => c !== a && c !== b && c !== gold);
-  player.grave.push(gold);
+  player.hand = player.hand.filter((c) => c !== a && c !== b);
   const card: Card = { cid: nextId(state, "c"), kind: "item", itemId: result.id };
   giveCard(world, player, card);
   log(world, `${side} ghép ${result.name}`);

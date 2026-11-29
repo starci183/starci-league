@@ -72,7 +72,7 @@ const FIELDS: Record<string, string[]> = {
   skill: ["casterUid", "targetUids", "innerTargetUids", "spend"],
   spell: ["targetUids"],
   equip: ["unitUid"],
-  combine: ["cardIds", "goldId"],
+  combine: ["cardIds"],
   attack: ["attackerUid", "targetUid"],
   heroAction: ["actionId", "args"],
   summon: ["heroId", "lane"],
@@ -176,7 +176,6 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (!card) return "?";
     if (card.kind === "skill") return `${heroName(card.heroId)} · ${skillOf(card.skillId)?.name ?? card.skillId}`;
     if (card.kind === "attack") return "Đánh thường";
-    if (card.kind === "gold") return "Vàng";
     if (card.kind === "spell") return host.spells.get(card.spellId)?.name ?? card.spellId;
     return host.items.get(card.itemId)?.name ?? card.itemId;
   };
@@ -674,7 +673,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     }
     if (card.kind === "item") {
       const item = host.items.get(card.itemId);
-      const madeFrom = item?.recipe ? `Ghép từ ${item.recipe.map((id) => host.items.get(id)?.name ?? id).join(" + ")} + 1 Vàng` : "";
+      const madeFrom = item?.recipe ? `Ghép từ ${item.recipe.map((id) => host.items.get(id)?.name ?? id).join(" + ")}` : "";
       const makes = item?.component
         ? [...host.items.values()].filter((it) => it.recipe?.includes(card.itemId)).map((it) => it.name)
         : [];
@@ -869,7 +868,6 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         quick,
       };
     }
-    if (card.kind === "gold") return { theme: "gold", art: "art/cards/gold", name: "Vàng", type: "Thẻ vàng", desc: "Nhận vàng để ghép đồ.", mana: 0 };
     const item = host.items.get(card.itemId);
     // Item art keeps the item id as its file name (art/items/components|combined/<id>.png); the text lists its stats.
     const STAT: Record<string, string> = { ad: "Công", ap: "Phép", armor: "Giáp", mr: "Kháng phép", maxHp: "Máu", attackSpeed: "Tốc đánh" };

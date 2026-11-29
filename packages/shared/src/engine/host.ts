@@ -170,7 +170,7 @@ export type ItemDef = UnitHooks & {
   stats: Partial<Stats>;
   /** A component can be handed out as a reward card and combined; a finished item cannot. */
   component?: boolean;
-  /** A finished item: the two component ids that combine into it (with 1 gold, `combineItems`). */
+  /** A finished item: the two component ids that combine into it (`combineItems`, no gold). */
   recipe?: [string, string];
   /** The wearer's basic attack may hit any targetable enemy, like a marksman (Taunt still applies). */
   anyTarget?: boolean;

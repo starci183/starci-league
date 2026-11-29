@@ -40,11 +40,11 @@ The engine reaches content only through hooks:
 | event `manaSpent` | the engine | emitted whenever a side pays mana from its pool (Aurelle learns Light from it) |
 | `content/targeting.ts` | content helpers | `targetedNow` ("Quick khi bị nhắm") and `otherEnemies` (random splash targets) |
 | status flags `blocksActions`, `blocksSkills`, `healingTaken`, `untargetable`, `blocksAllyHelp` | a status | read by the engine when checking an action, a target or a heal |
-| `combineItems(world, side, cardA, cardB, gold)` / `equipItem(world, side, card, unitUid)` | the engine (`game.ts`) | law V2 items: 2 component cards + 1 gold in hand → the finished item card of `ItemDef.recipe`; equipping is a play on an own living hero with a free slot (`RULES.itemSlots` 3), stats go into `base` (HP × `RULES.itemScale`), `Unit.items` keeps them through death, event `itemEquipped`. A worn item's hooks join `hooksOf` (each id once). Content: `content/items.ts`, numbers `ITEM_BALANCE`, text `docs/ITEMS.md` |
+| `combineItems(world, side, cardA, cardB)` / `equipItem(world, side, card, unitUid)` | the engine (`game.ts`) | law V2 items: 2 component cards in hand (no gold, owner 2026-11-30) → the finished item card of `ItemDef.recipe`; equipping is a play on an own living hero with a free slot (`RULES.itemSlots` 3), stats go into `base` (HP × `RULES.itemScale`), `Unit.items` keeps them through death, event `itemEquipped`. A worn item's hooks join `hooksOf` (each id once). Content: `content/items.ts`, numbers `ITEM_BALANCE`, text `docs/ITEMS.md` |
 | crit | the engine | a basic attack hit rolls `critChanceOf` (base `crit`, 0 for `HeroDef.noCrit`: Krillmaw; no roll at 0) and deals × `RULES.critDamage`; `Hit.crit` tells hooks, event `crit` follows the hit |
 | `beforeAnyHit(world, carrier, hit)` | an item, a status, a passive | on every living unit after the source's and target's hooks (auras: Frozen Heart, Abyssal Mask) |
 | `beforeStatusTaken(world, carrier, s)` | same | before a status lands on the carrier; `s.cancelled = true` refuses it (Quicksilver Sash) |
-| `GameState.pendingDiscard` + `discardCards(world, side, cardIds)` | the engine | the hand limit, Yu-Gi-Oh style (owner, 2026-11-30, `RULES.handLimit` 8; was 10 with burn-on-draw): drawing and receiving cards (draws, rewards, support cards, Daggers, Clasp's steals, Foresight) never burn. At the end of the End Phase, a side holding more than 8 lasting cards (temporary cards never count; they vanish first as before) gets `pendingDiscard = { side, count }` (count = the excess) and its turn waits in `step` `"end"`. `discardCards` takes exactly `count` distinct lasting card ids from that side's hand (any kind), puts them in its graveyard (Mordrek's and Cinderclaw's graveyard rules see them), clears `pendingDiscard` and passes the turn. Errors (RuleError): `endTurn` or any Main move while pending: "Phải bỏ N lá trên tay xuống Mộ trước khi hết lượt (tối đa 8 lá)"; `discardCards` with nothing pending for that side: "Không có lá nào phải bỏ"; a repeated id: "Mỗi lá chỉ chọn một lần"; a wrong count: "Chọn đúng N lá để bỏ"; an id not in hand: "Không có lá này trên tay"; a temporary card: "Lá tạm không cần bỏ: nó tự biến mất" |
+| `GameState.pendingDiscard` + `discardCards(world, side, cardIds)` | the engine | the hand limit, Yu-Gi-Oh style (owner, 2026-11-30, `RULES.handLimit` 8; was 10 with burn-on-draw): drawing and receiving cards (draws, support cards, Daggers, Clasp's steals, Foresight) never burn. At the end of the End Phase, a side holding more than 8 lasting cards (temporary cards never count; they vanish first as before) gets `pendingDiscard = { side, count }` (count = the excess) and its turn waits in `step` `"end"`. `discardCards` takes exactly `count` distinct lasting card ids from that side's hand (any kind), puts them in its graveyard (Mordrek's and Cinderclaw's graveyard rules see them), clears `pendingDiscard` and passes the turn. Errors (RuleError): `endTurn` or any Main move while pending: "Phải bỏ N lá trên tay xuống Mộ trước khi hết lượt (tối đa 8 lá)"; `discardCards` with nothing pending for that side: "Không có lá nào phải bỏ"; a repeated id: "Mỗi lá chỉ chọn một lần"; a wrong count: "Chọn đúng N lá để bỏ"; an id not in hand: "Không có lá này trên tay"; a temporary card: "Lá tạm không cần bỏ: nó tự biến mất" |
 | event `turnEnd` | the engine | the side's End Phase (`step` `"end"`), emitted by `endTurn` before the side's statuses count down (Dragon's Claw) |
 | `ItemDef.anyTarget` | an item | the wearer's basic attack picks targets like a marksman (Rapid Firecannon) |
 
@@ -113,9 +113,9 @@ Round start: open the next lane, respawn units whose wait is over, both sides pi
 (`phase` `"summon"`, `step` null). The first side alternates (A on odd rounds, B on even). Then each side's turn runs four phases,
 kept in `GameState.step` while `phase` is `"main"`, the same order the card text uses (`docs/CARD_TEXT.md`):
 
-1. **Draw Phase** (`"draw"`, passes by itself): draw 1 (not on a side's first turn), from a side's second turn **+1 basic-attack
-   card every turn** and **+1 item component or gold card every 3 turns** (components come from the loaded item plugins), the shared
-   mana pool regenerates (200 max, 80 start, +20 per turn, still to tune), each living mage gets one temporary Q or E card, then the
+1. **Draw Phase** (`"draw"`, passes by itself): draw 1 (not on a side's first turn); no reward cards (owner 2026-11-30: the free
+   basic attack and the item or gold card are gone, and there is no gold card at all); the shared mana pool regenerates (200 max,
+   80 start, +5 per turn, owner 2026-11-30), each living mage gets one temporary Q or E card, then the
    engine's `turnStart` bookkeeping.
 2. **Standby Phase** (`"standby"`): the `standby` event; every "Trong Standby Phase của bạn" effect resolves, or, when it targets
    an enemy, goes on the chain (`activateTrigger`) and the opponent may answer it with Quick cards. The active side may also play
@@ -133,7 +133,7 @@ must basic-attack a tank (Taunt). **There is no limit of attacks per turn**: a b
 plus one more with the chance of the remainder. A dead unit stays grey in its lane, cannot be targeted, and respawns full HP in the
 same lane **3 rounds** later. 7 lives each; running out of deck on a draw also loses.
 
-Summon rounds (owner, 2026-11-30): only rounds 1, 3, 6, 10 and 15 summon a new hero and open a new lane (`RULES.summonRounds`, lanes in `RULES.laneOrder`); every other round goes straight to the card play, and respawns still come back on their own.
+Summon rounds (owner, 2026-11-30): only rounds 1, 5, 12, 21 and 30 summon (was 1, 3, 6, 10, 15) a new hero and open a new lane (`RULES.summonRounds`, lanes in `RULES.laneOrder`); every other round goes straight to the card play, and respawns still come back on their own.
 
 ## Chain
 

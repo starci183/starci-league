@@ -21,7 +21,7 @@ export const WEIGHTS = {
    * Cards held, by kind, up to `handCap` cards (owner, 2026-11-30: the hand limit is 8, the End phase discards the rest).
    * A finished item is worth more than its parts so combining pays; a skill of a hero that is not on the board counts less.
    */
-  card: { skill: 6, skillOffBoard: 3, spell: 6, attack: 4, gold: 3, item: 4, itemFinished: 25 },
+  card: { skill: 6, skillOffBoard: 3, spell: 6, attack: 4, item: 4, itemFinished: 25 },
   handCap: 8,
   /** Each card held past `handCap`: it will be discarded, so holding it is a loss. */
   overCap: 12,
