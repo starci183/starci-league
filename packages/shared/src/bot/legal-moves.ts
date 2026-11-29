@@ -177,8 +177,8 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
         if (attacker.role === "fighter" && !attacker.cardlessUsed) list.push({ action: { type: "attack", attackerUid: attacker.uid, targetUid: target.uid, cardId: null } });
       }
     }
-    // Hero actions take string arguments the engine does not describe; try the shapes that can be built from the state:
-    // none, one unit, one hand card, and a hand skill card with a graveyard skill card.
+    // Hero actions: those without HeroAction.options get the shapes that can be built from the state: none, one unit,
+    // one hand card, and a hand skill card with a graveyard skill card.
     const handSkills = distinct(player.hand, (c) => c.kind === "skill");
     const graveSkills = distinct(player.grave, (c) => c.kind === "skill");
     const argSets: string[][] = [
@@ -189,7 +189,10 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
     ];
     for (const unit of allies) {
       for (const heroAction of host.heroes.get(unit.heroId)?.actions ?? []) {
-        for (const args of argSets) list.push({ action: { type: "heroAction", unitUid: unit.uid, actionId: heroAction.id, args } });
+        // An action that lists its own argument choices (HeroAction.options) is tried with exactly those; the others with
+        // the generic shapes above.
+        const choices = heroAction.options ? heroAction.options(world, unit) : argSets;
+        for (const args of choices) list.push({ action: { type: "heroAction", unitUid: unit.uid, actionId: heroAction.id, args } });
       }
     }
     if (state.turn === side) list.push({ action: { type: "endTurn" } });

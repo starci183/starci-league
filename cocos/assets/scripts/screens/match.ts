@@ -1000,7 +1000,14 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         if (a.type === "heroAction") {
           const unit = unitBy(a.unitUid);
           const name = unit ? (host.heroes.get(unit.heroId)?.actions?.find((h) => h.id === a.actionId)?.name ?? a.actionId) : a.actionId;
-          const label = a.args.length ? `${name}: ${a.args.map((cid) => cardLabel(findCard(cid))).join(" → ")}` : name;
+          // An argument is a card, a unit or a plain choice (Pyrra's "rattler" / "cannon").
+          const argLabel = (arg: string): string => {
+            const card = findCard(arg);
+            if (card) return cardLabel(card);
+            const u = unitBy(arg);
+            return u ? heroName(u.heroId) : arg;
+          };
+          const label = a.args.length ? `${name}: ${a.args.map(argLabel).join(" → ")}` : name;
           if (!options.some((o) => o.label === label)) options.push({ label, picksTo: () => play(a) });
         }
       }
