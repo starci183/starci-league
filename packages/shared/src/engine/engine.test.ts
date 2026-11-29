@@ -427,9 +427,9 @@ test("Pyrra picks one of two guns at Standby; her Q changes form; Frenzy comes f
   pass(world, "B");
   pass(world, "A");
   assert.throws(() => heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]), /Standby/);
-  valbrand.hp = 100; // under p7 of max HP
+  valbrand.hp = 100; // under p6 of max HP
   const frenzy = pyrra.stacks[FRENZY] ?? 0;
-  resolveSkill(world, pyrra, "pyrra.e", "own", [valbrand]);
+  resolveSkill(world, pyrra, "pyrra.q", "own", [valbrand]);
   assert.ok((pyrra.stacks[FRENZY] ?? 0) > frenzy, "hits on a low-HP enemy add Frenzy");
 });
 
@@ -454,11 +454,20 @@ test("Pyrra's Drum Cannon splashes a basic attack onto other enemies, and Q stay
   pass(world, "B");
   pass(world, "A");
   assert.ok(other.hp < before, "the splash hit the other enemy");
-  const dealt = (skillId: string): number => {
-    const d = duel("pyrra", "valbrand");
-    const hp = d.ub.hp;
-    resolveSkill(d.world, d.ua, skillId, "own", [d.ub]);
-    return hp - d.ub.hp;
-  };
-  assert.ok(dealt("pyrra.q") < dealt("pyrra.e"));
+});
+
+test("Pyrra E Double Barrel: Quick when she is shot, the hit deals e1 and she fires back e2 of it", () => {
+  const { world, ua: valbrand, ub: pyrra } = duel("valbrand", "pyrra");
+  const B = BALANCE.pyrra;
+  attack(world, "A", valbrand.uid, pyrra.uid, null);
+  playSkill(world, "B", giveSkill(world, "B", "pyrra.e", "pyrra"), pyrra.uid);
+  const pBefore = pyrra.hp;
+  const vBefore = valbrand.hp;
+  pass(world, "A");
+  pass(world, "B");
+  // Cardless attack: 75 × 0.66 × e1 = 29.7 physical vs Pyrra's 28 armor → 23.2 → 23.
+  const lost = pBefore - pyrra.hp;
+  assert.equal(lost, Math.round((75 * 0.66 * B.e1 * 100) / 128));
+  // Fire back: 23 / e1 × e2 = 19.2 → 19 physical vs Valbrand's 36 armor → 14.
+  assert.equal(vBefore - valbrand.hp, Math.round((Math.round((lost / B.e1) * B.e2) * 100) / 136));
 });

@@ -340,6 +340,16 @@ export const hitCount = (world: World, attackSpeed: number): number => {
   return sure + (extra > 0 && random(world.state) < extra ? 1 : 0);
 };
 
+/** A reflect put on a link by its answer: the answering unit deals back a share of what the link would have dealt unscaled. */
+const reflectBack = (world: World, link: ChainLink, caster: Unit, dealt: number): void => {
+  const mod = link.mod;
+  const reflector = mod ? world.state.units.find((u) => u.uid === mod.byUid) : undefined;
+  if (!mod || !reflector || !isAlive(reflector) || dealt <= 0 || mod.damageScale <= 0 || mod.reflect <= 0) return;
+  const back = Math.round((dealt / mod.damageScale) * mod.reflect);
+  log(world, `${reflector.heroId} phản ${back} về ${caster.heroId}`);
+  dealDamage(world, reflector, caster, back, reflector.damageType, mod.bySkillId);
+};
+
 const resolveLink = (world: World, link: ChainLink): void => {
   const caster = world.state.units.find((u) => u.uid === link.casterUid);
   if (!caster || !isAlive(caster) || statusFlag(world, caster, "blocksActions")) {
@@ -353,10 +363,12 @@ const resolveLink = (world: World, link: ChainLink): void => {
     const mult = RULES.roleAttack[caster.role] * (link.attack.cardless ? RULES.fighterCardlessMult : 1);
     const hits = hitCount(world, caster.base.attackSpeed ?? RULES.baseAttackSpeed);
     let lost = 0;
+    const scale = link.mod?.damageScale ?? 1;
     for (let i = 0; i < hits && isAlive(target) && isAlive(caster); i++) {
-      lost += dealDamage(world, caster, target, caster.base.ad * mult, caster.damageType, null);
+      lost += dealDamage(world, caster, target, caster.base.ad * mult * scale, caster.damageType, null);
     }
     emit(world, { type: "basicAttack", attacker: caster, target, damageDealt: lost });
+    reflectBack(world, link, caster, lost);
     return;
   }
   if (statusFlag(world, caster, "blocksSkills")) {
@@ -367,13 +379,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
   const damageScale = link.mod?.damageScale ?? 1;
   const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered });
-  // A reflect on this link: the answering unit deals back a share of what the skill would have dealt before the scale.
-  const reflector = link.mod ? world.state.units.find((u) => u.uid === link.mod?.byUid) : undefined;
-  if (link.mod && reflector && isAlive(reflector) && dealt > 0 && damageScale > 0) {
-    const back = Math.round((dealt / damageScale) * link.mod.reflect);
-    log(world, `${reflector.heroId} phản ${back} về ${caster.heroId}`);
-    dealDamage(world, reflector, caster, back, reflector.damageType, link.mod.bySkillId);
-  }
+  reflectBack(world, link, caster, dealt);
 };
 
 /** Passes priority on the open chain. Two passes in a row resolve the whole chain, last link first. */

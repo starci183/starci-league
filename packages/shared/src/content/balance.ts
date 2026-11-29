@@ -70,8 +70,9 @@ export const BALANCE = {
     /** Q, two forms by gun: q0 mana, {q1 + q2 × AD}; Rattle Burst (Rattler) splits it into q3 shots (X,Y); Drum Shell (Drum
      *  Cannon) splashes q4 others for q5. */
     q0: 15, q1: 40, q2: 0.6, q3: 3, q4: 2, q5: 0.5,
-    /** E Double Barrel: e0 mana, e1 Rattler shots (X,Y) of {e2 + e3 × AD}, then a shell {e4 + e5 × AD} splashing e6 others for e7. */
-    e0: 30, e1: 3, e2: 15, e3: 0.25, e4: 30, e5: 0.4, e6: 2, e7: 0.5,
+    /** E Double Barrel, Quick when Pyrra is shot (an attack or a skill aimed at her): e0 mana, the hit deals e1 of its damage,
+     *  Pyrra fires back e2 of the full hit at the shooter (a Pyrra hit: Frenzy applies). */
+    e0: 30, e1: 0.6, e2: 0.5,
     /** R Grand Finale: r0 mana, {r1 + r2 × AD} + r3 × target missing HP; Rattler: r4 instead of r3; Drum Cannon: splashes
      *  every other enemy for r5. */
     r0: 60, r1: 100, r2: 0.8, r3: 0.2, r4: 0.4, r5: 0.5,

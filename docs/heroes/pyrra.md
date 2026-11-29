@@ -9,7 +9,7 @@ Cô gái gấu mèo thợ súng, xạ thủ nhặt mạng mạnh dần theo Đi�
   - **Súng Ráp** (súng máy): +{p1} Tốc Đánh, bắn nhiều phát vào **một** người: mỗi phát trúng kẻ yếu máu lại thêm Điên.
   - **Pháo Trống** (pháo tên lửa): đòn đánh nổ lan sang {p3} địch khác: cả đội địch yếu máu thì mỗi quả tích Điên trên nhiều người.
 - **Q đổi dạng theo súng** (đổi cả tên, cả hình): cầm Súng Ráp là **Rattle Burst** (loạt đạn), cầm Pháo Trống là **Drum Shell** (quả pháo nổ lan).
-  E bắn cả hai súng một lúc; R đổi kiểu theo khẩu đang cầm.
+  E là phản đòn (Quick khi bị bắn); R đổi kiểu theo khẩu đang cầm.
 
 Vai: **Xạ thủ** (đánh thường 150% Công, đánh được mọi địch). Chỉ số ở mục Tham số (chờ chốt).
 Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
@@ -22,7 +22,7 @@ có thêm một.
 |---|---|---|---|---|---|
 | Passive | Frenzy · Gun Swap | | | | **Điên:** mỗi lần Pyrra gây sát thương (đòn hay chiêu, mỗi phát, mỗi vụ nổ) lên địch dưới {p6} Máu: +{p5} Điên; hạ gục: +{p7} Điên. **Mỗi Điên: mọi đòn và chiêu +{p2} sát thương.** Không trần; bị hạ mất {p8} số Điên. **Chọn súng ở Standby** (đầu lượt mình, trước lá hay đòn đầu tiên): **Súng Ráp** +{p1} Tốc Đánh; **Pháo Trống** đòn đánh nổ lan {p3} địch khác {p4} sát thương. Ra sân lần đầu cầm Súng Ráp |
 | Q | **Rattle Burst** / **Drum Shell** (đổi theo súng) | thường | {q0} | 1 địch | {q1 + q2 × Công} vật lý. Cầm Súng Ráp: **Rattle Burst**, chia {q3} viên (mỗi viên một lần tích Điên). Cầm Pháo Trống: **Drum Shell**, 1 quả nổ lan {q4} địch khác {q5}. Hai dạng có tên và icon riêng |
-| E | Double Barrel | thường | {e0} | 1 địch | Bắn **cả hai súng** một lúc, không cần đổi: {e1} viên Súng Ráp, mỗi viên {e2 + e3 × Công}, rồi 1 quả Pháo Trống {e4 + e5 × Công} nổ lan {e6} địch khác {e7} |
+| E | Double Barrel | **Quick khi Pyrra bị bắn** (đòn đánh hay chiêu nhắm Pyrra) | {e0} | kẻ đang bắn | Đòn đó chỉ còn **{e1}** sát thương, và Pyrra **bắn trả {e2}** sát thương của cả đòn (trước khi giảm) vào kẻ bắn. Phát bắn trả là một đòn của Pyrra: được cộng Điên, trúng kẻ yếu máu thì tích Điên |
 | R | Grand Finale | thường | {r0} | 1 địch bất kỳ | Tên lửa lớn: {r1 + r2 × Công} +{r3} Máu đã mất của mục tiêu. Cầm Súng Ráp: phần Máu đã mất thành {r4} (kết liễu một người). Cầm Pháo Trống: nổ lan mọi địch khác {r5} (dọn bàn) |
 
 ## Tham số (đề xuất)
@@ -49,13 +49,8 @@ có thêm một.
 | q4 | 2 | Q Pháo Trống: số địch khác bị nổ lan (X,Y) |
 | q5 | 50% | Q Pháo Trống: sát thương nổ lan |
 | e0 | 30 | Mana của E |
-| e1 | 3 | E: số viên Súng Ráp (X,Y) |
-| e2 | 15 | E: sát thương gốc mỗi viên |
-| e3 | 0,25 | E: hệ số Công mỗi viên |
-| e4 | 30 | E: sát thương gốc quả pháo |
-| e5 | 0,4 | E: hệ số Công quả pháo |
-| e6 | 2 | E: số địch khác bị nổ lan (X,Y) |
-| e7 | 50% | E: sát thương nổ lan |
+| e1 | 60% | E: phần sát thương đòn bị bắn còn lại (giảm 40%) |
+| e2 | 50% | E: phần sát thương cả đòn Pyrra bắn trả |
 | r0 | 60 | Mana của R |
 | r1 | 100 | R: sát thương gốc |
 | r2 | 0,8 | R: hệ số Công |
@@ -65,7 +60,7 @@ có thêm một.
 
 Khi code, các số này vào `BALANCE.pyrra` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
 
-Q yếu hơn E: Q 91 lên mục tiêu, E 172 lên mục tiêu (3 × 36 + 64, Công 85, chưa đồ) cộng 2 vụ nổ lan. Sửa số thì giữ luật này.
+Q yếu hơn E: Q là chiêu gây sát thương rẻ (91 lên mục tiêu, Công 85). E là chiêu giữ mạng: một R 250 sát thương nhắm Pyrra còn 150, và kẻ bắn ăn lại 125. Sửa số thì giữ E đáng giá hơn Q.
 
 ## Ví dụ (số đề xuất, Công 85, chưa đồ, chưa tính Giáp)
 
@@ -78,7 +73,7 @@ Q yếu hơn E: Q 91 lên mục tiêu, E 172 lên mục tiêu (3 × 36 + 64, Cô
 ## Khi bị copy hoặc bị cướp
 
 - **Súng là trạng thái trên Pyrra.** Kẻ khác (Mirri copy R, Clasp cướp Q/E, Cinderclaw dùng Vỏ) không cầm súng: Q bắn 1 phát thường,
-  E vẫn bắn đủ cả hai (E không cần súng), R không có phần thưởng theo súng ({r3} Máu đã mất, không lan).
+  E phản đòn như thường (E không cần súng), R không có phần thưởng theo súng ({r3} Máu đã mất, không lan).
 - **Điên là nội tại của Pyrra:** chiêu mượn không tích Điên cho ai.
 
 ## Vì sao chọn Pyrra (why pick me)
@@ -91,7 +86,7 @@ Q yếu hơn E: Q 91 lên mục tiêu, E 172 lên mục tiêu (3 × 36 + 64, Cô
 ## Điểm yếu và cách khắc chế
 
 - **Cần địch dưới {p7} Máu** mới tích Điên; hồi máu và Khiên (Seluna, Zephyra, Malus) đẩy địch lên khỏi vạch.
-- **Chỉ đổi súng ở Standby:** chọn sai khẩu là chịu cả lượt (E bắn cả hai là lối thoát, nhưng tốn {e0} mana).
+- **Chỉ đổi súng ở Standby:** chọn sai khẩu là chịu cả lượt.
 - **Máu 340, Giáp 28:** sát thủ dồn sớm trước khi có Điên; bị hạ mất {p8} số Điên.
 
 ## Code

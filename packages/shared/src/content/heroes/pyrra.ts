@@ -5,7 +5,7 @@ import { rollCount } from "../../engine/rng.ts";
 import { RULES } from "../../engine/rules.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
-import { otherEnemies } from "../targeting.ts";
+import { otherEnemies, targetedNow } from "../targeting.ts";
 
 const B = BALANCE.pyrra;
 /** Stack on Pyrra: the gun she holds, 0 = Rattler (minigun), 1 = Drum Cannon. */
@@ -120,21 +120,13 @@ export const pyrra: HeroDef = {
       id: "pyrra.e",
       slot: "E",
       name: "Double Barrel",
-      speed: "normal",
-      cost: B.e0,
-      target: { kind: "oneEnemy" },
+      speed: "quick",
+      // Owner, 2026-11-29: Quick when Pyrra is shot; the shot is weakened and she fires back.
+      cost: (world, caster) => (targetedNow(world, caster) ? B.e0 : null),
+      target: { kind: "self" },
       resolve: (ctx) => {
-        for (const target of ctx.targets) {
-          const shots = rollCount(ctx.world.state, B.e1);
-          for (let i = 0; i < shots && isAlive(target); i++) {
-            ctx.deal(target, ctx.power({ base: B.e2, terms: [{ stat: "ad", ratio: B.e3 }] }), "physical");
-          }
-          const shell = ctx.power({ base: B.e4, terms: [{ stat: "ad", ratio: B.e5 }] });
-          ctx.deal(target, shell, "physical");
-          for (const other of otherEnemies(ctx.world, ctx.caster, target, rollCount(ctx.world.state, B.e6))) {
-            ctx.deal(other, shell * B.e7, "physical");
-          }
-        }
+        ctx.answer({ damageScale: B.e1, reflect: B.e2 });
+        ctx.log(`Double Barrel: đòn còn ${Math.round(B.e1 * 100)}%, Pyrra bắn trả ${Math.round(B.e2 * 100)}%`);
       },
     },
     R: {
