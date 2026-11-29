@@ -1,4 +1,4 @@
-import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, shieldUnit } from "./combat.ts";
+import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, shieldUnit, statusFlag } from "./combat.ts";
 import { evaluate } from "./formula.ts";
 import { getSkill, getStatus, heroOfSkill, type World } from "./host.ts";
 import type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
@@ -14,22 +14,24 @@ export const aliveOf = (world: World, side: Unit["side"]): Unit[] => world.state
 /** Keeps the chosen targets that a spec allows; fills automatic specs (self, opposite, all). */
 export const pickTargets = (world: World, caster: Unit, spec: TargetSpec, chosen: Unit[]): Unit[] => {
   const enemies = aliveOf(world, caster.side === "A" ? "B" : "A");
+  // Stealthed enemies cannot be picked one by one (all-enemy skills still hit them).
+  const pickable = enemies.filter((u) => !statusFlag(world, u, "untargetable"));
   const allies = aliveOf(world, caster.side);
   switch (spec.kind) {
     case "self":
       return [caster];
     case "opposite": {
       const opposite = oppositeOf(world, caster);
-      return opposite ? [opposite] : [];
+      return opposite && pickable.includes(opposite) ? [opposite] : [];
     }
     case "allEnemies":
       return enemies;
     case "allAllies":
       return allies;
     case "oneEnemy":
-      return chosen.filter((u) => enemies.includes(u)).slice(0, 1);
+      return chosen.filter((u) => pickable.includes(u)).slice(0, 1);
     case "upToEnemies":
-      return chosen.filter((u) => enemies.includes(u)).slice(0, spec.count);
+      return chosen.filter((u) => pickable.includes(u)).slice(0, spec.count);
     case "oneAlly":
       return chosen.filter((u) => allies.includes(u)).slice(0, 1);
   }
@@ -69,8 +71,13 @@ export const resolveSkill = (
       if (target.side !== caster.side) dealt += lost;
       return lost;
     },
-    heal: (target, amount) => healUnit(world, target, amount * amp),
-    shield: (target, amount) => shieldUnit(world, target, amount * amp),
+    // An Isolated unit gets no heal or shield from its allies (its own still work).
+    heal: (target, amount) =>
+      target !== caster && target.side === caster.side && statusFlag(world, target, "blocksAllyHelp") ? 0 : healUnit(world, target, amount * amp),
+    shield: (target, amount) => {
+      if (target !== caster && target.side === caster.side && statusFlag(world, target, "blocksAllyHelp")) return;
+      shieldUnit(world, target, amount * amp);
+    },
     status: (target, id, turns) => {
       // A recycled cast keeps its damage but loses its crowd control (Cinderclaw's Shell).
       if (origin === "recycled" && getStatus(world.host, id).crowdControl) return;

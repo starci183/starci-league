@@ -10,7 +10,7 @@ export const isAlive = (unit: Unit): boolean => unit.respawnRound === null;
 export const hasStatus = (unit: Unit, id: StatusId): boolean => unit.statuses.some((s) => s.id === id);
 
 /** Whether any status on the unit sets a flag (blocksActions, blocksSkills). */
-export const statusFlag = (world: World, unit: Unit, flag: "blocksActions" | "blocksSkills"): boolean =>
+export const statusFlag = (world: World, unit: Unit, flag: "blocksActions" | "blocksSkills" | "untargetable" | "blocksAllyHelp"): boolean =>
   unit.statuses.some((s) => getStatus(world.host, s.id)[flag] === true);
 
 /** Product of the healing multipliers of the unit's statuses (1 when none applies). */
@@ -121,4 +121,31 @@ export const applyStatus = (world: World, target: Unit, id: StatusId, turns: num
 export const addStack = (target: Unit, key: string, amount: number): number => {
   target.stacks[key] = (target.stacks[key] ?? 0) + amount;
   return target.stacks[key] ?? 0;
+};
+
+/** Swaps the lanes of two living units of the same side (Rinka's Spirit Swap). Returns false when the swap is not allowed. */
+export const swapLanes = (world: World, a: Unit, b: Unit): boolean => {
+  if (a === b || a.side !== b.side || !isAlive(a) || !isAlive(b)) return false;
+  const [la, lb] = [a.lane, b.lane];
+  a.lane = lb;
+  b.lane = la;
+  emit(world, { type: "unitMoved", unit: a, from: la, to: lb });
+  emit(world, { type: "unitMoved", unit: b, from: lb, to: la });
+  return true;
+};
+
+/**
+ * Pulls a living unit into a lane on its own side (Rinka's Charm pulls the prey opposite her). If a living unit of that side
+ * already stands there, the two swap lanes; a lane held by a dead unit cannot be entered. Returns false when nothing moved.
+ */
+export const pullToLane = (world: World, unit: Unit, lane: Unit["lane"]): boolean => {
+  if (!isAlive(unit) || unit.lane === lane) return false;
+  const occupant = world.state.units.find((u) => u.side === unit.side && u.lane === lane);
+  if (occupant && !isAlive(occupant)) return false;
+  if (occupant) return swapLanes(world, unit, occupant);
+  if (!world.state.openLanes.includes(lane)) return false;
+  const from = unit.lane;
+  unit.lane = lane;
+  emit(world, { type: "unitMoved", unit, from, to: lane });
+  return true;
 };

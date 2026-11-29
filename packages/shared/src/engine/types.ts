@@ -19,6 +19,8 @@ export type Stats = {
   mr: number;
   /** 1 = 100%. Optional in hero data; the engine reads RULES.baseAttackSpeed when it is missing. */
   attackSpeed?: number;
+  /** Critical strike chance, 0 to 1 (from items later; Krillmaw turns it into Hunger instead of damage). */
+  crit?: number;
 };
 
 /** A status on a unit with the rounds it has left (turn ends count down). */
@@ -116,7 +118,7 @@ export type ChainLink = {
  * How an answer changes the link it answers: its damage is scaled, and once it has resolved a share of the damage it
  * would have dealt (before the scale) is dealt back to its caster by the answering unit, tagged with the answering skill.
  */
-export type LinkMod = { damageScale: number; reflect: number; byUid: string; bySkillId: string };
+export type LinkMod = { damageScale: number; reflect: number; byUid: string; bySkillId: string; negate?: boolean };
 
 /** The phase of the game flow. */
 export type Phase = "summon" | "main" | "over";

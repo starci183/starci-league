@@ -45,7 +45,7 @@ export type CastContext = {
   /** The chain link this cast answers (a Quick answer), or null. */
   answered: ChainLink | null;
   /** Puts a modifier on the answered link: scale its damage, reflect a share back at its caster. No-op without one. */
-  answer: (mod: Pick<LinkMod, "damageScale" | "reflect">) => void;
+  answer: (mod: Pick<LinkMod, "damageScale" | "reflect"> & { negate?: boolean }) => void;
   log: (text: string) => void;
 };
 

@@ -307,10 +307,10 @@ export const heroAction = (world: World, side: Side, unitUid: string, actionId: 
 
 /** Who a basic attack may hit, by role: marksmen any enemy, everyone else the enemy opposite. */
 const attackTargets = (world: World, attacker: Unit): Unit[] => {
-  const enemies = aliveOf(world, otherSide(attacker.side));
+  const enemies = aliveOf(world, otherSide(attacker.side)).filter((u) => !statusFlag(world, u, "untargetable"));
   if (attacker.role === "marksman") return enemies;
   const opposite = oppositeOf(world, attacker);
-  return opposite ? [opposite] : [];
+  return opposite && enemies.includes(opposite) ? [opposite] : [];
 };
 
 /**
@@ -359,6 +359,10 @@ const reflectBack = (world: World, link: ChainLink, caster: Unit, dealt: number)
 };
 
 const resolveLink = (world: World, link: ChainLink): void => {
+  if (link.mod?.negate) {
+    log(world, `Một mắt xích bị né`);
+    return;
+  }
   const caster = world.state.units.find((u) => u.uid === link.casterUid);
   if (!caster || !isAlive(caster) || statusFlag(world, caster, "blocksActions")) {
     log(world, `Một mắt xích bị hụt: người dùng không còn hành động được`);

@@ -43,6 +43,10 @@ export type StatusDef = UnitHooks & {
   healingTaken?: number;
   /** Crowd control (stun, silence...): a recycled cast does not apply it. */
   crowdControl?: boolean;
+  /** Enemies cannot pick the carrier as a single target, nor hit it with a basic attack (Stealth); all-enemy skills still hit. */
+  untargetable?: boolean;
+  /** The carrier's allies cannot heal or shield it (Isolation); its own heals and shields still work. */
+  blocksAllyHelp?: boolean;
 };
 
 /**

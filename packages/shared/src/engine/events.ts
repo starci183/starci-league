@@ -7,5 +7,7 @@ export type GameEvent =
   | { type: "basicAttack"; attacker: Unit; target: Unit; damageDealt: number }
   | { type: "unitDied"; unit: Unit; killer: Unit | null }
   | { type: "turnStart"; side: GameState["turn"] }
+  /** A unit changed lane (a swap or a pull). */
+  | { type: "unitMoved"; unit: Unit; from: number; to: number }
   /** A side paid mana from its shared pool (Aurelle learns from it). */
   | { type: "manaSpent"; side: GameState["turn"]; amount: number };
