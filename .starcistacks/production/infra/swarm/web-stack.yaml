@@ -6,7 +6,7 @@ services:
   web:
     image: nginx:1.27-alpine
     volumes:
-      - /home/deploy-starci-league-production/web-5b5d735:/usr/share/nginx/html/play:ro
+      - /home/deploy-starci-league-production/web-afc92d7:/usr/share/nginx/html/play:ro
     networks: [edge]
     deploy:
       replicas: 1
