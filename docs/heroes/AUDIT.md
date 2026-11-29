@@ -20,6 +20,7 @@ Các dòng dưới đây đè lên đề xuất ở các mục sau nếu khác.
 | 6 | Owl Eyes | Tính sau, để phản biện thêm | Giữ mở |
 | 7 | Ravessa dời đường | Tính sau | Giữ mở |
 | 8 | Giới hạn 3 đòn mỗi lượt (luật V2 mục 6) | **Bỏ hẳn.** Số đòn mỗi lượt chỉ còn giới hạn bởi lá Đánh thường trên tay, nút Đánh không cần lá của Đấu sĩ (1 lần mỗi lượt) và Tốc Đánh | Mọi chỗ trong tài liệu này nhắc "giới hạn 3 đòn" không còn đúng. Cần theo dõi khi cân bằng: Tốc Đánh (Pyrra, Rinka, Zephyra) và lá Đánh thường tặng mỗi lượt giờ cộng thẳng vào sát thương; Owl Eyes của Noctua bớt nặng (đòn trượt không còn ăn mất suất); nhặt Dao của Ravessa và đòn trúng mọi địch của Krillmaw E không còn vướng giới hạn. `rules.ts` bỏ `attackLimit` | Phần lớn lỗi là lỗi chung (mục A), mỗi lỗi lặp ở nhiều tướng; sửa mục A trước thì
+| 9 | Sức mạnh Q và E | **Q luôn yếu hơn E** (mọi tướng, mọi bậc) | Khi đặt số cho từng tướng: Q rẻ và nhẹ (cấu rỉa, tiện ích), E mạnh hơn. Kiểm lại mọi thẻ khi chốt số |
 phần riêng của từng tướng ngắn lại.
 
 ## A. Lỗi chung (áp cho nhiều tướng)
@@ -102,7 +103,7 @@ phần riêng của từng tướng ngắn lại.
 - Trợ thủ nhận Q + E khi ra sân: luật vai (A10).
 
 ### Mirri, the Looking-Glass Witch · pháp sư · **cần thầy quyết**
-- 29/11: bộ số đề xuất đầy đủ (mana, sát thương, bậc q0/q1/q2, luật Copycat, why pick me) đã viết vào `mirri.md`, chờ thầy duyệt.
+- 29/11: thầy chốt lối chơi (copy R diện rộng nạp Gương, Q cấu rỉa, E đánh trước mặt + hồi). Bộ số, bậc và luật Copycat ở `mirri.md`.
 - R Copycat luôn Quick mà không phải phản ứng (A7): trái luật V3 "Quick chỉ cho chiêu phản ứng". Thầy đã chốt tốc độ này, nên trò chỉ hỏi lại để chắc (Q3).
 - Trường hợp biên phải ghi:
   - **Đối diện là Mirri** (mirror): Copycat copy Copycat thì lặp vô hạn. Đề xuất: Copycat gặp Copycat thì **thất bại** (không phải danh sách loại trừ, chỉ là chặn đệ quy).
