@@ -56,6 +56,8 @@ syncKeepingMetas(artOut, () => {
     mkdirSync(dest, { recursive: true });
     const files = readdirSync(final);
     if (files.includes('card.jpg')) jobs.push([join(final, 'card.jpg'), join(dest, 'card.jpg'), 512]);
+    // Face portraits (square) for the ban/pick screen.
+    if (files.includes('portrait.jpg')) jobs.push([join(final, 'portrait.jpg'), join(dest, 'portrait.jpg'), 320]);
     for (const slot of ['p', 'q', 'e', 'r']) {
       const prefix = slot === 'p' ? /^(p|passive)-/ : new RegExp(`^${slot}-`);
       const icon = files.filter((f) => prefix.test(f) && f.endsWith('-256.png')).sort()[0];

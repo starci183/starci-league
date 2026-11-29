@@ -75,10 +75,10 @@ export const buildDraft = (root: Node, host: PluginHost, drafters: Drafters, onD
       const mine = turn && drafters[turn.side] === "person" && !draftTaken(draft, id);
       const frame = pickedBy === "A" ? "slot-ally" : pickedBy === "B" ? "slot-enemy" : banned ? "slot-bronze" : mine ? "slot-gold" : "slot-steel";
       const card = skin(root, frame, 160, 195, x, y, 0.4);
-      image(card, `art/heroes/${id}/card`, 140, 150, 0, 14);
+      image(card, `art/heroes/${id}/portrait`, 140, 140, 0, 14);
       text(card, name(id), 0, -80, { size: 17, title: true });
       if (banned) {
-        rect(card, 140, 150, 0, 14, alpha(C.bg, 190), undefined, 6);
+        rect(card, 140, 140, 0, 14, alpha(C.bg, 190), undefined, 6);
         text(card, "CẤM", 0, 14, { size: 30, title: true, color: C.enemy });
       } else if (pickedBy) {
         rect(card, 140, 30, 0, -50, alpha(pickedBy === "A" ? C.ally : C.enemy, 200), undefined, 4);
@@ -98,7 +98,7 @@ export const buildDraft = (root: Node, host: PluginHost, drafters: Drafters, onD
         const y = 230 - i * 125;
         const slot = skin(root, id ? (side === "A" ? "slot-ally" : "slot-enemy") : "slot-steel", 270, 112, x, y, 0.35);
         if (id) {
-          image(slot, `art/heroes/${id}/card`, 90, 96, -80, 0);
+          image(slot, `art/heroes/${id}/portrait`, 92, 92, -80, 0);
           text(slot, name(id), 40, 10, { size: 22, title: true });
           text(slot, host.heroes.get(id)?.role ?? "", 40, -20, { size: 16, color: C.muted });
         } else text(slot, `Lượt chọn ${i + 1}`, 0, 0, { size: 18, color: C.muted });
