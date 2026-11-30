@@ -54,6 +54,17 @@ facets.
 **Pass 2, paint** over the sketch: keep every position, size, angle, axis, path, vanishing point and crop; add only
 material, light and effect.
 
+**Keep every sketch next to its final (owner):** each piece has its own sketch, saved beside the painting so they can be
+compared and fixed later. The splash gets its own close-up sketch (not the board pose). Layout per hero, in
+`art/style-test/heroes/<id>/`:
+
+| Final | Its sketch |
+|---|---|
+| `board.png` | `geo/pose.png` |
+| `splash.png` | `geo/splash.png` |
+| `icons/<skill>.png` | `icons/geo-<skill>.png` (and `icons/src-<skill>.png`, the old icon it follows) |
+| `vfx/<skill>-*.png` | `vfx/geo-<skill>.png` |
+
 ## 3. The look
 
 - **Hand-painted digital gouache**, like `icon-style-ref.png`: confident soft brush strokes, clean colour masses, painted
