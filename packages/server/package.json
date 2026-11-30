@@ -16,5 +16,8 @@
     "@starci-league/shared": "*",
     "pg": "8.23.1",
     "tsx": "4.23.15"
+  },
+  "devDependencies": {
+    "colyseus.js": "^0.16.22"
   }
 }

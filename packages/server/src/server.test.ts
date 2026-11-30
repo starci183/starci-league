@@ -25,6 +25,7 @@ test('config: a bad port is refused', () => {
 test('migrations: the first one creates players and decks and they apply in name order', () => {
   const files = migrationFiles();
   assert.equal(files[0], '0001_players_decks.sql');
+  assert.equal(files[1], '0002_player_tokens.sql');
   assert.deepEqual(files, [...files].sort());
 });
 

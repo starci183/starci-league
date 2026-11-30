@@ -5,8 +5,10 @@ import { RedisPresence } from '@colyseus/redis-presence';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { loadConfig } from './config.ts';
 import { createPool, migrate, waitForDatabase } from './db.ts';
-import { healthHandler, type Probe } from './health.ts';
+import { apiHandler } from './api.ts';
+import type { Probe } from './health.ts';
 import { MatchRoom } from './match-room.ts';
+import { memoryStore, postgresStore } from './store.ts';
 
 // Boot order: configuration, then the database migrated, then the listeners. Without DATABASE_URL or REDIS_URL the
 // server keeps that store in memory, so `npm run dev:server` runs with nothing else on the machine.
@@ -27,7 +29,9 @@ const presence: Presence = config.redisUrl === undefined ? new LocalPresence() :
 if (config.redisUrl === undefined) memory.push('redis');
 else probes.push({ name: 'redis', check: () => presence.exists('league:health') });
 
-const http = createServer(healthHandler(probes, memory));
+// Players and decks: Postgres when configured, else memory (guests and their starter decks live until the process ends).
+MatchRoom.store = pool === undefined ? memoryStore() : postgresStore(pool);
+const http = createServer(apiHandler(probes, memory, MatchRoom.store));
 const server = new Server({
   transport: new WebSocketTransport({ server: http }),
   presence,

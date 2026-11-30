@@ -1,126 +1,113 @@
-import { Room, type Client } from '@colyseus/core';
-import { Schema, type } from '@colyseus/schema';
+import { Room, ServerError, type Client } from '@colyseus/core';
+import { defineTypes, Schema } from '@colyseus/schema';
 import { allPlugins } from '@starci-league/shared/src/content/index.ts';
-import { createGame, createHost, loadPlugin, otherSide, RuleError, type GameState, type PluginHost, type Side, type World } from '@starci-league/shared/src/engine/index.ts';
-import { applyAction, canAct, chooseAction, type Action, type BotLevel } from '@starci-league/shared/src/bot/index.ts';
+import { createHost, loadPlugin, validateDeck, type Side } from '@starci-league/shared/src/engine/index.ts';
+import type { BotLevel } from '@starci-league/shared/src/bot/index.ts';
+import { isGuestToken, type DeckSummary, type JoinOptions } from '@starci-league/shared/src/online.ts';
+import { createMatchFlow, type MatchFlow } from './match-flow.ts';
+import { memoryStore, type PlayerStore } from './store.ts';
 
-/** The public part of a match, synced by Colyseus; the full game travels as each player's own view (`view` message). */
-export class MatchState extends Schema {
-  @type('number') round = 0;
-  @type('string') turn = 'A';
-  @type('string') phase = 'waiting';
-  @type('string') winner = '';
-}
-
-/** Options a client may pass when it creates or joins a match. */
-export type MatchOptions = { vsBot?: BotLevel; roster?: string[] };
-
-/** What one side may see: its own hand and the board; the enemy's hand, deck and hidden summon become counts. */
-export const viewFor = (state: GameState, side: Side): unknown => {
-  const foe = otherSide(side);
-  const enemy = state.players[foe];
-  return {
-    ...state,
-    players: {
-      [side]: { ...state.players[side], deck: state.players[side].deck.length },
-      [foe]: { ...enemy, hand: enemy.hand.length, deck: enemy.deck.length, pendingSummon: enemy.pendingSummon === undefined ? undefined : 'hidden' },
-    },
-  };
-};
-
-const BOT_PACE_MS = 600;
-
-const contentHost = (): PluginHost => {
-  const host = createHost();
-  for (const plugin of allPlugins) loadPlugin(host, plugin);
-  return host;
-};
-
-/** Five different random heroes, or the client's roster when it names five valid ones. */
-const rosterFrom = (host: PluginHost, wanted: string[] | undefined, avoid: string[]): string[] => {
-  if (wanted && wanted.length === 5 && new Set(wanted).size === 5 && wanted.every((id) => host.heroes.has(id))) return wanted;
-  const pool = [...host.heroes.keys()].filter((id) => !avoid.includes(id));
-  const out: string[] = [];
-  while (out.length < 5 && pool.length) out.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0] as string);
-  return out;
-};
+export { viewFor } from '@starci-league/shared/src/online.ts';
 
 /**
- * One 1v1 match. The server runs the shared engine and decides every rule; clients send `action` messages (the shared
- * `Action` shape) and receive `view` (their side's view of the state) and `error` (a refused action, in Vietnamese).
- * With `vsBot` the room takes one player and the shared bot plays side B.
+ * The public part of a match, synced by Colyseus; the game itself travels as each player's own messages (see online.ts).
+ * Fields are declared with `defineTypes` and set in the constructor (no decorators, no class fields), so the class works
+ * the same under any TypeScript settings: tests run from the repository root, the server from its own folder.
+ */
+export class MatchState extends Schema {
+  declare round: number;
+  declare turn: string;
+  declare phase: string;
+  declare winner: string;
+  constructor() {
+    super();
+    this.round = 0;
+    this.turn = 'A';
+    this.phase = 'waiting';
+    this.winner = '';
+  }
+}
+defineTypes(MatchState, { round: 'number', turn: 'string', phase: 'string', winner: 'string' });
+
+/** What `onAuth` hands to `onJoin`: the player's name and the deck it plays. */
+type Seated = { name: string; deck: DeckSummary };
+
+const BOT_LEVELS: readonly BotLevel[] = ['easy', 'normal', 'hard'];
+
+/** A host for checking decks (no events recorded). */
+const deckHost = createHost();
+for (const plugin of allPlugins) loadPlugin(deckHost, plugin);
+
+/**
+ * One 1v1 match (protocol in packages/shared/src/online.ts). A client joins with its guest token and the id of one of its
+ * decks; the room seats it, runs the ban and pick with both players, then the game with each player's deck. With
+ * `vsBot` the room takes one player and the shared bot drafts, picks a random starter deck and plays side B. The match
+ * logic lives in `match-flow.ts`; this class only maps Colyseus clients to sides.
  */
 export class MatchRoom extends Room<MatchState> {
+  /** The players and decks of every room (set once at boot: Postgres, or memory without DATABASE_URL). */
+  static store: PlayerStore = memoryStore();
+
   maxClients = 2;
-  private world: World | null = null;
   private sides = new Map<string, Side>();
-  private rosters: Partial<Record<Side, string[]>> = {};
-  private bot: BotLevel | null = null;
-  private botTimer: ReturnType<typeof setTimeout> | null = null;
-  private host = contentHost();
+  private flow!: MatchFlow;
 
-  onCreate = (options: MatchOptions): void => {
+  onCreate(options: JoinOptions): void {
     this.setState(new MatchState());
-    this.bot = options.vsBot ?? null;
-    if (this.bot) this.maxClients = 1;
-    this.onMessage('action', (client, action: Action) => this.act(client, action));
-  };
+    const bot = BOT_LEVELS.includes(options.vsBot as BotLevel) ? (options.vsBot as BotLevel) : null;
+    if (bot) this.maxClients = 1;
+    this.flow = createMatchFlow({
+      bot,
+      send: (side, type, payload) => {
+        for (const client of this.clients) if (this.sides.get(client.sessionId) === side) client.send(type, payload);
+        this.mirror();
+      },
+      onPhase: (phase) => {
+        this.state.phase = phase;
+        // A match that is under way takes nobody else; one that is over lets its players go.
+        if (phase !== 'waiting') void this.lock();
+      },
+    });
+    this.onMessage('pick', (client, message: { heroId?: unknown }) => {
+      const side = this.sides.get(client.sessionId);
+      if (side) this.flow.pick(side, message?.heroId);
+    });
+    this.onMessage('action', (client, action: unknown) => {
+      const side = this.sides.get(client.sessionId);
+      if (side) this.flow.act(side, action);
+    });
+  }
 
-  onJoin = (client: Client, options: MatchOptions): void => {
-    const side: Side = [...this.sides.values()].includes('A') ? 'B' : 'A';
+  /** Finds (or creates) the guest player of the token and the deck it asked for; a bad token or deck refuses the join. */
+  async onAuth(_client: Client, options: JoinOptions): Promise<Seated> {
+    if (!isGuestToken(options?.token)) throw new ServerError(400, 'Thiếu mã khách');
+    const player = await MatchRoom.store.playerFor(options.token);
+    const deck = player.decks.find((d) => d.id === options.deckId) ?? player.decks[0];
+    if (!deck) throw new ServerError(400, 'Bạn chưa có bộ bài nào');
+    const errors = validateDeck(deckHost, deck.cards);
+    if (errors.length > 0) throw new ServerError(400, `Bộ bài ${deck.name} không hợp lệ: ${errors.join('; ')}`);
+    return { name: player.name, deck };
+  }
+
+  onJoin(client: Client, _options: JoinOptions, auth: Seated): void {
+    const side = this.flow.freeSide();
+    if (!side) throw new ServerError(409, 'Trận đã đủ người');
     this.sides.set(client.sessionId, side);
-    this.rosters[side] = rosterFrom(this.host, options.roster, this.rosters[otherSide(side)] ?? []);
-    client.send('seat', { side });
-    if (this.bot) this.rosters.B = rosterFrom(this.host, undefined, this.rosters.A ?? []);
-    if (this.rosters.A && this.rosters.B) this.begin();
-  };
+    this.flow.seat(side, auth.name, auth.deck);
+  }
 
-  onLeave = (client: Client): void => {
-    this.sides.delete(client.sessionId);
-  };
-
-  onDispose = (): void => {
-    if (this.botTimer) clearTimeout(this.botTimer);
-  };
-
-  private begin = (): void => {
-    this.world = createGame(this.host, { seed: Math.floor(Math.random() * 2 ** 31), rosters: { A: this.rosters.A as string[], B: this.rosters.B as string[] } });
-    this.publish();
-  };
-
-  private act = (client: Client, action: Action): void => {
+  onLeave(client: Client): void {
     const side = this.sides.get(client.sessionId);
-    if (!this.world || !side) return;
-    try {
-      applyAction(this.world, side, action);
-    } catch (err) {
-      if (err instanceof RuleError) client.send('error', { message: err.message });
-      else throw err;
-      return;
-    }
-    this.publish();
-  };
+    this.sides.delete(client.sessionId);
+    if (side) this.flow.leave(side);
+  }
 
-  /** Sends every player its view, mirrors the public counters, and lets the bot move when it may. */
-  private publish = (): void => {
-    const world = this.world;
-    if (!world) return;
-    const { state } = world;
+  /** Mirrors the public counters of the game in the synced state. */
+  private mirror(): void {
+    const state = this.flow.world()?.state;
+    if (!state) return;
     this.state.round = state.round;
     this.state.turn = state.turn;
-    this.state.phase = state.phase;
     this.state.winner = state.winner ?? '';
-    for (const client of this.clients) {
-      const side = this.sides.get(client.sessionId);
-      if (side) client.send('view', viewFor(state, side));
-    }
-    if (this.bot && !state.winner && !this.botTimer && canAct(world, 'B')) {
-      this.botTimer = setTimeout(() => {
-        this.botTimer = null;
-        const action = chooseAction(world, 'B', this.bot as BotLevel);
-        if (action) applyAction(world, 'B', action);
-        this.publish();
-      }, state.phase === 'summon' ? 0 : BOT_PACE_MS);
-    }
-  };
+  }
 }
