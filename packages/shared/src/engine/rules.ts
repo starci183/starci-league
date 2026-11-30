@@ -50,6 +50,12 @@ export const RULES = {
   itemScale: { maxHp: 1 } as const,
   /** A critical hit deals this many times its damage (old `RULES.critBase`). */
   critDamage: 2.25,
+  /**
+   * A deck (owner, 2026-11-30: "mỗi user dc xếp 10 deck, vô trận chọn 1 deck"): the non-hero cards a side brings, basic
+   * attacks, spells and item components. Exactly `size` cards, at most `maxCopies` of any one spell or item, at least
+   * `minAttacks` basic attacks (`validateDeck`). The drafted heroes' skill cards are added on top (`skillCopies`).
+   */
+  deck: { size: 40, maxCopies: 3, minAttacks: 12 } as const,
 } as const;
 
 /** A hero's role decides its basic attack and its card economy. */

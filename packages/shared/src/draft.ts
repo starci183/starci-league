@@ -92,3 +92,37 @@ export const draftChoose = (draft: Draft, side: Side, heroId: string, random: ()
 
 /** Whether both rosters are complete. */
 export const draftDone = (draft: Draft): boolean => draftTurn(draft) === null;
+
+/**
+ * A bot's choice for the current step, content-free: a random ban, or a pick that adds a role the side lacks (random among
+ * those). `roleOf` names a hero's role; `random` (0 ≤ x < 1) makes it repeatable in tests.
+ */
+export const draftBotChoice = (draft: Draft, side: Side, roleOf: (heroId: string) => string | undefined, random: () => number = Math.random): string => {
+  const open = draftOpen(draft);
+  const pick = <T>(xs: T[]): T => xs[Math.floor(random() * xs.length)] as T;
+  if (draftTurn(draft)?.action === "ban") return pick(open);
+  const have = new Set(draft.picks[side].map(roleOf));
+  const fresh = open.filter((id) => !have.has(roleOf(id)));
+  return pick(fresh.length ? fresh : open);
+};
+
+/**
+ * The draft as one side may see it (online play): the other side's face-down last pick shows only its candidates, its
+ * real hero becomes "?" in both its picks and its hidden pick.
+ */
+export const draftViewFor = (draft: Draft, side: Side): Draft => {
+  const foe: Side = side === "A" ? "B" : "A";
+  const hidden = draft.hidden[foe];
+  const picks = { A: [...draft.picks.A], B: [...draft.picks.B] };
+  if (hidden) picks[foe] = picks[foe].map((id) => (id === hidden.heroId ? HIDDEN_HERO : id));
+  return {
+    pool: [...draft.pool],
+    step: draft.step,
+    bans: { A: [...draft.bans.A], B: [...draft.bans.B] },
+    picks,
+    hidden: { [side]: draft.hidden[side] && { ...draft.hidden[side] }, [foe]: hidden && { heroId: HIDDEN_HERO, candidates: [...hidden.candidates] } } as Draft["hidden"],
+  };
+};
+
+/** The hero id that stands for the other side's face-down pick in a `draftViewFor`. */
+export const HIDDEN_HERO = "?";

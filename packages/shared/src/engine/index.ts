@@ -33,6 +33,7 @@ export {
 } from "./combat.ts";
 export { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 export { rollCount } from "./rng.ts";
+export { deckCounts, validateDeck, type DeckCard } from "./deck.ts";
 export {
   RuleError,
   activateTrigger,

@@ -158,4 +158,16 @@ Spells are cards a side plays, not a hero: `Plugin.spells` holds `SpellDef { id,
 | Statuses | a spell's status records the spell id, so the client shows the spell's art; "until the end of the target's next turn" is 1 turn when the target's side is not acting, 2 when it is |
 | New status flags | `blocksAttacks` (root), `taunts` (enemies' single-target skills and basic attacks must pick the carrier), `cannotDie` (undying: HP floor 1), `blocksStatuses` (stone form: no harmful status lands) |
 
-Until the deck system exists, the local client shuffles one copy of each spell into each side's deck.
+## Decks (owner, 2026-11-30)
+
+A deck is the non-hero part of a side's cards: `DeckCard` = `{ kind: "attack" }`, `{ kind: "spell", spellId }` or
+`{ kind: "item", itemId }` (components only; finished items are combined in play). `createGame(host, { ..., deck: { A, B } })`
+gives every deck card an id and shuffles it with the drafted roster's skill cards (`RULES.skillCopies`); a side without a
+deck gets `sharedAttacks` basic attacks (engine tests).
+
+| Rule | How |
+|---|---|
+| Size and copies | `RULES.deck`: exactly 40 cards, at most 3 copies of one spell or item, at least 12 basic attacks; `validateDeck(host, cards)` (`engine/deck.ts`) returns every broken rule in Vietnamese |
+| Starter decks | `content/starter-decks.ts`: 10 decks (id, Vietnamese name and theme), each a different plan (attacks, Quick spells, item forge, sustain, burn, defence, stealth burst, lockdown, tricks, balanced); every player starts with them |
+| Local play | the person picks one of the 10 before the draft (`screens/deck-pick.ts`), a bot takes a random one |
+| Online play | the server keeps each guest's decks (memory, or Postgres `decks`), the client lists them with `GET /decks` and joins a match with one deck id; protocol in `packages/shared/src/online.ts` |

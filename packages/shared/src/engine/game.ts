@@ -1,6 +1,7 @@
 import type { Lane } from "../index.ts";
 import { aliveOf, oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 import { applyStatus, attackSpeedOf, dealDamage, emit, healUnit, isAlive, log, removeStatusWhere, removeToken, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
+import type { DeckCard } from "./deck.ts";
 import { getHero, getSkill, getSpell, getTrigger, type ItemDef, type PluginHost, type World } from "./host.ts";
 import { addItemStats, critChanceOf, wearsAnyTarget } from "./items.ts";
 import type { SpellDef, SpellTarget } from "./spell.ts";
@@ -16,11 +17,16 @@ const fail = (message: string): never => {
   throw new RuleError(message);
 };
 
-/** Options of a new game: the seed and each side's five heroes in pick order. */
+/** Options of a new game: the seed, each side's five heroes in pick order, and each side's deck. */
 export type GameSetup = {
   seed: number;
   rosters: Record<Side, string[]>;
-  /** Basic-attack cards in each side's shared deck (the other support cards arrive as content later). */
+  /**
+   * Each side's deck (`DeckCard`s: basic attacks, spells, item components; see `validateDeck`), shuffled with the
+   * roster's skill cards. A side without one gets `sharedAttacks` basic attacks instead (engine tests).
+   */
+  deck?: Partial<Record<Side, readonly DeckCard[]>>;
+  /** Basic-attack cards of a side that has no `deck` (default 80). */
   sharedAttacks?: number;
 };
 
@@ -33,6 +39,14 @@ const skillCards = (world: World, heroId: string): Card[] => {
     }
   }
   return cards;
+};
+
+/** A deck card as a game card with its own id (only the fields of its kind are copied). */
+const deckCardToCard = (state: GameState, card: DeckCard): Card => {
+  const cid = nextId(state, "c");
+  if (card.kind === "spell") return { cid, kind: "spell", spellId: card.spellId };
+  if (card.kind === "item") return { cid, kind: "item", itemId: card.itemId };
+  return { cid, kind: "attack" };
 };
 
 const handCount = (player: Player): number => player.hand.filter((c) => !(c.kind === "skill" && c.temp)).length;
@@ -92,7 +106,9 @@ export const createGame = (host: PluginHost, setup: GameSetup): World => {
   const world: World = { host, state };
   for (const side of ["A", "B"] as const) {
     const player = state.players[side];
-    for (let i = 0; i < (setup.sharedAttacks ?? 80); i++) player.deck.push({ cid: nextId(state, "c"), kind: "attack" });
+    const deck = setup.deck?.[side];
+    if (deck) for (const card of deck) player.deck.push(deckCardToCard(state, card));
+    else for (let i = 0; i < (setup.sharedAttacks ?? 80); i++) player.deck.push({ cid: nextId(state, "c"), kind: "attack" });
     for (const heroId of player.roster) player.deck.push(...skillCards(world, heroId));
     shuffle(state, player.deck);
     for (let i = 0; i < RULES.startHand; i++) draw(world, side);
