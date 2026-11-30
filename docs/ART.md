@@ -47,6 +47,12 @@ Every piece is drawn twice. The paint never decides the geometry.
 7. Heroes: gesture line, mannequin blocks (head with centre and eye lines, ribcage, pelvis, limb cylinders, hand blocks),
    the reaching arm foreshortened.
 
+**Component list (owner):** every sketch comes with a written list of its components, and each component names its
+real material and its final form, e.g. `crystal spears: ice crystal, keep hard facets` · `soldiers: people in steel armour,
+smooth organic bodies, rounded armour plates, NOT blocks` · `beam: light, emissive` · `ground: snow, soft`. The painter
+paints component by component from that list, so a block in the sketch never survives as a block unless the list says
+"faceted". Save it beside the sketch as `<sketch>.txt`.
+
 **The sketch is scaffolding.** The final is smooth and organic: a round head, rounded shoulders and arms, flowing cloth,
 soft hair. Nothing in the final looks like the blocks; only things that really are faceted (crystal, gems, blades) keep
 facets.
