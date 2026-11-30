@@ -73,6 +73,12 @@ compared and fixed later. The splash gets its own close-up sketch (not the board
 
 ## 3. The look
 
+- **Cleanliness standard (owner approved, 2026-11-30):** Lirien's repainted icons (sketch-first, component by component): only
+  what the action needs, clear facets, light only where something emits, soft background, PLUS a bit more soul than the
+  bare version (owner): visible gouache brushwork, a soft atmospheric glow and depth, a faint wisp or mist following the
+  motion at about half the strength of the old busy icons, light that blooms and bounces. Clean, but alive. Every hero
+  matches this level.
+
 - **Hand-painted digital gouache**, like `icon-style-ref.png`: confident soft brush strokes, clean colour masses, painted
   rim light. Not busy anime linework, not flat cel/vector, not low-poly.
 - **Faces lean slightly East Asian**: soft features, slightly narrower almond eyes, gentle anime-influenced proportions,
