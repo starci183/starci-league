@@ -14,7 +14,8 @@ import { flash, ring, wait } from "../vfx/helpers";
 import type { Hop, Rows } from "../vfx/types";
 
 /** Engine status ids drawn with another motif name. */
-const MARK: Record<string, string> = { "borvik.frostmark": "frostmark" };
+// Noctua's Lantern (Đèn Dụ, on herself while she takes a redirected attack) keeps the lantern mote of the old Lit mark.
+const MARK: Record<string, string> = { "borvik.frostmark": "frostmark", "noctua.lantern": "lit" };
 
 /** One resolved link: its caster, its VFX key and the hits it made, in order. */
 type Group = { casterUid: string | null; key: string | null; quick: boolean; targetUids?: string[]; hits: { kind: Hop["kind"]; sourceUid: string | null; targetUid: string; amount: number }[]; died: string[] };

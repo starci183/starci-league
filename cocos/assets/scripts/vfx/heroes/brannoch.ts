@@ -1,25 +1,25 @@
-// VFX of Brannoch, the Woodcutter: "Cinematic" like Lirien (docs/VFX.md), in the material of a forest: the axe is NEVER drawn,
-// only its trail (a tapered cel ribbon: dark body, green-gold body, near-white core, thin blood-red rim), plus what the cut
-// throws up: flat ochre wood chips and splinters, falling leaves, red sap-blood drops and the V-shaped Notch carved into wood.
-// No circles: light is crossed glints, beams and edge lines; hits are cuts, not blasts.
-// Art: art/brannoch/final/ (card + 4 icons), palette forest green / ochre / red beard.
+// VFX of Brannoch, the Woodcutter. Owner 2026-11-30: hybrid VFX (docs/ART.md 1 + 7): hand-painted PNG sprites (Codex, from
+// art/style-test/heroes/brannoch/common/ and the v2 icons) performed by code, like variants/lirien-paint.ts. Material: a forest:
+// forged steel and ash wood, green-gold light, ochre wood chips, red-amber sap. No circles: hits are cuts, not blasts.
+// Keyframe sheets: art/style-test/heroes/brannoch/vfx/<slot>-keys.png. Sprites: assets/resources/vfx/brannoch/, each painted
+// pointing RIGHT (0 rad): trail, cut, glow, chip, leaf, notch, hook, link, tree.
 //
-// basic_brannoch : icon = none (plain chop). One short crescent trail across the target, a few chips and drops. ~0.55 s.
-// brannoch_p     : icon p-deep-notch (axe buried in a log, V cut bleeding). A V Notch is carved into the target stroke by stroke,
-//                  fills with red and drips. Also the bleed tick (damage hop on the carrier): same carve, one beat. ~0.7 s.
-// brannoch_q     : icon q-felling-arc (big green-gold crescent swirl, leaves, blood spray). One wide crescent across the opposite
-//                  foe with leaves swirling in it; the hit cuts a Notch; then sap-blood is drawn out of the Notches
-//                  back into Brannoch (the heal hop). Hops in engine order: damage, then heal. ~1.4 s.
-// brannoch_e     : icon e-timber-hook (hook swing, roots and earth). A long gold-green trail flies out, curls once around the
-//                  foe (the hook), bites, then speed streaks drag toward the lane facing Brannoch (the pull itself and the root
-//                  status are drawn by the caller). ~1.3 s.
-// brannoch_r     : icon r-last-fell (overhead fell, golden flames, splintered trunk). Leaves and light gather, a rising backswing,
-//                  a thin guide line marks the foe, then one huge overhead trail drops through it: split of light, a fan of big
-//                  splinters, gold flames, a deep red Notch. One hit. ~1.9 s.
+// basic_brannoch : a plain chop: one short crescent trail across the target, a few chips and drops (procedural). ~0.55 s.
+// brannoch_p     : Deep Notch (icon: the bit chopped into a trunk). The painted V notch is cut into the target in two strokes,
+//                  chips fly, a red sap bead runs. Also the bleed tick (damage hop on the carrier). ~0.75 s.
+// brannoch_q     : Felling Arc (icon: ONE flat horizontal sweep). The painted green-gold trail sweeps one flat arc (an ellipse
+//                  seen in perspective) through the opposite foe, the cut flashes, two small notches; then sap motes are drawn out
+//                  of the Notches back into Brannoch (the heal hop). Hops in engine order: damage, then heal. ~1.5 s.
+// brannoch_e     : Timber Hook (icon: the hook on a taut chain). The painted iron hook flies out on one straight line paying out
+//                  identical chain links behind it, bites the foe, then the chain goes taut and yanks back toward the lane facing
+//                  Brannoch (the pull itself and the root status are drawn by the caller). ~1.4 s.
+// brannoch_r     : Last Fell (icon: a great tree falling, cut at the base). A painted tree rises behind the foe, its base cut
+//                  with a flash, and falls about its hinge onto the target card: cut of light, a fan of chips, a deep notch. ~1.9 s.
 //
 // onBeat(i) fires on the frame the cut lands (damage) or the sap reaches Brannoch (heal), one per hop. Nothing draws a status.
-import type { Graphics } from "cc";
-import { aim, angleOf, bent, burst, clamp, dist, ease, emit, fly, lerp, mix, over, polar, rand, rise, settle, shift, sparks, straight, tint, TAU, UP, vortex, wait } from "../helpers";
+import { gfx, Sprite, UIOpacity, type Graphics, type Node } from "cc";
+import { image } from "../../ui/kit";
+import { aim, angleOf, clamp, dist, ease, emit, fly, bent, lerp, mix, over, polar, rise, settle, shift, straight, tint, TAU, UP, wait } from "../helpers";
 import type { Path } from "../helpers";
 import { canvas, col } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
@@ -173,7 +173,7 @@ interface Piece {
 }
 
 const piece = (kind: Piece["kind"], at: Pt, ang: number, speed: number, s: number, c: number, life: number, extra: Partial<Piece> = {}): Piece => ({
-  x: at.x, y: at.y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, rot: rand(0, TAU), spin: rand(-12, 12), s, kind, c, life, seed: rand(0, 100), ...extra,
+  x: at.x, y: at.y, vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed, rot: ang, spin: 0, s, kind, c, life, seed: 0, ...extra,
 });
 
 const drawPiece = (g: Graphics, q: Piece, time: number, p: Palette): void => {
@@ -224,17 +224,21 @@ const spray = (layer: Layer, pieces: Piece[], secs: number, p: Palette): void =>
   }).then(() => c.done());
 };
 
+/** Owner 2026-11-30: fans are exactly regular. The i-th of n directions spread evenly over [c - half, c + half]. */
+const fanAt = (c: number, half: number, i: number, n: number): number => (n <= 1 ? c : c - half + (2 * half * i) / (n - 1));
+
 /** What a cut throws up: chips and splinters out, blood along the swing, a few leaves. */
 const woodHit = (layer: Layer, at: Pt, dir: number, p: Palette, k: number): void => {
   const back = dir + Math.PI;
   const ps: Piece[] = [];
   const sq = Math.sqrt(k);
-  for (let i = 0; i < Math.round(7 * k); i++) ps.push(piece("chip", at, back + rand(-1.5, 1.5), rand(160, 380) * sq, rand(5, 9) * sq, wood(p), rand(0.45, 0.75)));
-  for (let i = 0; i < Math.round(4 * k); i++) ps.push(piece("splinter", at, back + rand(-1, 1), rand(300, 520) * sq, rand(20, 36) * sq, wood(p), rand(0.35, 0.6)));
-  for (let i = 0; i < Math.round(8 * k); i++) ps.push(piece("drop", at, dir + rand(-0.8, 0.8), rand(200, 420) * sq, rand(3, 5.5), p.accent, rand(0.5, 0.8)));
-  for (let i = 0; i < 3; i++) ps.push(piece("leaf", at, rand(0, TAU), rand(60, 160), rand(8, 13), leafCols(p)[i % 3], rand(0.7, 1), { spin: rand(-4, 4) }));
-  spray(layer, ps, 1, p);
-  sparks(layer, at, Math.round(6 * k), [p.core, wood(p)], [200, 420 * sq], { angle: [back - 1, back + 1] });
+  // regular fans: identical pieces at equal angles and equal speeds (owner: symmetric things are exactly regular)
+  const nc = Math.max(3, Math.round(7 * k));
+  for (let i = 0; i < nc; i++) ps.push(piece("chip", at, fanAt(back, 1.2, i, nc), 280 * sq, 7 * sq, wood(p), 0.6, { rot: (i * TAU) / nc, spin: i % 2 ? 8 : -8 }));
+  const ns = Math.max(2, Math.round(4 * k));
+  for (let i = 0; i < ns; i++) ps.push(piece("splinter", at, fanAt(back, 0.8, i, ns), 420 * sq, 28 * sq, wood(p), 0.5, { rot: fanAt(back, 0.8, i, ns), spin: 0 }));
+  const nd = Math.max(3, Math.round(6 * k));
+  for (let i = 0; i < nd; i++) ps.push(piece("drop", at, fanAt(dir, 0.7, i, nd), 300 * sq, 4.2, p.accent, 0.65));
   const c = canvas(layer, true);
   void over(layer, 0.24, (t) => {
     c.g.clear();
@@ -247,85 +251,12 @@ const woodHit = (layer: Layer, at: Pt, dir: number, p: Palette, k: number): void
   }).then(() => c.done());
 };
 
-/**
- * A V Notch carved into the target, arm by arm: the left cut, the right cut, then the wedge fills red, drips and fades.
- * Resolves when the carve is finished (the drip lingers in the background).
- */
-const carveNotch = (layer: Layer, at: Pt, p: Palette, size: number, secs: number, hold = 0.35, rot = 0): Promise<void> => {
-  const body = canvas(layer, false);
-  const glow = canvas(layer, true);
-  const total = secs + hold;
-  let carved!: () => void;
-  const done = new Promise<void>((r) => (carved = r));
-  let flagged = false;
-  const T = (u: number, v: number): Pt => ({ x: at.x + Math.cos(rot) * u * size - Math.sin(rot) * v * size, y: at.y + Math.sin(rot) * u * size + Math.cos(rot) * v * size });
-  const A = T(-0.9, 0.75);
-  const B = T(0.9, 0.75);
-  const apex = T(0, -0.55);
-  void over(layer, total, (k) => {
-    const time = k * total;
-    const t = ramp(time, 0, secs);
-    const a = 1 - ramp(time, secs + hold * 0.55, total);
-    body.g.clear();
-    glow.g.clear();
-    const s1 = ease.out(ramp(t, 0, 0.4));
-    const s2 = ease.out(ramp(t, 0.3, 0.7));
-    const fill = ease.out(ramp(t, 0.6, 1));
-    const e1 = mix(A, apex, s1);
-    const e2 = mix(B, apex, s2);
-    line(body.g, A, e1, 3.4, p.deep, 0.9 * a);
-    line(body.g, B, e2, 3.4, p.deep, 0.9 * a);
-    line(glow.g, A, e1, 1.2, p.core, 0.95 * a);
-    line(glow.g, B, e2, 1.2, p.core, 0.95 * a);
-    if (s1 < 1) glint4(glow.g, e1, 7, time * 9, p.core, a);
-    else if (s2 < 1) glint4(glow.g, e2, 7, time * 9, p.core, a);
-    if (fill > 0) {
-      fillPoly(body.g, [A, B, apex], p.deep, 0.9 * fill * a);
-      fillPoly(body.g, [mix(A, apex, 0.25), mix(B, apex, 0.25), mix(apex, mix(A, B, 0.5), 0.12)], p.accent, 0.95 * fill * a);
-      const dripLen = size * 1.3 * ease.out(ramp(time, secs * 0.8, secs + hold));
-      const tip = shift(apex, 0, -dripLen);
-      line(body.g, shift(apex, 0, 1), tip, 2.4, p.accent, a);
-      if (dripLen > 2) {
-        body.g.fillColor = col(p.accent, a);
-        body.g.circle(tip.x, tip.y, 2.8);
-        body.g.fill();
-        body.g.fillColor = col(p.core, 0.8 * a);
-        body.g.circle(tip.x + 0.8, tip.y + 0.8, 0.9);
-        body.g.fill();
-      }
-    }
-    if (t >= 1 && !flagged) {
-      flagged = true;
-      carved();
-    }
-  }).then(() => {
-    body.done();
-    glow.done();
-    carved();
-  });
-  return done;
-};
-
-/** A thin vertical cut of light (the felled line) at `at`, `h` tall, which fades by itself. */
-const cutLine = (layer: Layer, at: Pt, h: number, w: number, p: Palette, secs: number, peak: number): void => {
-  const c = canvas(layer, true);
-  void over(layer, secs, (t) => {
-    c.g.clear();
-    const a = Math.min(ramp(t, 0, 0.12), 1 - ramp(t, 0.3, 1)) * peak;
-    const a0 = shift(at, 0, h / 2);
-    const b0 = shift(at, 0, -h / 2);
-    band(c.g, [a0, at, b0], w * 2, p.main, 0.22 * a);
-    line(c.g, a0, b0, Math.max(1.2, w * 0.18), p.core, a);
-    line(c.g, shift(a0, 2, -h * 0.1), shift(b0, 2, h * 0.1), 0.8, p.accent, 0.7 * a);
-  }).then(() => c.done());
-};
-
 /** Sap-blood motes pulled from `src` into `dst`, then rising green-gold: the heal drawn out of the Notches. */
 const drawSap = async (layer: Layer, src: Pt | undefined, dst: Pt, p: Palette): Promise<void> => {
   if (src && dist(src, dst) > 20) {
     const flights: Promise<void>[] = [];
     for (let j = 0; j < 11; j++) {
-      const bow = rand(-50, 50);
+      const bow = (j - 5) * 10; // a regular fan of bows, symmetric about the straight line
       flights.push(
         wait(layer, j * 0.022).then(() =>
           fly(layer, bent(src, dst, bow), 0.3, (pt, t) => emit(layer, pt, { color: [tint(p.accent, p.main, ease.in(t))], kind: "dot", life: [0.12, 0.2], size: [8, 2], alpha: 1, speed: [0, 12] }), ease.inOut),
@@ -336,7 +267,7 @@ const drawSap = async (layer: Layer, src: Pt | undefined, dst: Pt, p: Palette): 
   }
   void rise(layer, dst, 70, 0.4, 45, [p.core, p.main, leafCols(p)[1]], { life: [0.45, 0.8] });
   const ps: Piece[] = [];
-  for (let i = 0; i < 5; i++) ps.push(piece("leaf", shift(dst, rand(-30, 30), rand(-30, 0)), UP + rand(-0.4, 0.4), rand(40, 90), rand(7, 11), leafCols(p)[i % 3], rand(0.6, 0.9), { grav: 130 }));
+  for (let i = 0; i < 5; i++) ps.push(piece("leaf", shift(dst, (i - 2) * 15, -15), fanAt(UP, 0.4, i, 5), 65, 9, leafCols(p)[1], 0.75, { grav: 130 }));
   spray(layer, ps, 1, p);
   const c = canvas(layer, true);
   void over(layer, 0.45, (t) => {
@@ -364,26 +295,143 @@ registerSkillVfx(basicKey("brannoch"), async (ctx) => {
   await settle(ctx.layer, 0.3);
 });
 
-// ---- P: the Notch carved ----
+// ---- painted pieces (owner 2026-11-30: hybrid VFX) ----
+
+/** One painted piece on the VFX layer; `additive` adds light (trails, glows, flashes) instead of covering. */
+type Sp = { node: Node; op: UIOpacity };
+
+const sp = (layer: Layer, name: string, w: number, h: number, at: Pt, additive: boolean): Sp => {
+  const node = image(layer, `vfx/brannoch/${name}`, w, h, at.x, at.y);
+  // Sprite keeps these blend factors at runtime; the 3.8 typings do not declare them (as in particles.ts and lirien-paint.ts).
+  const blend = node.getComponent(Sprite) as unknown as { srcBlendFactor: number; dstBlendFactor: number };
+  blend.srcBlendFactor = gfx.BlendFactor.SRC_ALPHA;
+  blend.dstBlendFactor = additive ? gfx.BlendFactor.ONE : gfx.BlendFactor.ONE_MINUS_SRC_ALPHA;
+  const op = node.addComponent(UIOpacity);
+  op.opacity = 0;
+  return { node, op };
+};
+
+/** Places a piece: position, rotation in radians (0 = pointing right), scale (sy defaults to sx) and opacity 0..1. */
+const pose = (pc: Sp, at: Pt, rad: number, sx: number, alpha: number, sy = sx): void => {
+  if (!pc.node.isValid) return;
+  pc.node.setPosition(at.x, at.y);
+  pc.node.angle = (rad * 180) / Math.PI;
+  pc.node.setScale(sx, sy);
+  pc.op.opacity = Math.round(255 * clamp(alpha, 0, 1));
+};
+
+const drop = (...ps: Sp[]): void => ps.forEach((pc) => pc.node.isValid && pc.node.destroy());
+
+/** Painted chips (and a leaf or two) thrown from `at` around direction `dir`, falling; runs in the background. */
+const chips = (layer: Layer, at: Pt, dir: number, n: number, spread: number, speed: number, leaves = 0): void => {
+  // ONE painted unit (chip or leaf) placed n times by code: equal angles across the fan, equal speed, size and life
+  const total = n + leaves;
+  for (let i = 0; i < total; i++) {
+    const leaf = leaves > 0 && i % Math.max(2, Math.round(total / leaves)) === 1 && i - Math.floor(i / 2) <= leaves * 2;
+    const a = fanAt(dir, spread, i, total);
+    const v = speed * (leaf ? 0.4 : 1);
+    const spin = i % 2 ? 8 : -8;
+    const size = leaf ? 26 : 20;
+    const life = leaf ? 0.95 : 0.6;
+    const c = sp(layer, leaf ? "leaf" : "chip", size, size, at, false);
+    const rot0 = a;
+    void over(layer, life, (t) => {
+      const time = t * life;
+      const fall = (leaf ? -60 : -700) * time * time;
+      const drift = (1 - Math.exp(-3 * time)) / 3;
+      const pt = { x: at.x + Math.cos(a) * v * drift, y: at.y + Math.sin(a) * v * drift + fall };
+      pose(c, pt, rot0 + spin * time, 1, Math.min(1, (1 - t) * 3));
+    }).then(() => drop(c));
+  }
+};
+
+/** A regular star of `n` identical painted glints (the glow unit squashed thin) at equal angles around `at`, flashing once. */
+const glints = (layer: Layer, at: Pt, n: number, len: number, rot = 0): void => {
+  const gs = Array.from({ length: n }, () => sp(layer, "cut", len, len * 0.16, at, true));
+  void over(layer, 0.3, (t) => {
+    const f = Math.sin(t * Math.PI);
+    gs.forEach((g, i) => pose(g, at, rot + (i * Math.PI) / n, 0.5 + 0.5 * f, f));
+  }).then(() => drop(...gs));
+};
+
+/** The cut of light: the painted `cut` sliver flashing across `at` along `dir`, plus a soft glow and a regular cross of glints. */
+const cutFlash = (layer: Layer, at: Pt, dir: number, len: number, p: Palette, k = 1): void => {
+  const cut = sp(layer, "cut", len, len * 0.22, at, true);
+  const glow = sp(layer, "glow", len * 0.9, len * 0.9, at, true);
+  void over(layer, 0.42, (t) => {
+    const f = ease.out(Math.min(1, t * 3));
+    pose(cut, at, dir, 0.4 + 0.7 * f, (1 - t) * k, 1 - 0.6 * t);
+    pose(glow, at, 0, 0.6 + 0.5 * f, 0.55 * (1 - t) * k);
+  }).then(() => drop(cut, glow));
+  glints(layer, at, 2, len * 0.35, dir + Math.PI / 4);
+};
+
+/**
+ * The painted V notch cut into `at` in two strokes (it opens by scale, chips after each stroke), holds with its sap bead, then
+ * fades. Resolves when the second stroke lands.
+ */
+const notchCut = async (layer: Layer, at: Pt, size: number, p: Palette, hold = 0.45, rot = 0): Promise<void> => {
+  const n = sp(layer, "notch", size, size, at, false);
+  await over(layer, 0.14, (t) => pose(n, at, rot, 1, ease.out(t), 0.3 + 0.2 * ease.out(t)));
+  chips(layer, shift(at, 0, 6), UP + 0.6, 3, 0.4, 300);
+  await over(layer, 0.14, (t) => pose(n, at, rot, 1, 1, 0.5 + 0.5 * ease.out(t)));
+  chips(layer, shift(at, 0, 6), UP - 0.6, 3, 0.4, 300);
+  void over(layer, hold + 0.3, (t) => pose(n, shift(at, 0, -3 * t), rot, 1, t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4)).then(() => drop(n));
+};
+
+// ---- P: Deep Notch ----
 
 registerSkillVfx(skillKey("brannoch", "p"), async (ctx) => {
   const p = ctx.palette;
   const hops = hopsOf(ctx);
   for (let i = 0; i < hops.length; i++) {
     const at = hops[i].to;
-    const d = dirOf(ctx, hops[i]);
-    const ps: Piece[] = [];
-    for (let j = 0; j < 4; j++) ps.push(piece("chip", at, UP + rand(-1.4, 1.4), rand(120, 260), rand(4, 7), wood(p), rand(0.4, 0.6)));
-    for (let j = 0; j < 4; j++) ps.push(piece("drop", at, UP + rand(-0.9, 0.9), rand(120, 260), rand(3, 5), p.accent, rand(0.45, 0.7)));
-    await carveNotch(ctx.layer, at, p, 24, 0.3, 0.4, rand(-0.2, 0.2));
-    spray(ctx.layer, ps, 0.8, p);
-    sparks(ctx.layer, at, 4, [p.core, wood(p)], [140, 300], { angle: [d + Math.PI - 1, d + Math.PI + 1] });
+    await notchCut(ctx.layer, shift(at, 0, 4), 58, p, 0.4);
     ctx.onBeat?.(i);
   }
-  await settle(ctx.layer, 0.3);
+  await settle(ctx.layer, 0.35);
 });
 
 // ---- Q: Felling Arc ----
+
+/**
+ * ONE flat sweep: the painted trail rides an ellipse (a horizontal circle seen from above: ry = 0.38 rx) centred on the foe, from
+ * behind-left round the front (the lower half, nearer the viewer, so larger) to the right; three fading copies behind the head
+ * make the smear. Resolves at contact (the front of the ellipse).
+ */
+const flatSweep = async (layer: Layer, at: Pt, rx: number, secs: number): Promise<void> => {
+  const ry = rx * 0.38;
+  const c = shift(at, 0, 14);
+  const a0 = Math.PI * 0.95;
+  const a1 = Math.PI * 2.1;
+  const pt = (a: number): Pt => ({ x: c.x + Math.cos(a) * rx, y: c.y + Math.sin(a) * ry });
+  const tangent = (a: number): number => Math.atan2(Math.cos(a) * ry, -Math.sin(a) * rx);
+  const copies = [0, 0.09, 0.18, 0.27].map((lag, j) => ({ lag, s: sp(layer, "trail", 230 - j * 30, 64 - j * 10, at, true) }));
+  const glow = sp(layer, "glow", 150, 150, at, true);
+  let hit!: () => void;
+  const contact = new Promise<void>((r) => (hit = r));
+  let flagged = false;
+  void over(layer, secs + 0.3, (t) => {
+    const time = t * (secs + 0.3);
+    for (const { lag, s } of copies) {
+      const u = clamp(time / secs - lag, 0, 1);
+      const a = lerp(a0, a1, ease.inOut(u));
+      const near = 0.75 + 0.35 * Math.max(0, Math.sin(a - Math.PI));
+      const fade = time > secs ? 1 - (time - secs) / 0.3 : 1;
+      pose(s, pt(a), tangent(a), near * (1 - lag), (u > 0 && u < 1 ? 1 : u >= 1 ? 0.6 : 0) * fade * (1 - lag * 1.6));
+    }
+    const head = lerp(a0, a1, ease.inOut(clamp(time / secs, 0, 1)));
+    pose(glow, pt(head), 0, 0.7, time < secs ? 0.35 : 0);
+    if (!flagged && Math.sin(head - Math.PI) > 0.9) {
+      flagged = true;
+      hit();
+    }
+  }).then(() => {
+    drop(...copies.map((c2) => c2.s), glow);
+    hit();
+  });
+  return contact;
+};
 
 registerSkillVfx(skillKey("brannoch", "q"), async (ctx) => {
   const p = ctx.palette;
@@ -398,29 +446,18 @@ registerSkillVfx(skillKey("brannoch", "q"), async (ctx) => {
       ctx.onBeat?.(i);
       continue;
     }
-    const d = dirOf(ctx, h);
     if (first) {
-      // anticipation: leaves pulled in, a short backswing trail
-      void vortex(layer, h.from, 70, 0.18, 70, leafCols(p).concat(p.core));
-      void swing(layer, arcPath(h.from, 56, d + 2.7, d + 0.9), 0.18, 0.1, 10, p, { tail: 0.5, alpha: 0.7 });
-      await wait(layer, 0.2);
+      // anticipation: a soft green-gold gathering on Brannoch's card
+      const g = sp(layer, "glow", 170, 170, h.from, true);
+      await over(layer, 0.22, (t) => pose(g, h.from, 0, 0.5 + 0.5 * ease.out(t), 0.6 * Math.sin(t * Math.PI)));
+      drop(g);
       first = false;
     }
-    const R = 115;
-    const cc = polar(h.to, d + Math.PI, R);
-    const leaves: Piece[] = [];
-    let n = 0;
-    await swing(layer, arcPath(cc, R, d + 1.2, d - 1.2), 0.26, 0.3, 28, p, {
-      tail: 0.6,
-      onHead: (head, dir) => {
-        if (n++ % 2) return;
-        leaves.push(piece("leaf", head, dir + (n % 4 ? 1 : -1) * UP, rand(30, 120), rand(9, 15), leafCols(p)[n % 3], rand(0.6, 1), { spin: rand(-6, 6) }));
-      },
-    });
-    spray(layer, leaves, 1, p);
-    woodHit(layer, h.to, d, p, 1);
-    void carveNotch(layer, shift(h.to, 26, -4), p, 15, 0.25, 0.3, 0.1);
-    void carveNotch(layer, shift(h.to, -26, 6), p, 13, 0.25, 0.3, -0.12);
+    await flatSweep(layer, h.to, 125, 0.3);
+    cutFlash(layer, h.to, 0, 190, p);
+    chips(layer, h.to, UP, 6, 0.9, 380, 0);
+    void notchCut(layer, shift(h.to, 26, -6), 34, p, 0.35, 0.1);
+    void notchCut(layer, shift(h.to, -24, 8), 30, p, 0.35, -0.12);
     ctx.onBeat?.(i);
     lastFoe = h.to;
   }
@@ -429,41 +466,64 @@ registerSkillVfx(skillKey("brannoch", "q"), async (ctx) => {
 
 // ---- E: Timber Hook ----
 
+const LINK_PITCH = 17;
+
+/** Lays identical painted chain links from `a` to `b` at an equal pitch, alternating flat and edge-on (90 degrees apart). */
+const layChain = (links: Sp[], layer: Layer, a: Pt, b: Pt, alpha: number): void => {
+  const len = dist(a, b);
+  const dir = angleOf(a, b);
+  const n = Math.floor(len / LINK_PITCH);
+  while (links.length < n) links.push(sp(layer, "link", 26, 14, a, false));
+  for (let j = 0; j < links.length; j++) {
+    if (j >= n) pose(links[j], a, dir, 1, 0);
+    else pose(links[j], mix(a, b, ((j + 0.5) * LINK_PITCH) / len), dir, 1, alpha, j % 2 ? 0.45 : 1);
+  }
+};
+
 registerSkillVfx(skillKey("brannoch", "e"), async (ctx) => {
   const p = ctx.palette;
   const layer = ctx.layer;
   const hops = hopsOf(ctx);
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
-    const d = dirOf(ctx, h);
-    void vortex(layer, h.from, 70, 0.2, 70, leafCols(p).concat(p.core));
-    void swing(layer, arcPath(h.from, 60, d + 2.7, d + 0.9), 0.2, 0.1, 11, p, { tail: 0.5, alpha: 0.7 });
-    await wait(layer, 0.22);
-    const dust: Piece[] = [];
-    let n = 0;
-    await swing(layer, bent(h.from, h.to, (h.to.x >= h.from.x ? -1 : 1) * 70), 0.3, 0.3, 22, p, {
-      tail: 0.6,
-      onHead: (head, dir) => {
-        if (n++ % 3) return;
-        dust.push(piece("leaf", head, dir + (n % 2 ? UP : -UP), rand(30, 90), rand(8, 12), leafCols(p)[n % 3], rand(0.5, 0.9), { spin: rand(-6, 6) }));
-      },
+    const start = shift(h.from, 0, 30);
+    const dir = angleOf(start, h.to);
+    const hook = sp(layer, "hook", 74, 40, start, false);
+    const links: Sp[] = [];
+    // 1 throw (0.3 s): the hook flies on one straight line, paying out the chain behind it
+    await over(layer, 0.3, (t) => {
+      const at = mix(start, h.to, ease.out(t));
+      pose(hook, at, dir, 1, Math.min(1, t * 5));
+      layChain(links, layer, start, at, 1);
     });
-    spray(layer, dust, 1, p);
-    // the hook curls once around the foe
-    const cc = polar(h.to, d + UP, 36);
-    await swing(layer, arcPath(cc, 36, d - UP, d - UP - 4.2), 0.16, 0.2, 14, p, { tail: 0.8 });
-    woodHit(layer, h.to, d, p, 1.1);
-    void carveNotch(layer, shift(h.to, 0, -4), p, 15, 0.25, 0.3);
+    // 2 bite: chips and a notch where the claw sinks in (the beat shows the number)
+    chips(layer, h.to, dir + Math.PI, 5, 0.8, 300);
+    void notchCut(layer, shift(h.to, 0, -2), 34, p, 0.3);
+    glints(layer, h.to, 2, 60, Math.PI / 4);
     ctx.onBeat?.(i);
-    // the pull: speed streaks from the foe toward the lane facing Brannoch (the unit itself is moved by the caller)
+    await wait(layer, 0.12);
+    // 3 yank (0.35 s): the chain goes taut and drags the hook toward the lane facing Brannoch, speed streaks behind it
     const dest = ctx.rows.foe[Math.max(0, ctx.rows.ally.findIndex((q) => dist(q, h.from) < 40))] ?? h.from;
-    for (let j = 0; j < 5; j++) {
-      const off = (j - 2) * 22;
-      const a = shift(h.to, off, rand(-20, 20));
-      const b = shift(dest, off * 0.6, rand(-10, 10));
-      void wait(layer, j * 0.02).then(() => swing(layer, straight(a, b), 0.22, 0.12, 6, p, { tail: 0.5, alpha: 0.8 }));
+    const pull = angleOf(h.to, dest);
+    if (dist(h.to, dest) > 20) {
+      for (let j = 0; j < 4; j++) {
+        const off = (j - 1.5) * 18;
+        const a = shift(h.to, -Math.sin(pull) * off, Math.cos(pull) * off);
+        const b = shift(dest, -Math.sin(pull) * off, Math.cos(pull) * off);
+        void wait(layer, j * 0.03).then(() => swing(layer, straight(a, mix(a, b, 0.9)), 0.25, 0.12, 5, p, { tail: 0.5, alpha: 0.7 }));
+      }
     }
-    void burst(layer, h.to, 8, { color: [wood(p), p.core], kind: "dot", life: [0.25, 0.45], size: [6, 1.5], alpha: 0.9, speed: [60, 200], angle: [angleOf(h.to, dest) - 0.5, angleOf(h.to, dest) + 0.5], drag: 2 });
+    await over(layer, 0.35, (t) => {
+      const at = mix(h.to, dest, ease.inOut(t));
+      pose(hook, at, angleOf(start, at), 1, 1);
+      layChain(links, layer, start, at, 1);
+    });
+    // 4 slack and fade (0.3 s)
+    await over(layer, 0.3, (t) => {
+      pose(hook, dest, angleOf(start, dest), 1, 1 - t);
+      layChain(links, layer, start, dest, 1 - t);
+    });
+    drop(hook, ...links);
   }
   await settle(layer, 0.3);
 });
@@ -478,50 +538,41 @@ registerSkillVfx(skillKey("brannoch", "r"), async (ctx) => {
     const h = hops[i];
     const t = h.to;
     const k = ctx.power;
-    const d = dirOf(ctx, h);
-    // gather: leaves and light into Brannoch, a rising backswing, a thin guide line marks the foe
-    void vortex(layer, h.from, 90, 0.32, 90, leafCols(p).concat(p.core, wood(p)));
-    void swing(layer, arcPath(h.from, 80, Math.PI, 0.15), 0.32, 0.12, 20, p, { tail: 0.55, alpha: 0.8 });
-    cutLine(layer, t, 300, 9, p, 0.55, 0.3);
-    await wait(layer, 0.34);
-    await wait(layer, 0.08);
-    // the fall: one huge overhead trail through the foe
-    const start = shift(t, -80, 260);
-    const gold: Piece[] = [];
-    let n = 0;
-    await swing(layer, bent(start, t, -50), 0.2, 0.4, 50, p, {
-      tail: 0.6,
-      onHead: (head, dir) => {
-        if (n++ % 2) return;
-        gold.push(piece("leaf", head, dir + (n % 4 ? UP : -UP), rand(40, 160), rand(10, 16), leafCols(p)[n % 3], rand(0.7, 1.1), { spin: rand(-7, 7) }));
-        emit(layer, head, { color: [p.core, wood(p)], kind: "dot", life: [0.2, 0.4], size: [7, 1.5], alpha: 1, speed: [30, 120], angle: [0, TAU], drag: 2 });
-      },
+    // the hinge sits low and to the left of the foe; the tree (painted lying RIGHT: cut base at its left end) stands on it
+    const TREE_W = 300;
+    const hinge = shift(t, -150, -40);
+    const treeAt = (ang: number): Pt => polar(hinge, ang, TREE_W / 2);
+    const tree = sp(layer, "tree", TREE_W, 96, treeAt(UP), false);
+    const glow = sp(layer, "glow", 200, 200, hinge, true);
+    // 1 rise (0.45 s): the tree fades in upright behind the foe, leaves and light gather at its base
+    await over(layer, 0.45, (u) => {
+      pose(tree, treeAt(UP), UP, 1, ease.out(u));
+      pose(glow, hinge, 0, 0.6 + 0.4 * u, 0.5 * u);
     });
-    spray(layer, gold, 1.3, p);
-    // impact: split of light, ground cut, big splinters and chips, gold flames, a deep Notch
-    cutLine(layer, t, 320, 22, p, 0.6, 1);
-    const ground = canvas(layer, true);
-    const gy = shift(t, 0, -28);
-    void over(layer, 0.4, (u) => {
-      ground.g.clear();
-      const a = Math.min(ramp(u, 0, 0.1), 1 - ramp(u, 0.2, 1));
-      const half = 150 * ease.out(ramp(u, 0, 0.4));
-      band(ground.g, [shift(gy, -half, 0), gy, shift(gy, half, 0)], 16, p.main, 0.3 * a);
-      line(ground.g, shift(gy, -half, 0), shift(gy, half, 0), 1.4, p.core, a);
-      glint4(ground.g, t, 70 * ease.out(ramp(u, 0, 0.3)), 0.5, p.core, a);
-      glint4(ground.g, shift(t, 22, 36), 38 * ease.out(ramp(u, 0.05, 0.35)), -0.4, p.accent, 0.9 * a);
-      glint4(ground.g, shift(t, -26, -22), 30 * ease.out(ramp(u, 0.1, 0.4)), 1.0, p.core, 0.9 * a);
-    }).then(() => ground.done());
-    woodHit(layer, t, d, p, k);
-    const big: Piece[] = [];
-    for (let j = 0; j < 12; j++) big.push(piece("splinter", t, UP + rand(-1.3, 1.3), rand(240, 560), rand(28, 52), wood(p), rand(0.5, 0.9)));
-    for (let j = 0; j < 8; j++) big.push(piece("chip", t, UP + rand(-1.5, 1.5), rand(160, 400), rand(7, 12), wood(p), rand(0.5, 0.9)));
-    spray(layer, big, 1, p);
-    for (let j = 0; j < 8; j++) {
-      emit(layer, shift(t, rand(-60, 60), rand(-30, 10)), { color: [p.core, wood(p), p.accent], kind: "glow", life: [0.3, 0.55], size: [44, 8], alpha: 0.9, speed: [60, 200], angle: [UP - 0.6, UP + 0.6], gravity: 160 });
-    }
-    void carveNotch(layer, shift(t, 0, 6), p, 34, 0.3, 0.45);
+    // 2 the cut at the base (0.15 s): a flat flash across the hinge, chips
+    cutFlash(layer, hinge, 0, 130, p, 0.9);
+    chips(layer, hinge, UP, 5, 0.6, 280);
+    await wait(layer, 0.15);
+    // 3 the fall (0.5 s): the tree rotates about its hinge, accelerating, onto the target card (ends 8 degrees above flat)
+    const end = 0.14;
+    await over(layer, 0.5, (u) => {
+      const ang = lerp(UP, end, ease.in(u));
+      pose(tree, treeAt(ang), ang, 1, 1);
+      pose(glow, hinge, 0, 1, 0.5 * (1 - u));
+    });
+    // 4 impact: a long cut of light along the trunk, a fan of chips and leaves, a deep notch on the card
+    cutFlash(layer, t, end, 260 * Math.sqrt(k), p, 1);
+    woodHit(layer, t, -UP, p, k);
+    chips(layer, t, UP, 9, 1.2, 460, 0);
+    glints(layer, t, 4, 120 * Math.sqrt(k), end);
+    void notchCut(layer, shift(t, 0, 6), 70, p, 0.5);
     ctx.onBeat?.(i);
+    // 5 settle (0.5 s): the trunk shudders once and fades
+    await over(layer, 0.5, (u) => {
+      const ang = end + Math.sin(u * Math.PI * 3) * 0.03 * (1 - u);
+      pose(tree, treeAt(ang), ang, 1, 1 - ease.in(u));
+    });
+    drop(tree, glow);
   }
   await settle(layer, 0.3);
 });

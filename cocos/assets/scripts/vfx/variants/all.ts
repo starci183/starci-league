@@ -4,3 +4,4 @@ import "./lirien-v2";
 import "./lirien-v3";
 import "./lirien-v4";
 import "./lirien-v5";
+import "./lirien-paint";

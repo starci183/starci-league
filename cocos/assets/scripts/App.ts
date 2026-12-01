@@ -1,7 +1,15 @@
 // Entry of the Cocos client: this component sits on the Canvas of the Main scene. It loads the fonts, shows the menu
-// and switches between the menu, a match and the VFX gallery. Every screen is built in code (see ui/kit.ts).
+// and switches between the menu, the deck pick, the draft, a match (local or online) and the VFX gallery. Every screen is
+// built in code (see ui/kit.ts).
 import { _decorator, Component, Node, ResolutionPolicy, view } from "cc";
-import { contentHost, startLocalMatch, type MatchMode } from "./net/local-match";
+import type { BotLevel } from "./shared/bot/index";
+import { STARTER_DECKS } from "./shared/content/starter-decks";
+import { otherSide, type DeckCard, type Side } from "./shared/engine/index";
+import type { StartMessage } from "./shared/online";
+import { lastDeckId, rememberDeck } from "./net/identity";
+import { contentHost, randomStarterDeck, startLocalMatch, type MatchMode } from "./net/local-match";
+import { fetchDecks, joinOnline, type OnlineSession } from "./net/online-match";
+import { buildDeckPick, type PickableDeck } from "./screens/deck-pick";
 import { buildDraft, type Drafters } from "./screens/draft";
 import { buildMatch } from "./screens/match";
 import { buildVfxGallery } from "./screens/vfx-gallery";
@@ -28,14 +36,16 @@ export class App extends Component {
     // `?variant=<id>` installs a VFX variant under review over its hero's current effects.
     const variant = query?.get("variant");
     if (variant) VARIANTS.get(variant)?.install();
+    // Handle for the end-to-end test in the browser console: `__app.online(null)`, `__app.play({ kind: "bot", level: "easy" })`.
+    (globalThis as Record<string, unknown>).__app = { online: (vsBot: BotLevel | null) => this.online(vsBot), play: (mode: MatchMode) => this.play(mode), menu: () => this.showMenu() };
     void loadFonts().then(() => {
       if (query?.has("vfx")) this.showGallery(query.get("hero") ?? undefined);
-      else if (query?.has("watch")) this.play({ kind: "watch", level: (query.get("level") as "easy" | "normal" | "hard" | null) ?? "hard" });
+      else if (query?.has("watch")) this.draftLocal({ kind: "watch", level: (query.get("level") as "easy" | "normal" | "hard" | null) ?? "hard" }, { A: randomStarterDeck(), B: randomStarterDeck() });
       else this.showMenu();
     });
   }
 
-  /** The main menu: play the bot at three levels, or two players on one machine. */
+  /** The main menu: online (a person or the server's bot), the local bot at three levels, two players on one machine. */
   private showMenu = (): void => {
     const root = this.root as Node;
     this.leaveGallery?.();
@@ -44,18 +54,20 @@ export class App extends Component {
     rect(root, 1920, 1080, 0, 0, C.bg);
     image(root, "bg/menu", 1920, 1080, 0, 0);
     rect(root, 1920, 1080, 0, 0, alpha(C.bg, 120));
-    skin(root, "panel", 620, 620, 0, 30, 0.5);
+    skin(root, "panel", 620, 720, 0, 0, 0.5);
     text(root, "StarCi League", 0, 300, { size: 96, title: true, color: C.gold });
     image(root, "skin/ornament/title-flourish", 720, 96, 0, 240);
     text(root, "5 đường · 20 tướng · chuỗi Quick", 0, 185, { size: 28, color: C.text });
-    const modes: { label: string; mode: MatchMode; kind: "primary" | "gold" | "ghost" }[] = [
-      { label: "Đấu Bot · Dễ", mode: { kind: "bot", level: "easy" }, kind: "primary" },
-      { label: "Đấu Bot · Thường", mode: { kind: "bot", level: "normal" }, kind: "primary" },
-      { label: "Đấu Bot · Khó", mode: { kind: "bot", level: "hard" }, kind: "gold" },
-      { label: "Hai người · chung máy", mode: { kind: "hotseat" }, kind: "ghost" },
-      { label: "Xem Bot đấu Bot", mode: { kind: "watch", level: "hard" }, kind: "ghost" },
+    const modes: { label: string; go: () => void; kind: "primary" | "gold" | "ghost" }[] = [
+      { label: "Chơi online", go: () => this.online(null), kind: "gold" },
+      { label: "Online · đấu Bot", go: () => this.online("normal"), kind: "primary" },
+      { label: "Đấu Bot · Dễ", go: () => this.play({ kind: "bot", level: "easy" }), kind: "primary" },
+      { label: "Đấu Bot · Thường", go: () => this.play({ kind: "bot", level: "normal" }), kind: "primary" },
+      { label: "Đấu Bot · Khó", go: () => this.play({ kind: "bot", level: "hard" }), kind: "primary" },
+      { label: "Hai người · chung máy", go: () => this.play({ kind: "hotseat" }), kind: "ghost" },
+      { label: "Xem Bot đấu Bot", go: () => this.play({ kind: "watch", level: "hard" }), kind: "ghost" },
     ];
-    modes.forEach((m, i) => button(root, m.label, 460, 72, 0, 95 - i * 86, () => this.play(m.mode), m.kind));
+    modes.forEach((m, i) => button(root, m.label, 460, 62, 0, 115 - i * 72, m.go, m.kind));
     button(root, "Xem thử VFX", 260, 56, -780, -480, () => this.showGallery(), "ghost");
   };
 
@@ -66,14 +78,116 @@ export class App extends Component {
     this.leaveGallery = buildVfxGallery(root, this.showMenu, hero);
   };
 
-  /** Ban and pick first, then the match with the rosters it produced. */
+  /** A local game: each person picks a deck (a bot takes a random one), then the draft and the match. */
   private play = (mode: MatchMode): void => {
+    const root = this.root as Node;
+    const starters: PickableDeck[] = STARTER_DECKS;
+    const pickFor = (title: string, then: (deck: DeckCard[]) => void): void =>
+      buildDeckPick(root, contentHost(), starters, (deck) => (rememberDeck(deck.id), then(deck.cards)), this.showMenu, title, lastDeckId());
+    if (mode.kind === "watch") return this.draftLocal(mode, { A: randomStarterDeck(), B: randomStarterDeck() });
+    if (mode.kind === "bot") return pickFor("Chọn bộ bài", (deck) => this.draftLocal(mode, { A: deck, B: randomStarterDeck() }));
+    pickFor("Người chơi A chọn bộ bài", (a) => pickFor("Người chơi B chọn bộ bài", (b) => this.draftLocal(mode, { A: a, B: b })));
+  };
+
+  /** Ban and pick, then the local match with the rosters it produced and the decks picked. */
+  private draftLocal = (mode: MatchMode, decks: Record<Side, DeckCard[]>): void => {
     const root = this.root as Node;
     clear(root);
     const drafters: Drafters = mode.kind === "watch" ? { A: "bot", B: "bot" } : mode.kind === "bot" ? { A: "person", B: "bot" } : { A: "person", B: "person" };
     buildDraft(root, contentHost(), drafters, (result) => {
       clear(root);
-      buildMatch(root, startLocalMatch(mode, result.rosters), this.showMenu, result.hidden);
+      buildMatch(root, startLocalMatch(mode, result.rosters, decks), this.showMenu, result.hidden);
     }, this.showMenu);
+  };
+
+  /** A full-screen message with one button (loading, waiting, an error). */
+  private notice = (title: string, detail: string, action: { label: string; go: () => void }): void => {
+    const root = this.root as Node;
+    clear(root);
+    rect(root, 1920, 1080, 0, 0, C.bg);
+    image(root, "bg/menu", 1920, 1080, 0, 0);
+    rect(root, 1920, 1080, 0, 0, alpha(C.bg, 170));
+    skin(root, "panel", 760, 360, 0, 20, 0.5);
+    text(root, title, 0, 90, { size: 48, title: true, color: C.gold });
+    text(root, detail, 0, 10, { size: 24, color: C.text, width: 640 });
+    button(root, action.label, 260, 64, 0, -90, action.go, "ghost");
+  };
+
+  /**
+   * Online play (owner, 2026-11-30: "chơi online nhé"): the guest's decks from the server, the deck pick, then a seat in a
+   * match against another person (`vsBot` null: matchmaking) or against the server's bot.
+   */
+  private online = (vsBot: BotLevel | null): void => {
+    const root = this.root as Node;
+    let gone = false;
+    this.notice(vsBot ? "Online · đấu Bot" : "Chơi online", "Đang tải bộ bài…", { label: "Hủy", go: () => ((gone = true), this.showMenu()) });
+    fetchDecks().then(
+      (res) => {
+        if (gone) return;
+        const pick = (deck: PickableDeck): void => {
+          rememberDeck(deck.id);
+          this.joinOnline(deck.id, vsBot);
+        };
+        buildDeckPick(root, contentHost(), res.decks, pick, this.showMenu, `Chọn bộ bài · ${res.name}`, lastDeckId());
+      },
+      (err: unknown) => {
+        if (gone) return;
+        console.warn("[online] decks failed", err);
+        this.notice("Không kết nối được", "Máy chủ không trả lời. Thử lại sau, hoặc chơi với Bot trên máy này.", { label: "Menu", go: this.showMenu });
+      },
+    );
+  };
+
+  /** Waits for a seat ("Đang tìm đối thủ…", cancel leaves the queue), then the online draft and match. */
+  private joinOnline = (deckId: string, vsBot: BotLevel | null): void => {
+    let cancelled = false;
+    let started = false;
+    let session: OnlineSession | null = null;
+    const cancel = (): void => {
+      cancelled = true;
+      session?.leave();
+      this.showMenu();
+    };
+    this.notice(vsBot ? "Online · đấu Bot" : "Chơi online", vsBot ? "Đang vào trận với Bot…" : "Đang tìm đối thủ…", { label: "Hủy", go: cancel });
+    joinOnline(deckId, vsBot).then(
+      (s) => {
+        if (cancelled) return s.leave();
+        session = s;
+        s.onEnd((message) => {
+          if (!cancelled && !started) this.notice("Trận kết thúc", message, { label: "Menu", go: this.showMenu });
+        });
+        s.onSeat(() => s.onDraft(() => !cancelled && this.draftOnline(s, () => (started = true))));
+      },
+      (err: unknown) => {
+        if (cancelled) return;
+        console.warn("[online] join failed", err);
+        this.notice("Không vào được trận", err instanceof Error ? err.message : String(err), { label: "Menu", go: this.showMenu });
+      },
+    );
+  };
+
+  /** The online draft (the server's view of it), then the match once both the draft screen and the server are done. */
+  private draftOnline = (session: OnlineSession, onStarted: () => void): void => {
+    const root = this.root as Node;
+    const me = session.draft.me;
+    const foe = otherSide(me);
+    let start: StartMessage | null = null;
+    let drafted = false;
+    let foeName = "Đối thủ";
+    session.onSeat((seat) => (foeName = seat.names[foe]));
+    const begin = (): void => {
+      if (!start || !drafted) return;
+      onStarted();
+      clear(root);
+      buildMatch(root, session.match(start), this.showMenu, start.hidden);
+    };
+    clear(root);
+    const drafters = { [me]: "person", [foe]: "remote" } as Drafters;
+    const leave = (): void => {
+      session.leave();
+      this.showMenu();
+    };
+    buildDraft(root, contentHost(), drafters, () => ((drafted = true), begin()), leave, me, { remote: session.draft, names: { [me]: "Bạn", [foe]: foeName } });
+    session.onStart((s) => ((start = s), begin()));
   };
 }

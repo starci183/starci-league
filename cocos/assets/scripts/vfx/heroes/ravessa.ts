@@ -7,18 +7,22 @@
 //
 // basic_ravessa   (card art: sitting pose, big kunai) the kunai forms beside the facing enemy, quivers, then cuts an X across it in
 //                 two passes with thin crescents; star glint at the crossing, leaf dust. One beat per hop. ~1.0 s.
-// ravessa_p       (icon p-fallen-blades) a kunai forms in the air above her slot, falls spinning with a silk trail, sticks, glints
-//                 and dissolves into leaf dust. ~0.8 s.
-// ravessa_q       (icon q-blade-toss) the kunai forms at her hand, quivers, and is thrown in a spinning arc to ANY enemy, one hit;
-//                 then a new Dagger drops into her slot in the background. ~1.8 s.
-// ravessa_e       (icon e-shadow-step) shadow tendrils gather and wrap her, she vanishes in a burst of shadow, a streak with ghost
-//                 kunai stamps crosses to the new facing enemy and cuts an X, one hit. No target (empty lane) = only the shadow. ~2.0 s.
-// ravessa_r       (icon r-emerald-lotus) a lotus of faceted blade petals blooms layer by layer around her with a kunai rising at its
-//                 heart, holds quivering, then a petal flies to each chosen enemy in engine order (up to 3) and blooms there; the
-//                 one facing her gets a bigger bloom (it takes 150%). One beat per petal landing. ~3.0 s.
-// ravessa_dagger  the Dagger card (hidden skill): the same thrown kunai as Q, one hit, nothing gained. ~1.2 s.
-import type { Graphics } from "cc";
-import { clamp, dist, ease, emit, fly, flash, lerp, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
+// The four skills are HYBRID (owner, 2026-11-30): painted Codex sprites in assets/resources/vfx/ravessa/ performed by
+// code (path, timing, scale, rotation, fade, additive light, a few glints); see "painted sprites" below.
+// ravessa_p       (icon v2 p: leaves fall as blades) three identical steel-edged leaves drift down on three vertical lines onto her
+//                 card, glint and fade into it (the Daggers she gains). ~1.4 s.
+// ravessa_q       (icon v2 q: the kunai on one diagonal) the kunai forms at her raised hand in a glow, flies straight to ANY enemy
+//                 with its trail, then one horizontal slash (icon v2) and a flash on the card, one hit; then a new Dagger drops
+//                 into her slot. ~1.6 s.
+// ravessa_e       (icon v2 e: the strike through her afterimage) she dissolves into shadow wisps; on a Quick answer the enemy's pale
+//                 strike comes down from the foe opposite and passes through the afterimage; she reappears with a streak to the enemy
+//                 opposite and cuts an X, one hit. ~1.5 s.
+// ravessa_r       (icon v2 r: a regular 3-petal emerald lotus) 3 petals at exactly 120 degrees (+3 inner at 60) bloom over her,
+//                 hold, then each outer petal flies straight to its enemy in engine order and blooms there as a small 3-petal lotus;
+//                 the one facing her blooms 1.5x (it takes 150%). One beat per petal landing. ~1.8 s.
+import { gfx, Sprite as Sprite2D, UIOpacity, type Graphics, type Node } from "cc";
+import { image } from "../../ui/kit";
+import { angleOf, clamp, dist, ease, emit, fly, flash, laneOf, lerp, mix, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
 import { taper } from "../shape";
@@ -376,13 +380,6 @@ const drawKunai = (body: Graphics, light: Graphics, c: Pt, dir: number, p: Palet
   trace(light, loop, 0.9, p.accent, 0.85 * ramp(f, 0.7, 1) * a, true);
 };
 
-/** A faceted lotus petal (a leaf-shaped blade), base at `c`, pointing along `dir`. */
-const drawPetal = (body: Graphics, light: Graphics, c: Pt, dir: number, len: number, wid: number, p: Palette, f: number, a: number, seed: number, sweep: number | undefined): void => {
-  const sc = 0.25 + 0.75 * ease.out(clamp(f, 0, 1));
-  const T = frame(polar(c, dir, len * sc * 0.5), dir, len * sc, wid * sc);
-  facetForm(body, [T(0.5, 0), T(0.1 + 0.1 * hash(seed, 1), 0.5), T(-0.3, 0.42), T(-0.5, 0), T(-0.3, -0.42), T(0.1, -0.5)], 3, p, f, a, sweep);
-};
-
 /** Thin crescent cut of one pass across `at`, drawn up to `prog` (0..1). */
 const passCurve = (at: Pt, d: number, k: number, prog: number, bow: number): Pt[] => {
   const a = polar(at, d + Math.PI, 82 * k);
@@ -446,59 +443,6 @@ const payoff = (layer: Layer, at: Pt, from: Pt, p: Palette, k: number): void => 
   dustField(layer, at, p, Math.round(24 * k), 40 * k, 1.4, leaf);
 };
 
-/** Shadow tendrils (thin dark crescents) rising round `at`; `grow` 0..1, `fade` 1..0. Normal layer. */
-const tendrils = (g: Graphics, at: Pt, p: Palette, grow: number, fade: number, time: number): void => {
-  for (let i = 0; i < 8; i++) {
-    const x = (i - 3.5) * 14;
-    const h = (60 + 50 * hash(i, 3)) * grow;
-    const pts = Array.from({ length: 10 }, (_, n) => {
-      const u = n / 9;
-      return { x: at.x + x + Math.sin(u * 5 + time * 3 + i) * 9 * u + x * u * 0.4, y: at.y - 24 + u * h };
-    });
-    crescent(g, pts, 3 + 2 * hash(i, 4), p, fade * ramp(grow, 0, 0.3));
-  }
-};
-
-/** A kunai thrown from `from` to `to`: forms (0.6), quivers (0.3), flies spinning on an arc. Resolves on contact. */
-const thrown = (ctx: VfxCtx, h: Hop, i: number, formSecs: number, releaseAt: number, flySecs: number): Promise<void> => {
-  const hover = shift(h.from, 26, 36);
-  return formFlight(
-    ctx.layer, ctx.palette,
-    { hover, dir0: aim(hover, h.to), target: h.to, delay: 0, formSecs, releaseAt, flySecs, len: KUNAI_LEN, wid: KUNAI_WID, bow: (i % 2 ? -1 : 1) * 36, trail: 0.7, seed: 7 + i, turn: 0.7, tumble: 2 },
-    (b, l, at, dir, f, sw) => drawKunai(b, l, at, dir, ctx.palette, f, 1, 7 + i, sw),
-  );
-};
-
-/** A new Dagger drops into the slot of `at` from above, sticks, glints and dissolves. Resolves when it lands. */
-const dropKunai = async (layer: Layer, at: Pt, p: Palette, secs: number, stay: number): Promise<void> => {
-  const top = shift(at, 26, 150);
-  const rest = shift(at, 8, 10);
-  const body = canvas(layer, false);
-  const light = canvas(layer);
-  const pts: Pt[] = [];
-  await over(layer, secs, (t) => {
-    body.g.clear();
-    light.g.clear();
-    const u = ease.in(t);
-    const pt = pmix(top, rest, u);
-    pts.push(pt);
-    if (pts.length > 10) pts.shift();
-    silk(light.g, pts, 9, p);
-    drawKunai(body.g, light.g, pt, -UP + (1 - u) * 5, p, ramp(t, 0, 0.35), 1, 13, undefined);
-    facetGlints(light.g, pt, -UP, KUNAI_LEN, KUNAI_WID, p, t * 2, 13, 0.8);
-  });
-  glints(layer, rest, p, 4, 20, 0.2, 40);
-  await over(layer, stay, (t) => {
-    body.g.clear();
-    light.g.clear();
-    drawKunai(body.g, light.g, rest, -UP + 0.1, p, 1, 1 - ramp(t, 0.5, 1), 13, (t * 1.6) % 1);
-    glint4(light.g, polar(rest, -UP, KUNAI_LEN * 0.5), 16 * Math.max(0, Math.sin(t * 14)) ** 3, 0.2, p.core, 1 - t);
-  });
-  body.done();
-  light.done();
-  dustField(layer, rest, p, 14, 22, 1.0, leaf);
-};
-
 // ---- basic: the kunai forms beside the enemy and cuts an X ----
 
 const basic = async (ctx: VfxCtx): Promise<void> => {
@@ -526,277 +470,298 @@ const basic = async (ctx: VfxCtx): Promise<void> => {
   }
 };
 
-// ---- P: Fallen Blades ----
+// ---- painted sprites (owner, 2026-11-30: painted PNG sprites performed by code) ----
+//
+// The pieces are Codex paintings cut from art/style-test/heroes/ravessa/vfx/sprites-{solid,light}.png by
+// scripts/art/guides/ravessa_cut.py into assets/resources/vfx/ravessa/, each pointing RIGHT (0 rad) with its long axis
+// through the middle: kunai, leaf (steel-edged leaf-blade), smoke (shadow wisp, head right) are covering pieces; petal (R's
+// crescent slash-blade, root left, tip right), slash, trail (bright head right), strike (the enemy's pale thrust) and glow
+// are light, added. The paths, timing and sizes follow the keyframe sheets art/style-test/heroes/ravessa/vfx/<slot>-keys.png
+// (straight lines between card centres, the kunai KUNAI_LEN long, the lotus 3 petals at exactly 120 degrees).
+
+/** Width / height of each painted sprite (ravessa_cut.py: the crop of its computed cell). */
+const ASPECT = { kunai: 1320 / 350, leaf: 674 / 336, smoke: 672 / 460, petal: 704 / 300, slash: 680 / 260, trail: 704 / 200, strike: 704 / 180, glow: 1 } as const;
+type SpriteName = keyof typeof ASPECT;
+/** The kunai sprite is cropped 1320 px for a 1296 px kunai (tip to ring): scale so the painted kunai is KUNAI_LEN long. */
+const KUNAI_W = (KUNAI_LEN * 1320) / 1296;
+
+/** One painted piece on the VFX layer; `additive` makes it add light instead of covering. */
+type Piece = { node: Node; op: UIOpacity };
+
+const piece = (layer: Layer, name: SpriteName, w: number, at: Pt, additive: boolean): Piece => {
+  const node = image(layer, `vfx/ravessa/${name}`, w, w / ASPECT[name], at.x, at.y);
+  // Sprite keeps these blend factors at runtime; the 3.8 typings do not declare them (as in particles.ts).
+  const blend = node.getComponent(Sprite2D) as unknown as { srcBlendFactor: number; dstBlendFactor: number };
+  blend.srcBlendFactor = gfx.BlendFactor.SRC_ALPHA;
+  blend.dstBlendFactor = additive ? gfx.BlendFactor.ONE : gfx.BlendFactor.ONE_MINUS_SRC_ALPHA;
+  const op = node.addComponent(UIOpacity);
+  op.opacity = 0;
+  return { node, op };
+};
+
+/** Places a piece: position, rotation in radians (0 = pointing right), scale (x along its axis, y across) and opacity 0..1. */
+const pose = (q: Piece, at: Pt, rad: number, sx: number, alpha: number, sy = sx): void => {
+  q.node.setPosition(at.x, at.y);
+  q.node.angle = (rad * 180) / Math.PI;
+  q.node.setScale(sx, sy);
+  q.op.opacity = Math.round(255 * clamp(alpha, 0, 1));
+};
+
+const drop = (...qs: Piece[]): void => qs.forEach((q) => q.node.isValid && q.node.destroy());
+
+/** A few emerald-white glints at `at`: the only sparkle an impact gets (gentle). */
+const GLINTS = (p: Palette): number[] => [p.core, 0xffffff, p.accent];
+
+/** A soft flash of the glow sprite on a card: grows a little and fades. */
+const glowPop = (layer: Layer, at: Pt, size: number, secs: number, alpha = 0.85): Promise<void> => {
+  const g = piece(layer, "glow", size, at, true);
+  return over(layer, secs, (t) => pose(g, at, 0, 0.7 + 0.4 * ease.out(t), alpha * (1 - t))).then(() => drop(g));
+};
+
+/** Two slash sprites cutting an X across the card at `at`, one after the other, then fading. */
+const xSlash = async (layer: Layer, at: Pt, dir: number, k = 1): Promise<void> => {
+  const len = 120 * k;
+  const cuts = [dir + 0.78, dir - 0.78].map((a) => ({ a, s: piece(layer, "slash", len, at, true) }));
+  for (const c of cuts) {
+    await over(layer, 0.12, (t) => pose(c.s, polar(at, c.a + Math.PI, (1 - ease.out(t)) * 30), c.a, 0.6 + 0.4 * ease.out(t), 1, 1));
+  }
+  void over(layer, 0.35, (t) => cuts.forEach((c) => pose(c.s, at, c.a, 1 + 0.08 * t, 1 - t, 1 - 0.5 * t))).then(() => cuts.forEach((c) => drop(c.s)));
+};
+
+/** The kunai sprite forms at `hover` in a glow (pointing at the target), then flies straight to `to` with its trail. */
+const throwKunai = async (layer: Layer, hover: Pt, to: Pt, p: Palette, formSecs: number, flySecs: number): Promise<void> => {
+  const dir = angleOf(hover, to);
+  const len = dist(hover, to);
+  const glow = piece(layer, "glow", 110, hover, true);
+  const trail = piece(layer, "trail", 200, hover, true);
+  const kunai = piece(layer, "kunai", KUNAI_W, hover, false);
+  // 1 charge: it grows in its glow and trembles a little, already aimed
+  await over(layer, formSecs, (t) => {
+    const f = ease.out(t);
+    pose(glow, hover, 0, 0.4 + 0.6 * f, 0.7 * f);
+    pose(kunai, shift(hover, Math.sin(t * 60) * 1.2 * f, 0), dir, 0.4 + 0.6 * f, f);
+  });
+  // 2 travel: one straight line, accelerating; the trail stretches from behind it
+  await over(layer, flySecs, (t) => {
+    const f = ease.in(t);
+    const at = mix(hover, to, f);
+    pose(kunai, at, dir, 1, 1);
+    const span = Math.min(len * f, 200);
+    pose(trail, mix(at, hover, (span / Math.max(1, len)) * 0.5), dir, Math.max(0.15, span / 200), 0.85, 1);
+    pose(glow, hover, 0, 1 - f * 0.4, 0.7 * (1 - f));
+  });
+  drop(kunai, glow);
+  void over(layer, 0.25, (t) => pose(trail, trail.node.position as unknown as Pt, dir, (1 - t) * trail.node.scale.x, 0.85 * (1 - t), 1)).then(() => drop(trail));
+  sparks(layer, to, 5, GLINTS(p), [60, 150]);
+};
+
+/**
+ * One horizontal slash across the card at `at` (Q icon v2: the kunai at the end of a horizontal swing, a crescent trail behind
+ * it): the slash sprite opens from left to right along a flat ellipse arc while a kunai rides its leading end, then fades.
+ */
+const hSlash = async (layer: Layer, at: Pt, k = 1): Promise<void> => {
+  const rx = 74 * k;
+  const ry = 20 * k;
+  // the swing runs along the lower half of a flat ellipse (nearer the viewer), from the left end to the right end
+  const on = (u: number): Pt => {
+    const a = Math.PI + u * Math.PI;
+    return { x: at.x + rx * Math.cos(a), y: at.y + ry * Math.sin(a) };
+  };
+  const trail = piece(layer, "slash", 2 * rx, at, true);
+  const blade = piece(layer, "kunai", KUNAI_W * 0.75, on(0), false);
+  await over(layer, 0.16, (t) => {
+    const u = ease.out(t);
+    const head = on(u);
+    const prev = on(Math.max(0, u - 0.05));
+    // the trail grows from the left end to the head: centred between them, the crescent bulging down (toward the viewer)
+    pose(trail, mix(on(0), head, 0.5), 0, Math.max(0.1, u), 1, -0.6); // sy < 0: the crescent bulges down
+    pose(blade, head, angleOf(prev, head) - 0.9, 1, 1);
+  });
+  drop(blade);
+  void over(layer, 0.3, (t) => pose(trail, at, 0, 1 + 0.06 * t, 1 - t, -0.6 * (1 - 0.4 * t))).then(() => drop(trail));
+};
+
+// ---- P: Fallen Blades (keys: three identical leaf-blades fall on three vertical lines 40 px apart onto her card) ----
 
 const fallenBlades = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer, palette: p } = ctx;
   const at = ctx.from;
-  const top = shift(at, 24, 140);
-  const rest = shift(at, 8, 10);
-  await formFlight(
-    ctx.layer, p,
-    { hover: top, dir0: -UP + 0.5, target: rest, delay: 0, formSecs: 0.3, releaseAt: 0.42, flySecs: 0.2, len: KUNAI_LEN, wid: KUNAI_WID, bow: 0, trail: 0.7, seed: 19, turn: 1.4, tumble: 0.6 },
-    (b, l, pt, dir, f, sw) => drawKunai(b, l, pt, dir, p, f, 1, 19, sw),
-  );
-  // it sticks, glints, and dissolves
-  const body = canvas(ctx.layer, false);
-  const light = canvas(ctx.layer);
-  glints(ctx.layer, rest, p, 4, 20, 0.2, 40);
-  void over(ctx.layer, 0.4, (t) => {
-    body.g.clear();
-    light.g.clear();
-    drawKunai(body.g, light.g, rest, -UP + 0.1, p, 1, 1 - ramp(t, 0.45, 1), 19, (t * 1.6) % 1);
-    glint4(light.g, polar(rest, -UP, KUNAI_LEN * 0.5), 16 * Math.max(0, Math.sin(t * 14)) ** 3, 0.2, p.core, 1 - t);
-  }).then(() => {
-    body.done();
-    light.done();
-    dustField(ctx.layer, rest, p, 14, 22, 1.0, leaf);
+  const LEAF = 46;
+  const lines = [-40, 0, 40];
+  const stagger = [0, 0.18, 0.08];
+  const pieces = lines.map((dx) => piece(layer, "leaf", LEAF, shift(at, dx, 230), false));
+  // they drift down point-first, swaying a little round the fall line, and land on the card one after another
+  await over(layer, 1.0, (t) => {
+    pieces.forEach((q, i) => {
+      const u = clamp((t - stagger[i]) / (1 - stagger[i]), 0, 1);
+      const y = lerp(230, 10, ease.inOut(u));
+      const sway = Math.sin(u * 7 + i) * 0.35 * (1 - u);
+      pose(q, shift(at, lines[i] + Math.sin(u * 7 + i) * 6 * (1 - u), y), -UP + sway, 1, Math.min(1, u * 4));
+    });
   });
-  await wait(ctx.layer, 0.25);
+  // they become Daggers: a glint on each, then they fade into the card
+  pieces.forEach((q, i) => void glowPop(layer, shift(at, lines[i], 10), 60, 0.35, 0.7));
+  sparks(layer, at, 4, GLINTS(p), [40, 110]);
+  await over(layer, 0.35, (t) => pieces.forEach((q, i) => pose(q, shift(at, lines[i], 10 - 8 * t), -UP, 1 - 0.3 * t, 1 - t)));
+  drop(...pieces);
 };
 
-// ---- Q: Blade Toss ----
+// ---- Q: Blade Toss (keys: kunai forms at her raised hand, flies straight to ANY enemy, X impact, a new Dagger drops in) ----
 
 const bladeToss = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer, palette: p } = ctx;
   const hops = hopsOf(ctx);
-  const home = shift(ctx.from, 26, 36);
-  void over(ctx.layer, 0.6, (t) => {
-    for (let k = 0; k < 2; k++) {
-      const a = Math.random() * TAU;
-      const r = 90 * (1.2 - t * 0.5);
-      emit(ctx.layer, polar(home, a, r), { color: [p.accent, p.core, p.main], kind: "blade", life: [0.2, 0.26], size: [9, 2], alpha: 1, speed: [r * 4, r * 4.5], angle: [a + Math.PI, a + Math.PI], rotation: a });
-    }
-  });
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
     if (h.kind !== "damage") {
-      softHop(ctx.layer, h, p);
+      softHop(layer, h, p);
       ctx.onBeat?.(i);
       continue;
     }
-    await thrown(ctx, h, i, 0.6, 0.9, 0.34);
-    payoff(ctx.layer, h.to, home, p, 1);
+    const hover = shift(h.from, 30, 55);
+    await throwKunai(layer, hover, h.to, p, 0.5, 0.3);
+    void glowPop(layer, h.to, 150, 0.4);
+    await hSlash(layer, h.to);
     ctx.onBeat?.(i);
   }
-  // the Dagger she gains from Q drops into her slot in the background (only when she is the caster)
-  if (ctx.meta?.owner === undefined || ctx.meta.owner === "ravessa") void dropKunai(ctx.layer, ctx.from, p, 0.3, 0.3);
-  await wait(ctx.layer, 0.3);
+  // the Dagger she gains from Q drops straight down into her slot (only when she is the caster)
+  if (ctx.meta?.owner === undefined || ctx.meta.owner === "ravessa") {
+    const k = piece(layer, "kunai", KUNAI_W * 0.8, shift(ctx.from, 0, 150), false);
+    await over(layer, 0.3, (t) => pose(k, shift(ctx.from, 0, lerp(150, 20, ease.in(t))), -UP, 1, Math.min(1, t * 3)));
+    void glowPop(layer, shift(ctx.from, 0, 20), 70, 0.3, 0.6);
+    await over(layer, 0.3, (t) => pose(k, shift(ctx.from, 0, 20), -UP, 1, 1 - t));
+    drop(k);
+  }
+  await wait(layer, 0.2);
 };
 
-// ---- E: Shadow Step ----
+// ---- E: Shadow Step (keys: the strike passes through her dissolving afterimage; she cuts the enemy opposite her new lane) ----
 
 const shadowStep = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer, palette: p } = ctx;
   const hops = hopsOf(ctx);
   const me = ctx.from;
-  const veil = canvas(ctx.layer, false);
-  const light = canvas(ctx.layer);
-  // anticipation + tension: shadow tendrils gather and wrap her; a ghost kunai flickers in her hand
-  void over(ctx.layer, 0.85, (t) => {
-    const a = Math.random() * TAU;
-    const r = 100 * (1.1 - t * 0.5);
-    emit(ctx.layer, polar(me, a, r, 0.9), { color: [p.accent, p.main, p.core], kind: "blade", life: [0.2, 0.28], size: [10, 2], alpha: 0.9, speed: [r * 3.6, r * 4], angle: [a + Math.PI, a + Math.PI], rotation: a });
+  // 1 she dissolves: shadow wisps gather on her card and stream away to the right (her afterimage)
+  const wisps = [0, 1, 2].map(() => piece(layer, "smoke", 110, me, false));
+  await over(layer, 0.45, (t) => {
+    const f = ease.out(t);
+    wisps.forEach((w, i) => pose(w, shift(me, -10 + i * 22 * f, (i - 1) * 26), 0.15 * (i - 1), 0.6 + 0.5 * f, 0.85 * f));
   });
-  await over(ctx.layer, 0.85, (t) => {
-    veil.g.clear();
-    light.g.clear();
-    const grow = ease.out(ramp(t, 0, 0.7));
-    tendrils(veil.g, me, p, grow, 0.9, t * 0.85);
-    const ghost = 0.5 * Math.max(0, Math.sin(t * 22));
-    drawKunai(veil.g, light.g, shift(me, 30, 20), UP - 0.4, p, ramp(t, 0.2, 0.7), ghost * ramp(t, 0.2, 0.7), 5, undefined);
-    facetGlints(light.g, shift(me, 30, 20), UP - 0.4, KUNAI_LEN * ramp(t, 0.2, 0.7), KUNAI_WID, p, t * 2, 5, 0.6 * ramp(t, 0.5, 1));
-    if (t > 0.7) for (let i = 0; i < 3; i++) glint4(light.g, shift(me, (i - 1) * 24, 20 + 24 * i), 12 * Math.max(0, Math.sin(t * 30 + i)), 0.3, p.core, 1);
-  });
-  // she is gone: the shadow bursts up and lets go
-  flash(ctx.layer, me, [p.main], 40, 130, 0.22, 0.6);
-  void over(ctx.layer, 0.4, (t) => {
-    veil.g.clear();
-    tendrils(veil.g, me, p, 1 + 0.5 * t, 0.9 * (1 - ease.in(t)), 0.85 + t);
-  }).then(() => {
-    veil.done();
-    light.done();
-    dustField(ctx.layer, me, p, 20, 40, 1.2, leaf, -1);
-  });
+  // 2 on a Quick answer, the enemy's strike comes straight down from the foe opposite and passes THROUGH the afterimage
+  if (ctx.meta?.answer) {
+    const foe = ctx.rows.foe[laneOf(ctx, me)] ?? shift(me, 0, 340);
+    const end = shift(me, 0, -70);
+    const dir = angleOf(foe, end);
+    const st = piece(layer, "strike", 220, foe, true);
+    await over(layer, 0.28, (t) => {
+      const f = ease.in(t);
+      pose(st, mix(foe, end, f), dir, 1, Math.min(1, t * 4) * (1 - ramp(t, 0.8, 1)));
+      wisps.forEach((w, i) => pose(w, shift(me, 10 + i * 22 + f * 30, (i - 1) * 26), 0.15 * (i - 1), 1.1 + 0.3 * f, 0.85));
+    });
+    drop(st);
+  }
+  // the afterimage blows away
+  void over(layer, 0.5, (t) => wisps.forEach((w, i) => pose(w, shift(me, 40 + i * 22 + t * 60, (i - 1) * 26 + t * 10), 0.15 * (i - 1), 1.4 + 0.4 * t, 0.85 * (1 - t)))).then(() => drop(...wisps));
+  // 3 she reappears and cuts: a streak to the enemy opposite her new lane, an X on its card, the number
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
     if (h.kind !== "damage") {
-      softHop(ctx.layer, h, p);
+      softHop(layer, h, p);
       ctx.onBeat?.(i);
       continue;
     }
-    const dir = aim(h.from, h.to);
+    const dir = angleOf(h.from, h.to);
     if (dist(h.from, h.to) > 30) {
-      // the streak: a thin line crosses the field with ghost kunai stamped along it
-      const c = canvas(ctx.layer, false);
-      const l = canvas(ctx.layer);
-      await over(ctx.layer, 0.16, (t) => {
-        c.g.clear();
-        l.g.clear();
-        const u = ease.out(t);
-        softBeam(l.g, pmix(h.from, h.to, Math.max(0, u - 0.4)), pmix(h.from, h.to, u), p, 10, 0.8);
-        line(l.g, pmix(h.from, h.to, Math.max(0, u - 0.7)), pmix(h.from, h.to, u), 1, p.core, 1);
-        for (let s = 0; s < 4; s++) {
-          const q = u - s * 0.12;
-          if (q <= 0) continue;
-          drawKunai(c.g, l.g, pmix(h.from, h.to, q), dir, p, 1, 0.6 * (1 - s / 4), 11 + s, undefined);
-        }
-      });
-      c.done();
-      l.done();
+      const tr = piece(layer, "trail", 220, h.from, true);
+      await over(layer, 0.16, (t) => pose(tr, mix(h.from, h.to, ease.out(t) * 0.8), dir, 0.4 + 0.6 * t, 0.9, 1));
+      void over(layer, 0.25, (t) => pose(tr, mix(h.from, h.to, 0.8), dir, 1, 0.9 * (1 - t), 1)).then(() => drop(tr));
     }
-    await xCut(ctx.layer, h.to, dir, p);
-    payoff(ctx.layer, h.to, h.from, p, 1);
+    void glowPop(layer, h.to, 150, 0.4);
+    await xSlash(layer, h.to, dir);
     ctx.onBeat?.(i);
   }
-  await wait(ctx.layer, 0.3);
+  await wait(layer, 0.3);
 };
 
-// ---- R: Emerald Lotus ----
+// ---- R: Emerald Lotus (keys: a regular 3-petal lotus at 120 degrees blooms over her, each petal flies to its enemy) ----
 
-interface Petal {
-  ang: number;
-  len: number;
-  wid: number;
-  outer: boolean;
-  seed: number;
-  delay: number;
-}
+const R_OUTER = 70;
 
-/** A lotus of faceted blade petals blooming at a target: petals open outward one by one, spokes, glints, leaf dust. */
-const lotusBloom = (layer: Layer, at: Pt, p: Palette, n: number, k: number): void => {
-  const body = canvas(layer, false);
-  const light = canvas(layer);
-  const petals = Array.from({ length: n }, (_, i) => ({ ang: UP + (i - (n - 1) / 2) * (2.6 / n), len: (46 + 20 * hash(i, 1)) * k, wid: 17 * k, seed: 200 + i }));
-  void over(layer, 0.8, (t) => {
-    body.g.clear();
-    light.g.clear();
-    const fade = 1 - ramp(t, 0.6, 1);
-    petals.forEach((q, i) => {
-      const f = ramp(t, i * 0.03, 0.4 + i * 0.03);
-      const base = shift(at, 0, -16);
-      drawPetal(body.g, light.g, base, q.ang, q.len, q.wid, p, f, fade, q.seed, f > 0.9 ? ((t - 0.3) * 2 + i * 0.1) % 1 : undefined);
-      line(light.g, base, polar(base, q.ang, q.len * ease.out(f)), 0.7, p.core, 0.5 * fade);
-    });
-    halo(light.g, shift(at, 0, 10), UP, 50 * k, 30 * k, p, fade * ramp(t, 0, 0.3));
-  }).then(() => {
-    body.done();
-    light.done();
-  });
-  glints(layer, at, p, Math.round(5 + 3 * k), 40 * k, 0.5, 38 * k);
-  dustField(layer, at, p, Math.round(24 * k), 44 * k, 1.5, leaf);
+/** A small lotus of 3 identical petals at 120 degrees blooming at `at` (scale k), then fading. */
+const lotusAt = (layer: Layer, at: Pt, k: number): void => {
+  const len = 38 * k;
+  const ps = [0, 1, 2].map((i) => ({ a: UP + (i * TAU) / 3, q: piece(layer, "petal", len, at, true) }));
+  void over(layer, 0.6, (t) => {
+    const f = ease.out(ramp(t, 0, 0.4));
+    ps.forEach(({ a, q }) => pose(q, polar(at, a + 0.4 * t, (len / 2) * f), a + 0.4 * t, 0.3 + 0.7 * f, 1 - ramp(t, 0.55, 1)));
+  }).then(() => ps.forEach(({ q }) => drop(q)));
 };
 
 const emeraldLotus = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer, palette: p } = ctx;
   const hops = hopsOf(ctx);
   const home = shift(ctx.from, 0, 26);
-  const A = 1.2;
-  const B = 0.55;
-  const GAP = 0.15;
-  const FLY = 0.4;
-  const total = A + B + (hops.length - 1) * GAP + FLY + 0.3;
-  // two layers of petals: 6 inner (shorter, in front) and 8 outer (longer, behind), each with its own size and bloom time
-  const petals: Petal[] = [
-    ...Array.from({ length: 8 }, (_, i) => ({ ang: UP + (i - 3.5) * 0.4, len: 78 + 18 * hash(i, 7), wid: 26, outer: true, seed: 300 + i, delay: 0.1 + i * 0.07 })),
-    ...Array.from({ length: 6 }, (_, i) => ({ ang: UP + (i - 2.5) * 0.36, len: 54 + 10 * hash(i, 8), wid: 21, outer: false, seed: 320 + i, delay: 0.5 + i * 0.07 })),
-  ];
-  // the petals that leave are chosen from the outer layer, spread across it
-  const launch = hops.map((_, i) => (i * 3 + 1) % 8);
-  const fired: boolean[] = hops.map(() => false);
-  const trails: Pt[][] = hops.map(() => []);
-  void glyphPull(ctx.layer, home, p, A);
-  const body = canvas(ctx.layer, false);
-  const light = canvas(ctx.layer);
-  await over(ctx.layer, total, (t) => {
-    const e = t * total;
-    body.g.clear();
-    light.g.clear();
-    const tension = ramp(e, A, A + B);
-    const gone = ramp(e, A + B + (hops.length - 1) * GAP + FLY, total);
-    halo(light.g, home, UP, 90, 60, p, ramp(e, 0.2, A) * (1 + tension) * (1 - gone));
-    for (const pass of [true, false]) {
-      petals.forEach((q, idx) => {
-        if (q.outer !== pass) return;
-        const hopIdx = q.outer ? launch.indexOf(idx) : -1;
-        const f = ramp(e, q.delay, q.delay + 0.55);
-        if (f <= 0) return;
-        const quiver = Math.sin(e * 70 + idx) * 1.5 * tension;
-        const ang = q.ang + quiver * 0.01 + Math.sin(e * 2 + idx) * 0.02 * tension + (q.outer ? 1 : -1) * tension * 0.08;
-        const sweep = tension > 0 ? (tension * 1.3 + idx * 0.07) % 1 : undefined;
-        if (hopIdx >= 0) {
-          const local = e - (A + B) - hopIdx * GAP;
-          if (local >= 0) {
-            const h = hops[hopIdx];
-            if (local < FLY) {
-              const u = ease.in(local / FLY);
-              const start = polar(home, ang, q.len * 0.9);
-              const path = curve(start, h.to, (hopIdx % 2 ? -1 : 1) * 40, 20);
-              const i0 = Math.min(20, Math.round(u * 20));
-              const pt = path[i0];
-              trails[hopIdx].push(pt);
-              if (trails[hopIdx].length > 12) trails[hopIdx].shift();
-              silk(light.g, trails[hopIdx], 11, p);
-              const d = aim(path[Math.max(0, i0 - 1)], pt) + u * 6;
-              halo(light.g, pt, d, 50, 22, p, 1);
-              drawPetal(body.g, light.g, polar(pt, d + Math.PI, 26), d, q.len * 0.7, q.wid * 0.8, p, 1, 1, q.seed, u);
-            } else if (!fired[hopIdx]) {
-              fired[hopIdx] = true;
-              const across = Math.abs(h.to.x - ctx.from.x) < 40;
-              const k = across ? ctx.power : ctx.power * 0.78;
-              payoff(ctx.layer, h.to, home, p, k * 0.9);
-              lotusBloom(ctx.layer, h.to, p, across ? 9 : 7, Math.min(1.5, k));
-              ctx.onBeat?.(hopIdx);
-            }
-            return;
-          }
-        }
-        drawPetal(body.g, light.g, home, ang, q.len * (1 + 0.04 * tension), q.wid, p, f, 1 - gone, q.seed, sweep);
-        if (f > 0.9) facetGlints(light.g, polar(home, ang, q.len * 0.5), ang, q.len, q.wid, p, e + idx, q.seed, 0.8 * (1 - gone));
-      });
-    }
-    // the kunai rises at the heart of the lotus, turning toward each target in turn
-    const kf = ramp(e, 0.6, A);
-    if (kf > 0) {
-      const aimAt = hops[Math.min(hops.length - 1, Math.floor(ramp(e, A, A + B + 0.01) * hops.length))]?.to ?? home;
-      const kd = lerp(UP, aim(home, aimAt), ramp(e, A - 0.1, A + 0.15));
-      drawKunai(body.g, light.g, shift(home, 0, 18 * ease.out(kf) + Math.sin(e * 3) * 3), kd, p, kf, 1 - gone, 33, tension > 0 ? tension : undefined);
-    }
+  // 3 outer petals on spokes at exactly 120 degrees, 3 inner (0.55) turned 60 degrees: one shape, rotated
+  const outer = [0, 1, 2].map((i) => ({ a: UP + (i * TAU) / 3, q: piece(layer, "petal", R_OUTER, home, true) }));
+  const inner = [0, 1, 2].map((i) => ({ a: UP + TAU / 6 + (i * TAU) / 3, q: piece(layer, "petal", R_OUTER * 0.55, home, true) }));
+  const heart = piece(layer, "glow", 120, home, true);
+  const place = (list: typeof outer, len: number, f: number, spin: number, alpha: number): void =>
+    list.forEach(({ a, q }) => pose(q, polar(home, a + spin, (len / 2) * f), a + spin, 0.25 + 0.75 * f, alpha));
+  // 1 bloom (0.6 s): the petals open from the heart, turning a little
+  await over(layer, 0.6, (t) => {
+    const f = ease.out(t);
+    place(outer, R_OUTER, f, 0.5 * (1 - f), f);
+    place(inner, R_OUTER * 0.55, ease.out(ramp(t, 0.25, 1)), -0.5 * (1 - f), ramp(t, 0.25, 0.6));
+    pose(heart, home, 0, 0.5 + 0.5 * f, 0.8 * f);
   });
-  body.done();
-  light.done();
-  dustField(ctx.layer, home, p, 30, 70, 1.4, leaf);
-  glints(ctx.layer, home, p, 6, 60, 0.3, 40);
-  await wait(ctx.layer, 0.1);
-};
-
-/** Light drawn into the heart of the lotus while it blooms: thin streaks, no ring. */
-const glyphPull = (layer: Layer, at: Pt, p: Palette, secs: number): Promise<void> =>
-  over(layer, secs, (t) => {
-    for (let j = 0; j < 3; j++) {
-      const a = Math.random() * TAU;
-      const r = 150 * (1.2 - t * 0.5);
-      emit(layer, polar(at, a, r, 0.8), { color: [p.accent, p.core, p.main], kind: "blade", life: [0.22, 0.3], size: [14, 2], alpha: 1, speed: [r * 3.6, r * 4.2], angle: [a + Math.PI, a + Math.PI], rotation: a });
-    }
+  // tension (0.35 s): the lotus holds and turns slowly, the heart pulses
+  await over(layer, 0.35, (t) => {
+    place(outer, R_OUTER, 1, -0.12 * t, 1);
+    place(inner, R_OUTER * 0.55, 1, 0.12 * t, 1);
+    pose(heart, home, 0, 1 + 0.15 * Math.sin(t * 18), 0.8);
   });
-
-// ---- the Dagger card ----
-
-const dagger = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
-  const hops = hopsOf(ctx);
-  for (let i = 0; i < hops.length; i++) {
-    const h = hops[i];
+  // 2-3 each outer petal leaves on a straight line to its enemy in engine order and blooms there; the facing one blooms larger
+  const flights = hops.map(async (h, i) => {
+    await wait(layer, i * 0.15);
     if (h.kind !== "damage") {
-      softHop(ctx.layer, h, p);
+      softHop(layer, h, p);
       ctx.onBeat?.(i);
-      continue;
+      return;
     }
-    await thrown(ctx, h, i, 0.45, 0.7, 0.28);
-    payoff(ctx.layer, h.to, h.from, p, 0.9);
+    // up to 3 targets take the 3 outer petals; any further hop gets a fresh petal of the same shape
+    const a = outer[i % 3].a;
+    const q = i < 3 ? outer[i].q : piece(layer, "petal", R_OUTER, home, true);
+    const start = polar(home, a - 0.12, R_OUTER / 2);
+    const dir = angleOf(start, h.to);
+    const tr = piece(layer, "trail", 160, start, true);
+    await over(layer, 0.32, (t) => {
+      const f = ease.in(t);
+      const at = mix(start, h.to, f);
+      pose(q, at, lerp(a - 0.12, dir, ease.out(Math.min(1, t * 3))), 1, 1);
+      pose(tr, mix(at, start, 0.25), dir, Math.min(1, f * 2), 0.8, 1);
+    });
+    drop(q, tr);
+    const across = Math.abs(h.to.x - ctx.from.x) < 40;
+    lotusAt(layer, h.to, across ? 1.5 : 1);
+    void glowPop(layer, h.to, across ? 170 : 130, 0.45);
+    sparks(layer, h.to, across ? 6 : 4, GLINTS(p), [60, 160]);
     ctx.onBeat?.(i);
-  }
-  await wait(ctx.layer, 0.3);
+  });
+  // 4 afterglow: the rest of the lotus fades while the petals fly
+  void over(layer, 0.6, (t) => {
+    outer.forEach(({ a, q }, i) => {
+      if (i >= hops.length && q.node.isValid) pose(q, polar(home, a - 0.12, R_OUTER / 2), a - 0.12, 1, 1 - t);
+    });
+    place(inner, R_OUTER * 0.55, 1, 0.12 + 0.2 * t, 1 - t);
+    pose(heart, home, 0, 1 + 0.3 * t, 0.8 * (1 - t));
+  }).then(() => {
+    outer.forEach(({ q }, i) => {
+      if (i >= hops.length) drop(q);
+    });
+    drop(heart, ...inner.map((x) => x.q));
+  });
+  await Promise.all(flights);
+  await wait(layer, 0.25);
 };
 
 const install = (): void => {
@@ -805,7 +770,6 @@ const install = (): void => {
   registerSkillVfx(skillKey("ravessa", "q"), bladeToss);
   registerSkillVfx(skillKey("ravessa", "e"), shadowStep);
   registerSkillVfx(skillKey("ravessa", "r"), emeraldLotus);
-  registerSkillVfx("ravessa_dagger", dagger, "Lá Dao");
 };
 
 install();

@@ -1,22 +1,20 @@
-// VFX of Mirri, the Looking-Glass Witch, in the "Cinematic" style the owner approved on 2026-11-30 for every hero (docs/VFX.md,
-// "Phong cách chốt"; reference heroes/lirien.ts). Her material is violet mirror glass: faceted mirror shards and hand mirrors with a
-// ridge line, an inner glint and a thin bright rim, hexagonal palm sigils with a paw pad, thin claw rakes, and a mirrored ghost of
-// whatever she copies. Every skill plays four phases (form facet by facet, a held beat of tension with light running along the
-// rims, a clean release, a big payoff, then slow flickering dust). No circles, no expanding rings; lines are about 1 px.
-// She has paws and a hand mirror, no weapon: the effects are marks left by her palm, claws and mirror.
+// VFX of Mirri, the Looking-Glass Witch. Owner 2026-11-30: hybrid VFX (docs/ART.md 1 + 7): hand-painted PNG sprites (Codex, from
+// art/style-test/heroes/mirri/common/) performed by code, like variants/lirien-paint.ts. Her material is violet mirror glass and
+// violet arcane light, amber accent. She is a PURE SPELLCASTER: open palm or mirror magic only, never claws, never slash marks.
+// Keyframe sheets: art/style-test/heroes/mirri/vfx/<slot>-keys.png. Every skill plays charge -> straight travel -> impact ON the
+// target card (the beat shows the number) -> afterglow.
 //
-// basic_mirri  (icon q-hex-palm) a mirror shard forms at her paw, quivers, flies with a silk trail; where it lands a small palm
-//              sigil stamps, the shard bursts into glass splinters with mirrored ghosts, sliver dust. ~1.0 s. Heal/shield hops: soft.
-// mirri_p      (icon passive-mirror) Afterimage. A hand mirror opens on her. Hit: a shard peels off it and strikes the released
-//              target (hop 0 = the extra hit). No hit: memory shards stream into the mirror (it stores). ~0.8 s.
-// mirri_q      (icon q-hex-palm) Hex Palm: a palm sigil (hex plate with a paw pad) draws itself edge by edge at her paw with small
-//              shards condensing around it, holds quivering, flies and stamps on the target. One per hop. ~1.8 s.
-// mirri_e      (icon e-mirror-feast) Mirror Feast: three long mirror claws form in a fan, hold, then rake the opposite foe as three
-//              thin curved cuts; light threads stream back to her and the heal hop swells softly (rising threads, no flash). ~2.0 s.
-// mirri_r      (icon r-copycat) Copycat, intro only: a big mirror forms on the opposite foe with ghosts of its skill drifting inside,
-//              cracks, shatters into shards that stream to her in three ribbons and re-form into a mirror on her with a palm
-//              sigil closing. No onBeat (the copied skill is played by the caller under the owner's key). ~3.0 s.
-import type { Graphics } from "cc";
+// basic_mirri  a mirror shard forms at her palm, flies with a silk trail, bursts into glass splinters (procedural). ~1.0 s.
+// mirri_p      Wishing Glass (owner 2026-11-30: a Q or E may bring her an R card; it deals no damage): three identical echoes
+//              rise off her card into her mirror and it sparkles, the wish granted. ~1.0 s.
+// mirri_q      Hex Palm: a hex sigil opens before her palm, a compact violet bolt leaves it on a straight line, the glass cracks
+//              on the target and a small hex stamps. One bolt per hop. ~1.5 s.
+// mirri_e      Mirror Feast: her mirror turns to the foe opposite, a straight beam, the reflection cracks, red-violet life motes
+//              flow back along the same line into the glass; the heal hop rises softly on her. ~2.0 s.
+// mirri_r      Copycat, intro only: the foe's ultimate emblem (orange) is pulled into her mirror, its exact violet reflection
+//              comes out and is released at the foe. No onBeat (the copied skill is played by the caller under the owner's key).
+import { gfx, Sprite, UIOpacity, type Graphics, type Node } from "cc";
+import { image } from "../../ui/kit";
 import { clamp, ease, emit, fly, flash, lerp, oppositeOf, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
@@ -558,261 +556,231 @@ const basic = async (ctx: VfxCtx): Promise<void> => {
   }
 };
 
-// ---- P: Afterimage ----
+// ---- painted pieces (owner 2026-11-30: hybrid VFX, docs/ART.md 1 + 7) ----
+// Sprites in assets/resources/vfx/mirri/, hand-painted by Codex from art/style-test/heroes/mirri/common/, each pointing RIGHT
+// (0 rad): bolt, hex, crack, glow (Q); mirror, beam, mote, heal (E); echo, glyph-foe, glyph-copy, spark (P, R). This code
+// performs them: the straight path, timing, scale, rotation, fade and additive light, plus a few glints.
+
+/** One painted piece on the VFX layer; `additive` adds light (beams, glows, flashes) instead of covering. */
+type Piece = { node: Node; op: UIOpacity };
+
+const piece = (layer: Layer, name: string, w: number, h: number, at: Pt, additive: boolean): Piece => {
+  const node = image(layer, `vfx/mirri/${name}`, w, h, at.x, at.y);
+  // Sprite keeps these blend factors at runtime; the 3.8 typings do not declare them (as in particles.ts).
+  const blend = node.getComponent(Sprite) as unknown as { srcBlendFactor: number; dstBlendFactor: number };
+  blend.srcBlendFactor = gfx.BlendFactor.SRC_ALPHA;
+  blend.dstBlendFactor = additive ? gfx.BlendFactor.ONE : gfx.BlendFactor.ONE_MINUS_SRC_ALPHA;
+  const op = node.addComponent(UIOpacity);
+  op.opacity = 0;
+  return { node, op };
+};
+
+/** Places a piece: position, rotation in radians (0 = pointing right), scale (sy defaults to sx) and opacity 0..1. */
+const pose = (pc: Piece, at: Pt, rad: number, sx: number, alpha: number, sy = sx): void => {
+  if (!pc.node.isValid) return;
+  pc.node.setPosition(at.x, at.y);
+  pc.node.angle = (rad * 180) / Math.PI;
+  pc.node.setScale(sx, sy);
+  pc.op.opacity = Math.round(255 * clamp(alpha, 0, 1));
+};
+
+const drop = (...ps: Piece[]): void => ps.forEach((pc) => pc.node.isValid && pc.node.destroy());
+
+/** A few four-point glints (the painted spark) popping around `at`. */
+const sparkle = (layer: Layer, at: Pt, n: number, spread: number, size = 34): void => {
+  for (let i = 0; i < n; i++) {
+    const pt = shift(at, (Math.random() - 0.5) * spread * 2, (Math.random() - 0.5) * spread * 1.4);
+    void (async (): Promise<void> => {
+      await wait(layer, Math.random() * 0.25);
+      const s = piece(layer, "spark", size, size, pt, true);
+      const rot = (Math.random() - 0.5) * 0.5;
+      await over(layer, 0.3, (t) => pose(s, pt, rot, 0.4 + Math.sin(t * Math.PI) * 0.8, Math.sin(t * Math.PI)));
+      drop(s);
+    })();
+  }
+};
+
+/** The contact: the painted glass crack on the card, a violet flash under it, a few glints. */
+const crackOn = async (layer: Layer, at: Pt, dir: number, k: number): Promise<void> => {
+  const flashG = piece(layer, "glow", 200 * k, 200 * k, at, true);
+  const hit = piece(layer, "crack", 150 * k, 150 * k, at, true);
+  sparkle(layer, at, 3, 40 * k);
+  await over(layer, 0.45, (t) => {
+    const f = ease.out(t);
+    pose(hit, at, dir, 0.6 + 0.5 * f, 1 - ramp(t, 0.35, 1));
+    pose(flashG, at, 0, 0.5 + 0.5 * f, 0.9 * (1 - t));
+  });
+  drop(hit, flashG);
+};
+
+// ---- P: Wishing Glass: echoes of her Q/E rise into the mirror, which sparkles as it grants a Copycat card ----
 
 const passive = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
-  const at = shift(ctx.from, 0, 20);
-  const hits = ctx.hops?.filter((h) => h.kind === "damage") ?? [];
-  if (!hits.length) {
-    // it stores: memory shards stream into the mirror
-    void lensLife(ctx.layer, at, p, 0.9, 0.8);
-    const body = canvas(ctx.layer, false);
-    const light = canvas(ctx.layer);
-    const motes = Array.from({ length: 4 }, (_, i) => ({ a: (i / 4) * TAU + 0.5, r: 100 + 20 * hash(i, 1), seed: 40 + i }));
-    await over(ctx.layer, 0.7, (t) => {
-      body.g.clear();
-      light.g.clear();
-      for (const m of motes) {
-        const u = ramp(t, 0.1, 0.8);
-        const pt = polar(at, m.a + u * 1.2, m.r * (1 - ease.in(u)));
-        drawShard(body.g, light.g, pt, m.a + Math.PI + u * 3, 22, 7, p, 1, 1 - ramp(u, 0.8, 1), m.seed, undefined, t);
-        if (u > 0 && u < 1) glint4(light.g, pt, 7 * Math.max(0, Math.sin(t * 30 + m.a)), 0.3, p.core, 0.9);
-      }
+  const { layer } = ctx;
+  const home = shift(ctx.from, 50, 40);
+  const mirror = piece(layer, "mirror", 96, 48, home, false);
+  const halo = piece(layer, "glow", 120, 120, home, true);
+  // three identical echoes rise off her card in equal steps and slide into the glass, then it sparkles: the wish is granted
+  const echoes = [0, 1, 2].map(() => piece(layer, "echo", 80, 36, ctx.from, true));
+  await over(layer, 0.8, (t) => {
+    pose(mirror, home, UP, 0.8 + 0.2 * ramp(t, 0, 0.2), ramp(t, 0, 0.2) * (1 - ramp(t, 0.85, 1)));
+    pose(halo, home, 0, 0.8, 0.5 * Math.sin(t * Math.PI));
+    echoes.forEach((e, i) => {
+      const u = ease.inOut(ramp(t, i * 0.12, 0.55 + i * 0.12));
+      pose(e, pmix(shift(ctx.from, 0, -10 - i * 22), home, u), UP, 1 - 0.6 * u, (1 - i * 0.25) * Math.sin(Math.min(1, u * 1.2) * Math.PI));
     });
-    body.done();
-    light.done();
-    glints(ctx.layer, at, p, 3, 30, 0.1, 30);
-    await wait(ctx.layer, 0.1);
-    return;
-  }
-  const hop = hits[0];
-  const idx = ctx.hops?.indexOf(hop) ?? 0;
-  void lensLife(ctx.layer, at, p, 0.9, 0.85);
-  await formFlight(ctx.layer, p, { hover: shift(at, 14, 6), dir0: aim(at, hop.to), target: hop.to, delay: 0.25, formSecs: 0.16, releaseAt: 0.55, flySecs: 0.2, len: 36, wid: 11, bow: 20, trail: 1, seed: 17 }, (b, l, c, dir, f, sw, t) => drawShard(b, l, c, dir, 36, 11, p, f, 1, 17, sw, t));
-  payoff(ctx.layer, hop.to, at, p, 0.8);
-  ctx.onBeat?.(idx);
-  for (let i = 0; i < (ctx.hops?.length ?? 0); i++) if (i !== idx) ctx.onBeat?.(i);
-  await wait(ctx.layer, 0.1);
+  });
+  drop(mirror, halo, ...echoes);
+  sparkle(layer, home, 2, 20, 26);
 };
 
-// ---- Q: Hex Palm: a palm sigil draws itself, holds, flies, stamps ----
+// ---- Q: Hex Palm: a hex sigil forms before her open palm, a compact bolt leaves it straight, the glass cracks on the foe ----
 
 const hexPalm = async (ctx: VfxCtx): Promise<void> => {
+  const { layer } = ctx;
   const p = ctx.palette;
   const hops = hopsOf(ctx);
-  const home = shift(ctx.from, 26, 30);
-  // anticipation on her: light is pulled in, a flat sigil closes on the ground
-  void glyphBloom(ctx.layer, shift(ctx.from, 0, -34), p, 150, 56, 0.8, 0.7, 0.4, 0.9);
-  void over(ctx.layer, 0.6, (t) => {
-    for (let k = 0; k < 2; k++) {
-      const a = Math.random() * TAU;
-      const r = 90 * (1.2 - t * 0.5);
-      emit(ctx.layer, polar(home, a, r), { color: [p.accent, p.core, p.main], kind: "blade", life: [0.2, 0.26], size: [9, 2], alpha: 1, speed: [r * 4, r * 4.5], angle: [a + Math.PI, a + Math.PI], rotation: a });
-    }
+  const home = shift(ctx.from, 0, 52);
+  const sigil = piece(layer, "hex", 110, 110, home, true);
+  const glow = piece(layer, "glow", 170, 170, home, true);
+  // 1 charge (0.55 s): the sigil opens and turns a little, light gathers
+  await over(layer, 0.55, (t) => {
+    const f = ease.out(t);
+    pose(glow, home, 0, 0.5 + 0.5 * f, 0.7 * f);
+    pose(sigil, home, (1 - f) * 0.6, 0.3 + 0.7 * f, f);
   });
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
     if (h.kind !== "damage") {
-      softHop(ctx.layer, h, p);
+      softHop(layer, h, p);
       ctx.onBeat?.(i);
       continue;
     }
-    const hover = shift(h.from, 26, 30);
-    const dir0 = aim(hover, h.to);
-    const r = 46;
-    // small shards condense around the sigil while it forms and while it is held
-    await formFlight(
-      ctx.layer, p,
-      { hover, dir0, target: h.to, delay: 0, formSecs: 0.62, releaseAt: 1.0, flySecs: 0.3, len: r * 2, wid: r * 2, bow: i % 2 ? -30 : 30, trail: 0.5, seed: 70 + i, turn: 0.6, tumble: 0.5 },
-      (b, l, at, dir, f, sw, t, phase) => {
-        drawGlyph(b, l, at, dir, r, p, f, 1, sw);
-        if (phase < 2) {
-          for (let s = 0; s < 3; s++) {
-            const q = ramp(phase === 0 ? t : 1, 0.15 + s * 0.2, 0.6 + s * 0.2);
-            const a0 = dir * 1.5 + (s * TAU) / 3 + (phase === 1 ? t * 0.8 : 0);
-            drawShard(b, l, polar(at, a0, r * (0.9 + 0.5 * q), 0.8), a0 + UP, 18, 5.5, p, q, 0.95, 80 + s, undefined, t);
-          }
-        }
-      },
-    );
-    // the stamp: the sigil presses onto the foe and closes, shards fly, a second smaller one follows
-    flash(ctx.layer, h.to, [p.core], 36, 120, 0.14, 1);
-    void glyphBloom(ctx.layer, h.to, p, 110, 46, 0.5, 0.95, 1, 0.1);
-    void (async (): Promise<void> => {
-      await wait(ctx.layer, 0.12);
-      void glyphBloom(ctx.layer, shift(h.to, 0, -34), p, 40, 120, 0.55, 0.7, 0.45, 0.6);
-    })();
-    shardBurst(ctx.layer, h.to, hover, p, 0.9);
-    glints(ctx.layer, h.to, p, 7, 46, 0.45, 34);
-    sparks(ctx.layer, h.to, 8, [p.core, p.accent, p.main], [160, 380], { angle: [dir0 + Math.PI - 1.2, dir0 + Math.PI + 1.2], size: [22, 3], life: [0.22, 0.45] });
-    dustField(ctx.layer, h.to, p, 26, 44, 1.4, sliver);
+    const dir = aim(home, h.to);
+    const len = Math.hypot(h.to.x - home.x, h.to.y - home.y);
+    const bolt = piece(layer, "bolt", 110, 48, home, true);
+    // 2 travel (0.3 s): one straight line, accelerating, long axis on the path
+    await over(layer, 0.3, (t) => {
+      const u = ease.in(t);
+      pose(bolt, polar(home, dir, u * len), dir, 0.7 + 0.3 * t, 1);
+      pose(sigil, home, 0, 1 + 0.08 * Math.sin(t * 20), 1 - 0.3 * t);
+    });
+    drop(bolt);
+    // 3 impact: the glass cracks on the card, a small hex stamps and fades; the beat shows the number
+    const stamp = piece(layer, "hex", 110, 110, h.to, true);
     ctx.onBeat?.(i);
+    void over(layer, 0.5, (t) => pose(stamp, h.to, 0.3 * t, 0.7 + 0.2 * ease.out(t), 0.9 * (1 - t))).then(() => drop(stamp));
+    await crackOn(layer, h.to, dir, 1);
   }
-  await wait(ctx.layer, 0.3);
+  // 4 afterglow: the sigil before her palm fades
+  await over(layer, 0.35, (t) => {
+    pose(sigil, home, 0, 1 + 0.1 * t, 0.7 * (1 - t));
+    pose(glow, home, 0, 1, 0.7 * (1 - t));
+  });
+  drop(sigil, glow);
 };
 
-// ---- E: Mirror Feast: three mirror claws form, hold, rake; the feast streams back ----
+// ---- E: Mirror Feast: her mirror faces the foe opposite, a straight beam, the reflection cracks, life flows back ----
 
 const feast = async (ctx: VfxCtx): Promise<void> => {
+  const { layer } = ctx;
   const p = ctx.palette;
   const hops = hopsOf(ctx);
-  let streaming: Promise<void> = Promise.resolve();
+  const home = shift(ctx.from, 44, 40);
+  const mirror = piece(layer, "mirror", 110, 55, home, false);
+  const halo = piece(layer, "glow", 140, 140, home, true);
+  const first = hops.find((h) => h.kind === "damage");
+  const face = first ? aim(home, first.to) : UP;
+  // 1 charge (0.5 s): the mirror turns its glass to the foe (crest toward it)
+  await over(layer, 0.5, (t) => {
+    const f = ease.out(t);
+    pose(mirror, home, face + (1 - f) * 0.5, 0.6 + 0.4 * f, f);
+    pose(halo, home, 0, 0.6 + 0.4 * f, 0.6 * f);
+  });
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
     if (h.kind !== "damage") {
-      await streaming;
-      softHop(ctx.layer, h, p);
+      // the feast lands on her: soft rising heal light (never a flash)
+      const heal = piece(layer, "heal", 90, 90, h.to, true);
+      softHop(layer, h, p);
       ctx.onBeat?.(i);
-      await wait(ctx.layer, 0.3);
-      streaming = Promise.resolve();
+      await over(layer, 0.6, (t) => pose(heal, shift(h.to, 0, 30 * t), 0, 0.8 + 0.3 * t, Math.sin(t * Math.PI)));
+      drop(heal);
       continue;
     }
-    const home = shift(h.from, 20, 34);
-    const dir = aim(h.from, h.to);
-    const lean = dir + 0.5;
-    const claws = [-1, 0, 1].map((k, j) => ({ dir0: aim(home, h.to) + k * 0.4, len: k === 0 ? 64 : 52, seed: 100 + j, off: k }));
-    // anticipation + tension: three long mirror claws form in a fan and quiver; light runs along them
-    const body = canvas(ctx.layer, false);
-    const light = canvas(ctx.layer);
-    void glyphBloom(ctx.layer, shift(h.from, 0, -34), p, 130, 50, 0.7, 0.6, 0.4, 0.5);
-    await over(ctx.layer, 0.9, (t) => {
-      body.g.clear();
-      light.g.clear();
-      const form = ramp(t, 0, 0.62);
-      const hold = ramp(t, 0.62, 1);
-      for (const c of claws) {
-        const at = shift(home, Math.sin(hold * 80) * 2 * hold, c.off * 6 * form);
-        const d = c.dir0 + (1 - form) * 0.8 * c.off;
-        halo(light.g, at, d, c.len * form, 7, p, (0.4 + hold) * form);
-        drawShard(body.g, light.g, polar(at, d, c.len * 0.2), d, c.len, 8, p, form, 1, c.seed, hold > 0 ? (hold * 1.6 + c.off * 0.1) % 1 : undefined, t);
-        facetGlints(light.g, at, d, c.len * form, 8, p, t * 2, c.seed, 0.8);
-      }
+    const dir = aim(home, h.to);
+    const len = Math.hypot(h.to.x - home.x, h.to.y - home.y);
+    const mid = pmix(home, h.to, 0.5);
+    const beam = piece(layer, "beam", 256, 44, mid, true);
+    // 2 the beam (0.25 s): grows straight from the glass to the card
+    await over(layer, 0.25, (t) => {
+      const u = ease.out(t);
+      pose(beam, pmix(home, h.to, 0.5 * u), dir, Math.max(0.01, (len * u) / 256), 1, 0.8 + 0.2 * u);
     });
-    body.done();
-    light.done();
-    // the rake: three thin curved cuts laid side by side across the blow
-    const cut = canvas(ctx.layer);
-    const cuts = [-1, 0, 1].map((k) => ({ a: polar(polar(h.to, dir + UP, k * 20), lean + Math.PI, 74 + 10 * k), b: polar(polar(h.to, dir + UP, k * 20), lean, 74 - 8 * k), bow: 20 + 8 * k, w: k === 0 ? 5 : 4, d: (k + 1) * 0.06 }));
-    glints(ctx.layer, h.to, p, 3, 30, 0.2, 40);
-    await over(ctx.layer, 0.34, (t) => {
-      cut.g.clear();
-      for (const c of cuts) {
-        const pr = ease.out(ramp(t, c.d, c.d + 0.16));
-        const pts = curve(c.a, c.b, c.bow, 14).slice(0, Math.max(2, Math.ceil(pr * 14) + 1));
-        crescent(cut.g, pts, c.w, p, 1);
-        if (pr > 0 && pr < 1) glint4(cut.g, pts[pts.length - 1], 12, lean, p.core, 1);
-      }
-    });
-    payoff(ctx.layer, h.to, h.from, p, 1.05);
+    // 3 impact: the reflection cracks on the card; the beat shows the number
     ctx.onBeat?.(i);
-    void over(ctx.layer, 0.5, (t) => {
-      cut.g.clear();
-      for (const c of cuts) crescent(cut.g, curve(c.a, c.b, c.bow, 14), c.w * (1 - 0.5 * t), p, 1 - ramp(t, 0.3, 1));
-    }).then(() => cut.done());
-    // the feast: light threads pour from the foe back to her
-    streaming = threads(ctx.layer, h.to, h.from, p, 0.5);
-    const next = hops[i + 1];
-    if (!next || next.kind === "damage") await wait(ctx.layer, 0.3);
+    void crackOn(layer, h.to, dir, 0.9);
+    // 4 life motes flow back along the SAME straight line into the glass while the beam thins out
+    const motes = [0, 1, 2, 3, 4].map(() => piece(layer, "mote", 30, 30, h.to, true));
+    await over(layer, 0.7, (t) => {
+      pose(beam, mid, dir, len / 256, 1 - ramp(t, 0.3, 1), 1 - 0.6 * t);
+      motes.forEach((m, j) => {
+        const u = ease.inOut(ramp(t, j * 0.1, 0.55 + j * 0.1));
+        pose(m, pmix(h.to, home, u), dir + Math.PI, 1 - 0.4 * u, u > 0 && u < 1 ? 1 : 0);
+      });
+      pose(halo, home, 0, 1 + 0.15 * Math.sin(t * Math.PI), 0.6 + 0.3 * Math.sin(t * Math.PI));
+    });
+    drop(beam, ...motes);
   }
-  await streaming;
-  await wait(ctx.layer, 0.1);
+  await over(layer, 0.3, (t) => {
+    pose(mirror, home, face, 1, 1 - t);
+    pose(halo, home, 0, 1, 0.6 * (1 - t));
+  });
+  drop(mirror, halo);
 };
 
-// ---- R: Copycat (intro only): a big mirror on the foe, ghosts of the skill inside, it shatters, the glass streams to her and re-forms ----
+// ---- R: Copycat (intro only): the foe's emblem is pulled into her mirror and comes out as its violet reflection ----
 
 const copycat = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer } = ctx;
   const foe = ctx.to[0] ?? oppositeOf(ctx);
-  const me = shift(ctx.from, 0, 30);
+  const home = shift(ctx.from, 0, 72);
   const k = ctx.power / 1.3;
-  const at = shift(foe, 0, 30);
-  // the caster: light is pulled in and a flat palm sigil closes on the ground
-  void glyphBloom(ctx.layer, shift(ctx.from, 0, -34), p, 210, 70, 1.2, 0.75, 0.4, 0.9);
-  void over(ctx.layer, 1.0, (t) => {
-    for (let j = 0; j < 2; j++) {
-      const a = Math.random() * TAU;
-      const r = 120 * (1.2 - t * 0.5);
-      emit(ctx.layer, polar(me, a, r), { color: [p.accent, p.core, p.main], kind: "blade", life: [0.22, 0.3], size: [11, 2], alpha: 1, speed: [r * 3.6, r * 4.2], angle: [a + Math.PI, a + Math.PI], rotation: a });
-    }
+  const mirror = piece(layer, "mirror", 120 * k, 60 * k, home, false);
+  const halo = piece(layer, "glow", 180 * k, 180 * k, home, true);
+  const theirs = piece(layer, "glyph-foe", 96 * k, 96 * k, foe, true);
+  const ours = piece(layer, "glyph-copy", 96 * k, 96 * k, home, true);
+  // 1 (0.6 s): the foe's ultimate emblem lights on its card; her mirror rises, crest up
+  await over(layer, 0.6, (t) => {
+    const f = ease.out(t);
+    pose(theirs, foe, 0, 0.5 + 0.5 * f, f);
+    pose(mirror, home, UP, 0.7 + 0.3 * f, f);
+    pose(halo, home, 0, 0.6 + 0.4 * f, 0.5 * f);
   });
-  // forming (0..0.95) and held with ghosts and cracks (0.95..1.5)
-  const body = canvas(ctx.layer, false);
-  const light = canvas(ctx.layer);
-  const sats = [0, 1, 2, 3].map((i) => ({ a: UP + (i - 1.5) * 1.1, r: 80 + 14 * hash(i, 1), seed: 120 + i }));
-  const cracks = Array.from({ length: 6 }, (_, i) => ({ d: (i / 6) * TAU + 0.3, l: (28 + 22 * hash(i, 2)) * k }));
-  const SECS = 1.5;
-  await over(ctx.layer, SECS, (t) => {
-    const s = t * SECS;
-    body.g.clear();
-    light.g.clear();
-    const f = ramp(s, 0, 0.95);
-    const tension = ramp(s, 0.95, SECS);
-    const c = shift(at, Math.sin(tension * 90) * 2 * tension, Math.sin(s * 4) * 3);
-    halo(light.g, c, UP, 80 * k * f, 40 * k, p, (0.3 + 0.7 * f) * (1 + tension));
-    drawLens(body.g, light.g, c, 78 * k, 50 * k, p, f, 1, 7, s, 0.1, tension > 0 ? (tension * 1.5) % 1 : undefined);
-    sats.forEach((m, i) => {
-      const q = ramp(s, 0.15 + i * 0.15, 0.7 + i * 0.12);
-      drawShard(body.g, light.g, polar(c, m.a + s * 0.4, m.r * k * (0.6 + 0.4 * q), 0.85), m.a + UP + s, 26 * k, 8 * k, p, q, 0.95, m.seed, tension > 0 ? tension : undefined, s);
-    });
-    // ghosts of the copied skill drift inside the glass: faint mirrored outlines
-    const gh = ramp(s, 0.5, 0.8);
-    for (let i = 0; i < 4; i++) {
-      const ph = (s * 0.5 + i * 0.25) % 1;
-      const g0 = { x: c.x + (hash(i, 8) - 0.5) * 50 * k, y: c.y - 40 * k + ph * 80 * k };
-      trace(light.g, shardRim(g0, aim(c, g0) + UP, 34 * k, 10 * k, 130 + i, 1), 0.8, p.accent, 0.45 * gh * Math.sin(ph * Math.PI), true);
-    }
-    if (tension > 0.3) for (const cr of cracks) {
-      const e = ramp(tension, 0.3, 0.9);
-      line(light.g, c, polar(c, cr.d, cr.l * e), 0.9, p.core, 0.9);
-      line(light.g, polar(c, cr.d, cr.l * e * 0.6), polar(c, cr.d + 0.5, cr.l * e), 0.7, p.accent, 0.7);
-    }
-    facetGlints(light.g, c, UP, 156 * k * f, 100 * k, p, s * 2, 7, 1.2);
+  // 2 (0.45 s): the emblem is pulled on one straight line into the glass, shrinking
+  await over(layer, 0.45, (t) => {
+    const u = ease.in(t);
+    pose(theirs, pmix(foe, home, u), 0, 1 - 0.6 * u, 1 - ramp(t, 0.8, 1));
   });
-  body.done();
-  light.done();
-  // it shatters: seven shards leave in three ribbons toward her, tumbling, with silk trails
-  flash(ctx.layer, at, [p.core], 60, 190 * k, 0.2, 1);
-  glints(ctx.layer, at, p, 9, 60 * k, 0.3, 46);
-  const flights = Array.from({ length: 7 }, (_, i) => {
-    const start = polar(at, hash(i, 5) * TAU, 30 * k, 1.3);
-    const end = polar(me, (i / 7) * TAU + 0.4, 46, 0.8);
-    return { pts: curve(start, end, [-70, 0, 70][i % 3], 20), d: i * 0.05, seed: 140 + i, len: (24 + 14 * hash(i, 4)) * k, trail: [] as Pt[] };
+  drop(theirs);
+  sparkle(layer, home, 3, 30 * k);
+  // 3 (0.5 s): the mirror flashes and the exact reflection, violet, comes out of it
+  const out = shift(home, 0, 50);
+  await over(layer, 0.5, (t) => {
+    const f = ease.out(t);
+    pose(halo, home, 0, 1 + 0.3 * Math.sin(t * Math.PI), 0.5 + 0.5 * Math.sin(t * Math.PI));
+    pose(ours, pmix(home, out, f), 0, 0.4 + 0.7 * f, f);
   });
-  const sb = canvas(ctx.layer, false);
-  const sl = canvas(ctx.layer);
-  await over(ctx.layer, 0.8, (t) => {
-    sb.g.clear();
-    sl.g.clear();
-    const s = t * 0.8;
-    for (const fl of flights) {
-      const u = ease.inOut(ramp(s, fl.d, fl.d + 0.5));
-      const pt = fl.pts[Math.min(20, Math.round(u * 20))];
-      fl.trail.push(pt);
-      if (fl.trail.length > 12) fl.trail.shift();
-      silk(sl.g, fl.trail, 7, p);
-      drawShard(sb.g, sl.g, pt, aim(fl.pts[Math.max(0, Math.round(u * 20) - 1)], pt) + s * 7, fl.len, fl.len * 0.3, p, 1, 1, fl.seed, undefined, s);
-    }
+  // 4 (0.4 s): the copy is released straight at the foe (the copied ultimate itself plays next, under its owner's key)
+  await over(layer, 0.4, (t) => {
+    const u = ease.in(t);
+    pose(ours, pmix(out, foe, u), 0, 1.1 - 0.3 * u, 1 - ramp(t, 0.85, 1));
+    pose(mirror, home, UP, 1, 1 - t);
+    pose(halo, home, 0, 1, 0.6 * (1 - t));
   });
-  // reborn: the shards close into a smaller mirror on her, a palm sigil stamps, stars and dust
-  await over(ctx.layer, 0.5, (t) => {
-    sb.g.clear();
-    sl.g.clear();
-    for (const fl of flights) {
-      const end = fl.pts[20];
-      drawShard(sb.g, sl.g, pmix(end, me, ease.in(t)), aim(end, me), fl.len * (1 - t), fl.len * 0.3 * (1 - t), p, 1, 1 - t, fl.seed, undefined, t);
-    }
-    halo(sl.g, me, UP, 40 * k, 26 * k, p, ease.in(t));
-    drawLens(sb.g, sl.g, me, 44 * k, 30 * k, p, ramp(t, 0.2, 1), 1, 8, t, 0.1, t > 0.8 ? (t - 0.8) * 5 : undefined);
-  });
-  sb.done();
-  sl.done();
-  flash(ctx.layer, me, [p.core], 50, 170 * k, 0.2, 1);
-  void glyphBloom(ctx.layer, me, p, 120 * k, 46 * k, 0.5, 0.9, 1, 0.2);
-  void glyphBloom(ctx.layer, shift(ctx.from, 0, -34), p, 40 * k, 190 * k, 0.6, 0.7, 0.4, 0.5);
-  glints(ctx.layer, me, p, 9, 60 * k, 0.35, 44);
-  dustField(ctx.layer, me, p, 30, 50 * k, 1.4, sliver);
-  await wait(ctx.layer, 0.3);
+  drop(ours, mirror, halo);
+  void crackOn(layer, foe, aim(out, foe), 1.1 * k);
+  await wait(layer, 0.2);
 };
 
 const install = (): void => {

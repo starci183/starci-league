@@ -5,13 +5,15 @@
 // a star glint; splash fins and ribbons in three tones with a thin ridge line; the water column with moving light streaks.
 // No expanding circles: splashes are fins of water that rise and fall, light is star glints, edge sweeps and flickering droplets.
 // Corrosive water tints toward the coral accent. No weapon drawn.
-// Icons: basic = the cannon spitting one round bubble; P = coral motes and bubbles sucked in (Endless Appetite); Q = one big acid
-// bubble that pops into coral foam; E = ribbons of water spiralling up round him (Torrent Barrage); R = a water column dropped
-// from above (Depth Charge).
+// Owner 2026-11-30: P, Q, E, R now play hand-painted sprites (assets/resources/vfx/krillmaw/, the keyframe sheets (deleted 2026-12-02; sprites live in assets/resources/vfx/krillmaw/))
+// performed by this code (path, timing, scale, rotation, fade, additive glow, a few glints); the basic attack keeps its drawn bubble.
+// P = three identical currents spiral in at 120 degrees carrying krill motes, a gulp on his card; Q = an acid bubble lobbed on a
+// ballistic arc (it swells at mid-flight), corroding splash on the foe; E = one straight jet to the foe opposite, then a straight
+// stream from that impact to every other foe; R = a brass depth-charge canister sinks onto the foe and bursts.
 //
-// Timings (seconds, speed 1): basic ~1.0, P ~0.8, Q ~1.8, E ~2.0 (promise ~1.45, the torrent holds and falls behind it),
-// R ~3.0 (promise ~2.65). onBeat fires on each pop / slam.
-import type { Graphics } from "cc";
+// Timings (seconds, speed 1): basic ~1.0, P ~1.2, Q ~1.6 per hit, E ~1.4, R ~1.9 (+0.5 tail). onBeat fires on each impact.
+import { Color, gfx, Sprite, UIOpacity, UITransform, type Graphics, type Node } from "cc";
+import { image } from "../../ui/kit";
 import { burst, clamp, dist, ease, emit, fly, flash, lerp, over, polar, shift, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, softBeam } from "../kit";
 import { registerSkillVfx, skillKey } from "../registry";
@@ -553,28 +555,6 @@ const basic = async (ctx: VfxCtx): Promise<void> => {
   }
 };
 
-// ---- P: Endless Appetite: currents and coral motes are drawn in, then a gulp ----
-
-const appetite = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
-  const at = ctx.from;
-  currents(ctx.layer, at, p, 0.55, 130, 5);
-  void over(ctx.layer, 0.5, () => {
-    const a = Math.random() * TAU;
-    const r = 120;
-    emit(ctx.layer, polar(at, a, r, 0.8), { color: [p.accent, p.core], kind: "dot", life: [0.2, 0.28], size: [6, 1.5], alpha: 1, speed: [r * 3.4, r * 3.8], angle: [a + Math.PI, a + Math.PI] });
-  });
-  glints(ctx.layer, at, p, 6, 60, 0.5, 24, [p.core, p.accent]);
-  await wait(ctx.layer, 0.5);
-  flash(ctx.layer, at, [p.accent], 30, 120, 0.16, 0.7);
-  crown(ctx.layer, shift(at, 0, -40), p, 54, 50, 0.5, 1, 5);
-  glints(ctx.layer, at, p, 5, 50, 0.2, 40, [p.core, p.accent]);
-  dustField(ctx.layer, at, p, 14, 46, 1.0, { shape: "bubble", sink: -60, colors: [p.accent, p.core] });
-  await wait(ctx.layer, 0.3);
-};
-
-// ---- Q: Corroding Bubble: an acid bubble swells, tension, is lobbed, pops into coral foam that eats at the foe ----
-
 /** Coral bubbles fizzing on the target and popping one after another (the armor being eaten). Background. */
 const fizz = (layer: Layer, at: Pt, p: Palette): void => {
   const c = canvas(layer, false);
@@ -595,196 +575,267 @@ const fizz = (layer: Layer, at: Pt, p: Palette): void => {
   });
 };
 
+// ---- painted sprites (owner, 2026-11-30: VFX = painted PNG sprites performed by code) ----
+// The four skills below play hand-painted pieces (Codex gouache, the keyframe sheets (deleted 2026-12-02; sprites live in assets/resources/vfx/krillmaw/), frames by
+// scripts/art/guides/krillmaw_vfx.py) from assets/resources/vfx/krillmaw/, each painted pointing RIGHT (0 rad); this code moves,
+// scales, turns and fades them, adds light (additive glows) and a few glints. Water by physics: transparent, round droplets,
+// a jet is one straight path, a lobbed bubble rides a ballistic arc toward the viewer (it swells at mid-flight).
+
+/** One painted piece on the VFX layer; `additive` makes it add light instead of covering. */
+interface Piece {
+  node: Node;
+  op: UIOpacity;
+}
+
+const piece = (layer: Layer, name: string, w: number, h: number, at: Pt, additive = false): Piece => {
+  const node = image(layer, `vfx/krillmaw/${name}`, w, h, at.x, at.y);
+  // Sprite keeps these blend factors at runtime; the 3.8 typings do not declare them (as in particles.ts).
+  const blend = node.getComponent(Sprite) as unknown as { srcBlendFactor: number; dstBlendFactor: number };
+  blend.srcBlendFactor = gfx.BlendFactor.SRC_ALPHA;
+  blend.dstBlendFactor = additive ? gfx.BlendFactor.ONE : gfx.BlendFactor.ONE_MINUS_SRC_ALPHA;
+  const op = node.addComponent(UIOpacity);
+  op.opacity = 0;
+  return { node, op };
+};
+
+/** Places a piece: position, rotation (rad, 0 = right), scale x / y and opacity 0..1. */
+const pose = (p: Piece, at: Pt, rad: number, sx: number, alpha: number, sy = sx): void => {
+  if (!p.node.isValid) return;
+  p.node.setPosition(at.x, at.y);
+  p.node.angle = (rad * 180) / Math.PI;
+  p.node.setScale(sx, sy);
+  p.op.opacity = Math.round(255 * clamp(alpha, 0, 1));
+};
+
+const drop = (...ps: Piece[]): void => ps.forEach((p) => p.node.isValid && p.node.destroy());
+
+/** The muzzle of the water gun over Krillmaw's card (the claw on the card's right, firing up the board). */
+const muzzleOf = (from: Pt): Pt => shift(from, 24, 46);
+
+/**
+ * A splash made exactly regular (owner, 2026-11-30): `n` identical copies of the ONE painted water tongue ("fin", 512x256,
+ * origin at its left centre, pointing right) placed at exactly equal angles across `spread` round `dir`, all the same size.
+ * `grow` 0..1 throws them out, `alpha` fades them; `acid` tints them coral. Returns the pieces so the caller can pose/drop them.
+ */
+const fanOf = (layer: Layer, at: Pt, n: number, len: number, acid = false): Piece[] =>
+  Array.from({ length: n }, () => {
+    const f = piece(layer, "fin", len, len / 2, at);
+    if (acid) f.node.getComponent(Sprite)!.color = new Color(255, 190, 170, 255);
+    return f;
+  });
+
+const poseFan = (fins: Piece[], at: Pt, dir: number, spread: number, grow: number, alpha: number): void => {
+  const n = fins.length;
+  fins.forEach((f, k) => {
+    const a = n === 1 ? dir : dir - spread / 2 + (spread * k) / (n - 1);
+    const s = 0.2 + 0.8 * grow;
+    // the fin's origin is its left centre: shift the node centre half a length out along its angle
+    const w = (f.node.getComponent(UITransform)?.width ?? 0) * s;
+    pose(f, polar(at, a, w / 2), a, s, alpha);
+  });
+};
+
+/** Aqua-white glint colours of water. */
+const WATER_GLINT = (p: Palette): number[] => [0xffffff, p.core, p.main];
+
+// ---- P: Endless Appetite: three identical currents spiral in at 120 degrees, carrying krill motes, then a gulp ----
+
+/** A point of the log spiral r = R0 e^(-B s) (flattened 0.62 in y: the board recedes), arm j of 3, s 0..TURN. */
+const SPIRAL = { R0: 210, B: 0.42, TURN: 1.6 * Math.PI, FLAT: 0.62, A0: -Math.PI / 6 };
+const spiralAt = (c: Pt, j: number, s: number): Pt => {
+  const a = SPIRAL.A0 + (j * TAU) / 3 + s;
+  const r = SPIRAL.R0 * Math.exp(-SPIRAL.B * s);
+  return { x: c.x + r * Math.cos(a), y: c.y + SPIRAL.FLAT * r * Math.sin(a) };
+};
+
+const appetite = async (ctx: VfxCtx): Promise<void> => {
+  const { layer, palette: p } = ctx;
+  const at = ctx.from;
+  const DRAW = 0.75;
+  const glow = piece(layer, "glow", 170, 128, at, true);
+  const arms = [0, 1, 2].map(() => ({ wisp: piece(layer, "current", 120, 44, at, true), motes: [0, 1].map(() => piece(layer, "mote", 40, 19, at)) }));
+  // 1+2: the currents swirl in along their spirals, each carrying two motes; the glow under the card gathers
+  await over(layer, DRAW, (t) => {
+    pose(glow, at, 0, 0.5 + 0.5 * t, 0.55 * t);
+    arms.forEach((arm, j) => {
+      const s = ease.inOut(t) * SPIRAL.TURN;
+      const head = spiralAt(at, j, s);
+      const ahead = spiralAt(at, j, s + 0.08);
+      const dir = Math.atan2(ahead.y - head.y, ahead.x - head.x);
+      const shrink = Math.exp(-SPIRAL.B * s);
+      pose(arm.wisp, head, dir, 0.4 + 0.8 * shrink, 0.8 * Math.min(1, t * 4) * (1 - ramp(t, 0.85, 1)));
+      arm.motes.forEach((m, k) => {
+        const sm = Math.max(0, s - 0.35 - k * 0.4);
+        const q = spiralAt(at, j, sm);
+        const q2 = spiralAt(at, j, sm + 0.08);
+        pose(m, q, Math.atan2(q2.y - q.y, q2.x - q.x), 0.45 + 0.75 * Math.exp(-SPIRAL.B * sm), Math.min(1, t * 5) * (1 - ramp(t, 0.9, 1)));
+      });
+    });
+  });
+  arms.forEach((a) => drop(a.wisp, ...a.motes));
+  // 3: the gulp ON the card: the glow swells and closes, a few glints, small bubbles rise
+  glints(layer, at, p, 4, 46, 0.25, 26, WATER_GLINT(p));
+  dustField(layer, at, p, 10, 40, 1.0, { shape: "bubble", sink: -55, colors: [p.core, p.accent] });
+  await over(layer, 0.3, (t) => pose(glow, at, 0, 1 + 0.25 * Math.sin(t * Math.PI), 0.55 + 0.35 * Math.sin(t * Math.PI)));
+  // 4: afterglow
+  void over(layer, 0.35, (t) => pose(glow, at, 0, 1 - 0.3 * t, 0.55 * (1 - t))).then(() => drop(glow));
+  await wait(layer, 0.15);
+};
+
+// ---- Q: Corroding Bubble: an acid bubble swells at the gun, is lobbed (ballistic toward the viewer), pops corroding the foe ----
+
 const corrodingBubble = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer, palette: p } = ctx;
   const hops = hopsOf(ctx);
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
-    const hover = shift(h.from, 0, 72);
-    currents(ctx.layer, hover, p, 0.7, 100, 3);
-    glints(ctx.layer, hover, p, 5, 50, 0.9, 24, [p.core, p.accent]);
-    dustField(ctx.layer, hover, p, 8, 36, 1.0, { shape: "bubble", sink: -50, colors: [p.accent, p.core] });
-    await bubbleFlight(ctx.layer, p, { hover, dir0: UP, target: h.to, formSecs: 0.7, releaseAt: 1.1, flySecs: 0.4, r: 32, bow: h.to.x >= h.from.x ? -70 : 70, acid: 1 });
-    splash(ctx.layer, h.to, hover, p, 1.2, 1);
-    fizz(ctx.layer, h.to, p);
+    const from = muzzleOf(h.from);
+    const dir = Math.atan2(h.to.y - from.y, h.to.x - from.x);
+    const R = 46; // the bubble's size at the muzzle, px
+    const glow = piece(layer, "glow", 130, 98, from, true);
+    const trail = piece(layer, "bubble-trail", 150, 52, from);
+    const ball = piece(layer, "bubble", R, R, from);
+    // 1 charge (0.55 s): the bubble swells out of the muzzle and wobbles (a water film), the glow gathers under it
+    await over(layer, 0.55, (t) => {
+      const f = ease.out(t);
+      const wob = 0.06 * Math.sin(t * 34) * t;
+      pose(glow, from, 0, 0.5 + 0.5 * f, 0.6 * f);
+      pose(ball, shift(from, 0, 6 * f), 0, (0.3 + 0.7 * f) * (1 + wob), 1, (0.3 + 0.7 * f) * (1 - wob));
+    });
+    // 2 travel (0.45 s): one straight line on the board; height h = 4t(1-t) toward the viewer swells it by up to 60 %
+    const len = dist(from, h.to);
+    await over(layer, 0.45, (t) => {
+      const at = { x: lerp(from.x, h.to.x, t), y: lerp(from.y, h.to.y, t) };
+      const lift = 1 + 0.6 * 4 * t * (1 - t);
+      pose(ball, at, 0, lift, 1);
+      const span = Math.min(len * t, 150);
+      pose(trail, polar(at, dir + Math.PI, span * 0.5 + R * 0.3), dir, Math.max(0.15, span / 150), 0.85, lift);
+      pose(glow, from, 0, 1 - 0.4 * t, 0.6 * (1 - t));
+    });
+    drop(ball, glow);
+    // 3 impact ON the card: the acid splash spreads forward and eats in; fizz, glints; the number
+    const hit = fanOf(layer, h.to, 5, 70, true);
+    const flare = piece(layer, "glow", 170, 128, h.to, true);
     ctx.onBeat?.(i);
+    glints(layer, h.to, p, 4, 40, 0.3, 26, [0xffffff, p.accent]);
+    fizz(layer, h.to, p);
+    await over(layer, 0.4, (t) => {
+      const f = ease.out(t);
+      poseFan(hit, h.to, dir, (100 * Math.PI) / 180, f, 1);
+      pose(flare, h.to, 0, 0.6 + 0.4 * f, 0.8 * (1 - t));
+      pose(trail, trail.node.position as unknown as Pt, dir, Math.max(0.05, trail.node.scale.x * (1 - 0.15)), 0.85 * (1 - t));
+    });
+    // 4 afterglow: the splash fades while a few coral bubbles rise
+    dustField(layer, h.to, p, 8, 40, 1.0, { shape: "bubble", sink: -45, colors: [p.accent, p.core] });
+    void over(layer, 0.45, (t) => poseFan(hit, h.to, dir, (100 * Math.PI) / 180, 1, 1 - t)).then(() => drop(...hit, flare, trail));
+    await wait(layer, 0.15);
   }
-  await wait(ctx.layer, 0.3);
 };
 
-// ---- E: Torrent Barrage: three ribbons of water spiral up round him, tighten, burst into a crown, hold, fall as droplets ----
+// ---- E: Torrent Barrage: one straight jet from the gun to the foe opposite, then from that impact a straight stream to every
+// other foe (his attacks now hit them all) ----
+
+/** A straight jet piece spanning a -> b (the jet sprite is 230x56, flowing right), grown to `f` of the way. */
+const jetPose = (j: Piece, a: Pt, b: Pt, f: number, alpha: number, thick = 1): void => {
+  const L = dist(a, b) * f;
+  const dir = Math.atan2(b.y - a.y, b.x - a.x);
+  pose(j, polar(a, dir, L / 2), dir, Math.max(0.02, L / 230), alpha, thick);
+};
 
 const torrent = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
-  const at = ctx.from;
-  const BUILD = 1.0;
-  const TENSION = 0.15;
-  const HOLD = 0.45;
-  const FADE = 0.4;
-  const body = canvas(ctx.layer, false);
-  const light = canvas(ctx.layer);
-  const draw = (s: number, grow: number, tight: number, a: number): void => {
-    body.g.clear();
-    light.g.clear();
-    const shake = tight > 0.8 ? Math.sin(s * 90) * 1.5 : 0;
-    for (let j = 0; j < 3; j++) {
-      const pts: Pt[] = [];
-      for (let k = 0; k <= 18; k++) {
-        const u = k / 18;
-        const ang = (j * TAU) / 3 + u * 5.2 + s * 3.4;
-        const rad = (66 - 26 * tight) * (0.55 + 0.45 * u);
-        pts.push({ x: at.x + Math.cos(ang) * rad + shake, y: at.y - 34 + 160 * u * grow + Math.sin(ang) * rad * 0.4 });
-      }
-      stream(body.g, pts, 10, 2.5, p, a);
-      for (let m = 0; m < 4; m++) {
-        const f = (s * 0.8 + j * 0.33 + m * 0.25) % 1;
-        const q = pts[Math.min(18, Math.floor(f * 18 * grow))];
-        bubble(body.g, q, (3 + 2 * hash(j, m)) * grow, p, a);
-      }
-      const head = pts[Math.max(0, Math.floor(18 * grow))];
-      glint4(light.g, head, 14 * Math.max(0, Math.sin(s * 13 + j * 2.1)) ** 3, 0.2, p.core, 0.95 * a);
-      halo(light.g, polar(at, 0, 0), UP, 60 * grow, 26, p, 0.3 * grow * a);
-    }
-  };
-  crown(ctx.layer, shift(at, 0, -48), p, 80, 40, 1.0, 0, 3);
-  glints(ctx.layer, at, p, 8, 70, BUILD, 26);
-  await over(ctx.layer, BUILD, (t) => draw(t * BUILD, ease.out(t), 0, 1));
-  await over(ctx.layer, TENSION, (t) => draw(BUILD + t * TENSION, 1, t, 1));
-  // release: the ribbons burst into a crown of water, foam and star glints
-  flash(ctx.layer, at, [p.core], 50, 150, 0.18, 0.85);
-  crown(ctx.layer, shift(at, 0, -50), p, 130, 120, 0.9, 0, 8);
-  glints(ctx.layer, at, p, 10, 80, 0.35, 36);
-  dustField(ctx.layer, at, p, 22, 70, 1.3, { shape: "bubble", sink: -60, colors: [p.core, p.main] });
+  const { layer, palette: p } = ctx;
+  const from = muzzleOf(ctx.from);
+  const foes = ctx.rows.foe.length ? ctx.rows.foe : ctx.to;
+  const first = foes.length ? foes.reduce((a, b) => (Math.abs(b.x - ctx.from.x) < Math.abs(a.x - ctx.from.x) ? b : a)) : shift(ctx.from, 0, 340);
+  const others = foes.filter((f) => f !== first);
+  const glow = piece(layer, "glow", 140, 105, from, true);
+  // 1 charge (0.45 s): pressure builds at the muzzle; droplets bead and glint
+  glints(layer, from, p, 3, 20, 0.4, 22, WATER_GLINT(p));
+  await over(layer, 0.45, (t) => pose(glow, from, 0, 0.4 + 0.6 * ease.out(t), 0.7 * t));
+  // 2 travel (0.22 s): one straight jet to the foe opposite
+  const main = piece(layer, "jet", 230, 56, from);
+  await over(layer, 0.22, (t) => jetPose(main, from, first, ease.in(t), 1));
+  // 3 impact: a splash ON that card, and from it a straight stream to every other foe at once
+  const all = [first, ...others];
+  const hits = all.map((to) => fanOf(layer, to, 5, 62));
+  const SPRAY = (110 * Math.PI) / 180;
+  const forks = others.map(() => piece(layer, "jet", 230, 56, first));
+  const dirMain = Math.atan2(first.y - from.y, first.x - from.x);
   ctx.hops?.forEach((_h, i) => ctx.onBeat?.(i));
-  void (async (): Promise<void> => {
-    const t0 = BUILD + TENSION;
-    await over(ctx.layer, HOLD, (t) => {
-      draw(t0 + t * HOLD, 1, 0.35, 1);
-      if (Math.random() < 0.15) glints(ctx.layer, shift(at, (Math.random() - 0.5) * 120, 30 + Math.random() * 110), p, 1, 4, 0.05, 26);
-    });
-    dustField(ctx.layer, shift(at, 0, 90), p, 22, 60, 1.2, { shape: "drop", sink: 70 });
-    await over(ctx.layer, FADE, (t) => draw(t0 + HOLD + t * 0.4, 1 - 0.3 * t, 0.35, 1 - t));
-    body.done();
-    light.done();
-  })();
-  await wait(ctx.layer, 0.3);
+  glints(layer, first, p, 4, 40, 0.3, 26, WATER_GLINT(p));
+  await over(layer, 0.3, (t) => {
+    const f = ease.out(t);
+    poseFan(hits[0], first, dirMain, SPRAY, f, 1);
+    jetPose(main, from, first, 1, 1 - 0.5 * t);
+    forks.forEach((fk, k) => jetPose(fk, first, others[k], ease.in(t), 1, 0.7));
+    pose(glow, from, 0, 1, 0.7 * (1 - t));
+  });
+  others.forEach((o) => glints(layer, o, p, 2, 30, 0.2, 22, WATER_GLINT(p)));
+  await over(layer, 0.25, (t) => {
+    const f = ease.out(t);
+    others.forEach((o, k) => poseFan(hits[k + 1], o, Math.atan2(o.y - first.y, o.x - first.x), SPRAY, 0.8 * f, 1));
+    forks.forEach((fk, k) => jetPose(fk, first, others[k], 1, 1 - t, 0.7));
+    jetPose(main, from, first, 1, 0.5 * (1 - t));
+  });
+  drop(main, glow, ...forks);
+  // 4 afterglow: the splashes fall as round droplets and fade
+  all.forEach((o) => dustField(layer, o, p, 8, 40, 1.0, { shape: "drop", sink: 60 }));
+  const dirOf = (k: number): number => (k ? Math.atan2(all[k].y - first.y, all[k].x - first.x) : dirMain);
+  void over(layer, 0.4, (t) => hits.forEach((fan, k) => poseFan(fan, all[k], dirOf(k), SPRAY, k ? 0.8 : 1, 1 - t))).then(() => hits.forEach((fan) => drop(...fan)));
+  await wait(layer, 0.2);
 };
 
-// ---- R: Depth Charge: currents gather, a water mass forms above the board, tension, the column crashes down, a huge splash ----
-
-/** The water column from `y0` (top) down to `y1`: dark body, main fill, lit strip, moving light streaks, thin rims, bubbles. Opaque layer. */
-const waterColumn = (g: Graphics, x: number, y0: number, y1: number, w: number, p: Palette, time: number, a: number): void => {
-  if (y0 - y1 < 3 || w < 3 || a <= 0.01) return;
-  const n = 14;
-  const edge = (off: number, k: number): number => off + Math.sin(time * 6 + k * 0.9) * w * 0.03;
-  const L: Pt[] = [];
-  const Rr: Pt[] = [];
-  for (let k = 0; k <= n; k++) {
-    const y = lerp(y0, y1, k / n);
-    L.push({ x: x - w / 2 + edge(0, k), y });
-    Rr.push({ x: x + w / 2 + edge(0, k + 3) * 0.6, y });
-  }
-  const bottom: Pt[] = [];
-  for (let j = 8; j >= 0; j--) bottom.push({ x: lerp(L[n].x, Rr[n].x, j / 8), y: y1 - (j % 2 ? 0 : w * 0.1 * (0.5 + hash(j, 4))) });
-  const poly = [...L, ...bottom.reverse().slice(0), ...Rr.slice().reverse()];
-  fillPoly(g, poly, tint(p.deep, p.main, 0.15), 0.85 * a);
-  fillPoly(g, [...L.map((q) => ({ x: q.x + w * 0.08, y: q.y })), ...Rr.slice().reverse().map((q) => ({ x: q.x - w * 0.12, y: q.y }))], p.main, 0.85 * a);
-  fillPoly(g, [...L.map((q) => ({ x: q.x + w * 0.1, y: q.y })), ...L.slice().reverse().map((q) => ({ x: q.x + w * 0.28, y: q.y }))], tint(p.main, p.core, 0.55), 0.8 * a);
-  const h = y0 - y1;
-  for (let s = 0; s < 6; s++) {
-    const xs = x - w * 0.4 + w * 0.8 * hash(s, 1);
-    const len = 30 + 40 * hash(s, 2);
-    const ys = y0 - ((time * 420 * (0.6 + hash(s, 3)) + hash(s, 4) * 500) % (h + len));
-    line(g, { x: xs, y: Math.min(y0, ys + len) }, { x: xs, y: Math.max(y1, ys) }, 0.9, p.core, 0.75 * a);
-  }
-  for (let m = 0; m < 6; m++) {
-    const by = y0 - ((time * 160 * (0.5 + hash(m, 5)) + hash(m, 6) * h) % h);
-    bubble(g, { x: x - w * 0.42 + w * 0.84 * hash(m, 7), y: by }, 3 + 4 * hash(m, 8), p, 0.9 * a);
-  }
-  g.lineWidth = 0.9;
-  g.strokeColor = col(p.core, 0.8 * a);
-  g.moveTo(L[0].x, L[0].y);
-  for (let k = 1; k <= n; k++) g.lineTo(L[k].x, L[k].y);
-  g.stroke();
-  g.strokeColor = col(tint(p.main, p.core, 0.4), 0.6 * a);
-  g.moveTo(Rr[0].x, Rr[0].y);
-  for (let k = 1; k <= n; k++) g.lineTo(Rr[k].x, Rr[k].y);
-  g.stroke();
-};
-
-/** Thin flow lines spiralling in on the ground at `at` (the drain that marks the target), `u` 0..1 how far they have come. */
-const drain = (g: Graphics, at: Pt, p: Palette, u: number, a: number): void => {
-  for (let j = 0; j < 6; j++) {
-    let prev = polar(at, (j * TAU) / 6, 120, 0.4);
-    const steps = Math.floor(10 * u);
-    for (let k = 1; k <= steps; k++) {
-      const f = k / 10;
-      const q = polar(at, (j * TAU) / 6 + f * 1.8, 120 * (1 - f * 0.9), 0.4);
-      line(g, prev, q, 0.9, j % 2 ? p.accent : p.core, 0.8 * a);
-      prev = q;
-    }
-    if (steps > 0) sliver(g, prev, 4, 1.8, UP, p.core, a);
-  }
-};
+// ---- R: Depth Charge: a brass canister appears above the foe, sinks onto it nose-down (accelerating, tilted 12 degrees),
+// bubbles rising behind it, and bursts ON the card ----
 
 const depthCharge = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer, palette: p } = ctx;
   const k = ctx.power;
   const hops = hopsOf(ctx);
-  const home = shift(ctx.from, 0, 30);
-  const GATHER = 1.3;
-  const TENSE = 0.7;
-  const CRASH = 0.35;
-  currents(ctx.layer, home, p, GATHER + TENSE - 0.2, 150, 6);
-  void over(ctx.layer, GATHER + TENSE - 0.3, () => {
-    const a = Math.random() * TAU;
-    const r = 150;
-    emit(ctx.layer, polar(home, a, r, 0.8), { color: [p.accent, p.core, p.main], kind: "dot", life: [0.24, 0.3], size: [7, 1.5], alpha: 1, speed: [r * 3.2, r * 3.6], angle: [a + Math.PI, a + Math.PI] });
-  });
-  glints(ctx.layer, home, p, 10, 70, GATHER + TENSE - 0.3, 28, [p.core, p.accent]);
+  // the gun's charge on the caster's card while the canister forms
+  const home = piece(layer, "glow", 140, 105, muzzleOf(ctx.from), true);
+  void over(layer, 0.7, (t) => pose(home, muzzleOf(ctx.from), 0, 0.5 + 0.5 * t, 0.6 * Math.sin(t * Math.PI))).then(() => drop(home));
   await Promise.all(
     hops.map(async (h, i) => {
-      if (i > 0) await wait(ctx.layer, i * 0.1);
+      if (i > 0) await wait(layer, i * 0.12);
       const to = h.to;
-      const top = { x: to.x, y: Math.min(to.y + 470, 520) };
-      const body = canvas(ctx.layer, false);
-      const light = canvas(ctx.layer);
-      const frame = (time: number, w: number, y1: number, drainU: number, a: number): void => {
-        body.g.clear();
-        light.g.clear();
-        waterColumn(body.g, top.x, top.y, y1, w, p, time, a);
-        drain(light.g, shift(to, 0, -34), p, drainU, a);
-        softBeam(light.g, { x: top.x, y: top.y }, { x: top.x, y: Math.max(y1, to.y) }, p, w * 0.9, 0.12 * a);
-        glint4(light.g, { x: top.x - w * 0.25, y: lerp(top.y, y1, 0.5) }, 18 * Math.max(0, Math.sin(time * 9)) ** 4, 0.2, p.core, 0.9 * a);
-      };
-      // gather: a water mass forms up above the target while flow lines close on the ground below it
-      await over(ctx.layer, GATHER, (t) => frame(t * GATHER, (36 + 56 * ease.out(t)) * k, top.y - (28 + 110 * ease.out(t)), t * 0.6, 1));
-      // tension: the mass swells and stretches down in drips, the column trembles
-      await over(ctx.layer, TENSE, (t) => {
-        const jit = Math.sin(t * 80) * 2.5 * t;
-        body.g.clear();
-        light.g.clear();
-        waterColumn(body.g, top.x + jit, top.y, top.y - (138 + 150 * ease.in(t)), (92 + 8 * t) * k, p, GATHER + t * TENSE, 1);
-        drain(light.g, shift(to, 0, -34), p, 0.6 + 0.4 * t, 1);
-        if (Math.random() < 0.5) emit(ctx.layer, { x: top.x + (Math.random() - 0.5) * 80 * k, y: top.y - 150 - 120 * t }, { color: [p.core, p.main], kind: "dot", additive: false, life: [0.4, 0.6], size: [7, 2], alpha: 0.9, speed: [0, 20], gravity: -420 });
+      const hover = shift(to, 0, 150);
+      const tilt = -Math.PI / 2 + (12 * Math.PI) / 180; // nose down, 12 degrees off the vertical
+      const can = piece(layer, "canister", 92 * k, 46 * k, hover);
+      const column = piece(layer, "bubble-column", 120 * k, 45 * k, hover);
+      const glow = piece(layer, "glow", 150 * k, 112 * k, hover, true);
+      // 1 charge (0.6 s): the canister fades in above the card, swaying; the glow under it
+      await over(layer, 0.6, (t) => {
+        const f = ease.out(t);
+        pose(can, shift(hover, 0, 20 * (1 - f)), tilt + 0.06 * Math.sin(t * 9), 0.7 + 0.3 * f, f);
+        pose(glow, hover, 0, 0.6 + 0.4 * f, 0.45 * f);
       });
-      // crash: the column drops onto the target
-      await over(ctx.layer, CRASH, (t) => frame(GATHER + TENSE + t * CRASH, 100 * k, lerp(top.y - 288, to.y - 30, ease.in(t)), 1, 1));
-      // the slam: a huge splash of fins, flash, droplets, foam, glints
-      flash(ctx.layer, to, [p.core], 70 * k, 250 * k, 0.22, 1);
-      crown(ctx.layer, shift(to, 0, -40), p, 190 * k, 190 * k, 1.0, 0, 11 + i);
-      crown(ctx.layer, shift(to, 0, -34), p, 120 * k, 120 * k, 0.8, 1, 17 + i);
-      glints(ctx.layer, to, p, 12, 90, 0.45, 48);
-      void burst(ctx.layer, to, 26, { color: [p.main, p.core, tint(p.main, p.core, 0.5)], kind: "dot", additive: false, life: [0.4, 0.8], size: [10, 2], alpha: 0.95, speed: [200, 520], angle: [UP - 1.4, UP + 1.4], drag: 1.1, gravity: -320 });
-      dustField(ctx.layer, to, p, 30, 90, 1.5, { shape: "bubble", sink: -60, colors: [p.core, p.main, p.accent] });
-      dustField(ctx.layer, to, p, 26, 80, 1.5, { shape: "drop", sink: 50 });
+      // 2 travel (0.42 s): it sinks straight down, accelerating (y = y0 + d t^2); bubbles rise in a column behind it
+      const end = shift(to, 0, 14);
+      await over(layer, 0.42, (t) => {
+        const at = { x: hover.x, y: lerp(hover.y, end.y, t * t) };
+        pose(can, at, tilt, 1, 1);
+        pose(column, shift(at, 0, 62 * k), Math.PI / 2, 0.6 + 0.4 * t, 0.9);
+        pose(glow, hover, 0, 1, 0.45 * (1 - t));
+      });
+      drop(can, glow);
+      // 3 impact ON the card: the burst of water fins blasts up out of it, a flash, glints; the number
+      const burstP = fanOf(layer, to, 7, 96 * k);
+      const BLAST = (150 * Math.PI) / 180; // 7 identical fins at exactly equal angles, fanned upward
+      const flare = piece(layer, "glow", 220 * k, 165 * k, to, true);
       ctx.onBeat?.(i);
-      // the column drains away behind the promise
-      void over(ctx.layer, 0.45, (t) => frame(GATHER + TENSE + CRASH + t, 100 * k * (1 - 0.7 * t), lerp(to.y - 30, to.y - 40, t), 1, 1 - t)).then(() => {
-        body.done();
-        light.done();
+      glints(layer, to, p, 6, 60 * k, 0.4, 34, WATER_GLINT(p));
+      await over(layer, 0.45, (t) => {
+        const f = ease.out(t);
+        poseFan(burstP, to, Math.PI / 2, BLAST, f, 1);
+        pose(flare, to, 0, 0.6 + 0.5 * f, 0.9 * (1 - t));
+        pose(column, shift(column.node.position as unknown as Pt, 0, 3), Math.PI / 2, column.node.scale.x, 0.9 * (1 - t));
       });
-      await wait(ctx.layer, 0.3);
+      // 4 afterglow: the burst falls back as droplets, bubbles keep rising
+      dustField(layer, to, p, 18, 70 * k, 1.4, { shape: "bubble", sink: -60, colors: [p.core, p.main] });
+      dustField(layer, to, p, 14, 60 * k, 1.3, { shape: "drop", sink: 55 });
+      void over(layer, 0.5, (t) => poseFan(burstP, to, Math.PI / 2, BLAST, 1, 1 - t)).then(() => drop(...burstP, flare, column));
+      await wait(layer, 0.2);
     }),
   );
 };

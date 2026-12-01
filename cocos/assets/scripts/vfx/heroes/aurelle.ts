@@ -1,19 +1,19 @@
-// VFX of Aurelle, the Light Scholar: "Cinematic Light", the style the owner approved on 2026-11-30 (docs/VFX.md, "Phong cách chốt"),
-// translated from Lirien's crystal into sunlight. Every skill plays four readable phases: rays of gold light form facet by facet
-// (anticipation), a held beat of tension (quiver, light running along the edges, glyphs writing), a clean release (travel), a big
-// payoff, then slow gold dust (aftermath). Thin ~1 px lines, three-tone ray blades with a ridge, inner glint and rim light, 4-point
-// star glints, flickering dust. No circles or expanding rings: ripples are fans of sun petals, the sun is a star of rays, binding
-// is a net of chords, shields are standing light petals, heals are climbing threads of light. No staff is drawn.
-// Icons: basic = one thin ray of light; P = learning glyphs written in the air under a fan of sun petals; Q = a twisting
-// two-strand ribbon that ends in a net (then the shield hop stands petals around her); E = the ray-sun thrown at the enemy;
-// R = a great ray-sun lifted, glyphs around it, then a pillar of sunlight (width and glow grow with meta.spend).
+// VFX of Aurelle, the Light Scholar. The basic attack keeps the procedural "Cinematic Light" (docs/VFX.md, "Phong cách chốt"):
+// thin three-tone ray blades, 4-point glints, gold dust, no circles or rings. P, Q, E and R are the hybrid form (owner,
+// 2026-11-30, docs/ART.md 7): hand-painted light sprites (assets/resources/vfx/aurelle/) performed by code on the keyframes of
+// the keyframe sheets (deleted 2026-12-02; sprites live in assets/resources/vfx/aurelle/): P five motes rise on one vertical line and condense into a star that sinks
+// into her card; Q a ribbon of light runs straight to the enemy who targeted her and three bands cinch across its card (then the shield hop
+// stands three petals of light around her); E a true sphere of light flies straight with a short tail and bursts on the card;
+// R the sun of her staff rises and fires ONE straight beam (width and glow grow with meta.spend 40..120).
 //
-// Timings (seconds, speed 1): basic ~1.0, P ~0.8, Q ~1.8 (damage hop ~1.3 + shield hop ~0.55), E ~2.0, R ~3.0 (promise ~2.7).
+// Timings (seconds, speed 1): basic ~1.0, P ~1.5, Q ~1.3 per damage hop + ~0.85 shield hop, E ~1.7, R ~2.4.
 // onBeat fires on each landing / shield close / heal rise, in hop order.
-import type { Graphics } from "cc";
+import { gfx, Sprite, UIOpacity, type Graphics, type Node } from "cc";
+import { image } from "../../ui/kit";
 import { clamp, ease, emit, fly, flash, lerp, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, shards, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
+import { angleOf, dist, mix } from "../particles";
 import { seeded, taper } from "../shape";
 import type { Hop, Palette, Pt, VfxCtx } from "../types";
 
@@ -578,7 +578,6 @@ const sunStar = (g: Graphics, c: Pt, rot: number, len: number, p: Palette, form:
   glint4(g, c, r * 0.4, rot, p.core, 0.9 * a * ramp(form, 0.6, 1));
 };
 
-const sunDraw: Drawer = (g, c, dir, len, _wid, p, form, a, o) => sunStar(g, c, dir, len, p, form, a, o.seed ?? 0, o.sweep);
 const PAY: PayoffOpts = { shape: "blade", mote: "diamond", petals: 11 };
 
 /** Heal hop: threads of gold light climb, no flash. Beat as the threads rise. */
@@ -623,180 +622,259 @@ const basic = async (ctx: VfxCtx): Promise<void> => {
   }
 };
 
-// ---- P Lumen Study: glyphs write themselves over her, a fan of sun petals opens, they lift away as gold dust ----
+// ---- P, Q, E, R: painted sprites performed by code (owner, 2026-11-30, docs/ART.md 7) ----
+// The pieces are hand-painted with Codex on Claude's computed frames (the keyframe sheets (deleted 2026-12-02; sprites live in assets/resources/vfx/aurelle/), the keyframes
+// <slot>-keys.png on the real board) and live in assets/resources/vfx/aurelle/, each painted pointing RIGHT (0 degrees).
+// This code only performs them: the straight path, the timing, scale, rotation, fade and additive light, plus a few glints.
+// Sizes are the board-ref sizes of the keyframe frames (a portrait card is about 120 px wide).
 
+/** One painted piece on the VFX layer; `additive` adds light (beams, glows, flashes) instead of covering. */
+type Piece = { node: Node; op: UIOpacity };
+
+const piece = (layer: Layer, name: string, w: number, h: number, at: Pt, additive = true): Piece => {
+  const node = image(layer, `vfx/aurelle/${name}`, w, h, at.x, at.y);
+  // Sprite keeps these blend factors at runtime; the 3.8 typings do not declare them (as in particles.ts and lirien-paint.ts).
+  const blend = node.getComponent(Sprite) as unknown as { srcBlendFactor: number; dstBlendFactor: number };
+  blend.srcBlendFactor = gfx.BlendFactor.SRC_ALPHA;
+  blend.dstBlendFactor = additive ? gfx.BlendFactor.ONE : gfx.BlendFactor.ONE_MINUS_SRC_ALPHA;
+  const op = node.addComponent(UIOpacity);
+  op.opacity = 0;
+  return { node, op };
+};
+
+/** Places a piece: centre, rotation in radians (0 = pointing right), scale along and across its axis, opacity 0..1. */
+const pose = (p: Piece, at: Pt, rad: number, sx: number, sy: number, alpha: number): void => {
+  if (!p.node.isValid) return;
+  p.node.setPosition(at.x, at.y);
+  p.node.angle = (rad * 180) / Math.PI;
+  p.node.setScale(sx, sy);
+  p.op.opacity = Math.round(255 * clamp(alpha, 0, 1));
+};
+
+const drop = (...ps: Piece[]): void => ps.forEach((p) => p.node.isValid && p.node.destroy());
+
+/** Warm white-gold glints for the few gentle sparks at a contact. */
+const GOLD = [0xffffff, 0xfff4d0, 0xffd36a];
+
+/**
+ * P Lumen Study (keyframes p-keys.png): 1 a soft glow wakes on her card and the first motes leave it; 2 five motes rise on
+ * ONE vertical axis, growing as they climb; 3 they condense into one four-point star above the card; 4 the star sinks
+ * into the card and the glow fades (she has learnt the Light).
+ */
 const passive = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
-  const at = shift(ctx.from, 0, 64);
-  const light = canvas(ctx.layer);
-  const spots: Pt[] = [shift(at, -46, 8), shift(at, 0, 30), shift(at, 46, 2)];
-  void bloom(ctx.layer, shift(at, 0, -4), p, 12, 78, { n: 7, secs: 0.6, sq: 0.8, arc: 2.5, rot: UP });
-  await over(ctx.layer, 0.45, (t) => {
-    light.g.clear();
-    spots.forEach((s, i) => glyph(light.g, s, 11, i + 2, p, ramp(t, i * 0.18, 0.5 + i * 0.18), 1));
+  const { layer } = ctx;
+  const c = ctx.from;
+  const top = shift(c, 0, 120);
+  const glow = piece(layer, "glow", 130, 130, c);
+  const motes = [0, 1, 2, 3, 4].map((k) => piece(layer, "mote", 14 + 4 * k, 14 + 4 * k, c));
+  const star = piece(layer, "star", 92, 92, top);
+  const halo = piece(layer, "glow", 120, 120, top);
+  // 1 + 2: the motes rise one after another on the axis, each slowing as it reaches the star
+  await over(layer, 0.7, (t) => {
+    pose(glow, c, 0, 0.6 + 0.4 * ease.out(t), 0.6 + 0.4 * ease.out(t), 0.7 * ease.out(Math.min(1, t * 2)));
+    motes.forEach((m, k) => {
+      const u = clamp((t - k * 0.09) / 0.55, 0, 1);
+      pose(m, mix(shift(c, 0, -10), top, ease.out(u)), 0, 1, 1, u > 0 ? Math.sin(Math.min(1, u * 1.15) * Math.PI * 0.95) + 0.1 : 0);
+    });
   });
-  glints(ctx.layer, at, p, 4, 50, 0.2, 30);
-  await over(ctx.layer, 0.25, (t) => {
-    light.g.clear();
-    spots.forEach((s, i) => glyph(light.g, shift(s, 0, t * 24), 11, i + 2, p, 1, 1 - t));
-    glint4(light.g, at, 38 * Math.sin(t * Math.PI), 0, p.core, 0.95);
+  drop(...motes);
+  // 3: the star condenses (long arm up), a breath of bloom
+  sparks(layer, top, 3, GOLD, [30, 70]);
+  await over(layer, 0.3, (t) => {
+    const f = ease.out(t);
+    pose(star, top, Math.PI / 2, 0.3 + 0.7 * f, 0.3 + 0.7 * f, f);
+    pose(halo, top, 0, 0.5 + 0.5 * f, 0.5 + 0.5 * f, 0.6 * f);
   });
-  light.done();
-  dustField(ctx.layer, at, p, 18, 50, 0.9, true);
   (ctx.hops ?? []).forEach((_h, i) => ctx.onBeat?.(i));
-  await wait(ctx.layer, 0.1);
+  // 4: it sinks into her card and fades
+  await over(layer, 0.45, (t) => {
+    const f = ease.in(t);
+    const at = mix(top, shift(c, 0, 40), f);
+    pose(star, at, Math.PI / 2, 1 - 0.45 * f, 1 - 0.45 * f, 1 - f * 0.9);
+    pose(halo, at, 0, 1 - 0.4 * f, 1 - 0.4 * f, 0.6 * (1 - f));
+    pose(glow, c, 0, 1, 1, 0.7 * (1 - t));
+  });
+  drop(glow, star, halo);
 };
 
-// ---- Q Light Bind: a two-strand ribbon winds up with glyphs, quivers, flies out, and a net of thin light draws tight ----
-
-/** Two thin strands twisting along a -> b up to `u` (0..1), with a glyph at the middle. Additive layer. */
-const strands = (g: Graphics, a: Pt, b: Pt, u: number, phase: number, p: Palette, k: number): void => {
-  const d = Math.atan2(b.y - a.y, b.x - a.x);
-  const L = Math.hypot(b.x - a.x, b.y - a.y);
-  for (let s = 0; s < 2; s++) {
-    let prev = a;
-    for (let i = 1; i <= 20; i++) {
-      const t = (i / 20) * u;
-      const w = Math.sin(t * Math.PI * 5 + phase + s * Math.PI) * 12 * Math.sin(Math.min(1, t * 1.2) * Math.PI) * k;
-      const q = { x: lerp(a.x, b.x, t) - Math.sin(d) * w, y: lerp(a.y, b.y, t) + Math.cos(d) * w };
-      line(g, prev, q, 1, s ? p.core : p.accent, 0.4 + 0.5 * (i / 20));
-      prev = q;
-    }
-  }
-  if (u > 0.5) glyph(g, { x: lerp(a.x, b.x, u * 0.5), y: lerp(a.y, b.y, u * 0.5) + 16 }, Math.min(10, L * 0.04), 4, p, 1, 0.9);
+/** Q's shield hop: three standing petals of light rise around her card (left, right, over), hold, and fade. */
+const wardHop = async (ctx: VfxCtx, at: Pt, i: number): Promise<void> => {
+  const { layer } = ctx;
+  const spots: [Pt, number][] = [[shift(at, -52, 0), Math.PI / 2], [shift(at, 52, 0), Math.PI / 2], [shift(at, 0, 58), 0]];
+  const wards = spots.map(([p]) => piece(layer, "ward", 110, 46, p));
+  await over(layer, 0.3, (t) => {
+    const f = ease.out(t);
+    wards.forEach((w, k) => pose(w, shift(spots[k][0], 0, -14 * (1 - f)), spots[k][1], 0.5 + 0.5 * f, 1, f));
+  });
+  ctx.onBeat?.(i);
+  await wait(layer, 0.25);
+  await over(layer, 0.3, (t) => wards.forEach((w, k) => pose(w, spots[k][0], spots[k][1], 1, 1 - 0.5 * t, 1 - t)));
+  drop(...wards);
 };
 
-/** The bind: eight anchors around the target joined by chords {8/3} that draw and shrink inward. Additive layer. */
-const bindNet = (g: Graphics, at: Pt, p: Palette, u: number, a: number): void => {
-  const rr = 1 - 0.5 * ease.in(u);
-  const anchors = Array.from({ length: 8 }, (_, i) => polar(at, (i / 8) * TAU + 0.2, 62 * rr, 0.62));
-  for (let i = 0; i < 8; i++) {
-    const f = ramp(u, i * 0.05, 0.6 + i * 0.05);
-    const s = anchors[i];
-    const e = anchors[(i + 3) % 8];
-    line(g, s, { x: lerp(s.x, e.x, f), y: lerp(s.y, e.y, f) }, 1, i % 2 ? p.core : p.accent, 0.9 * a);
-    diamond(g, s, 1.3, p.core, a);
-  }
-  glyph(g, at, 11, 9, p, ramp(u, 0.3, 1), a);
-};
-
+/**
+ * Q Light Bind (keyframes q-keys.png): 1 her card flares as the enemy's aim arrives and a ribbon of light unfurls toward
+ * it; 2 the ribbon runs on ONE straight line to the enemy; 3 three bands of the ribbon cinch across the enemy's card at exact
+ * 60-degree steps (a binding star, never a ring: docs/VFX.md) (the damage);
+ * 4 the shield hop stands petals of light around her.
+ */
 const lightBind = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer } = ctx;
   const hops = hopsOf(ctx);
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
+    if (h.kind === "shield") {
+      await wardHop(ctx, h.to, i);
+      continue;
+    }
     if (await support(ctx, h, i, 0.55)) continue;
-    const coil = shift(h.from, 0, 54);
-    const dir = Math.atan2(h.to.y - coil.y, h.to.x - coil.x);
-    const c = canvas(ctx.layer);
-    gather(ctx.layer, coil, p, 0.4, 60, 1);
-    // forms: the ribbon winds up beside her
-    await over(ctx.layer, 0.45, (t) => {
-      c.g.clear();
-      strands(c.g, coil, polar(coil, dir, 90), ease.out(t), t * 10, p, 0.6 + 0.4 * t);
-      glint4(c.g, coil, 14 * Math.sin(t * 8) ** 2, 0, p.core, 0.9);
+    const dir = angleOf(h.from, h.to);
+    const len = dist(h.from, h.to);
+    const glow = piece(layer, "glow", 130, 130, h.from);
+    const ribbon = piece(layer, "ribbon", len, 26, h.from);
+    // three bands wound across the card at equal spacing, alternately tilted (keyframe q-keys.png panel 3)
+    const BANDS = [0, 1, 2].map((k) => ({ p: piece(layer, "ribbon", 150, 22, h.to), a: (k % 2 ? -1 : 1) * 0.12, dy: (k - 1) * 22 }));
+    const flare = piece(layer, "glow", 150, 150, h.to);
+    // 1 charge: the card flares, the ribbon's first span unfurls
+    await over(layer, 0.3, (t) => {
+      pose(glow, h.from, 0, 0.6 + 0.4 * t, 0.6 + 0.4 * t, 0.75 * ease.out(t));
+      const span = 0.12 * ease.out(t);
+      pose(ribbon, mix(h.from, h.to, span / 2), dir, span, 0.6 + 0.4 * t, t);
     });
-    // tension: it quivers, a glint runs along it
-    await over(ctx.layer, 0.25, (t) => {
-      c.g.clear();
-      strands(c.g, coil, polar(coil, dir, 90), 1, 4.5 + t * 30, p, 1 + t * 0.5);
-      glint4(c.g, polar(coil, dir, 90 * t), 12, dir, p.core, 0.95);
+    // 2 travel: the ribbon runs out on the straight line
+    await over(layer, 0.28, (t) => {
+      const span = 0.12 + 0.88 * ease.in(t);
+      pose(ribbon, mix(h.from, h.to, span / 2), dir, span, 1, 1);
+      pose(glow, h.from, 0, 1, 1, 0.75 * (1 - t));
     });
-    // release: the ribbon runs out to the target
-    await over(ctx.layer, 0.25, (t) => {
-      c.g.clear();
-      strands(c.g, coil, h.to, ease.in(t), 7 + t * 12, p, 1);
-    });
-    // the net draws tight
-    await over(ctx.layer, 0.25, (t) => {
-      c.g.clear();
-      strands(c.g, coil, h.to, 1, 19, p, 1 - t);
-      bindNet(c.g, h.to, p, t, 1);
-    });
-    c.done();
-    payoff(ctx.layer, h.to, coil, p, 0.9, PAY);
+    // 3 impact: the ribbon is drawn into three bands that cinch across the card
     ctx.onBeat?.(i);
+    sparks(layer, h.to, 4, GOLD, [40, 110]);
+    await over(layer, 0.4, (t) => {
+      const f = ease.out(t);
+      BANDS.forEach((b, k) => pose(b.p, shift(h.to, 0, b.dy), b.a, 1.4 - 0.4 * f, 1, Math.min(1, t * 3 - k * 0.3)));
+      pose(flare, h.to, 0, 0.6 + 0.4 * f, 0.6 + 0.4 * f, 0.8 * (1 - t));
+      const span = 1 - f;
+      pose(ribbon, mix(h.from, h.to, 1 - span / 2), dir, span, 1 - 0.5 * f, 1 - f);
+    });
+    // 4 afterglow: the bands hold a breath and fade
+    await over(layer, 0.3, (t) => BANDS.forEach((b) => pose(b.p, shift(h.to, 0, b.dy), b.a, 1, 1 - 0.4 * t, 1 - t)));
+    drop(glow, ribbon, flare, ...BANDS.map((b) => b.p));
   }
-  await wait(ctx.layer, 0.3);
+  await wait(layer, 0.2);
 };
 
-// ---- E Lucent Orb: a sun of rays forms over her ray by ray, spins up, and is thrown; it bursts in a big bloom ----
-
+/**
+ * E Lucent Orb (keyframes e-keys.png): 1 a sphere of light forms over her card in a soft glow; 2 it flies on ONE straight
+ * line to the enemy, a short tail of light behind it; 3 it bursts ON the enemy's card (the number); 4 a soft afterglow.
+ */
 const lucent = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer } = ctx;
   const hops = hopsOf(ctx);
   for (let i = 0; i < hops.length; i++) {
     const h = hops[i];
     if (await support(ctx, h, i, 0.6)) continue;
-    const hover = shift(h.from, 0, 76);
-    gather(ctx.layer, hover, p, 0.8, 90, 2);
-    void bloom(ctx.layer, shift(h.from, 0, -30), p, 140, 50, { n: 9, secs: 0.8, sq: 0.4, alpha: 0.6 });
-    await formFlight(ctx.layer, p, { hover, dir0: 0.2, target: h.to, delay: 0, formSecs: 0.8, releaseAt: 1.35, flySecs: 0.3, len: 96, wid: 26, bow: 24, trail: 1.3, seed: 12 + i, shape: "blade", draw: sunDraw, sats: 0 });
-    payoff(ctx.layer, h.to, hover, p, 1.25, { ...PAY, petals: 13, draw: undefined });
-    glints(ctx.layer, h.to, p, 2, 20, 0.2, 90);
+    const hover = shift(h.from, 0, 82);
+    const dir = angleOf(hover, h.to);
+    const glow = piece(layer, "glow", 120, 120, hover);
+    const orb = piece(layer, "orb", 56, 56, hover);
+    const tail = piece(layer, "tail", 170, 46, hover);
+    const burst = piece(layer, "burst", 170, 170, h.to);
+    const flare = piece(layer, "glow", 170, 170, h.to);
+    // 1 charge: the orb grows in its glow, breathing
+    await over(layer, 0.6, (t) => {
+      const f = ease.out(t);
+      const breath = 1 + 0.05 * Math.sin(t * 18) * f;
+      pose(glow, hover, 0, 0.4 + 0.6 * f, 0.4 + 0.6 * f, 0.75 * f);
+      pose(orb, hover, dir, (0.3 + 0.7 * f) * breath, (0.3 + 0.7 * f) * breath, f);
+    });
+    // 2 travel: straight, accelerating; the tail trails behind the orb along the same line
+    await over(layer, 0.3, (t) => {
+      const f = ease.in(t);
+      const at = mix(hover, h.to, f);
+      pose(orb, at, dir, 1.05, 1.05, 1);
+      const tl = Math.min(1, 0.3 + 1.6 * t);
+      pose(tail, { x: at.x - Math.cos(dir) * 85 * tl, y: at.y - Math.sin(dir) * 85 * tl }, dir, tl, 1, 0.9);
+      pose(glow, hover, 0, 1 - 0.5 * f, 1 - 0.5 * f, 0.75 * (1 - f));
+    });
+    drop(orb, glow);
+    // 3 impact ON the card
     ctx.onBeat?.(i);
-    await wait(ctx.layer, 0.3);
+    sparks(layer, h.to, 5, GOLD, [50, 140]);
+    const tailEnd: Pt = { x: h.to.x - Math.cos(dir) * 85, y: h.to.y - Math.sin(dir) * 85 };
+    await over(layer, 0.45, (t) => {
+      const f = ease.out(t);
+      pose(burst, h.to, dir, 0.6 + 0.6 * f, 0.6 + 0.6 * f, 1 - t);
+      pose(flare, h.to, 0, 0.5 + 0.5 * f, 0.5 + 0.5 * f, 0.9 * (1 - t * 0.6));
+      pose(tail, mix(tailEnd, h.to, f), dir, 1 - f, 1 - 0.5 * f, 0.9 * (1 - f));
+    });
+    // 4 afterglow
+    await over(layer, 0.35, (t) => pose(flare, h.to, 0, 1 - 0.3 * t, 1 - 0.3 * t, 0.36 * (1 - t)));
+    drop(tail, burst, flare);
   }
 };
 
-// ---- R Sunbeam: a great ray-sun is lifted and spun up, glyphs write around it, then a pillar of sunlight falls ----
-
+/**
+ * R Sunbeam (keyframes r-keys.png): 1 the sun of her staff rises over her card, its rays turning, its glow growing with the
+ * mana she burns (meta.spend 40..120); 2 ONE straight beam shoots from its core to the enemy; 3 the beam holds and flares ON
+ * the enemy's card (the number); 4 the beam thins to a thread and fades with the sun.
+ */
 const sunbeam = async (ctx: VfxCtx): Promise<void> => {
-  const p = ctx.palette;
+  const { layer } = ctx;
   const hops = hopsOf(ctx);
   const spend = ctx.meta?.spend;
   // 0 at the minimum spend (40), 1 at the maximum (120); unknown spend plays the middle.
   const s = spend === undefined ? 0.5 : clamp((spend - 40) / 80, 0, 1);
-  const FORM = 1.3;
-  const RELEASE = 2.05;
-  const home = shift(ctx.from, 0, 100);
-  const body = canvas(ctx.layer, false);
-  const light = canvas(ctx.layer);
-  const orbit = Array.from({ length: 6 }, (_, i) => ({ a: UP + (i - 2.5) * 0.55, seed: i + 20 }));
-  gather(ctx.layer, home, p, RELEASE - 0.3, 150, 2);
-  void bloom(ctx.layer, shift(ctx.from, 0, -40), p, 250, 70, { n: 11, secs: 1.2, sq: 0.4, alpha: 0.7 });
-  void over(ctx.layer, RELEASE + 0.45, (t) => {
-    body.g.clear();
-    light.g.clear();
-    const sec = t * (RELEASE + 0.45);
-    const form = ramp(sec, 0, FORM);
-    const fade = 1 - ramp(sec, RELEASE, RELEASE + 0.45);
-    const at = shift(home, Math.sin(sec * 60) * 2.5 * ramp(sec, FORM, RELEASE), Math.sin(sec * 4) * 3);
-    halo(light.g, at, 0, 90 * form, 30, p, form * fade * (1 + ramp(sec, FORM, RELEASE)));
-    sunStar(body.g, at, sec * (0.6 + 2 * ramp(sec, FORM, RELEASE)), 170 * (0.3 + 0.7 * ease.out(form)), p, form, fade, 5, ramp(sec, FORM, RELEASE) > 0 ? (sec * 1.5) % 1 : undefined);
-    orbit.forEach((o, i) => glyph(light.g, polar(at, o.a, 120, 0.6), 9, o.seed, p, ramp(sec, 0.3 + i * 0.12, 0.8 + i * 0.12), fade));
-    glint4(light.g, at, 40 * ramp(sec, FORM, RELEASE) * (0.6 + 0.4 * Math.sin(sec * 18) ** 2), 0, p.core, fade);
-  }).then(() => {
-    body.done();
-    light.done();
+  const home = shift(ctx.from, 0, 92);
+  const sun = piece(layer, "sun", 110, 110, home);
+  const glow = piece(layer, "glow", 170, 170, home);
+  // 1 charge: the sun rises from the card and turns, its glow growing with the spend
+  await over(layer, 0.9, (t) => {
+    const f = ease.out(t);
+    const at = mix(shift(ctx.from, 0, 30), home, f);
+    pose(sun, at, -0.8 * t, (0.4 + 0.6 * f) * (0.9 + 0.2 * s), (0.4 + 0.6 * f) * (0.9 + 0.2 * s), f);
+    pose(glow, at, 0, (0.5 + 0.5 * f) * (0.85 + 0.35 * s), (0.5 + 0.5 * f) * (0.85 + 0.35 * s), 0.55 + 0.25 * s * f);
   });
   await Promise.all(
     hops.map(async (h, i) => {
-      if (h.kind !== "damage") {
-        await wait(ctx.layer, RELEASE + i * 0.12);
-        await support(ctx, h, i, 0.5);
-        return;
-      }
-      const top = { x: h.to.x + 36, y: Math.min(h.to.y + 420, 500) };
-      void (async (): Promise<void> => {
-        await wait(ctx.layer, 0.3 + i * 0.1);
-        void bloom(ctx.layer, shift(h.to, 0, -34), p, 130, 34, { n: 9, secs: 0.9, sq: 0.45, alpha: 0.7, rot: i });
-        await wait(ctx.layer, 0.8);
-        void bloom(ctx.layer, shift(h.to, 0, -34), p, 90, 24, { n: 9, secs: 0.6, sq: 0.45, rot: i + 1 });
-      })();
-      await formFlight(ctx.layer, p, { hover: top, dir0: -UP, target: h.to, delay: 0.1, formSecs: FORM - 0.1, releaseAt: RELEASE + i * 0.14, flySecs: 0.3, len: 300, wid: 46 + 40 * s, bow: 0, trail: 1.3, seed: 60 + i, shape: "blade", sats: 0 });
-      payoff(ctx.layer, h.to, top, p, ctx.power * (0.8 + 0.3 * s), { ...PAY, petals: 13 });
+      if (await support(ctx, h, i, 0.6)) return;
+      const dir = angleOf(home, h.to);
+      const len = dist(home, h.to);
+      const width = 54 + 44 * s;
+      const beam = piece(layer, "beam", len, width, home);
+      const flare = piece(layer, "flare", 190, 190, h.to);
+      const bloomAt = piece(layer, "glow", 170, 170, h.to);
+      await wait(layer, i * 0.12);
+      // 2 travel: the beam shoots out on the straight line (its source end stays on the core)
+      await over(layer, 0.16, (t) => {
+        const span = ease.in(t);
+        pose(beam, mix(home, h.to, span / 2), dir, span, 0.7, 1);
+      });
+      // 3 impact: it holds, breathing, and flares on the card
       ctx.onBeat?.(i);
-      // the pillar holds as thin vertical lines, then thins away
-      const pill = canvas(ctx.layer);
-      void over(ctx.layer, 0.55, (t) => {
-        pill.g.clear();
-        for (let k = -4; k <= 4; k++) line(pill.g, { x: top.x + k * 7 * (1 - t), y: top.y }, { x: h.to.x + k * 7 * (1 - t) * 0.6, y: h.to.y }, 1, k % 2 ? p.core : p.accent, 0.7 * (1 - t));
-      }).then(() => pill.done());
+      sparks(layer, h.to, 4 + Math.round(3 * s), GOLD, [60, 150]);
+      await over(layer, 0.5, (t) => {
+        const f = ease.out(Math.min(1, t * 2.5));
+        pose(beam, mix(home, h.to, 0.5), dir, 1, 0.8 + 0.25 * Math.sin(t * 20) * (1 - t) + 0.2 * f, 1);
+        pose(flare, h.to, dir, 0.6 + 0.5 * f, 0.6 + 0.5 * f, 1 - 0.4 * t);
+        pose(bloomAt, h.to, 0, 0.7 + 0.4 * f, 0.7 + 0.4 * f, 0.8 * f);
+      });
+      // 4 afterglow: the beam thins to a thread and fades
+      await over(layer, 0.45, (t) => {
+        pose(beam, mix(home, h.to, 0.5), dir, 1, 1 - 0.85 * ease.out(t), 1 - t);
+        pose(flare, h.to, dir, 1.1, 1.1, 0.6 * (1 - t));
+        pose(bloomAt, h.to, 0, 1.1, 1.1, 0.8 * (1 - t));
+      });
+      drop(beam, flare, bloomAt);
     }),
   );
-  await wait(ctx.layer, 0.3);
+  await over(layer, 0.3, (t) => {
+    pose(sun, home, -0.8 - 0.3 * t, 1 - 0.3 * t, 1 - 0.3 * t, 1 - t);
+    pose(glow, home, 0, 1, 1, 0.7 * (1 - t));
+  });
+  drop(sun, glow);
 };
+
 
 const install = (): void => {
   registerSkillVfx(basicKey("aurelle"), basic);

@@ -3,5 +3,8 @@
     "uuid": "93b0505f-40c6-427e-b6bd-1ee37aab6a60",
     "creator": {
         "version": "3.8.8"
+    },
+    "dependencies": {
+        "colyseus.js": "0.16.22"
     }
 }

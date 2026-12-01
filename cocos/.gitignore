@@ -13,3 +13,5 @@ assets/resources/art/
 assets/resources/art.meta
 assets/scripts/data/
 assets/scripts/data.meta
+# Copied by scripts/sync-cocos.mjs from cocos/node_modules/colyseus.js (its .meta, which marks it a plugin script, is committed)
+assets/scripts/vendor/colyseus.js

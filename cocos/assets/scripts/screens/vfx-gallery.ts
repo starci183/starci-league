@@ -29,7 +29,8 @@ const FORMS: Record<string, FormOption[]> = {
 };
 
 /** Status ids of the engine mapped to the shared marks of motifs.ts. */
-const MARK: Record<string, string> = { "borvik.frostmark": "frostmark" };
+// Noctua's Lantern (Đèn Dụ, on herself while she takes a redirected attack) keeps the lantern mote of the old Lit mark.
+const MARK: Record<string, string> = { "borvik.frostmark": "frostmark", "noctua.lantern": "lit" };
 
 const pt = (side: "A" | "B", lane: number): Pt => ({ x: laneX(lane), y: side === "A" ? ROW_Y.bottom : ROW_Y.top });
 const ROWS: Rows = { ally: [0, 1, 2, 3, 4].map((l) => pt("A", l)), foe: [0, 1, 2, 3, 4].map((l) => pt("B", l)) };

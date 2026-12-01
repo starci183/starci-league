@@ -3,12 +3,16 @@
 // Every change carries the engine events it caused and the state before it, so the screen can play the VFX of each hit
 // in engine order before it shows the new state; while the screen is busy playing, the bots wait.
 import { allPlugins } from "../shared/content/index";
+import { STARTER_DECKS } from "../shared/content/starter-decks";
 import type { GameEvent } from "../shared/engine/events";
-import { createGame, createHost, loadPlugin, RuleError, type GameState, type HeroDef, type Plugin, type PluginHost, type Side, type World } from "../shared/engine/index";
+import { createGame, RuleError, type DeckCard, type GameState, type PluginHost, type Side, type World } from "../shared/engine/index";
 import { applyAction, canAct, chooseAction, legalActions, type Action, type BotLevel } from "../shared/bot/index";
-import { nextId, shuffle } from "../shared/engine/rng";
+import { recordingHost } from "../shared/online";
 
 export type MatchMode = { kind: "bot"; level: BotLevel } | { kind: "hotseat" } | { kind: "watch"; level: BotLevel };
+
+/** How the match screen labels the sides: a local mode, or an online match seen from side `me` against `foe` (a name). */
+export type ScreenMode = MatchMode | { kind: "online"; me: Side; foe: string; vsBot: BotLevel | null };
 
 /** One change of the match: who acted, what, the state before, and the engine events in the order they happened. */
 export type Change = { side: Side; action: Action; before: GameState; events: GameEvent[] };
@@ -16,7 +20,7 @@ export type Change = { side: Side; action: Action; before: GameState; events: Ga
 /** What a screen needs from a match: the world to draw, who acts now, and a way to act. */
 export type LocalMatch = {
   world: World;
-  mode: MatchMode;
+  mode: ScreenMode;
   /** The side the person at the screen controls right now (null when nobody may act, or in watch mode). */
   controlled: () => Side | null;
   legal: () => Action[];
@@ -29,55 +33,24 @@ export type LocalMatch = {
   stop: () => void;
 };
 
-/** Events of the action being applied, heard through every hero's passive (see `listeningHost`). */
-let heard: GameEvent[] = [];
-const seen = new WeakSet<object>();
+let shared: ReturnType<typeof recordingHost> | null = null;
 
-/**
- * Wraps a hero so its passive also reports every engine event to the client. The engine is content-free and has no
- * observer, but every living unit hears every event through its hero's passive, so a wrapped passive hears them all;
- * one event reaches several units, so it is kept once.
- */
-const listening = (hero: HeroDef): HeroDef => ({
-  ...hero,
-  passive: {
-    ...hero.passive,
-    onEvent: (world, carrier, event) => {
-      if (!seen.has(event)) {
-        seen.add(event);
-        heard.push(event);
-      }
-      hero.passive?.onEvent?.(world, carrier, event);
-    },
-  },
-});
+/** One plugin host for the whole client session: content is loaded once, heroes wrapped to report events (shared/online.ts). */
+const recording = (): ReturnType<typeof recordingHost> => (shared ??= recordingHost(allPlugins));
 
-let sharedHost: PluginHost | null = null;
+/** The client's content host (the draft, the deck pick and every match read it). */
+export const contentHost = (): PluginHost => recording().host;
 
-/** One plugin host for the whole client session: content is loaded once, heroes wrapped to report events. */
-export const contentHost = (): PluginHost => {
-  if (sharedHost) return sharedHost;
-  const host = createHost();
-  for (const plugin of allPlugins) loadPlugin(host, plugin.heroes ? ({ ...plugin, heroes: plugin.heroes.map(listening) } as Plugin) : plugin);
-  sharedHost = host;
-  return host;
-};
+/** A random starter deck (a bot's deck). */
+export const randomStarterDeck = (): DeckCard[] => (STARTER_DECKS[Math.floor(Math.random() * STARTER_DECKS.length)] ?? STARTER_DECKS[0])?.cards ?? [];
 
 /** Delay between two bot actions, so a person can follow what it does. */
 const BOT_PACE_MS = 650;
 
-/** Starts a local match with the rosters the draft produced. */
-export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>): LocalMatch => {
-  const host = contentHost();
-  const world = createGame(host, { seed: Math.floor(Math.random() * 2 ** 31), rosters });
-  // Until decks exist (10 starter decks come next): each side's deck gets one copy of every spell and, since reward cards are
-  // gone (owner, 2026-11-30), one copy of every item component (no gold cards: combining needs none), shuffled in.
-  for (const side of ["A", "B"] as const) {
-    const deck = world.state.players[side].deck;
-    for (const spellId of host.spells.keys()) deck.push({ cid: nextId(world.state, "c"), kind: "spell", spellId });
-    for (const item of host.items.values()) if (item.component) deck.push({ cid: nextId(world.state, "c"), kind: "item", itemId: item.id });
-    shuffle(world.state, deck);
-  }
+/** Starts a local match with the rosters the draft produced and each side's deck (a starter deck: see deck-pick.ts). */
+export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>, decks: Record<Side, DeckCard[]>): LocalMatch => {
+  const { host, record } = recording();
+  const world = createGame(host, { seed: Math.floor(Math.random() * 2 ** 31), rosters, deck: decks });
   const listeners: ((change: Change) => void)[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;
@@ -89,10 +62,8 @@ export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>
   /** Applies an action and tells the listeners, with the events it caused. Throws RuleError when refused. */
   const apply = (side: Side, action: Action): void => {
     const before = structuredClone(world.state);
-    heard = [];
-    applyAction(world, side, action);
-    const change: Change = { side, action, before, events: heard };
-    heard = [];
+    const events = record(() => applyAction(world, side, action));
+    const change: Change = { side, action, before, events };
     listeners.forEach((fn) => fn(change));
   };
 
@@ -133,7 +104,7 @@ export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>
         } catch (err) {
           // A bot move the engine refuses is a bot bug: log it and pass or end the turn so the game goes on.
           console.warn("bot move refused", action, err);
-          const fallback = legalActions(world, now).find((x) => x.type === "pass" || x.type === "endTurn" || x.type === "skipSummon");
+          const fallback = legalActions(world, now).find((x) => x.type === "pass" || x.type === "endTurn" || x.type === "skipSummon" || x.type === "chooseDraw");
           if (fallback) apply(now, fallback);
         }
         autoPass();
