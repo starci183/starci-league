@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "art/style.schema.json",
+  "title": "Hero style guide (machine-readable)",
+  "description": "One per hero at art/<id>/style.json. scripts/art/style_brief.py turns it into the fixed part of every Codex brief; scripts/art/drift_check.py measures icons and art against it. Owner rules: docs/SKILL-ICONS.md, docs/ART.md.",
+  "type": "object",
+  "required": ["id", "name", "refs", "palette", "identity", "slots"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z]+$" },
+    "name": { "type": "string", "description": "Display name and title, e.g. 'Malus, the Orchard Warden'." },
+    "refs": {
+      "type": "object",
+      "description": "Paths from the repo root. identity = what the hero looks like; quality = the bar every icon is held to.",
+      "required": ["identity", "quality"],
+      "additionalProperties": false,
+      "properties": {
+        "identity": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "The approved hero art first (most canonical), then the common sheets." },
+        "quality": { "type": "array", "items": { "type": "string" }, "minItems": 1, "description": "Sealed icons of other heroes, e.g. lirien/sealed/e.png." }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "required": ["background", "accent", "colors"],
+      "additionalProperties": false,
+      "properties": {
+        "background": { "$ref": "#/$defs/hex", "description": "The one flat icon background, exact (SKILL-ICONS 12)." },
+        "accent": { "$ref": "#/$defs/hex", "description": "The one accent (light/emission colour)." },
+        "colors": {
+          "type": "array", "minItems": 3, "maxItems": 5,
+          "description": "3-5 named colours shared by all four icons (SKILL-ICONS 12).",
+          "items": { "type": "object", "required": ["name", "hex"], "additionalProperties": false,
+            "properties": { "name": { "type": "string" }, "hex": { "$ref": "#/$defs/hex" } } }
+        }
+      }
+    },
+    "light": { "type": "string", "default": "key light from the upper-left; light only where something emits" },
+    "identity": {
+      "type": "object",
+      "description": "What must never drift. Each entry is one checkable sentence.",
+      "required": ["face", "build", "must", "never"],
+      "additionalProperties": false,
+      "properties": {
+        "face": { "type": "string" },
+        "build": { "type": "string" },
+        "must": { "type": "array", "items": { "type": "string" } },
+        "never": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "props": {
+      "type": "array",
+      "description": "Weapon, worn items, recurring objects: one design across the set (SKILL-ICONS 20a, 20c).",
+      "items": { "type": "object", "required": ["name", "design", "size"], "additionalProperties": false,
+        "properties": {
+          "name": { "type": "string" },
+          "design": { "type": "string", "description": "Parts, shape, material, colours." },
+          "size": { "type": "string", "description": "Size against the body, measured on the identity art." }
+        } }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "medium": { "type": "string" },
+        "modifiers": { "type": "array", "items": { "type": "string" }, "description": "Short phrases added to every brief." },
+        "negative": { "type": "array", "items": { "type": "string" }, "description": "Drift to refuse (photoreal, 3D render, anime...)." }
+      }
+    },
+    "coverage": {
+      "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2,
+      "default": [0.4, 0.6], "description": "Subject share of the square's pixels (SKILL-ICONS 8)."
+    },
+    "slots": {
+      "type": "object",
+      "description": "p, q, e, r. The concept table stays in skill-concepts.md; this keeps what a script needs.",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[pqer]$": {
+          "type": "object", "required": ["subject"], "additionalProperties": false,
+          "properties": {
+            "subject": { "type": "string", "description": "One line of intent: the moment shown." },
+            "frame": { "type": "boolean", "default": false, "description": "true = pattern or convergent structure: Claude builds <slot>-frame.png/.json by code first (SKILL-ICONS 20b)." },
+            "geometry": { "type": "array", "items": { "type": "string" }, "description": "Hard shapes the overlay checks, e.g. 'dome silhouette is a true half circle'." },
+            "check": { "type": "array", "items": { "type": "string" }, "description": "Extra per-slot review lines." }
+          }
+        }
+      }
+    }
+  },
+  "$defs": { "hex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" } }
+}

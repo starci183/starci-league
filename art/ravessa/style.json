@@ -1,0 +1,109 @@
+{
+  "id": "ravessa",
+  "name": "Ravessa, the green-dress assassin",
+  "refs": {
+    "identity": [
+      "art/style-test/heroes/ravessa/v6/art.png",
+      "art/style-test/heroes/ravessa/common/kunai.png"
+    ],
+    "quality": [
+      "art/style-test/heroes/lirien/sealed/sheet.png",
+      "art/style-test/heroes/aurelle/sealed/sheet.png"
+    ]
+  },
+  "palette": {
+    "background": "#0A2A22",
+    "accent": "#BFF5DC",
+    "colors": [
+      {
+        "name": "emerald silk",
+        "hex": "#128A5E"
+      },
+      {
+        "name": "steel silver",
+        "hex": "#C9CDD2"
+      },
+      {
+        "name": "auburn hair",
+        "hex": "#8A3A26"
+      },
+      {
+        "name": "warm pale skin",
+        "hex": "#F1C7AE"
+      }
+    ]
+  },
+  "light": "key light from the upper-left; jade-white light (near-white core, jade falloff) only where something glows",
+  "identity": {
+    "face": "a refined Korean-featured woman, sly half smile, amber eyes, long wavy auburn hair, faceted emerald drop earrings",
+    "build": "slender and graceful, pale warm skin; emerald silk dress with thin silver-edged straps",
+    "must": [
+      "the kunai is always the same design: leaf-shaped steel-silver blade with a centre ridge, silver collar, emerald-wrapped grip, round silver ring pommel"
+    ],
+    "never": [
+      "armour",
+      "a mask",
+      "generic full-body men",
+      "realistic soldiers"
+    ]
+  },
+  "props": [
+    {
+      "name": "kunai",
+      "design": "leaf-shaped steel-silver blade with a centre ridge, silver collar, emerald-wrapped grip, round silver ring pommel (common/kunai.png)",
+      "size": "blade plus grip about the length of her hand from wrist to fingertip and a half"
+    }
+  ],
+  "style": {
+    "medium": "gouache: opaque clean colour masses, soft visible brush strokes",
+    "modifiers": [
+      "very dark flat background, light is the subject",
+      "close crop",
+      "gentle effects, a few sparks at most"
+    ],
+    "negative": [
+      "photoreal",
+      "3D render",
+      "anime cel shading",
+      "frame-filling glow or confetti"
+    ]
+  },
+  "coverage": [
+    0.4,
+    0.6
+  ],
+  "slots": {
+    "p": {
+      "subject": "drawing cards: three playing cards (emerald backs, silver kunai emblem) pulled up out of a dark deck in a rising fan; the top card flips its face to us and blazes jade-white with a glowing kunai on it",
+      "check": [
+        "exactly three cards plus the deck corner",
+        "the kunai emblem is the kunai design"
+      ]
+    },
+    "q": {
+      "subject": "her slender hand (emerald bracelet) gripping a kunai in a reverse grip at the end of a fast horizontal slash left to right: a crisp jade-white crescent of light across the frame, thin at the start, thick and bright near the blade, a few jade sparks",
+      "check": [
+        "the hand has five fingers wrapped around the grip",
+        "the slash arc is one clean crescent"
+      ]
+    },
+    "e": {
+      "subject": "Ravessa dashing low and fast from right to left, auburn hair streaming back, emerald dress flaring, kunai in a reverse grip at her hip; two or three translucent emerald-jade shadow afterimages of her fading along the path",
+      "check": [
+        "two arms, two legs, the afterimages are her own silhouette",
+        "she is lit jade from the front"
+      ]
+    },
+    "r": {
+      "subject": "(owner 2026-12-02: \"hoa sen tỏa ra dao\") ONE big blooming emerald-jade lotus seen three-quarter from above, broad soft petals jade at the base to pale jade-white at the tips, a glowing golden-white heart; six kunai of the one design burst OUT of the heart, tip outward, at uneven angles and distances, two foreshortened toward the viewer, thin jade launch streaks behind them",
+      "frame": true,
+      "geometry": [
+        "lotus and kunai follow r-frame.png: the lotus is the main mass, six kunai on their spokes, tips outward, none covering the heart"
+      ],
+      "check": [
+        "every kunai is the same design as common/kunai.png",
+        "exactly six kunai, varied sizes by depth"
+      ]
+    }
+  }
+}

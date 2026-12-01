@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-29T19:08:13.782Z",
+  "generated": "2026-11-30T17:53:14.484Z",
   "heroes": [
     {
       "id": "mirri",
@@ -14,11 +14,11 @@
         "mr": 34
       },
       "passive": {
-        "name": "Afterimage",
+        "name": "Wishing Glass",
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Khi tướng này tung xong một chiêu (kể cả Copycat, chiêu được copy chỉ tính một lần): nếu đó là Q hoặc E và tướng này có dấu Gương, gây {p1 × số dấu Gương} sát thương phép cho tướng địch đầu tiên còn sống trong mục tiêu của chiêu đó, rồi bỏ mọi dấu Gương; sau đó đặt lên tướng này số dấu Gương bằng tổng sát thương chiêu đó gây ra (không giới hạn; sát thương vừa xả không được tính). Khi tướng này bị hạ: bỏ mọi dấu Gương"
+        "effect": "Khi tướng này tung xong một lá Q hoặc E của chính nó (chiêu mượn hoặc chiêu copy không tính): với xác suất {p1}, thêm lên tay 1 lá R của tướng này (lấy từ bộ bài nếu còn, không thì tạo lá mới)"
       },
       "actions": [],
       "skills": [
@@ -27,7 +27,7 @@
           "id": "mirri.q",
           "name": "Hex Palm",
           "speed": "normal",
-          "cost": 15,
+          "cost": 5,
           "target": "oneEnemy",
           "spend": null,
           "forms": null,
@@ -44,7 +44,7 @@
           "id": "mirri.e",
           "name": "Mirror Feast",
           "speed": "normal",
-          "cost": 30,
+          "cost": 10,
           "target": "opposite",
           "spend": null,
           "forms": null,
@@ -83,26 +83,26 @@
           "mr": 34
         },
         "p1": 0.25,
-        "q0": 15,
-        "q1": 125,
-        "q2": 0.5,
-        "e0": 30,
-        "e1": 140,
-        "e2": 0.6,
-        "e3": 0.08,
+        "q0": 5,
+        "q1": 60,
+        "q2": 0.25,
+        "e0": 10,
+        "e1": 70,
+        "e2": 0.3,
+        "e3": 0.04,
         "e4": 0.4,
         "r0": 20
       },
       "paramMeanings": {
-        "p1": "Phần Gương mà lá Q hoặc E kế tiếp xả ra (25%)",
-        "q0": "Mana của Q",
-        "q1": "Sát thương cơ bản của Q (70 → 125 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
-        "q2": "Tỉ lệ Phép của Q (50%)",
-        "e0": "Mana của E",
-        "e1": "Sát thương cơ bản của E (70 → 140 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
-        "e2": "Tỉ lệ Phép của E (60%)",
-        "e3": "Sát thương thêm theo Máu tối đa mục tiêu (8%)",
-        "e4": "Phần sát thương E gây ra mà Mirri hồi (40%)",
+        "p1": "Số lá R nhận mỗi lần tung xong Q hoặc E, kiểu X,Y: 25% cơ hội nhận 1 lá",
+        "q0": "Mana của Q (15 → 5 ngày 30/11: Q/E là lá câu R)",
+        "q1": "Sát thương cơ bản của Q (125 → 60 ngày 30/11)",
+        "q2": "Tỉ lệ Phép của Q (25%; 50% → 25% ngày 30/11)",
+        "e0": "Mana của E (30 → 10 ngày 30/11)",
+        "e1": "Sát thương cơ bản của E (140 → 70 ngày 30/11)",
+        "e2": "Tỉ lệ Phép của E (30%; 60% → 30% ngày 30/11)",
+        "e3": "Sát thương thêm theo Máu tối đa mục tiêu (4%; 8% → 4% ngày 30/11)",
+        "e4": "Phần sát thương E gây ra mà Mirri hồi (40%, giữ nguyên: hồi theo tỉ lệ nên nhỏ đi cùng sát thương)",
         "r0": "Mana cộng thêm vào giá R bị copy"
       },
       "art": {
@@ -833,7 +833,7 @@
     },
     {
       "id": "aurelle",
-      "title": "Aurelle, the Light Scholar",
+      "title": "Aurelle, the Light Scholar\r",
       "role": "mage",
       "damageType": "magic",
       "stats": {
@@ -847,26 +847,31 @@
         "name": "Lumen Study",
         "speed": "",
         "mana": "",
-        "target": "Khi phe của tướng này trả mana từ bể chung: đặt 1 dấu Ánh Sáng lên tướng này cho mỗi {p1} mana đã trả (không giới hạn; phần lẻ chưa đủ {p1} được giữ cho lần sau). Liên tục: mỗi sát thương chiêu của tướng này gây thêm {p2} cho mỗi dấu Ánh Sáng trên tướng này. Khi tướng này bị hạ: mất {p3} số dấu Ánh Sáng.",
-        "effect": ""
+        "target": "",
+        "effect": "Khi phe của tướng này trả mana từ bể chung (bất kỳ đồng minh nào, kể cả tướng này): cứ mỗi {p1} mana đã trả, tướng này nhận vĩnh viễn {p2} Phép (không giới hạn; phần lẻ chưa đủ {p1} được giữ cho lần sau). Bị hạ không mất Phép đã học."
       },
-      "actions": [],
+      "actions": [
+        {
+          "id": "sunbeam",
+          "name": "Sunbeam"
+        }
+      ],
       "skills": [
         {
           "slot": "Q",
           "id": "aurelle.q",
           "name": "Light Bind",
           "speed": "quick",
-          "cost": "điều kiện",
-          "target": "self",
+          "cost": 15,
+          "target": "oneEnemy",
           "spend": null,
           "forms": null,
           "sheet": {
             "name": "Light Bind",
-            "speed": "**Quick khi Aurelle bị nhắm**",
+            "speed": "**Nhanh** (bất cứ lúc nào)",
             "mana": "{q0}",
-            "target": "kẻ đang nhắm",
-            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: gây {q1 + q2 × Phép} sát thương phép cho người đã chọn tướng này (cộng thêm {p2} cho mỗi dấu Ánh Sáng), rồi tướng này nhận {q3 + q4 × Phép} Khiên."
+            "target": "1 địch",
+            "effect": "Nhanh: dùng được trong lượt đối thủ hoặc để trả lời bất kỳ mắt xích nào. Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó."
           }
         },
         {
@@ -883,7 +888,7 @@
             "speed": "thường",
             "mana": "{e0}",
             "target": "1 địch",
-            "effect": "Chọn 1 tướng địch; gây {e1 + e2 × Phép} sát thương phép cho nó (cộng thêm {p2} cho mỗi dấu Ánh Sáng), rồi nếu tướng này có từ {e3} dấu Ánh Sáng trở lên, nó bị Choáng {e4} lượt."
+            "effect": "Chọn 1 tướng địch; gây {e1 + e2 × Phép} sát thương phép cho nó."
           }
         },
         {
@@ -891,20 +896,16 @@
           "id": "aurelle.r",
           "name": "Sunbeam",
           "speed": "normal",
-          "cost": 0,
+          "cost": 120,
           "target": "oneEnemy",
-          "spend": {
-            "min": 40,
-            "max": 120,
-            "step": 10
-          },
+          "spend": null,
           "forms": null,
           "sheet": {
             "name": "Sunbeam",
-            "speed": "thường",
-            "mana": "**chọn {r0} đến {r1}** (bước {r5})",
+            "speed": "thường, **nút riêng, không cần thẻ**",
+            "mana": "{r0}",
             "target": "1 địch",
-            "effect": "Chọn 1 tướng địch và chọn số mana trả từ {r0} đến {r1} (bước {r5}); gây {r2 + r3 × Phép + r4 × số mana đã trả} sát thương phép cho nó (cộng thêm {p2} cho mỗi dấu Ánh Sáng)."
+            "effect": "Không có lá trong bộ bài: bấm nút trên tướng này, 1 lần mỗi lượt, trong Main Phase của phe bạn, khi bể có từ {r0} mana. Chọn 1 tướng địch; gây {r2 + r3 × Phép} sát thương phép cho nó."
           }
         }
       ],
@@ -917,34 +918,23 @@
           "mr": 34
         },
         "p1": 5,
-        "p2": 1,
-        "p3": 0.5,
+        "p2": 2,
         "q0": 15,
         "q1": 50,
         "q2": 0.5,
-        "q3": 50,
-        "q4": 0.4,
         "e0": 30,
         "e1": 135,
         "e2": 0.6,
-        "e3": 40,
-        "e4": 1,
-        "r0": 40,
-        "r1": 120,
-        "r2": 150,
-        "r3": 0.7,
-        "r4": 1.7,
-        "r5": 10
+        "r0": 120,
+        "r2": 300,
+        "r3": 0.9
       },
       "paramMeanings": {
-        "p1": "Số mana phe tiêu để học 1 Ánh Sáng",
-        "p2": "Sát thương mỗi Ánh Sáng cộng vào mọi chiêu",
-        "p3": "Phần Ánh Sáng mất khi bị hạ",
+        "p1": "Số mana phe tiêu cho 1 bước học",
+        "p2": "Phép nhận vĩnh viễn mỗi bước học",
         "q0": "Mana của Q",
         "e0": "Mana của E",
-        "e3": "E: số Ánh Sáng để Choáng",
-        "e4": "E: số lượt Choáng",
-        "r4": "R: sát thương mỗi mana đã chi"
+        "r0": "Mana của R (giá cố định, thầy chốt)"
       },
       "art": {
         "card": "art/aurelle/final/card.jpg",
@@ -2149,7 +2139,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Khi một đòn đánh thường của tướng địch sắp trúng tướng này (xét từng phát): có xác suất {p1} huỷ phát đó (chiêu không bị ảnh hưởng)"
+        "effect": "Mỗi phát đòn đánh thường của tướng địch vào tướng này có xác suất {p1} trượt (chiêu không bao giờ trượt). Mỗi lần một phát đòn đánh thường của địch trượt tướng này (do Owl Eyes hay do kẻ đánh bị Mù): tướng này phản đòn ngay kẻ đánh {p3 + p4 × Công} sát thương vật lý (không phải đòn đánh), và phe bạn nhận 1 lá E tạm của tướng này. Nếu suốt {p2} lượt liền của phe địch không có đòn đánh thường nào của địch nhắm vào tướng này: đầu lượt của phe bạn nhận 1 lá E tạm. Tối đa 1 lá E tạm từ nội tại mỗi lượt (lượt của mỗi phe tính riêng)"
       },
       "actions": [],
       "skills": [
@@ -2167,24 +2157,24 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "1 địch",
-            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Công} sát thương vật lý cho nó. Nếu nó đang Bị Chiếu (bởi bất kỳ ai): thêm {q3} vào hệ số Công của sát thương đó"
+            "effect": "Chọn 1 tướng địch; gây {q1 + q2 × Công} sát thương vật lý cho nó"
           }
         },
         {
           "slot": "E",
           "id": "noctua.e",
           "name": "Lantern Lure",
-          "speed": "normal",
-          "cost": 25,
-          "target": "oneEnemy",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "self",
           "spend": null,
           "forms": null,
           "sheet": {
             "name": "Lantern Lure",
-            "speed": "thường",
+            "speed": "**Nhanh khi địch đánh thường vào đồng minh** (không phải vào chính tướng này)",
             "mana": "{e0}",
-            "target": "1 địch",
-            "effect": "Chọn 1 tướng địch; nó nhận Bị Chiếu {e2} lượt từ tướng này (thay dấu Bị Chiếu cũ của chính tướng này nếu có): nó chịu thêm {e1} sát thương từ tướng này"
+            "target": "bản thân",
+            "effect": "Nhanh: khi một đòn đánh thường của địch chọn một tướng đồng minh khác làm mục tiêu: đòn đó đổi mục tiêu sang tướng này (đủ sát thương); với đòn đó, mỗi phát trượt tướng này với xác suất {p1} + {e1}"
           }
         },
         {
@@ -2201,7 +2191,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "mọi địch",
-            "effect": "Mọi tướng địch bị Mù {r1} lượt: đòn đánh thường kế tiếp của chúng trượt mọi phát, rồi hết Mù (chiêu không bị ảnh hưởng)"
+            "effect": "Đốt (bỏ xuống Mộ) mọi lá Đánh thường trên tay phe địch. Với mỗi lá bị đốt: một tướng địch còn đánh được (lần lượt theo đường, từ đường 0) đánh thường tướng này một lần. Tướng này đã bị hạ hay đang Tàng Hình: các lá chỉ bị đốt"
           }
         }
       ],
@@ -2214,27 +2204,27 @@
           "mr": 30
         },
         "p1": 0.2,
+        "p2": 2,
+        "p3": 20,
+        "p4": 0.3,
         "q0": 15,
         "q1": 65,
         "q2": 0.7,
-        "q3": 0.5,
-        "e0": 25,
-        "e1": 0.3,
-        "e2": 2,
-        "r0": 50,
-        "r1": 1
+        "e0": 20,
+        "e1": 0.4,
+        "r0": 50
       },
       "paramMeanings": {
         "p1": "Owl Eyes: tỉ lệ mỗi phát đòn đánh thường của địch trượt Noctua. **Số tạm: thầy nói \"tính sau\"**",
+        "p2": "Owl Eyes: số lượt liền của phe địch không đánh thường vào Noctua thì cô nhận 1 lá E tạm",
+        "p3": "Owl Eyes: sát thương gốc của đòn phản khi địch đánh trượt",
+        "p4": "Owl Eyes: hệ số Công của đòn phản (20 + 0,3 × 72 = 42, khoảng nửa một đòn đánh thường)",
         "q0": "Mana của Q",
-        "q1": "Q: sát thương gốc (40 → 65 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
+        "q1": "Q: sát thương gốc",
         "q2": "Q: hệ số Công",
-        "q3": "Q: hệ số Công thêm khi mục tiêu Bị Chiếu",
         "e0": "Mana của E",
-        "e1": "E: sát thương thêm mục tiêu chịu từ người chiếu (20% → 30% ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
-        "e2": "E: số lượt Bị Chiếu (lượt của phe mục tiêu)",
-        "r0": "Mana của R (40 → 50 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
-        "r1": "R: số lượt Mù (lượt của phe mục tiêu)"
+        "e1": "E: xác suất trượt cộng thêm cho đòn bị dụ (20% + 40% = 60% mỗi phát)",
+        "r0": "Mana của R (sàn của dải R tiện ích 50-70, docs/BALANCE.md)"
       },
       "art": {
         "card": "art/noctua/final/card.jpg",
@@ -2529,7 +2519,7 @@
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Trong Standby Phase của bạn: thêm {p1} lá Dao lên tay (không giới hạn số lá nhận; tay đầy 10 lá thì lá Dao thừa xuống Mộ). Khi một lá Dao do chính tướng này tung giải quyết (không bị né): ghi nhận tướng này đã tung Dao trong lượt này"
+        "effect": "Khi tướng này được gọi ra sân (hồi sinh không tính): chuyển 1 lá Q và 1 lá E của tướng này từ Bộ bài lên tay, rồi với xác suất {p1}, chuyển thêm 1 lá R của tướng này từ Bộ bài lên tay. Chỉ lấy lá còn trong Bộ bài; không còn thì thôi"
       },
       "actions": [],
       "skills": [
@@ -2537,17 +2527,17 @@
           "slot": "Q",
           "id": "ravessa.q",
           "name": "Blade Toss",
-          "speed": "normal",
-          "cost": 20,
-          "target": "oneEnemy",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "opposite",
           "spend": null,
           "forms": null,
           "sheet": {
             "name": "Blade Toss",
-            "speed": "thường",
+            "speed": "**Nhanh**",
             "mana": "{q0}",
-            "target": "1 địch",
-            "effect": "Chọn 1 tướng địch (ở bất kỳ đường nào); gây {q1 + q2 × Công} sát thương vật lý cho nó, rồi thêm {q3} lá Dao lên tay (chỉ khi người tung là Ravessa)"
+            "target": "kẻ đối diện",
+            "effect": "Nhanh. Chỉ dùng khi có tướng địch đối diện tướng này. Gây {q1 + q2 × Công} sát thương vật lý cho tướng đối diện tướng này. Nếu lá này được chơi Nhanh (trả lời một mắt xích hoặc trong lượt đối thủ): với xác suất {q3}, phe bạn rút thêm 1 lá"
           }
         },
         {
@@ -2561,27 +2551,27 @@
           "forms": null,
           "sheet": {
             "name": "Shadow Step",
-            "speed": "**Quick khi Ravessa bị nhắm** (trong lượt mình thì dùng như chiêu thường)",
+            "speed": "**Nhanh**",
             "mana": "{e0}",
             "target": "1 đồng minh khác",
-            "effect": "Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu (hoặc khi Chuỗi trống, như chiêu thường trong Main Phase của bạn); chọn 1 tướng đồng minh khác còn sống. Đổi chỗ tướng này với nó, rồi tướng này né mắt xích đó (chỉ tướng này rời khỏi mục tiêu; phần còn lại của mắt xích vẫn giải quyết), rồi gây {e1 + e2 × Công} sát thương vật lý cho tướng đối diện tướng này ở đường mới (không có thì thôi)"
+            "effect": "Nhanh; chọn 1 tướng đồng minh khác còn sống. Đổi chỗ tướng này với nó. Nếu lá này được chơi Nhanh (trả lời một mắt xích hoặc trong lượt đối thủ): đến hết lượt này, tướng này nhận ít hơn {e1} sát thương"
           }
         },
         {
           "slot": "R",
           "id": "ravessa.r",
           "name": "Emerald Lotus",
-          "speed": "normal",
+          "speed": "quick",
           "cost": "điều kiện",
-          "target": "upToEnemies",
+          "target": "oppositeAndAdjacent",
           "spend": null,
           "forms": null,
           "sheet": {
             "name": "Emerald Lotus",
-            "speed": "thường",
+            "speed": "**Nhanh**",
             "mana": "{r0}",
-            "target": "tối đa {r1} địch",
-            "effect": "Chỉ dùng khi trong lượt này tướng này đã tung ít nhất 1 lá Dao; chọn tối đa {r1} tướng địch. Gây {r2 + r3 × Công} sát thương phép cho mỗi tướng đã chọn; riêng tướng đối diện tướng này (nếu được chọn) nhận {r4} lượng đó"
+            "target": "kẻ đối diện và 2 đường kề",
+            "effect": "Nhanh. Chỉ dùng làm mắt xích thứ 3 trở đi (Chuỗi đã có ít nhất {r3} mắt xích). Gây {r1 + r2 × Công} sát thương vật lý cho tướng địch đối diện tướng này và cho mỗi tướng địch ở hai đường kề đường đó"
           }
         }
       ],
@@ -2593,40 +2583,30 @@
           "armor": 28,
           "mr": 28
         },
-        "p1": 1,
-        "p2": 0,
-        "p3": 18,
-        "p4": 0.35,
+        "p1": 0.3,
         "q0": 20,
         "q1": 35,
         "q2": 0.55,
-        "q3": 1,
+        "q3": 0.5,
         "e0": 25,
-        "e1": 70,
-        "e2": 0.9,
+        "e1": 0.3,
         "r0": 60,
-        "r1": 3,
-        "r2": 40,
-        "r3": 0.8,
-        "r4": 1.5
+        "r1": 40,
+        "r2": 0.8,
+        "r3": 2
       },
       "paramMeanings": {
-        "p1": "Số lá Dao mỗi đầu lượt (X,Y)",
-        "p2": "Mana của lá Dao",
-        "p3": "Dao: sát thương gốc",
-        "p4": "Dao: hệ số Công",
+        "p1": "Nội tại: xác suất lấy thêm 1 lá R khi ra sân (X,Y)",
         "q0": "Mana của Q",
-        "q1": "Q: sát thương gốc (25 → 35 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
+        "q1": "Q: sát thương gốc",
         "q2": "Q: hệ số Công",
-        "q3": "Q: số lá Dao nhận thêm (X,Y)",
+        "q3": "Q chơi Nhanh: số lá phe bạn rút thêm (X,Y: 50% rút 1 lá)",
         "e0": "Mana của E",
-        "e1": "E: sát thương gốc lên kẻ đối diện đường mới (45 → 70 ở lượt cân bằng 29/11, xem docs/BALANCE.md)",
-        "e2": "E: hệ số Công",
+        "e1": "E chơi Nhanh: sát thương nhận vào giảm đến hết lượt",
         "r0": "Mana của R",
-        "r1": "R: số địch tối đa (số nguyên: số mục tiêu chọn tay không có phần lẻ)",
-        "r2": "R: sát thương gốc mỗi mục tiêu",
-        "r3": "R: hệ số Công",
-        "r4": "R: hệ số lên kẻ đối diện"
+        "r1": "R: sát thương gốc mỗi mục tiêu",
+        "r2": "R: hệ số Công",
+        "r3": "R: số mắt xích Chuỗi phải có sẵn khi nối R (2 = R là mắt xích 3 trở đi)"
       },
       "art": {
         "card": "art/ravessa/final/card.jpg",
@@ -2656,11 +2636,11 @@
         "mr": 30
       },
       "passive": {
-        "name": "Deep Notch",
+        "name": "Momentum",
         "speed": "",
         "mana": "",
         "target": "",
-        "effect": "Khi tướng này gây sát thương (đòn đánh hay chiêu) cho một tướng địch còn sống: đặt {p1} dấu Vết Khía lên tướng đó (không giới hạn). Liên tục: đòn đánh của tướng này gây thêm {p2} sát thương cho mỗi dấu Vết Khía trên mục tiêu. Trong Standby Phase của phe tướng địch mang dấu: mỗi dấu Vết Khía trên nó gây {p3} sát thương chuẩn cho nó (không đặt thêm dấu). Khi tướng mang dấu bị hạ: bỏ mọi dấu Vết Khía trên nó"
+        "effect": "Mỗi khi tướng này gây sát thương cho một tướng địch bằng đòn đánh hay chiêu (mỗi đòn đánh hay mỗi lần tung tính một lần): tướng này nhận {p1} Đà (không giới hạn). Liên tục: mọi sát thương tướng này gây cho địch tăng {p2} cho mỗi Đà. Khi tướng này bị hạ: mất {p3} số Đà (làm tròn xuống)"
       },
       "actions": [],
       "skills": [
@@ -2678,7 +2658,7 @@
             "speed": "thường",
             "mana": "{q0}",
             "target": "kẻ đối diện",
-            "effect": "Gây {q1 + q2 × Công} sát thương vật lý cho tướng đối diện tướng này; nếu nó còn sống: đặt thêm {q3} dấu Vết Khía lên nó (chỉ khi người tung là Brannoch; không giới hạn), rồi tướng này hồi {q4} Máu cho mỗi dấu Vết Khía trên nó"
+            "effect": "Gây {q1 + q2 × Công} sát thương vật lý cho tướng đối diện tướng này; rồi tướng này nhận thêm {q3} Đà (chỉ khi người tung là Brannoch), rồi hồi {q4} Máu cho mỗi Đà tướng này đang có"
           }
         },
         {
@@ -2712,7 +2692,7 @@
             "speed": "thường",
             "mana": "{r0}",
             "target": "1 địch",
-            "effect": "Chọn 1 tướng địch; gây cho nó {r1 + r2 × Công + r3 × Máu tối đa mục tiêu + r4 × số dấu Vết Khía trên nó} sát thương chuẩn, nhân (1 + {r5} × phần Máu đã mất của nó). Nếu hạ được nó: thêm lá này lên tay; nếu không: xáo lá này vào {r6} lá trên cùng Bộ bài của bạn (chỉ khi chính Brannoch tung)"
+            "effect": "Chọn 1 tướng địch; gây cho nó {r1 + r2 × Công + r3 × Máu tối đa mục tiêu + r4 × số Đà của tướng này} sát thương chuẩn, nhân (1 + {r5} × phần Máu đã mất của nó). Nếu hạ được nó: thêm lá này lên tay; nếu không: xáo lá này vào {r6} lá trên cùng Bộ bài của bạn (chỉ khi chính Brannoch tung)"
           }
         }
       ],
@@ -2725,13 +2705,13 @@
           "mr": 30
         },
         "p1": 1,
-        "p2": 3,
-        "p3": 4,
+        "p2": 0.03,
+        "p3": 0.5,
         "q0": 15,
         "q1": 40,
         "q2": 1,
         "q3": 2,
-        "q4": 6,
+        "q4": 3,
         "e0": 30,
         "e1": 60,
         "e2": 1,
@@ -2740,21 +2720,21 @@
         "r1": 120,
         "r2": 0.8,
         "r3": 0.06,
-        "r4": 15,
+        "r4": 6,
         "r5": 0.5,
         "r6": 5
       },
       "paramMeanings": {
-        "p1": "Vết Khía mỗi lần trúng (X,Y)",
-        "p2": "Sát thương đòn đánh thêm mỗi Vết Khía",
-        "p3": "Sát thương chuẩn mỗi Vết Khía đầu lượt kẻ mang",
+        "p1": "Đà mỗi đòn đánh hay mỗi chiêu trúng tướng địch (X,Y)",
+        "p2": "Sát thương thêm mỗi Đà (mọi sát thương lên địch)",
+        "p3": "Phần Đà mất khi chết (làm tròn xuống)",
         "q0": "Mana của Q",
-        "q3": "Q: Vết Khía khía thêm (X,Y)",
-        "q4": "Q: Máu hồi mỗi Vết Khía",
+        "q3": "Q: Đà nhận thêm (X,Y)",
+        "q4": "Q: Máu hồi mỗi Đà",
         "e0": "Mana của E",
         "e3": "E: số lượt Xích Chân",
         "r0": "Mana của R",
-        "r4": "R: sát thương chuẩn mỗi Vết Khía",
+        "r4": "R: sát thương chuẩn mỗi Đà",
         "r5": "R: hệ số theo phần Máu đã mất",
         "r6": "R không hạ: lá R vào trong r6 lá trên cùng bộ"
       },
@@ -2895,6 +2875,110 @@
         ],
         "other": []
       }
+    },
+    {
+      "id": "sylvaren",
+      "title": "Sylvaren, the Greenwood Archer\r",
+      "role": "marksman",
+      "damageType": "physical",
+      "stats": {
+        "maxHp": 330,
+        "ad": 82,
+        "ap": 0,
+        "armor": 28,
+        "mr": 30
+      },
+      "passive": {
+        "name": "Seedling Arrows",
+        "speed": "",
+        "mana": "",
+        "target": "",
+        "effect": "Bắn chậm nhưng mạnh hơn: mọi Dấu Tên tướng này đặt (đòn đánh, Q, R) mang {p1} sát thương. Mỗi phát đòn đánh của tướng này trúng một tướng địch không gây sát thương ngay: đặt 1 Dấu Tên mang {p1} sát thương của phát đó lên ô của tướng địch ấy. Đầu Standby Phase lượt sau của phe bạn: mỗi Dấu Tên của phe bạn gây sát thương của nó cho tướng địch đang đứng ở ô đó (ô trống: không trúng ai), rồi mọi dấu biến mất. Dấu trên cùng một ô cộng dồn. Dấu vẫn nổ khi tướng này đã bị hạ. Đòn đánh vào lính triệu hồi gây sát thương ngay"
+      },
+      "actions": [],
+      "skills": [
+        {
+          "slot": "Q",
+          "id": "sylvaren.q",
+          "name": "Thornshot",
+          "speed": "normal",
+          "cost": 15,
+          "target": "oneEnemy",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Thornshot",
+            "speed": "thường",
+            "mana": "{q0}",
+            "target": "1 địch",
+            "effect": "Chọn 1 tướng địch; đặt 1 Dấu Tên {q1 + q2 × Công} sát thương vật lý lên ô nó đang đứng (nổ ở Standby Phase lượt sau của phe bạn)"
+          }
+        },
+        {
+          "slot": "E",
+          "id": "sylvaren.e",
+          "name": "Leafstep",
+          "speed": "quick",
+          "cost": "điều kiện",
+          "target": "oneAlly",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Leafstep",
+            "speed": "**Nhanh khi Sylvaren bị nhắm** (đòn đánh hay chiêu một mục tiêu của đối thủ)",
+            "mana": "{e0}",
+            "target": "1 đồng minh khác",
+            "effect": "Nhanh: khi một đòn đánh hoặc chiêu một mục tiêu của đối thủ chọn tướng này làm mục tiêu: chọn 1 tướng đồng minh khác còn sống; đòn đó đổi mục tiêu sang tướng ấy và chỉ gây {e1} sát thương"
+          }
+        },
+        {
+          "slot": "R",
+          "id": "sylvaren.r",
+          "name": "Verdant Volley",
+          "speed": "normal",
+          "cost": 60,
+          "target": "oppositeAndAdjacent",
+          "spend": null,
+          "forms": null,
+          "sheet": {
+            "name": "Verdant Volley",
+            "speed": "thường",
+            "mana": "{r0}",
+            "target": "3 ô trước mặt",
+            "effect": "Đặt 1 Dấu Tên {r1 + r2 × Công} sát thương vật lý lên ô đối diện tướng này và lên hai ô ở hai đường kề (kể cả ô trống; ở đường biên chỉ 2 ô). Nổ ở Standby Phase lượt sau của phe bạn"
+          }
+        }
+      ],
+      "balance": {
+        "stats": {
+          "maxHp": 330,
+          "ad": 82,
+          "ap": 0,
+          "armor": 28,
+          "mr": 30
+        },
+        "p1": 1.3,
+        "q0": 15,
+        "q1": 80,
+        "q2": 0.8,
+        "e0": 30,
+        "e1": 0.6,
+        "r0": 60,
+        "r1": 120,
+        "r2": 0.7
+      },
+      "paramMeanings": {
+        "p1": "Nội tại: mọi Dấu Tên của chính Sylvaren mang 130% sát thương (thầy, 30/11: bắn chậm nhưng sát thương tăng 30%); Q/R bị copy hay cướp không có phần thưởng này",
+        "q0": "Mana của Q",
+        "q1": "Q: sát thương gốc của Dấu Tên",
+        "q2": "Q: hệ số Công",
+        "e0": "Mana của E",
+        "e1": "E: phần sát thương đòn bị đẩy sang đồng minh còn lại (giảm 40%)",
+        "r0": "Mana của R",
+        "r1": "R: sát thương gốc của mỗi Dấu Tên",
+        "r2": "R: hệ số Công"
+      },
+      "art": {}
     }
   ],
   "items": [

@@ -1,0 +1,119 @@
+# Skill icons: the rules (owner-approved, 2026-11-30)
+
+The one rulebook for the square skill icons printed on cards. Approved references: Lirien E
+(`art/style-test/heroes/lirien/sealed/e.png`) and Krillmaw Q (`art/style-test/heroes/krillmaw/sealed/q.png`).
+The workflow is the `skill-gen` skill (`.claude/skills/skill-gen/SKILL.md`).
+
+## A. Concept first
+1. **Each hero has `art/<id>/skill-concepts.md`, approved by the owner before any sketch.** Per skill: the in-game effect
+   (from code/docs), the moment shown, the focal point, the 2-3 big shapes, palette and accent, aura or effect.
+2. **Draw what the skill does, not the weapon.** No sceptre/staff head, no hand holding it (clutter).
+3. **True to the hero's context.** Show what her magic does to the world (e.g. Lirien turns enemies to crystal, then
+   shatters or reflects them).
+4. **Literal, not a riddle.** If it needs explaining, it is wrong.
+
+## B. Composition
+5. **One action moment with cause and effect** (release or impact), never a lone object.
+6. **One brightest focal point** on the centre or a third; every line leads into it.
+7. **Only 2-3 big shapes**, on a diagonal, with foreground and background.
+8. **The subject COVERS 40-60% of the square's pixels** (measured on the painted area, like the approved Lirien E at
+   ~60%), its overall spread reaching most of the frame; big masses (walls, beams, bodies) may bleed off the edges.
+   A small object floating in the middle with a big empty field is WRONG (owner, 2026-11-30: "sao nhỏ xíu vậy").
+9. **Nothing cut off** by the frame (tips, points, petals).
+10. **No even rows or wallpaper repetition**; repeated things vary in size and depth.
+
+## C. Value and colour
+11. **Value before colour**: the subject clearly lighter or darker than the background, no mid-tone mush; it must read
+    in greyscale.
+12. **Per hero: one flat background colour, one accent colour, 3-5 colours total, shared by all four icons.**
+13. **The four icons of a hero differ in silhouette** but belong to one family.
+14. **Light only where something emits**: near-white core, colour falloff, it lights what it touches; key light from
+    the upper-left.
+
+## D. Aura and effect
+15. **Aura** = a thin static halo hugging the subject; only for a small centred subject; never fills the frame.
+16. **Effect** = action cues (trail, speed streak, impact flash, a few sparks) along the path and at the source.
+17. **Both just enough**: no confetti, no frame-filling swirls; the flat background stays visible.
+
+## E. Shape and physics
+18. **Materials by physics**: crystal faceted and transparent, metal reflective, water clear with drops.
+19. **Natural first (owner, 2026-11-30: "ưu tiên yếu tố tự nhiên, trừ khi vẽ hoa văn hay đối xứng")**: everything is
+    organic and varied like nature (different sizes, angles, spacing, irregular breaks, uneven flying pieces). Exact,
+    code-built regularity ONLY for real patterns or symmetric objects (a flower, a rune, a sigil, a crown).
+20a. **Proportions follow the hero's original art (owner, 2026-11-30)**: whenever the hero, the weapon or a worn item
+    (crown, armour, cannon, mirror...) appears in a skill icon, its shape and its size relative to the body match the
+    hero's approved art exactly (measure on the art; no oversized or shrunken props).
+20b. **Patterns and convergent structures: Claude frames, Codex paints in a loop (owner, 2026-11-30)**. Pattern = a
+    motif repeated by rule or a symmetric object (lotus, hexagon sigil, crown, a sun disc with N rays, a rune ring).
+    Convergent structure = several parts aimed at ONE point (rays from a centre, shards converging on a target, a slash
+    arc around an axis, perspective lines to a vanishing point). For these: (1) Claude builds the frame by code (centre,
+    convergence point, equal-angle spokes, perspective ellipses, part positions) as `<slot>-frame.png/.json`; (2) Codex
+    paints over it in successive passes (forms -> materials -> light -> finish), each pass taking the previous pass plus
+    the frame; (3) Claude overlays the frame after every pass and has the pass redone if it drifts. The frame's guide
+    lines (latitude rings, spokes, letters) are construction only: every brief says so, or the painter turns them into
+    objects (Malus E v1, 2026-12-02: the rings became a branch cage).
+20c. **One object, one design across the set (owner, 2026-12-01: "mũi tên không đồng bộ")**: a weapon or projectile that
+    appears in several icons (an arrow, a kunai) is copied from ONE reference (the best icon or `common/`) with the same
+    parts, colours and decoration (e.g. Sylvaren's arrow always has its vine). Anything stuck in something sits at an
+    oblique angle in depth (foreshortened, the shaft coming toward the viewer), never flat across the surface.
+20. **Items and silhouettes proportional to the body** when they appear.
+
+## F. Workflow and review
+21. Concept -> **five sketch sheets, each with all four** (rule 27) -> owner picks one -> **paint all four in one run**
+    (consistency).
+21b. **Anatomy and object sanity check (owner, 2026-11-30: "sao R không có tay? sách nhiều trang thế?")**: count limbs,
+    fingers and heads on every figure (two arms, two legs unless hidden by the pose); objects look like the real thing
+    (an open book = two facing pages on a closed block of paper, not a fan of dozens of loose pages). Fix before showing.
+21d. **Enemies are stylised dark figures, not realistic soldiers (owner, 2026-11-30: "phi vật lý, bỏ tả thực đi")**: an
+    enemy in an icon is a dark painted figure with a thin rim light (anatomy complete, pose clear), like the approved
+    Lirien/Aurelle icons; never a detailed realistic soldier. Several enemies stand on the same ground at different
+    depths (smaller farther), never stacked floating in the air.
+21c. **Describe figures and objects fully in every brief (owner, 2026-11-30: "đừng ghi bóng người, ghi đủ tay chân làm
+    gì, các vật phẩm thế nào mô tả kĩ")**: never just "an enemy silhouette". Write who it is (build, armour/clothes), the
+    pose, and what EACH limb does (left arm raised to shield the face, right arm flung back, left leg braced, right leg
+    lifted...), the head and gaze; and for every object its parts, shape, material, size against the body and state
+    (e.g. "an open leather-bound spell book, two facing pages on a thick closed block of paper, gold-edged cover, about
+    two hand-spans wide, pages glowing at the gutter").
+22. **Check at 256 px (card size), 64 px, greyscale and a black-fill silhouette**; if it turns into a blob, simplify.
+23. **The four side by side**: same accent, value range and subject size; compare with the two approved references.
+24. **Deliver 256x256**, background exactly the hero's flat colour.
+25. **Machine-readable style guide (owner, 2026-12-02)**: every hero has `art/<id>/style.json` (schema
+    `art/style.schema.json`): identity references, the exact palette, face/build musts and nevers, props with size against
+    the body, style modifiers and negatives, and per slot the one-line subject, `frame` and hard `geometry`. Write it with
+    the concept table; `python scripts/art/style_brief.py <id> [slots]` prints the `--image=` refs and the fixed half of
+    every Codex brief from it, so batches never retype (and never drift from) the identity.
+26. **Drift checklist after every paint pass (owner, 2026-12-02)**: run `python scripts/art/drift_check.py <id> <icon>...`.
+    The measured half fails the icon: background within the hero hex, subject coverage, colours on the palette,
+    greyscale contrast (border cut-off is a WARN to look at). The eye half is answered yes/no for every line the script
+    prints from `style.json`: face, build and proportions match the identity reference; every must and never; each prop is
+    the same design and size; limb and finger count; style has not drifted to photoreal, 3D or anime; it reads at 64 px;
+    and each `geometry` line, checked on the frame overlay in `<icon>-drift.png` when the slot has a frame. A fail or a no
+    = one targeted fix run that names that line; nothing goes to the owner with a fail or a no left.
+27. **Five sketch sheets per hero, judged twice (owner, 2026-12-02)**: the sketch step draws FIVE sheets of P/Q/E/R, each
+    a different direction (moment, camera, composition), not five takes of one prompt. Every sheet is judged on two
+    levels: (a) **each skill alone**: the action reads at 64 px, one focal point, 40-60%, anatomy and true geometry,
+    literal to what the skill does; (b) **the set as a whole**, the four laid side by side next to the hero's art: one
+    family (palette, value range, light, brushwork), four distinct silhouettes, the same prop designs, and plainly THIS
+    hero. `python scripts/art/sketch_board.py <id> <sheet>...` lays the hero art and the five sheets on one board with
+    a score grid. A sheet that wins (a) but fails (b) is not chosen; the owner picks the sheet, and may swap at most one
+    skill in from another sheet only if (b) still holds.
+
+## Conclusions from research
+- League of Legends: readability comes from a clean silhouette and a distinct silhouette/palette per icon; Riot's newer
+  icons read better because their silhouettes are simpler.
+- Yu-Gi-Oh: the frame and card colour say what kind of card it is, so the art only tells one moment of the effect; in
+  our game the card frame and the hero palette carry "whose and what kind".
+- General icon design: high contrast, few fine details, test at small size, design the set not single icons.
+
+Sources: [Uppsala case study of LoL ability icons](https://uu.diva-portal.org/smash/get/diva2:1769355/FULLTEXT01.pdf) ·
+[Riot dev on clarity](https://www.sportskeeda.com/esports/riot-dev-talks-clarity-league-legends) ·
+[LoL item icon update](https://happygamer.com/new-icons-arrived-on-the-public-beta-environment-of-league-of-legends-following-riots-announcement-of-the-visual-updates-89655/) ·
+[Samuel Thompson, LoL ability icons](https://www.artstation.com/artwork/nQWZmX) ·
+[Icon design rules](https://gamedeveloper.com/design/icon-design-rules-you-should-know) ·
+[Reducing visual confusion](https://gamedeveloper.com/design/how-to-reduce-visual-confusion-in-your-game) ·
+[How to make an iconic icon](https://mobilegamer.biz/how-to-make-an-iconic-icon/) ·
+[Game icon design](https://madegooddesigns.com/?p=5494) ·
+[Icon usability](https://www.toptal.com/designers/ui/icon-usability-and-design) ·
+[GW2 skill icon](https://wiki.guildwars2.com:443/wiki/Skill_icon) ·
+[Yugipedia card layout](https://yugipedia.com/wiki/Card_Layout) ·
+[Spell Card basics](https://yugioh.fandom.com/wiki/Basics_of_Spell_Cards)

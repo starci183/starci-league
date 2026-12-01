@@ -63,7 +63,7 @@ Số đo trên mục tiêu chuẩn 420 Máu (phần trăm là của 420). "Tiệ
 
 | Tướng | Q | E | R |
 |---|---|---|---|
-| Mirri | 95 (23%) | 132 (31%), hồi 53 | tiện ích (copy R địch) |
+| Mirri | 46 (11%), lá câu R (30/11) | 66 (16%), hồi 26, lá câu R (30/11) | tiện ích (copy R địch) |
 | Lirien | 86 (20%) | đáp: 106 (25%) | toàn bàn: 72 mỗi địch, 3 địch 216 (51%) |
 | Lirien, 6 Lăng Kính | 115 (27%) | 116 (28%) | 3 địch 450 (107%) |
 | Valbrand | 87 (21%) | 94 (22%), lan 2 địch, hồi | 221 (53%) |
@@ -90,7 +90,7 @@ Số đo trên mục tiêu chuẩn 420 Máu (phần trăm là của 420). "Tiệ
 | Noctua | 87 (21%) | theo sau: 94 (22%) | tiện ích: Mù mọi địch |
 | Malus | tiện ích: Choáng 0,4+, 30 | khiên hoa 80 + nổ 45 = 125 (30%) | cây: 2 lần đánh, 220 (52%) |
 | Clasp | tiện ích: cướp 1 lá, 65 | đáp: chặn trọn 140 (33%) + cướp + Choáng | toàn bàn: 3 địch 204 (49%) + Câm Lặng mọi địch |
-| Ravessa | 58 + lá Dao 34 = 92 (22%) | 105 (25%) + né | 3 địch 267 (64%) |
+| Ravessa | 58 (14%), Nhanh: +50% rút 1 lá (30/11) | tiện ích: đổi chỗ, Nhanh: giảm 30% sát thương nhận đến hết lượt | mắt xích 3+: đối diện + 2 đường kề, 3 địch 228 (54%) |
 
 Chỉ số gốc và giá mana của cả 20 tướng đã nằm trong dải từ trước. Lượt này chỉ đổi hai giá mana cho đúng dải: Seluna E và Noctua R.
 

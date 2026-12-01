@@ -13,3 +13,8 @@ harness fe/be shape does not describe. The repository proves itself with its own
 - `npm test`: the game-rule tests of `packages/shared`.
 
 Harness state never lives in this repository; `.starciwork/` is product Work only.
+
+## Art
+
+Hero art and skill icons follow `.starciwork/concepts/art.md` (tool, hero art format, the `skill-gen` workflow for skill
+icons and the owner's art rules). Read it before drawing anything.

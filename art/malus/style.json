@@ -1,0 +1,113 @@
+{
+  "id": "malus",
+  "name": "Malus, the Orchard Warden",
+  "refs": {
+    "identity": [
+      "art/style-test/heroes/malus/v6/art.png"
+    ],
+    "quality": [
+      "art/style-test/heroes/lirien/sealed/e.png",
+      "art/style-test/heroes/krillmaw/sealed/q.png"
+    ]
+  },
+  "palette": {
+    "background": "#12261A",
+    "accent": "#F2B544",
+    "colors": [
+      {
+        "name": "bark brown",
+        "hex": "#8A5A3C"
+      },
+      {
+        "name": "leaf green",
+        "hex": "#8DC04A"
+      },
+      {
+        "name": "apple red",
+        "hex": "#D2332A"
+      },
+      {
+        "name": "blossom white",
+        "hex": "#F6EEF0"
+      }
+    ]
+  },
+  "light": "key light from the upper-left; warm amber-gold glow only where magic emits (seed, apple, impact)",
+  "identity": {
+    "face": "a kind old tree-man: carved bark face, two warm amber eyes, big leafy green moustache and brows, one long pointed bark ear",
+    "build": "huge, heavy, rounded trunk body of brown bark with flowing grain; thick blocky wooden fingers",
+    "must": [
+      "a crown of green leaves with red apples and small white-pink five-petal apple blossoms",
+      "bark everywhere is warm brown with visible flowing grain, never grey stone"
+    ],
+    "never": [
+      "human skin",
+      "armour or cloth",
+      "a hat"
+    ]
+  },
+  "props": [
+    {
+      "name": "staff",
+      "design": "a twisted living branch, two strands spiralling around a glowing amber seed at the top, a few leaves and one blossom at the head",
+      "size": "about 1.3x his head height above his fist"
+    },
+    {
+      "name": "apple",
+      "design": "glossy red apple, short brown stem, one or two green leaves",
+      "size": "fills most of his cupped hand"
+    }
+  ],
+  "style": {
+    "medium": "gouache: opaque clean colour masses, soft visible brush strokes",
+    "modifiers": [
+      "very dark flat background, light is the subject",
+      "close crop",
+      "gentle effects, a few sparks or petals at most"
+    ],
+    "negative": [
+      "photoreal",
+      "3D render",
+      "anime cel shading",
+      "realistic soldiers",
+      "frame-filling glow or confetti"
+    ]
+  },
+  "coverage": [
+    0.4,
+    0.6
+  ],
+  "slots": {
+    "p": {
+      "subject": "one big ripe red apple with two leaves dropping from a bark branch into soft amber light, a few golden motes rising"
+    },
+    "q": {
+      "subject": "gnarled bark roots burst up and coil around the legs and waist of a dark enemy figure (rim light), amber sparks at the grip",
+      "check": [
+        "the enemy has two arms, two legs, five fingers per visible hand",
+        "roots are the same bark as Malus",
+        "roots are bare bark: no apples, no blossoms, no leaves on them (owner 2026-12-02: \"sao Q có táo?\")",
+        "the enemy is one dark value with a thin rim light, not tinted green"
+      ]
+    },
+    "e": {
+      "subject": "a dome of white apple blossoms woven with green leaves closes over the ward's place; a dark blade streak hits it and petals burst back with amber light",
+      "frame": true,
+      "geometry": [
+        "the dome silhouette is a true half circle, whole inside the square",
+        "the dome is a SOLID closed shell of densely woven blossoms and leaves, no branch cage, no gaps (v1 drift, 2026-12-02)",
+        "blossoms and leaves are spaced by the frame's latitude guides, varied in size; the guides themselves are not drawn"
+      ],
+      "check": [
+        "green leaves are clearly visible between the blossoms (owner 2026-12-02)",
+        "blossoms have five petals"
+      ]
+    },
+    "r": {
+      "subject": "a young apple tree springs from a glowing seed, trunk twisting up, red apples and blossoms, one branch lashing out like an arm",
+      "check": [
+        "the tree's bark, apples and blossoms match the identity art"
+      ]
+    }
+  }
+}
