@@ -8,15 +8,25 @@ export const RULES = {
   /** Cards in a fresh hand, dealt before the first summon. */
   startHand: 5,
   /**
-   * Hand limit, Yu-Gi-Oh style (owner, 2026-11-30: "max 8 lá nếu không endphase phải discard"; was 10 with burn-on-draw):
-   * drawing and receiving cards never burn; in its End Phase a side holding more lasting cards than this (temporary cards
-   * never count) must discard down to it (`GameState.pendingDiscard`, `discardCards`) before the turn passes.
+   * Hand limit, Yu-Gi-Oh style (owner, 2026-11-30: "max 8 lá nếu không endphase phải discard"; was 10 with burn-on-draw;
+   * owner, 2026-12-02: 6, was 8): drawing and receiving cards never burn; in its End Phase a side holding more lasting cards
+   * than this (temporary cards never count) must discard down to it (`GameState.pendingDiscard`, `discardCards`) before the
+   * turn passes.
    */
-  handLimit: 8,
-  /** Cards drawn at the start of every turn except a side's first. */
-  drawPerTurn: 1,
+  handLimit: 6,
+  /**
+   * The Draw Phase choice (owner, 2026-12-02, replacing "draw 1 per turn": the game was slow and skills and basic attacks
+   * were unbalanced). Every turn except a side's first, the Draw Phase waits for the side to choose (`chooseDraw`) one of:
+   * `skill`: one of its own living heroes on the board receives 1 lasting skill card of that hero, its slot rolled with
+   * `skillDrawOdds`, plus 1 lasting basic-attack card (both created, the deck holds neither); or `deck`: draw `deckDraw`
+   * cards from the deck (running out of deck on a draw still loses).
+   */
+  deckDraw: 2,
+  /** Odds of the slot of a Draw-Phase skill card (owner, 2026-12-02); a cardless slot gives its share to the others. */
+  skillDrawOdds: { Q: 0.4, E: 0.4, R: 0.2 } as const,
   // No reward cards (owner, 2026-11-30: "bỏ cơ chế thưởng đi"): the free basic attack every turn and the item or gold card
-  // every 3 turns are gone; attacks and items come only from the deck. There is no gold card any more (combining needs none).
+  // every 3 turns are gone; items come only from the deck, attacks only from the Draw Phase `skill` choice (owner,
+  // 2026-12-02). There is no gold card any more (combining needs none).
   // No attack limit (owner, 2026-11-29): attacks are bounded by cards, the fighter's cardless attack and attack speed.
   /** Rounds a dead hero waits before it respawns. Owner, 2026-11-29: 3 (was 2), so a winning team can sweep. */
   respawnRounds: 3,
@@ -27,13 +37,37 @@ export const RULES = {
   summonRounds: [1, 5, 12, 21, 30] as const,
   /** The order lanes open in, one per summon round: middle first, then outward. */
   laneOrder: [2, 1, 3, 0, 4] as const,
-  /** Skill cards each hero brings into the deck. */
-  skillCopies: { Q: 8, E: 8, R: 2 } as const,
+  // No skill cards in the deck any more (owner, 2026-12-02; was `skillCopies` Q 8, E 8, R 2 per hero): skill cards are
+  // created by the Draw Phase choice, the mage's temporary card and the support's summon cards.
   /**
    * Owner, 2026-11-30: each living mage gets one temporary skill card at the start of its side's turn, Q 60%, E 30%, R 10%;
    * it lasts until the end of the opponent's next turn (so it can also answer on the chain there).
    */
   mageTempOdds: { Q: 0.6, E: 0.3, R: 0.1 } as const,
+  /**
+   * Owner, 2026-12-02: the mage's temporary card costs this much mana instead of its skill's cost (a skill that is not
+   * playable now, cost function null, stays unplayable) ...
+   */
+  mageTempCost: 0,
+  /** ... and everything it deals, heals or shields is scaled to this share (owner, 2026-12-02). Statuses are unchanged. */
+  mageTempPower: 0.7,
+  /**
+   * Owner, 2026-12-02: each living marksman gives its side one temporary basic-attack card at the start of its side's turn
+   * (right after the mage's cards). Any hero may play it like any attack card; it never counts for the hand limit, vanishes
+   * after use and at the end of the opponent's next turn.
+   */
+  marksmanTempAttack: 1,
+  /**
+   * Owner, 2026-12-02, "câu chiêu": once per turn (reset at its own side's turn start) a living, targetable tank takes onto
+   * itself an enemy single-target skill (`oneEnemy`) played on an ally in a lane next to its own. Not area skills, not
+   * spells, not basic attacks (`playSkill`).
+   */
+  tankPull: true,
+  /**
+   * A support summoned for the first time brings 1 Q and 1 E card of its own (created: the deck holds no skill cards), and
+   * with this chance also 1 R card (owner, 2026-12-02).
+   */
+  supportRChance: 0.2,
   /** Basic-attack multiplier by role. */
   roleAttack: { fighter: 1, tank: 1, assassin: 2, marksman: 1.5, mage: 1, support: 1 } as const,
   /** A fighter's cardless attack: share of its basic attack, once per turn per fighter. */
@@ -51,11 +85,11 @@ export const RULES = {
   /** A critical hit deals this many times its damage (old `RULES.critBase`). */
   critDamage: 2.25,
   /**
-   * A deck (owner, 2026-11-30: "mỗi user dc xếp 10 deck, vô trận chọn 1 deck"): the non-hero cards a side brings, basic
-   * attacks, spells and item components. Exactly `size` cards, at most `maxCopies` of any one spell or item, at least
-   * `minAttacks` basic attacks (`validateDeck`). The drafted heroes' skill cards are added on top (`skillCopies`).
+   * A deck (owner, 2026-11-30: "mỗi user dc xếp 10 deck, vô trận chọn 1 deck"): the cards a side brings, spells and item
+   * components only (owner, 2026-12-02: no basic attacks and no skill cards; was at least 12 basic attacks, and the drafted
+   * heroes' skill cards shuffled in). Exactly `size` cards, at most `maxCopies` of any one spell or item (`validateDeck`).
    */
-  deck: { size: 40, maxCopies: 3, minAttacks: 12 } as const,
+  deck: { size: 40, maxCopies: 3 } as const,
 } as const;
 
 /** A hero's role decides its basic attack and its card economy. */

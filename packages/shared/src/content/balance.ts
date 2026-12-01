@@ -9,12 +9,12 @@
 export const BALANCE = {
   mirri: {
     stats: { maxHp: 340, ad: 62, ap: 0, armor: 30, mr: 34 },
-    /** p1: share of the Mirror a Q or E releases. */
+    /** Passive Wishing Glass: p1 R cards (X,Y) each time Mirri finishes casting her own Q or E (owner, 2026-11-30). */
     p1: 0.25,
-    /** Q Hex Palm: q0 mana, damage {q1 + q2 × AP}. */
-    q0: 15, q1: 125, q2: 0.5,
-    /** E Mirror Feast: e0 mana, damage {e1 + e2 × AP} + e3 × target max HP, heals e4 of the damage dealt. */
-    e0: 30, e1: 140, e2: 0.6, e3: 0.08, e4: 0.4,
+    /** Q Hex Palm: q0 mana, damage {q1 + q2 × AP}. Cheap and light: played to fish for R (owner, 2026-11-30). */
+    q0: 5, q1: 60, q2: 0.25,
+    /** E Mirror Feast: e0 mana, damage {e1 + e2 × AP} + e3 × target max HP, heals e4 of the damage dealt. Cheap and light too. */
+    e0: 10, e1: 70, e2: 0.3, e3: 0.04, e4: 0.4,
     /** R Copycat: costs the copied R's mana + r0. */
     r0: 20,
   },
@@ -83,14 +83,27 @@ export const BALANCE = {
   },
   aurelle: {
     stats: { maxHp: 320, ad: 60, ap: 0, armor: 28, mr: 34 },
-    /** Passive Lumen Study: 1 Light per p1 mana her side spends; every Light +p2 damage on her skills; dying loses p3 of it. */
-    p1: 5, p2: 1, p3: 0.5,
-    /** Q Light Bind, Quick when Aurelle is targeted: q0 mana, {q1 + q2 × AP} on the one targeting her, shield {q3 + q4 × AP}. */
-    q0: 15, q1: 50, q2: 0.5, q3: 50, q4: 0.4,
-    /** E Lucent Orb: e0 mana, {e1 + e2 × AP}; from e3 Light it stuns e4 turns. */
-    e0: 30, e1: 135, e2: 0.6, e3: 40, e4: 1,
-    /** R Sunbeam: spend r0 to r1 mana in steps of r5; {r2 + r3 × AP} + r4 per mana spent. */
-    r0: 40, r1: 120, r2: 150, r3: 0.7, r4: 1.7, r5: 10,
+    /**
+     * Passive Lumen Study (owner, 2026-12-01): every p1 mana her side pays from the shared pool (leftover kept) gives her p2
+     * Ability Power for good; dying keeps it ("vĩnh viễn"). The pool starts at 80 and refills only 5 a turn (RULES.mana), so a
+     * side spends ~230 mana in a 30-turn game: ~90 AP by the end at 2 per 5 mana, about one big AP item. p2 1 would give
+     * ~45 AP over a whole game, too little to be her identity. Each Sunbeam she casts teaches her 48 AP itself.
+     */
+    p1: 5, p2: 2,
+    /**
+     * Q Light Bind, Quick at any time: q0 mana, {q1 + q2 × AP} magic on 1 enemy. Kept well under E (the price of answering
+     * in the opponent's turn): 50 at 0 AP, 95 at 90 AP; Rinka's normal-speed Q is 110 + 0.5 × AP for comparison.
+     */
+    q0: 15, q1: 50, q2: 0.5,
+    /** E Lucent Orb: e0 mana, {e1 + e2 × AP} magic on 1 enemy: 135 at 0 AP, 189 at 90 AP (the mage E band, docs/BALANCE.md). */
+    e0: 30, e1: 135, e2: 0.6,
+    /**
+     * R Sunbeam, the cardless button, once per own turn: a fixed r0 mana (owner: 120), {r2 + r3 × AP} magic on 1 enemy:
+     * 300 at 0 AP, 343 at 48 AP (after her first Sunbeam), 381 at 90 AP. 120 mana is 1.5 starting pools or 24 turns of
+     * regen, twice a card R's price, so it hits a little above a card R (Rinka's 285 + 0.7 × AP for 60 mana): 300 magic
+     * through 32 MR is 227, inside the R band (54% of the 420-HP reference), never a full-HP kill alone.
+     */
+    r0: 120, r2: 300, r3: 0.9,
   },
   kaszhra: {
     stats: { maxHp: 320, ad: 80, ap: 0, armor: 28, mr: 28 },
@@ -209,14 +222,27 @@ export const BALANCE = {
   },
   noctua: {
     stats: { maxHp: 440, ad: 72, ap: 0, armor: 32, mr: 30 },
-    /** Passive Owl Eyes: each enemy basic hit on Noctua misses with chance p1 (seeded rng). Provisional ("tính sau"). */
-    p1: 0.2,
-    /** Q Needle Thrust: q0 mana, {q1 + q2 × AD} physical on one enemy; + q3 × AD more if it is Lit (by anyone). */
-    q0: 15, q1: 65, q2: 0.7, q3: 0.5,
-    /** E Lantern Lure: e0 mana, one enemy is Lit: takes e1 more damage from whoever lit it, for e2 turns of its side. */
-    e0: 25, e1: 0.3, e2: 2,
-    /** R Moth Swarm: r0 mana, every enemy is Blind (next basic attack misses) for r1 turn of its side. */
-    r0: 50, r1: 1,
+    /**
+     * Passive Owl Eyes (owner's kit of 2026-12-01, "phản công cầu may"): each enemy basic hit on Noctua misses with chance p1
+     * (seeded rng, provisional "tính sau"). Every miss counters the attacker for {p3 + p4 × AD} physical (20 + 0.3 × 72 = 42,
+     * about 30 through 36 Armor: a sting, under half a basic attack, since a 5-card R volley may roll many misses) and gives her
+     * side 1 temporary E card, at most 1 per turn. p2 enemy turns in a row with no enemy basic attack on her also give 1 E card.
+     */
+    p1: 0.2, p2: 2, p3: 20, p4: 0.3,
+    /** Q Needle Thrust: q0 mana, {q1 + q2 × AD} physical on one enemy (115 at AD 72; no bonus any more). */
+    q0: 15, q1: 65, q2: 0.7,
+    /**
+     * E Lantern Lure, Quick on an enemy basic attack aimed at another ally: e0 mana, the attack hits Noctua instead and each of
+     * its hits misses with p1 + e1 (20% + 40% = 60%). It saves an ally a whole attack and usually counters, so it costs like a
+     * strong answer (e0 20, Sylvaren's Leafstep 30 only weakens the hit); many of her E cards come free from the passive.
+     */
+    e0: 20, e1: 0.4,
+    /**
+     * R Moth Swarm: r0 mana, burns every basic-attack card in the enemy hand; each is one forced basic attack on Noctua by the enemy
+     * heroes in turn (each hit: p1 miss → counter). Card denial plus a counter storm, paid in her own HP: 50, the utility-R floor
+     * of docs/BALANCE.md (50-70).
+     */
+    r0: 50,
   },
   malus: {
     stats: { maxHp: 380, ad: 62, ap: 0, armor: 32, mr: 33 },
@@ -245,30 +271,31 @@ export const BALANCE = {
   },
   ravessa: {
     stats: { maxHp: 320, ad: 76, ap: 0, armor: 28, mr: 28 },
-    /** Passive Fallen Blades: p1 Dagger cards (X,Y) in each own Standby Phase, no cap (a hand above the limit discards in the End Phase).
-     *  A Dagger card: p2 mana, {p3 + p4 × AD} physical on one enemy; not a basic attack. */
-    p1: 1, p2: 0, p3: 18, p4: 0.35,
-    /** Q Blade Toss: q0 mana, {q1 + q2 × AD} physical on one enemy, then Ravessa gets q3 Dagger cards (X,Y). */
-    q0: 20, q1: 35, q2: 0.55, q3: 1,
-    /** E Shadow Step (Quick when the caster is targeted): e0 mana, swaps lanes with another ally, dodges the link aimed at her,
-     *  then {e1 + e2 × AD} physical on the enemy opposite her new lane. */
-    e0: 25, e1: 70, e2: 0.9,
-    /** R Emerald Lotus (only after Ravessa played a Dagger this turn; borrowed casts skip it): r0 mana, up to r1 enemies,
-     *  {r2 + r3 × AD} magic each, × r4 on the enemy opposite. */
-    r0: 60, r1: 3, r2: 40, r3: 0.8, r4: 1.5,
+    /** Passive Fallen Blades (owner, 2026-11-30): when she is summoned, one of her Q cards and one of her E cards move from her
+     *  side's deck to the hand, and with chance p1 (X,Y count) one of her R cards too; only cards still in the deck. */
+    p1: 0.3,
+    /** Q Blade Toss (Quick): q0 mana, {q1 + q2 × AD} physical on the enemy opposite her; as a Quick play (answering on the chain
+     *  or in the opponent's turn) her side also draws q3 cards (X,Y). */
+    q0: 20, q1: 35, q2: 0.55, q3: 0.5,
+    /** E Shadow Step (Quick): e0 mana, swaps lanes with another living ally; as a Quick play she also takes e1 less damage until
+     *  the end of the current turn (status Shadow Veil). */
+    e0: 25, e1: 0.3,
+    /** R Emerald Lotus (Quick): only as chain link r3 + 1 or later (the chain already holds r3 links); r0 mana, {r1 + r2 × AD}
+     *  physical on the enemy opposite her and on each enemy in the two lanes next to it. */
+    r0: 60, r1: 40, r2: 0.8, r3: 2,
   },
   brannoch: {
     stats: { maxHp: 460, ad: 74, ap: 0, armor: 33, mr: 30 },
-    /** Passive Deep Notch: each hit cuts p1 Notches (X,Y); his basic attacks deal +p2 per Notch on the target; Notches bleed p3
-     *  true damage each at the start of the carrier's turn. No cap; lost when the carrier dies. */
-    p1: 1, p2: 3, p3: 4,
-    /** Q Felling Arc: q0 mana, the enemy opposite takes {q1 + q2 × AD}, q3 more Notches (X,Y), he heals q4 per Notch on it. */
-    q0: 15, q1: 40, q2: 1, q3: 2, q4: 6,
+    /** Passive Momentum (Đà): each basic attack or cast that damages an enemy hero gives him p1 Momentum (X,Y); each Momentum
+     *  makes all his damage +p2. No cap; dying loses p3 of it (rounded down). No bleeding (owner, 2026-11-30). */
+    p1: 1, p2: 0.03, p3: 0.5,
+    /** Q Felling Arc: q0 mana, the enemy opposite takes {q1 + q2 × AD}, he gains q3 more Momentum (X,Y) and heals q4 per Momentum. */
+    q0: 15, q1: 40, q2: 1, q3: 2, q4: 3,
     /** E Timber Hook: e0 mana, one enemy is hooked opposite him, takes {e1 + e2 × AD} and is rooted e3 turns. */
     e0: 30, e1: 60, e2: 1, e3: 1,
-    /** R Last Fell: r0 mana, true {r1 + r2 × AD + r3 × target max HP} + r4 per Notch, × (1 + r5 × the target's missing HP share);
-     *  a kill sends the card back to the hand, otherwise it goes into the top r6 cards of the deck. */
-    r0: 60, r1: 120, r2: 0.8, r3: 0.06, r4: 15, r5: 0.5, r6: 5,
+    /** R Last Fell: r0 mana, true {r1 + r2 × AD + r3 × target max HP} + r4 per Momentum he has, × (1 + r5 × the target's missing
+     *  HP share); a kill sends the card back to the hand, otherwise it goes into the top r6 cards of the deck. */
+    r0: 60, r1: 120, r2: 0.8, r3: 0.06, r4: 6, r5: 0.5, r6: 5,
   },
   tiffany: {
     stats: { maxHp: 340, ad: 60, ap: 0, armor: 28, mr: 32 },
@@ -282,6 +309,21 @@ export const BALANCE = {
     e0: 30, e1: 75, e2: 0.5,
     /** R Grand Concert: r0 mana, {r1 + r2 × AP} + r3 per Fan point on every enemy. */
     r0: 60, r1: 110, r2: 0.6, r3: 3,
+  },
+  sylvaren: {
+    /** A marksman like Pyrra and Krillmaw, a little more AD (his damage is late and dodgeable), a little less HP. */
+    stats: { maxHp: 330, ad: 82, ap: 0, armor: 28, mr: 30 },
+    /** Passive Seedling Arrows: every mark HE places (basic attack, Q, R) carries p1 × its damage (owner, 2026-11-30: "bắn chậm
+     *  nhưng sát thương tăng 30%"): the price of a shot that lands a turn late and can be dodged. */
+    p1: 1.3,
+    /** Q Thornshot: q0 mana, a mark of {q1 + q2 × AD} on the slot of one enemy hero. Bigger than Pyrra's Q (65 + 0.6 × AD): it lands a
+     *  turn late and moving out of the slot dodges it. */
+    q0: 15, q1: 80, q2: 0.8,
+    /** E Leafstep, Quick when an enemy attack or single-target skill aims at him: e0 mana, the link hits another ally he picks
+     *  for e1 of its damage. */
+    e0: 30, e1: 0.6,
+    /** R Verdant Volley: r0 mana, a mark of {r1 + r2 × AD} on each of the three enemy slots in front of him (edge lanes: two). */
+    r0: 60, r1: 120, r2: 0.7,
   },
 } as const;
 

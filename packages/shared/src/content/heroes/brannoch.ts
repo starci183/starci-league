@@ -1,16 +1,25 @@
-import { dealDamage, isAlive, pullToLane } from "../../engine/combat.ts";
+import { isAlive, pullToLane } from "../../engine/combat.ts";
 import type { HeroDef, World } from "../../engine/host.ts";
 import { random, rollCount } from "../../engine/rng.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 
 const B = BALANCE.brannoch;
-/** Mark on the enemy: Deep Notches. Every hit Brannoch lands adds one; no cap; lost when the carrier dies. */
-export const NOTCH = "brannoch.notch";
-/** Skill id of the bleed tick and of the basic-attack bonus, so they never add a Notch themselves. */
-const BLEED = "brannoch.bleed";
+/**
+ * Stack on Brannoch: Momentum (Đà). Owner, 2026-11-30: no more bleeding, "càng đánh càng lực": every basic attack or cast of
+ * his that damages an enemy hero adds p1; each makes all his damage +p2. No cap; dying loses p3 of them (rounded down).
+ */
+export const MOMENTUM = "brannoch.momentum";
+/** Hidden flag on Brannoch: the current attack or cast already gave its Momentum (cleared when it ends). */
+const COUNTED = "brannoch.counted";
 
-const notches = (u: Unit): number => u.stacks[NOTCH] ?? 0;
+const momentum = (u: Unit): number => (u.heroId === "brannoch" ? (u.stacks[MOMENTUM] ?? 0) : 0);
+
+const addMomentum = (world: World, unit: Unit, amount: number): void => {
+  if (unit.heroId !== "brannoch") return; // a borrowed cast feeds nobody
+  const gained = rollCount(world.state, amount);
+  if (gained > 0) unit.stacks[MOMENTUM] = momentum(unit) + gained;
+};
 
 /** Last Fell: the R card that just resolved goes back to the hand on a kill, otherwise into the top r6 cards of the deck. */
 const recycleR = (world: World, caster: Unit, killed: boolean): void => {
@@ -30,9 +39,10 @@ const recycleR = (world: World, caster: Unit, killed: boolean): void => {
 };
 
 /**
- * Brannoch, the Woodcutter (docs/heroes/brannoch.md). An axe fighter in the old Darius mould: every hit cuts a Deep Notch into
- * the enemy, Notches bleed every turn and feed his attacks, Q cleaves and heals on Notches, E hooks a foe from any lane in front
- * of him and roots it, R is a true-damage felling blow that comes back to the hand when it kills.
+ * Brannoch, the Woodcutter (docs/heroes/brannoch.md). An axe fighter who grows with every blow: each attack or cast that hurts
+ * an enemy hero gives him Momentum, and every Momentum makes all his damage hurt more. Q cleaves the foe opposite, adds Momentum
+ * and heals on it, E hooks a foe from any lane in front of him and roots it, R is a true-damage felling blow that grows with his
+ * Momentum and comes back to the hand when it kills.
  */
 export const brannoch: HeroDef = {
   id: "brannoch",
@@ -42,23 +52,33 @@ export const brannoch: HeroDef = {
   stats: { ...B.stats },
   passive: {
     onEvent: (world, carrier, event) => {
-      // Every hit Brannoch lands on an enemy hero (basic attack or his skills, not the bleed itself) cuts one Notch.
-      if (event.type === "damageDealt" && event.source === carrier && event.target.side !== carrier.side && !event.target.token) {
-        if (event.skillId !== BLEED && isAlive(event.target)) event.target.stacks[NOTCH] = notches(event.target) + rollCount(world.state, B.p1);
+      // A basic attack hit or a skill hit he lands on an enemy hero gives p1 Momentum, once per attack or cast (item procs
+      // and other off-cast damage give none).
+      if (
+        event.type === "damageDealt" && event.source === carrier && event.amount > 0 && event.target.side !== carrier.side &&
+        !event.target.token && (event.skillId === null || world.host.skills.has(event.skillId)) && !carrier.stacks[COUNTED]
+      ) {
+        carrier.stacks[COUNTED] = 1;
+        addMomentum(world, carrier, B.p1);
       }
-      // Notches bleed in the Standby Phase of the side that carries them (no target is chosen: off the chain).
-      if (event.type === "standby") {
-        for (const foe of world.state.units) {
-          if (foe.side !== event.side || foe.side === carrier.side || !isAlive(foe) || notches(foe) <= 0) continue;
-          dealDamage(world, carrier, foe, B.p3 * notches(foe), "true", BLEED);
-        }
+      // The attack or cast is over: the next one may give Momentum again.
+      // (Turn boundaries clear it too, so damage outside any attack or cast never blocks the next one.)
+      if (
+        (event.type === "skillResolved" && event.caster === carrier) || (event.type === "basicAttack" && event.attacker === carrier) ||
+        event.type === "standby" || event.type === "turnEnd"
+      ) {
+        delete carrier.stacks[COUNTED];
       }
-      // A carrier that dies loses its Notches.
-      if (event.type === "unitDied" && event.unit.side !== carrier.side) event.unit.stacks[NOTCH] = 0;
     },
-    // His basic attacks deal p2 more per Notch on the target.
+    // Every Momentum makes every hit he deals to an enemy hurt more (attacks, skills, true damage).
     beforeHitDealt: (_world, carrier, hit) => {
-      if (hit.skillId === null && hit.target.side !== carrier.side) hit.amount += B.p2 * notches(hit.target);
+      if (hit.target.side !== carrier.side) hit.amount *= 1 + B.p2 * momentum(carrier);
+    },
+    // Dying loses p3 of his Momentum (rounded down).
+    onDeath: (_world, carrier) => {
+      const m = momentum(carrier);
+      carrier.stacks[MOMENTUM] = m - Math.floor(m * B.p3);
+      delete carrier.stacks[COUNTED];
     },
   },
   skills: {
@@ -72,10 +92,10 @@ export const brannoch: HeroDef = {
       resolve: (ctx) => {
         for (const target of ctx.targets) {
           ctx.deal(target, ctx.power({ base: B.q1, terms: [{ stat: "ad", ratio: B.q2 }] }), "physical");
-          if (!isAlive(target)) continue;
-          // The cleave cuts q3 more Notches (the hit itself already cut one through the passive), then heals on them.
-          if (ctx.caster.heroId === "brannoch") target.stacks[NOTCH] = notches(target) + rollCount(ctx.world.state, B.q3);
-          ctx.heal(ctx.caster, B.q4 * notches(target));
+          // The cleave gives q3 more Momentum (the hit itself already gave p1 through the passive), then heals q4 per Momentum.
+          addMomentum(ctx.world, ctx.caster, B.q3);
+          const m = momentum(ctx.caster);
+          if (m > 0) ctx.heal(ctx.caster, B.q4 * m);
         }
       },
     },
@@ -104,9 +124,11 @@ export const brannoch: HeroDef = {
       target: { kind: "oneEnemy" },
       resolve: (ctx) => {
         let killed = false;
+        // A borrower has no Momentum: the per-Momentum part reads 0.
+        const m = momentum(ctx.caster);
         for (const target of ctx.targets) {
           const missing = 1 - target.hp / target.base.maxHp;
-          const base = ctx.power({ base: B.r1 + B.r4 * notches(target), terms: [{ stat: "ad", ratio: B.r2 }, { stat: "targetMaxHp", ratio: B.r3 }] }, target);
+          const base = ctx.power({ base: B.r1 + B.r4 * m, terms: [{ stat: "ad", ratio: B.r2 }, { stat: "targetMaxHp", ratio: B.r3 }] }, target);
           ctx.deal(target, base * (1 + B.r5 * missing), "true");
           if (!isAlive(target)) killed = true;
         }

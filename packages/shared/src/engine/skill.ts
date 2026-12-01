@@ -7,6 +7,8 @@ import type { ChainLink, DamageType, LinkMod, Origin, Slot, StatusId, Unit } fro
 export type TargetSpec =
   | { kind: "self" }
   | { kind: "opposite" }
+  /** The enemy heroes in the caster's lane and the two lanes next to it (each that holds one): picked by the engine, no choice. */
+  | { kind: "oppositeAndAdjacent" }
   | { kind: "oneEnemy" }
   | { kind: "upToEnemies"; count: number }
   | { kind: "allEnemies" }
@@ -51,7 +53,16 @@ export type CastContext = {
    * Puts a modifier on the answered link: scale its damage, reflect a share back at its caster, negate it, redirect it, or
    * `exclude` some units from its targets (a partial dodge: the rest of the link still lands). No-op without one.
    */
-  answer: (mod: Pick<LinkMod, "damageScale" | "reflect"> & { negate?: boolean; redirect?: boolean; exclude?: string[] }) => void;
+  answer: (
+    mod: Pick<LinkMod, "damageScale" | "reflect"> & { negate?: boolean; redirect?: boolean; redirectTo?: string; exclude?: string[] },
+  ) => void;
+  /**
+   * Puts a delayed hit on the slot of `lane` on the caster's enemy side (`placeSlotMark`, Sylvaren's arrows): it detonates in the
+   * caster's side's next Standby on whoever stands there then. The amount gets the same scales as `deal` (a copy's `amp`, an
+   * answer's `damageScale`) and a borrowed cast's damage type. `redirectTo` on `answer` (with `redirect`) names the unit the
+   * answered link is pushed onto instead of the answering unit.
+   */
+  markSlot: (lane: number, amount: number, type: DamageType) => void;
   log: (text: string) => void;
 };
 

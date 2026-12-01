@@ -68,10 +68,10 @@ test('flow: two players draft (the foe face-down pick veiled), then play with th
   assert.equal(startA.hidden.B?.heroId, HIDDEN_HERO);
   assert.equal(startB.hidden.B?.heroId, real);
   assert.equal(typeof startA.view.players.B.hand, 'number');
-  assert.equal(startA.view.players.A.deck + 5, 40 + 18 * 5);
-  // Deck A is the attack-heavy one: its cards are in A's game.
+  // The deck is the 40 cards alone: no skill cards and no basic attacks (owner, 2026-12-02: the Draw Phase choice makes them).
+  assert.equal(startA.view.players.A.deck + 5, 40);
   const world = flow.world()!;
-  assert.equal([...world.state.players.A.deck, ...world.state.players.A.hand].filter((c) => c.kind === 'attack').length, 24);
+  assert.equal([...world.state.players.A.deck, ...world.state.players.A.hand].filter((c) => c.kind === 'attack' || c.kind === 'skill').length, 0);
   // The hidden summon: both legal lists hold summons; A summons, B sees a veiled action.
   const summonA = startA.legal.find((a) => a.type === 'summon')!;
   assert.ok(summonA);
@@ -121,10 +121,11 @@ test('flow: against the bot, the bot drafts, takes a starter deck and plays a wh
     }
   }
   assert.equal(flow.phase(), 'game');
-  // The person plays the cheapest plan: summon, then always end the turn (or pass, or discard); the bot plays for real.
+  // The person plays the cheapest plan: summon, then always end the turn (or pass, or discard, or draw from the deck); the bot
+  // plays for real.
   for (let guard = 0; flow.phase() === 'game' && guard < 4000; guard++) {
     const legal = (last('A', 'change') ?? last('A', 'start'))!.legal;
-    const move = legal.find((a) => a.type === 'summon') ?? legal.find((a) => a.type === 'pass') ?? legal.find((a) => a.type === 'discard') ?? legal.find((a) => a.type === 'endTurn');
+    const move = legal.find((a) => a.type === 'summon') ?? legal.find((a) => a.type === 'pass') ?? legal.find((a) => a.type === 'discard') ?? legal.find((a) => a.type === 'chooseDraw') ?? legal.find((a) => a.type === 'endTurn');
     if (move && flow.world()!.state.winner === null && legal.length > 0) flow.act('A', move);
     drain(1);
   }

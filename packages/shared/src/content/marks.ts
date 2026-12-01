@@ -1,11 +1,11 @@
 import type { MarkDef } from "../engine/host.ts";
-import { LIGHT as AURELLE_LIGHT } from "./heroes/aurelle.ts";
+import { LUMEN as AURELLE_LUMEN } from "./heroes/aurelle.ts";
 import { TWIN_ARMOR } from "./heroes/borvik.ts";
+import { MOMENTUM } from "./heroes/brannoch.ts";
 import { PARTS } from "./heroes/clasp.ts";
 import { HUNGER } from "./heroes/krillmaw.ts";
 import { PRISM } from "./heroes/lirien.ts";
 import { APPLES } from "./heroes/malus.ts";
-import { MIRROR } from "./heroes/mirri.ts";
 import { SOULS } from "./heroes/mordrek.ts";
 import { FRENZY, GUN } from "./heroes/pyrra.ts";
 import { ESSENCE } from "./heroes/rinka.ts";
@@ -20,13 +20,13 @@ import { TAILWIND } from "./heroes/zephyra.ts";
  * icon comes from the skill that applied them (`Status.skillId`).
  */
 export const MARKS: MarkDef[] = [
-  { key: AURELLE_LIGHT, heroId: "aurelle", slot: "P", name: "Ánh Sáng" },
+  { key: AURELLE_LUMEN, heroId: "aurelle", slot: "P", name: "Phép Đã Học" },
   { key: TWIN_ARMOR, heroId: "borvik", slot: "P", name: "Giáp Đôi" },
+  { key: MOMENTUM, heroId: "brannoch", slot: "P", name: "Đà" },
   { key: PARTS, heroId: "clasp", slot: "P", name: "Linh Kiện" },
   { key: HUNGER, heroId: "krillmaw", slot: "P", name: "Đói" },
   { key: PRISM, heroId: "lirien", slot: "P", name: "Lăng Kính" },
   { key: APPLES, heroId: "malus", slot: "P", name: "Táo" },
-  { key: MIRROR, heroId: "mirri", slot: "P", name: "Gương" },
   { key: SOULS, heroId: "mordrek", slot: "P", name: "Linh Hồn" },
   { key: FRENZY, heroId: "pyrra", slot: "P", name: "Điên" },
   { key: GUN, heroId: "pyrra", slot: "Q", name: "Súng" },

@@ -11,28 +11,28 @@ import { createGame } from "./game.ts";
 import { createHost, loadPlugin } from "./host.ts";
 import { RULES } from "./rules.ts";
 
-const skillCopiesTotal = RULES.skillCopies.Q + RULES.skillCopies.E + RULES.skillCopies.R;
-
 const host = createHost();
 for (const plugin of allPlugins) loadPlugin(host, plugin);
 
-const attacks = (n: number): DeckCard[] => Array.from({ length: n }, () => ({ kind: "attack" }));
 const spells = (id: string, n: number): DeckCard[] => Array.from({ length: n }, () => ({ kind: "spell", spellId: id }));
+/** A legal 40-card deck: 3 copies each of the first 13 spells, then 1 more spell. */
+const legal = (): DeckCard[] => [...host.spells.keys()].slice(0, 14).flatMap((id, i) => spells(id, i < 13 ? 3 : 1));
 
-test("deck rules: 40 cards, at most 3 copies of a spell or item, at least 12 basic attacks", () => {
-  assert.deepEqual(RULES.deck, { size: 40, maxCopies: 3, minAttacks: 12 });
-  assert.deepEqual(validateDeck(host, attacks(40)), []);
-  assert.deepEqual(validateDeck(host, attacks(39)), ["Bộ bài phải có đúng 40 lá (đang có 39)"]);
-  assert.deepEqual(validateDeck(host, [...attacks(36), ...spells("heal", 4)]), ["Tối đa 3 lá Hồi Máu (đang có 4)"]);
-  const fewAttacks = [...attacks(11), ...["heal", "flash", "ignite", "exhaust", "barrier", "cleanse", "smite", "teleport", "stealth", "shroud"].flatMap((id) => spells(id, 3)).slice(0, 29)];
-  assert.equal(fewAttacks.length, 40);
-  assert.deepEqual(validateDeck(host, fewAttacks), ["Cần ít nhất 12 lá Đánh thường (đang có 11)"]);
+test("deck rules (owner, 2026-12-02): 40 cards of spells and item components only, at most 3 copies of a spell or item", () => {
+  assert.deepEqual(RULES.deck, { size: 40, maxCopies: 3 });
+  assert.equal(legal().length, 40);
+  assert.deepEqual(validateDeck(host, legal()), []);
+  assert.deepEqual(validateDeck(host, legal().slice(1)), ["Bộ bài phải có đúng 40 lá (đang có 39)"]);
+  assert.deepEqual(validateDeck(host, [...legal().slice(4), ...spells("heal", 4)]), ["Tối đa 3 lá Hồi Máu (đang có 4)"]);
+  // A basic attack (or any other kind) sent by a client is refused: the Draw Phase choice creates them.
+  const withAttack = [...legal().slice(1), { kind: "attack" } as unknown as DeckCard];
+  assert.deepEqual(validateDeck(host, withAttack), ["Bộ bài chỉ chứa phép và mảnh ghép"]);
 });
 
 test("deck rules: unknown spells and items, and finished items, are refused", () => {
   const finished = [...host.items.values()].find((i) => !i.component);
   assert.ok(finished);
-  const errors = validateDeck(host, [...attacks(37), { kind: "spell", spellId: "nope" }, { kind: "item", itemId: "nope" }, { kind: "item", itemId: finished.id }]);
+  const errors = validateDeck(host, [...legal().slice(3), { kind: "spell", spellId: "nope" }, { kind: "item", itemId: "nope" }, { kind: "item", itemId: finished.id }]);
   assert.deepEqual(errors, ['Không có phép "nope"', 'Không có trang bị "nope"', `${finished.name} là đồ hoàn chỉnh: bộ bài chỉ chứa mảnh ghép`]);
 });
 
@@ -43,23 +43,23 @@ test("starter decks: 10 legal decks with distinct ids, names and card lists", ()
   assert.equal(new Set(STARTER_DECKS.map((d) => d.name)).size, 10);
   assert.equal(new Set(STARTER_DECKS.map((d) => JSON.stringify(d.cards))).size, 10);
   for (const deck of STARTER_DECKS) assert.ok(deck.theme.length > 10, deck.id);
-  // The decks play different plans: an attack-heavy one, a spell-heavy one and an item-heavy one at least.
+  // No basic attacks any more (owner, 2026-12-02); the decks play different plans: a spell-only one and an item-heavy one.
+  for (const deck of STARTER_DECKS) assert.ok(deck.cards.every((c) => c.kind === "spell" || c.kind === "item"), deck.id);
   const counts = STARTER_DECKS.map((d) => deckCounts(d.cards));
-  assert.ok(counts.some((c) => c.attack >= 24));
-  assert.ok(counts.some((c) => c.spell >= 26));
+  assert.ok(counts.some((c) => c.spell === 40));
   assert.ok(counts.some((c) => c.item >= 24));
 });
 
-test("createGame: each side's deck is its 40 cards plus its roster's skill cards, shuffled", () => {
+test("createGame: each side's deck is its 40 cards, shuffled, with no skill cards (owner, 2026-12-02)", () => {
   const [a, b] = STARTER_DECKS as [(typeof STARTER_DECKS)[0], (typeof STARTER_DECKS)[0]];
   const rosters = { A: ["mirri", "lirien", "valbrand", "pyrra", "seluna"], B: ["aurelle", "velothur", "krillmaw", "rinka", "kaszhra"] };
   const world = createGame(host, { seed: 3, rosters, deck: { A: a.cards, B: b.cards } });
   for (const [side, deck] of [["A", a], ["B", b]] as const) {
     const p = world.state.players[side];
     const all = [...p.deck, ...p.hand];
-    assert.equal(all.length, 40 + skillCopiesTotal * 5);
-    const nonSkill = all.filter((c) => c.kind !== "skill");
-    assert.deepEqual(deckCounts(nonSkill as DeckCard[]), deckCounts(deck.cards));
+    assert.equal(all.length, 40);
+    assert.equal(all.filter((c) => c.kind === "skill" || c.kind === "attack").length, 0);
+    assert.deepEqual(deckCounts(all as DeckCard[]), deckCounts(deck.cards));
     assert.equal(new Set(all.map((c) => c.cid)).size, all.length);
   }
 });
@@ -82,8 +82,11 @@ test("online views: the foe's hand, deck and hidden summon are counts; a hidden 
   const events = record(() => {
     const side = world.state.turn;
     if (world.state.step === "standby") applyAction(world, side, { type: "endStandby" });
-    const attack = legalActions(world, side).find((x) => x.type === "attack");
-    assert.ok(attack, "an opening hand of 5 from a 24-attack deck holds an attack");
+    // The opening hand holds no attack card any more: the fighter's cardless attack (Valbrand is not here) or a card given.
+    const attacker = world.state.units.find((u) => u.side === side)!;
+    world.state.players[side].hand.push({ cid: "atk-test", kind: "attack" });
+    const attack = legalActions(world, side).find((x) => x.type === "attack" && x.attackerUid === attacker.uid);
+    assert.ok(attack);
     applyAction(world, side, attack);
     while (world.state.chain.length > 0) applyAction(world, world.state.priority!, { type: "pass" });
   });

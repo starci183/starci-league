@@ -1,14 +1,14 @@
 import type { Lane } from "../index.ts";
 import { aliveOf, oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
-import { applyStatus, attackSpeedOf, dealDamage, emit, healUnit, isAlive, log, removeStatusWhere, removeToken, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
+import { applyStatus, attackSpeedOf, dealDamage, detonateSlotMarks, emit, healUnit, isAlive, log, removeStatusWhere, removeToken, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
 import type { DeckCard } from "./deck.ts";
-import { getHero, getSkill, getSpell, getTrigger, type ItemDef, type PluginHost, type World } from "./host.ts";
+import { getHero, getSkill, getSpell, getTrigger, type HeroDef, type ItemDef, type PluginHost, type World } from "./host.ts";
 import { addItemStats, critChanceOf, wearsAnyTarget } from "./items.ts";
 import type { SpellDef, SpellTarget } from "./spell.ts";
 import type { SkillModule } from "./skill.ts";
 import { nextId, random, shuffle } from "./rng.ts";
 import { RULES } from "./rules.ts";
-import { otherSide, type Card, type ChainLink, type GameState, type Player, type Side, type Unit } from "./types.ts";
+import { isTempCard, otherSide, type Card, type ChainLink, type GameState, type Player, type Side, type Slot, type Unit } from "./types.ts";
 
 /** A rule a player broke; the server turns it into a message for that player. */
 export class RuleError extends Error {}
@@ -22,34 +22,40 @@ export type GameSetup = {
   seed: number;
   rosters: Record<Side, string[]>;
   /**
-   * Each side's deck (`DeckCard`s: basic attacks, spells, item components; see `validateDeck`), shuffled with the
-   * roster's skill cards. A side without one gets `sharedAttacks` basic attacks instead (engine tests).
+   * Each side's deck (`DeckCard`s: spells and item components; see `validateDeck`), shuffled. No skill cards are added
+   * (owner, 2026-12-02: the Draw Phase choice creates them). A side without one gets `sharedAttacks` basic-attack cards
+   * instead: a filler deck for engine tests, never a real deck.
    */
   deck?: Partial<Record<Side, readonly DeckCard[]>>;
-  /** Basic-attack cards of a side that has no `deck` (default 80). */
+  /** Basic-attack cards of a side that has no `deck` (default 80; engine tests only). */
   sharedAttacks?: number;
 };
 
-const skillCards = (world: World, heroId: string): Card[] => {
-  const hero = getHero(world.host, heroId);
-  const cards: Card[] = [];
-  for (const slot of ["Q", "E", "R"] as const) {
-    for (let i = 0; i < RULES.skillCopies[slot]; i++) {
-      cards.push({ cid: nextId(world.state, "c"), kind: "skill", skillId: hero.skills[slot].id, heroId });
-    }
-  }
-  return cards;
+/**
+ * The slots of a hero that come as cards: every slot but one its `HeroDef.deckCopies` sets to 0 (Aurelle's R is a cardless
+ * button). Only those are handed out by the Draw Phase choice, the mage's temporary card, the support's cards and items.
+ */
+export const cardSlots = (hero: HeroDef): Slot[] => (["Q", "E", "R"] as const).filter((s) => hero.deckCopies?.[s] !== 0);
+
+/** Rolls a slot among a hero's card slots with the given odds (a cardless slot gives its share to the others); null if none. */
+const rollSlot = (world: World, hero: HeroDef, odds: Record<Slot, number>): Slot | null => {
+  const slots = cardSlots(hero);
+  if (slots.length === 0) return null;
+  const total = slots.reduce((sum, s) => sum + odds[s], 0);
+  let roll = random(world.state) * total;
+  return slots.find((s) => (roll -= odds[s]) < 0) ?? (slots[slots.length - 1] as Slot);
 };
+
+/** A new lasting skill card of a hero's slot. */
+const newSkillCard = (world: World, hero: HeroDef, slot: Slot): Card => ({ cid: nextId(world.state, "c"), kind: "skill", skillId: hero.skills[slot].id, heroId: hero.id });
 
 /** A deck card as a game card with its own id (only the fields of its kind are copied). */
 const deckCardToCard = (state: GameState, card: DeckCard): Card => {
   const cid = nextId(state, "c");
-  if (card.kind === "spell") return { cid, kind: "spell", spellId: card.spellId };
-  if (card.kind === "item") return { cid, kind: "item", itemId: card.itemId };
-  return { cid, kind: "attack" };
+  return card.kind === "spell" ? { cid, kind: "spell", spellId: card.spellId } : { cid, kind: "item", itemId: card.itemId };
 };
 
-const handCount = (player: Player): number => player.hand.filter((c) => !(c.kind === "skill" && c.temp)).length;
+const handCount = (player: Player): number => player.hand.filter((c) => !isTempCard(c)).length;
 
 /**
  * Puts a card in a hand. Nothing burns any more (owner, 2026-11-30): a hand above RULES.handLimit discards down to it in the
@@ -72,7 +78,7 @@ const draw = (world: World, side: Side): void => {
   giveCard(world, player, card);
 };
 
-/** Creates a game on a plugin host: builds and shuffles both decks, deals the opening hands and starts round 1. */
+/** Creates a game on a plugin host: builds and shuffles both decks (no skill cards), deals the opening hands, starts round 1. */
 export const createGame = (host: PluginHost, setup: GameSetup): World => {
   const blankPlayer = (side: Side): Player => ({
     side,
@@ -106,10 +112,11 @@ export const createGame = (host: PluginHost, setup: GameSetup): World => {
   const world: World = { host, state };
   for (const side of ["A", "B"] as const) {
     const player = state.players[side];
+    // Every drafted hero must be known to the host (an unknown id throws now, not at its summon).
+    for (const heroId of player.roster) getHero(host, heroId);
     const deck = setup.deck?.[side];
     if (deck) for (const card of deck) player.deck.push(deckCardToCard(state, card));
     else for (let i = 0; i < (setup.sharedAttacks ?? 80); i++) player.deck.push({ cid: nextId(state, "c"), kind: "attack" });
-    for (const heroId of player.roster) player.deck.push(...skillCards(world, heroId));
     shuffle(state, player.deck);
     for (let i = 0; i < RULES.startHand; i++) draw(world, side);
   }
@@ -207,54 +214,115 @@ const placeUnit = (world: World, side: Side, heroId: string, lane: Lane): void =
   world.state.units.push(unit);
   log(world, `${side} gọi ${heroId} vào đường ${lane}`);
   if (unit.role === "support") supportCards(world, side, heroId);
+  emit(world, { type: "summoned", unit });
 };
 
 /**
  * Support privilege (law V2, owner's version): a support summoned for the first time (a respawn is no summon) brings 1 Q and
- * 1 E card of its own into the hand: taken from the deck when one is there, else created.
+ * 1 E card of its own into the hand, created (the deck holds no skill cards), and with `RULES.supportRChance` also 1 R card
+ * (owner, 2026-12-02). Cardless slots are skipped (no roll for a cardless R).
  */
 const supportCards = (world: World, side: Side, heroId: string): void => {
   const player = world.state.players[side];
   const hero = getHero(world.host, heroId);
-  for (const slot of ["Q", "E"] as const) {
-    const skillId = hero.skills[slot].id;
-    const index = player.deck.findIndex((c) => c.kind === "skill" && c.skillId === skillId && c.heroId === heroId && !c.temp);
-    const [card] = index >= 0 ? player.deck.splice(index, 1) : [{ cid: nextId(world.state, "c"), kind: "skill" as const, skillId, heroId }];
-    if (card) giveCard(world, player, card);
-  }
-  log(world, `${heroId} (Trợ thủ) mang 1 lá Q và 1 lá E lên tay`);
+  const slots = cardSlots(hero);
+  const given = (["Q", "E"] as const).filter((s) => slots.includes(s)) as Slot[];
+  if (slots.includes("R") && random(world.state) < RULES.supportRChance) given.push("R");
+  for (const slot of given) giveCard(world, player, newSkillCard(world, hero, slot));
+  log(world, `${heroId} (Trợ thủ) mang ${given.map((s) => `1 lá ${s}`).join(", ")} lên tay`);
 };
 
 /**
- * Starts a side's turn. Draw Phase: draw (not on its first turn), mana regeneration of the shared pool (no reward cards), a temporary skill card for each living mage,
- * then the engine's `turnStart` bookkeeping. Standby Phase: the `standby` event, where every "Trong Standby Phase của bạn" effect
- * resolves or puts its trigger on the chain; then the Main Phase when nothing in the Standby is pending (`settleStandby`).
+ * Starts a side's turn in its Draw Phase. On the side's first turn there is no draw and the turn goes on at once; on every
+ * other turn the Draw Phase waits (`step` "draw") for the side's `chooseDraw` (owner, 2026-12-02), then `finishDraw` goes on.
  */
 const startTurn = (world: World, side: Side): void => {
   const { state } = world;
   state.turn = side;
   state.step = "draw";
   const player = state.players[side];
-  const turnNumber = player.turnsTaken + 1;
-  for (const unit of state.units) if (unit.side === side) unit.cardlessUsed = false;
-  player.actsThisTurn = 0;
-  if (player.turnsTaken > 0) {
-    for (let i = 0; i < RULES.drawPerTurn; i++) draw(world, side);
-    if (state.winner) return;
-    player.mana = Math.min(RULES.mana.max, player.mana + RULES.mana.regen);
+  for (const unit of state.units) {
+    if (unit.side !== side) continue;
+    unit.cardlessUsed = false;
+    // A tank's pull ("câu chiêu", owner 2026-12-02) is once per turn, counted from its own side's turn start.
+    delete unit.pullUsed;
   }
+  player.actsThisTurn = 0;
+  if (player.turnsTaken > 0) return;
+  finishDraw(world, side);
+};
+
+/** The Draw Phase choice of a side (owner, 2026-12-02, see `RULES.deckDraw`): a skill card and an attack for a hero, or 2 cards. */
+export type DrawChoice = { kind: "deck" } | { kind: "skill"; heroId: string };
+
+/**
+ * The side's Draw Phase choice, every turn except its first (owner, 2026-12-02, replacing "draw 1 per turn"):
+ * `{ kind: "skill", heroId }` gives 1 lasting skill card of that own living hero on the board, its slot rolled with
+ * `RULES.skillDrawOdds` (among its card slots), plus 1 lasting basic-attack card, both created; `{ kind: "deck" }` draws
+ * `RULES.deckDraw` cards (an empty deck loses, as before). Then the turn goes on (`finishDraw`).
+ */
+export const chooseDraw = (world: World, side: Side, choice: DrawChoice): void => {
+  const { state } = world;
+  if (state.phase !== "main" || state.turn !== side) fail("Chưa tới lượt của bạn");
+  if (state.step !== "draw") fail("Không phải Draw Phase của bạn");
+  const player = state.players[side];
+  if (choice?.kind === "skill") {
+    const heroes = state.units.filter((u) => !u.token && u.heroId === choice.heroId);
+    const unit = heroes.find((u) => u.side === side);
+    if (!unit) fail(heroes.length > 0 ? "Tướng này không phải của bạn" : "Tướng này không có trên sân");
+    if (!unit) return;
+    if (!isAlive(unit)) fail("Tướng đang chờ hồi sinh");
+    const hero = getHero(world.host, unit.heroId);
+    const slot = rollSlot(world, hero, RULES.skillDrawOdds) ?? fail("Tướng này không có lá chiêu");
+    giveCard(world, player, newSkillCard(world, hero, slot));
+    giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
+    log(world, `${side} rút 1 lá chiêu của ${unit.heroId} và 1 lá Đánh thường`);
+  } else if (choice?.kind === "deck") {
+    drawCards(world, side, RULES.deckDraw);
+    if (state.winner) return;
+    log(world, `${side} rút ${RULES.deckDraw} lá từ bộ bài`);
+  } else fail("Chọn rút chiêu cho một tướng hoặc rút bài");
+  finishDraw(world, side);
+};
+
+/**
+ * The rest of the Draw Phase: mana regeneration of the shared pool (not on the side's first turn; no reward cards), a
+ * temporary skill card for each living mage (free, at `RULES.mageTempPower`), a temporary attack card for each living marksman
+ * (owner, 2026-12-02), then the engine's `turnStart` bookkeeping. Standby Phase: the `standby` event,
+ * where every "Trong Standby Phase của bạn" effect resolves or puts its trigger on the chain; then the Main Phase when
+ * nothing in the Standby is pending (`settleStandby`).
+ */
+const finishDraw = (world: World, side: Side): void => {
+  const { state } = world;
+  const player = state.players[side];
+  if (player.turnsTaken > 0) player.mana = Math.min(RULES.mana.max, player.mana + RULES.mana.regen);
   for (const unit of aliveOf(world, side)) {
     if (unit.role !== "mage") continue;
     const hero = getHero(world.host, unit.heroId);
-    const roll = random(state);
-    const odds = RULES.mageTempOdds;
-    const skill = roll < odds.Q ? hero.skills.Q : roll < odds.Q + odds.E ? hero.skills.E : hero.skills.R;
-    player.hand.push({ cid: nextId(state, "c"), kind: "skill", skillId: skill.id, heroId: unit.heroId, temp: true, tempUntil: otherSide(side) });
+    const slot = rollSlot(world, hero, RULES.mageTempOdds);
+    if (!slot) continue;
+    // A mage's temporary card: never counts for the hand limit, never discarded, vanishes at the end of the opponent's next turn.
+    // Owner, 2026-12-02: it costs RULES.mageTempCost mana and its amounts are scaled to RULES.mageTempPower.
+    player.hand.push({
+      ...newSkillCard(world, hero, slot),
+      temp: true,
+      tempUntil: otherSide(side),
+      fixedCost: RULES.mageTempCost,
+      power: RULES.mageTempPower,
+    } as Card);
+  }
+  // Each living marksman gives its side a temporary basic-attack card, any hero may play it (owner, 2026-12-02).
+  for (const unit of aliveOf(world, side)) {
+    if (unit.role !== "marksman") continue;
+    for (let i = 0; i < RULES.marksmanTempAttack; i++) player.hand.push({ cid: nextId(state, "c"), kind: "attack", temp: true, tempUntil: otherSide(side) });
   }
   player.turnsTaken++;
   emit(world, { type: "turnStart", side });
   if (state.winner) return;
   state.step = "standby";
+  // Slot marks of this side (Sylvaren's arrows) detonate first, off the chain: they chose no target, the slot decides.
+  detonateSlotMarks(world, side);
+  if (state.winner) return;
   emit(world, { type: "standby", side });
   settleStandby(world);
 };
@@ -363,8 +431,11 @@ export const playSkill = (
     spent = spend ?? min;
     if (spent < min || spent > max || (spent - min) % step !== 0) fail(`Chọn chi từ ${min} đến ${max} mana, mỗi bước ${step}`);
   }
+  // The tank's pull ("câu chiêu"): chosen after every check, so a refused play uses no pull.
+  const puller = cost === null ? null : tankPuller(world, side, skill, caster, chosen);
   if (cost !== null) {
-    const paid = Math.max(0, cost + spent - (card.discount ?? 0));
+    // A fixed-cost card (the mage's temporary card) pays that instead of the skill's cost and spend; null above still refused it.
+    const paid = card.fixedCost !== undefined ? card.fixedCost : Math.max(0, cost + spent - (card.discount ?? 0));
     if (player.mana < paid) fail(`Thiếu mana (cần ${paid}, còn ${player.mana})`);
     player.mana -= paid;
     if (paid > 0) emit(world, { type: "manaSpent", side, amount: paid });
@@ -375,8 +446,46 @@ export const playSkill = (
   const origin = card.shell ? "recycled" : card.stolen ? "stolen" : "own";
   if (world.state.turn === side) player.actsThisTurn++;
   if (skill.speed !== "quick") enterMain(world);
-  pushLink(world, { side, casterUid, skillId: skill.id, origin, targetUids, innerTargetUids, spent, cardCid: card.cid });
+  let finalTargets = targetUids;
+  if (puller) {
+    puller.pullUsed = true;
+    finalTargets = [puller.uid];
+    log(world, `${getHero(world.host, puller.heroId).name} câu chiêu ${skill.name} về mình`);
+  }
+  pushLink(world, {
+    side,
+    casterUid,
+    skillId: skill.id,
+    origin,
+    targetUids: finalTargets,
+    innerTargetUids,
+    spent,
+    cardCid: card.cid,
+    ...(card.power !== undefined && card.power !== 1 ? { amp: card.power } : {}),
+  });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
+};
+
+/**
+ * The tank that pulls a skill being played ("câu chiêu", owner 2026-12-02, `RULES.tankPull`): for an enemy single-target skill
+ * (`oneEnemy`; not area skills, spells or basic attacks) aimed at a hero of the tank's side in a lane next to the tank's, a
+ * living tank of that side that has not pulled this turn and that the skill could pick itself (not untargetable, no other
+ * taunting unit). Checked when the card is played, so the chain shows the tank as the target. null when none pulls.
+ */
+const tankPuller = (world: World, side: Side, skill: SkillModule, caster: Unit, chosen: Unit[]): Unit | null => {
+  if (!RULES.tankPull || skill.target.kind !== "oneEnemy") return null;
+  const [target] = pickTargets(world, caster, skill.target, chosen.filter(isAlive), skill.targetsTokens);
+  if (!target || target.token || target.side === side) return null;
+  return (
+    aliveOf(world, target.side).find(
+      (u) =>
+        u.role === "tank" &&
+        u !== target &&
+        !u.pullUsed &&
+        Math.abs(u.lane - target.lane) === 1 &&
+        pickTargets(world, caster, skill.target, [u], skill.targetsTokens)[0] === u,
+    ) ?? null
+  );
 };
 
 /** Draws `count` cards for a side (spells that draw: Sacrifice, Foresight). Losing on an empty deck applies as usual. */
@@ -655,7 +764,8 @@ export const attack = (world: World, side: Side, attackerUid: string, targetUid:
   } else {
     const card = player.hand.find((c) => c.cid === cardId && c.kind === "attack") ?? fail("Không có lá Đánh thường này");
     player.hand = player.hand.filter((c) => c !== card);
-    player.grave.push(card);
+    // A temporary attack card (the marksman's) vanishes after use; a lasting one goes to the graveyard.
+    if (!isTempCard(card)) player.grave.push(card);
   }
   player.actsThisTurn++;
   enterMain(world);
@@ -670,6 +780,28 @@ export const hitCount = (world: World, attackSpeed: number): number => {
   const sure = Math.max(1, Math.floor(attackSpeed));
   const extra = attackSpeed > 1 ? attackSpeed - Math.floor(attackSpeed) : 0;
   return sure + (extra > 0 && random(world.state) < extra ? 1 : 0);
+};
+
+/**
+ * The hits of one basic attack of `caster` on `target`, and its `basicAttack` event: what a resolving attack link does, without
+ * the link (no chain, no answer, no reflect). The attack link calls it; content calls it for a basic attack that an effect makes
+ * a hero perform (Noctua's Moth Swarm), so every hit runs the same hooks (misses, crits, passives). `cardless` takes the
+ * fighter's cardless share; `scale` multiplies every hit (an answer's damage scale). Returns the HP the target lost.
+ */
+export const strike = (world: World, caster: Unit, target: Unit, opts: { cardless?: boolean; scale?: number } = {}): number => {
+  const mult = RULES.roleAttack[caster.role] * (opts.cardless ? RULES.fighterCardlessMult : 1);
+  const hits = hitCount(world, attackSpeedOf(world, caster));
+  let lost = 0;
+  const scale = opts.scale ?? 1;
+  const critChance = critChanceOf(world, caster);
+  for (let i = 0; i < hits && isAlive(target) && isAlive(caster); i++) {
+    // A hit crits with the attacker's crit chance (items); no roll is made at 0, so heroes without crit keep the same seed.
+    const crit = critChance > 0 && random(world.state) < critChance;
+    const amount = caster.base.ad * mult * scale * (crit ? RULES.critDamage : 1);
+    lost += dealDamage(world, caster, target, amount, caster.damageType, null, crit);
+  }
+  emit(world, { type: "basicAttack", attacker: caster, target, damageDealt: lost });
+  return lost;
 };
 
 /** A reflect put on a link by its answer: the answering unit deals back a share of what the link would have dealt unscaled. */
@@ -695,7 +827,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   if (link.trigger) {
     // A trigger is no action: a stun does not stop it, and its targets were fixed when it triggered.
     let targets = link.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
-    const guard = link.mod?.redirect ? world.state.units.find((u) => u.uid === link.mod?.byUid) : undefined;
+    const guard = link.mod?.redirect ? world.state.units.find((u) => u.uid === (link.mod?.redirectUid ?? link.mod?.byUid)) : undefined;
     if (guard && isAlive(guard)) targets = [guard];
     const excluded = link.mod?.excludeUids ?? [];
     resolveTrigger(world, link, caster, targets.filter((u) => !excluded.includes(u.uid)));
@@ -707,7 +839,8 @@ const resolveLink = (world: World, link: ChainLink): void => {
   }
   let targets = link.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
   if (link.mod?.redirect) {
-    const guard = world.state.units.find((u) => u.uid === link.mod?.byUid);
+    // The answering unit takes the hit (Borvik's Bulwark), or the ally it names (`redirectUid`, Sylvaren's Leafstep).
+    const guard = world.state.units.find((u) => u.uid === (link.mod?.redirectUid ?? link.mod?.byUid));
     if (guard && isAlive(guard)) targets = [guard];
   }
   // A partial dodge: the skill's targets are resolved from its spec now, the dodgers are taken out, the rest stay fixed.
@@ -725,18 +858,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   if (link.attack) {
     const target = targets[0];
     if (!target) return;
-    const mult = RULES.roleAttack[caster.role] * (link.attack.cardless ? RULES.fighterCardlessMult : 1);
-    const hits = hitCount(world, attackSpeedOf(world, caster));
-    let lost = 0;
-    const scale = link.mod?.damageScale ?? 1;
-    const critChance = critChanceOf(world, caster);
-    for (let i = 0; i < hits && isAlive(target) && isAlive(caster); i++) {
-      // A hit crits with the attacker's crit chance (items); no roll is made at 0, so heroes without crit keep the same seed.
-      const crit = critChance > 0 && random(world.state) < critChance;
-      const amount = caster.base.ad * mult * scale * (crit ? RULES.critDamage : 1);
-      lost += dealDamage(world, caster, target, amount, caster.damageType, null, crit);
-    }
-    emit(world, { type: "basicAttack", attacker: caster, target, damageDealt: lost });
+    const lost = strike(world, caster, target, { cardless: link.attack.cardless, scale: link.mod?.damageScale ?? 1 });
     reflectBack(world, link, caster, lost);
     return;
   }
@@ -747,7 +869,7 @@ const resolveLink = (world: World, link: ChainLink): void => {
   const inner = (link.innerTargetUids ?? []).map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
   const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
   const damageScale = link.mod?.damageScale ?? 1;
-  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, 1, { damageScale, answered, spent: link.spent, fixedTargets });
+  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, link.amp ?? 1, { damageScale, answered, spent: link.spent, fixedTargets });
   reflectBack(world, link, caster, dealt);
 };
 
@@ -788,7 +910,7 @@ export const endTurn = (world: World, side: Side): void => {
   }
   // Temporary cards vanish: this side's own ones, and any side's card that was to last until the end of this turn.
   for (const p of [state.players.A, state.players.B]) {
-    p.hand = p.hand.filter((c) => !(c.kind === "skill" && c.temp && (c.tempUntil ? c.tempUntil === side : p.side === side)));
+    p.hand = p.hand.filter((c) => !(isTempCard(c) && (("tempUntil" in c && c.tempUntil) ? c.tempUntil === side : p.side === side)));
   }
   // Hand limit: above RULES.handLimit lasting cards, the turn waits in the End Phase for the discard.
   const excess = handCount(state.players[side]) - RULES.handLimit;
@@ -822,7 +944,7 @@ export const discardCards = (world: World, side: Side, cardIds: string[]): void 
   if (ids.length !== pending.count) fail(`Chọn đúng ${pending.count} lá để bỏ`);
   const player = state.players[side];
   const cards = ids.map((cid) => player.hand.find((c) => c.cid === cid) ?? fail("Không có lá này trên tay"));
-  if (cards.some((c) => c.kind === "skill" && c.temp)) fail("Lá tạm không cần bỏ: nó tự biến mất");
+  if (cards.some(isTempCard)) fail("Lá tạm không cần bỏ: nó tự biến mất");
   player.hand = player.hand.filter((c) => !cards.includes(c));
   player.grave.push(...cards);
   state.pendingDiscard = null;

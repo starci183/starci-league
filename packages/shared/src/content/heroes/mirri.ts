@@ -1,13 +1,10 @@
 import { oppositeOf } from "../../engine/cast.ts";
-import { dealDamage, isAlive } from "../../engine/combat.ts";
-import { getSkill, type HeroDef, type World } from "../../engine/host.ts";
+import type { HeroDef, World } from "../../engine/host.ts";
+import { nextId, rollCount } from "../../engine/rng.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 
 const B = BALANCE.mirri;
-
-/** Stack on Mirri: the Mirror, the total damage her skills have stored since her last Q or E released it. */
-export const MIRROR = "mirri.mirror";
 
 /** The R a unit carries, unless it is Copycat itself (copying a copy would never end: not an exclusion list). */
 const copyableR = (world: World, source: Unit | null) => {
@@ -16,9 +13,21 @@ const copyableR = (world: World, source: Unit | null) => {
 };
 
 /**
- * Mirri, the Looking-Glass Witch (docs/heroes/mirri.md). A mage who copies the enemy's wide R to charge her Mirror, then
- * releases it through a Q poke or her frontal E. Her R copies an enemy R and casts it at once with the borrow rules of
- * docs/ENGINE.md.
+ * Wishing Glass: brings one of Mirri's own R cards (Copycat) to her side's hand. Taken from the deck when one is there (a lasting
+ * card of hers, not a temporary one), else created, like the support privilege (engine/game.ts `supportCards`): the chance is
+ * the rule, so an R already drawn or spent never makes the roll a blank.
+ */
+const fetchCopycat = (world: World, mirri: Unit): void => {
+  const player = world.state.players[mirri.side];
+  const index = player.deck.findIndex((c) => c.kind === "skill" && c.skillId === "mirri.r" && c.heroId === mirri.heroId && !c.temp);
+  const [card] = index >= 0 ? player.deck.splice(index, 1) : [{ cid: nextId(world.state, "c"), kind: "skill" as const, skillId: "mirri.r", heroId: mirri.heroId }];
+  if (card) player.hand.push(card);
+  world.state.log.push(`Wishing Glass: Mirri nhận 1 lá Copycat (${index >= 0 ? "rút từ bộ" : "tạo mới"})`);
+};
+
+/**
+ * Mirri, the Looking-Glass Witch (docs/heroes/mirri.md). A mage who spams cheap, light Q and E to fish for her R (Wishing
+ * Glass), then copies the enemy's R with Copycat and casts it at once with the borrow rules of docs/ENGINE.md.
  */
 export const mirri: HeroDef = {
   id: "mirri",
@@ -28,24 +37,11 @@ export const mirri: HeroDef = {
   stats: { ...B.stats },
   passive: {
     onEvent: (world, carrier, event) => {
-      // Afterimage: every skill Mirri casts stores its total damage in the Mirror (a copy is counted once, by Copycat).
-      // Her next Q or E releases p1 of the Mirror on its target; the released damage is not stored again.
+      // Wishing Glass (owner, 2026-11-30): each time Mirri herself finishes casting her own Q or E, with chance p1 (X,Y count)
+      // one of her R cards comes to her side's hand. A borrowed cast (another hero casting her card, or a copy) never rolls.
       if (event.type !== "skillResolved" || event.caster !== carrier || event.origin === "copied") return;
-      const slot = getSkill(world.host, event.skillId).slot;
-      const stored = carrier.stacks[MIRROR] ?? 0;
-      if ((slot === "Q" || slot === "E") && stored > 0) {
-        const target = event.targets.find((t) => t.side !== carrier.side && isAlive(t));
-        if (target) {
-          const bonus = Math.round(stored * B.p1);
-          carrier.stacks[MIRROR] = 0;
-          world.state.log.push(`Afterimage: Gương của Mirri xả thêm ${bonus}`);
-          dealDamage(world, carrier, target, bonus, carrier.damageType, "mirri.passive");
-        }
-      }
-      carrier.stacks[MIRROR] = (carrier.stacks[MIRROR] ?? 0) + event.damageDealt;
-    },
-    onDeath: (_world, carrier) => {
-      carrier.stacks[MIRROR] = 0;
+      if (event.skillId !== "mirri.q" && event.skillId !== "mirri.e") return;
+      for (let i = rollCount(world.state, B.p1); i > 0; i--) fetchCopycat(world, carrier);
     },
   },
   skills: {

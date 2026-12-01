@@ -2,13 +2,30 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pickTargets, resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, dealDamage, emit, hasStatus, kill, mitigate, tokenOf } from "../../engine/combat.ts";
-import { attack, chooseSummon, createGame, endTurn, heroAction, pass, playSkill } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw, discardCards } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import { TOKEN_LANE, type Side, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 import { allPlugins } from "../index.ts";
 import { DAWNGUARD } from "./solenne.ts";
 import { APPLES, BLOOM, BLOOM_HP, GUARDIAN, GUARDIAN_STRIKES, TREE } from "./malus.ts";
+
+
+/**
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
+ * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
+ * turn still waiting there, after a summon round).
+ */
+const endTurn = (world: World, side: Side): void => {
+  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
+  endTurnRaw(world, side);
+  const pending = world.state.pendingDiscard;
+  if (pending?.side === side) {
+    const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
+    discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
+  }
+  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
+};
 
 const B = BALANCE.malus;
 

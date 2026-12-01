@@ -1,20 +1,35 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
-import { attack, attackTargets, chooseSummon, createGame, discardCards, endTurn, heroAction, pass, playSkill } from "./game.ts";
+import { attack, attackTargets, chooseSummon, createGame, discardCards, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "./game.ts";
 import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost, type World } from "./host.ts";
 import { applyStatus, attackSpeedOf, dealDamage, hasStatus, healUnit, kill, removeStatus, shieldUnit, summonToken, tokenOf } from "./combat.ts";
 import { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 import { RULES } from "./rules.ts";
 import { rollCount } from "./rng.ts";
 import { BALANCE } from "../content/balance.ts";
-import { MIRROR } from "../content/heroes/mirri.ts";
 import { PRISM } from "../content/heroes/lirien.ts";
 import { scrapOf } from "../content/heroes/cinderclaw.ts";
 import { SOULS } from "../content/heroes/mordrek.ts";
 import { CANNON, FRENZY, GUN } from "../content/heroes/pyrra.ts";
-import { LIGHT } from "../content/heroes/aurelle.ts";
 import { TOKEN_LANE, type Side, type Unit } from "./types.ts";
+
+
+/**
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
+ * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
+ * turn still waiting there, after a summon round).
+ */
+const endTurn = (world: World, side: Side): void => {
+  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
+  endTurnRaw(world, side);
+  const pending = world.state.pendingDiscard;
+  if (pending?.side === side) {
+    const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
+    discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
+  }
+  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
+};
 
 const contentHost = (): PluginHost => {
   const host = createHost();
@@ -74,7 +89,7 @@ test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and
   assert.equal(before - ub.hp, 89);
 });
 
-test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and her Mirror stores it", () => {
+test("Copycat: Mirri casts the opposite R as a copy; true damage stays true", () => {
   const { world, ua, ub } = duel("mirri", "valbrand");
   const before = ub.hp;
   const cid = giveSkill(world, "A", "mirri.r", "mirri");
@@ -84,7 +99,6 @@ test("Copycat: Mirri casts the opposite R as a copy; true damage stays true and 
   // Vanguard's Verdict: 60 + 12% of 491 (450 + 9% from Steadfast) = 118.9 true damage, doubled in the same lane = 238
   // (was 228 before the passive was coded).
   assert.equal(before - ub.hp, 238);
-  assert.equal(ua.stacks[MIRROR], 238, "the copy is stored once, by Copycat");
   // Copycat costs the copied R's cost (Verdict: 0) + 20, paid from A's shared pool.
   assert.equal(world.state.players.A.mana, RULES.mana.start - 20);
 });
@@ -198,7 +212,7 @@ test("Copycat cannot be played against another Copycat (recursion block)", () =>
   assert.throws(() => playSkill(world, "A", cid, ua.uid), /chưa dùng được/);
 });
 
-test("no reward cards (owner, 2026-11-30): a turn draws one card and regenerates RULES.mana.regen mana, nothing else", () => {
+test("no reward cards (owner, 2026-11-30): a turn with the deck choice draws RULES.deckDraw cards and regenerates RULES.mana.regen mana, nothing else", () => {
   const { world } = duel("valbrand", "lirien");
   const a = world.state.players.A;
   for (let i = 0; i < 3; i++) {
@@ -208,7 +222,7 @@ test("no reward cards (owner, 2026-11-30): a turn draws one card and regenerates
     do endTurn(world, world.state.turn);
     while (world.state.turn !== "A");
     assert.equal(world.state.phase, "main");
-    assert.equal(a.hand.filter((c) => !(c.kind === "skill" && c.temp)).length, RULES.drawPerTurn, "only the draw");
+    assert.equal(a.hand.filter((c) => !(c.kind === "skill" && c.temp)).length, RULES.deckDraw, "only the draw");
     assert.equal(a.mana, 50 + RULES.mana.regen);
   }
 });
@@ -231,30 +245,12 @@ test("no limit of attacks per turn, and attack speed adds hits", () => {
   assert.equal(hits(), single * 2, "200% attack speed: two sure hits");
 });
 
-test("Mirri's Mirror: her next Q releases 25% of the stored damage, then stores only the Q's own damage", () => {
-  const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
-  mirri.stacks[MIRROR] = 228;
-  const before = valbrand.hp;
-  resolveSkill(world, mirri, "mirri.q", "own", [valbrand]);
-  // Q: 125 magic vs 30 MR = 96.2 → 96 (q1 70 → 125 in the balance pass). Release: 25% of 228 = 57 magic → 43.8 → 44.
-  assert.equal(before - valbrand.hp, 96 + 44);
-  assert.equal(mirri.stacks[MIRROR], 96, "the released damage is not stored again");
-});
-
-test("Mirri's Mirror is lost when she dies", () => {
-  const { world, ua: mirri } = duel("mirri", "valbrand");
-  mirri.stacks[MIRROR] = 300;
-  kill(world, mirri, null);
-  assert.equal(mirri.stacks[MIRROR], 0);
-});
-
 test("owner rule: Mirri's Q is weaker than her E, even on a low-HP target", () => {
   for (const ap of [0, 300]) {
     const dealt = (skillId: string): number => {
       const { world, ua: mirri, ub: target } = duel("mirri", "valbrand");
       target.base.maxHp = target.hp = 300;
       mirri.base.ap = ap;
-      mirri.stacks[MIRROR] = 0;
       const before = target.hp;
       resolveSkill(world, mirri, skillId, "own", [target]);
       return before - target.hp;
@@ -267,7 +263,7 @@ test("balance parameters drive the skills: changing q1 changes Mirri's Q", () =>
   const { world, ua: mirri, ub: valbrand } = duel("mirri", "valbrand");
   const before = valbrand.hp;
   resolveSkill(world, mirri, "mirri.q", "own", [valbrand]);
-  // q1 = 70 magic vs 30 MR → 53.8 → 54.
+  // q1 = 60 magic vs 30 MR → 46.2 → 46.
   assert.equal(before - valbrand.hp, Math.round((BALANCE.mirri.q1 * 100) / 130));
 });
 
@@ -487,37 +483,6 @@ test("Pyrra E Double Barrel: Quick when she is shot, the hit deals e1 and she fi
   assert.equal(vBefore - valbrand.hp, Math.round((Math.round((lost / B.e1) * B.e2) * 100) / 136));
 });
 
-test("Aurelle learns 1 Light per p1 mana her side spends, and Light adds p2 to her skills", () => {
-  const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
-  const B = BALANCE.aurelle;
-  const mirri = addUnit(world, "A", "mirri", 1);
-  playSkill(world, "A", giveSkill(world, "A", "mirri.q", "mirri"), mirri.uid, [valbrand.uid]); // 15 mana from the shared pool
-  pass(world, "B");
-  pass(world, "A");
-  assert.equal(aurelle.stacks[LIGHT], Math.floor(BALANCE.mirri.q0 / B.p1));
-  aurelle.stacks[LIGHT] = 40;
-  const before = valbrand.hp;
-  resolveSkill(world, aurelle, "aurelle.e", "own", [valbrand]);
-  // 80 + 40 Light = 120 magic vs 30 MR → 92.3 → 92; 40 Light reaches e3: stun.
-  assert.equal(before - valbrand.hp, Math.round(((B.e1 + 40 * B.p2) * 100) / 130));
-  assert.ok(valbrand.statuses.some((s) => s.id === "stun"));
-});
-
-test("Sunbeam: the player chooses r0 to r1 mana in steps of r5, and the damage follows the mana spent", () => {
-  const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
-  const B = BALANCE.aurelle;
-  world.state.players.A.mana = 200;
-  assert.throws(() => playSkill(world, "A", giveSkill(world, "A", "aurelle.r", "aurelle"), aurelle.uid, [valbrand.uid], [], 45), /mỗi bước/);
-  const before = valbrand.hp;
-  playSkill(world, "A", giveSkill(world, "A", "aurelle.r", "aurelle"), aurelle.uid, [valbrand.uid], [], 120);
-  assert.equal(world.state.players.A.mana, 200 - 120);
-  assert.equal(aurelle.stacks[LIGHT], 120 / B.p1, "the mana spent on Sunbeam is Light too");
-  pass(world, "B");
-  pass(world, "A");
-  // 70 + 1.6 × 120 = 262, + 24 Light = 286 magic vs 30 MR → 220.
-  assert.equal(before - valbrand.hp, Math.round(((B.r2 + B.r4 * 120 + 24 * B.p2) * 100) / 130));
-});
-
 // ---- Engine gaps closed for the hero agents (heal/shield events, onRemove, harmful, perSource, partial dodge, cardCid,
 // ---- role rules, the summon slot, attack speed bonuses).
 
@@ -678,30 +643,45 @@ test("Taunt: a marksman's basic attack must hit a living, targetable enemy tank 
   assert.deepEqual(attackTargets(world, valbrand), [clasp], "a fighter hits the enemy opposite, the tank here");
 });
 
-test("a support's first summon brings 1 Q and 1 E card of its own: from the deck, else new, even into a full hand; respawn brings none", () => {
+test("a support's first summon brings 1 Q and 1 E card of its own, created, even into a full hand; respawn brings none", () => {
   const count = (world: World, skillId: string) =>
     (["deck", "hand", "grave"] as const).reduce((n, zone) => n + world.state.players.A[zone].filter((c) => c.kind === "skill" && c.skillId === skillId).length, 0);
-  // From the deck: the 8 copies stay 8, one of each is now in the hand.
+  // The deck holds no skill cards (owner, 2026-12-02): the cards are created.
   const { world, ua: seluna } = duel("seluna", "valbrand");
-  assert.equal(count(world, "seluna.q"), RULES.skillCopies.Q);
-  assert.equal(count(world, "seluna.e"), RULES.skillCopies.E);
-  const inHand = (w: World, id: string) => w.state.players.A.hand.filter((c) => c.kind === "skill" && c.skillId === id).length;
-  assert.ok(inHand(world, "seluna.q") >= 1 && inHand(world, "seluna.e") >= 1);
+  assert.equal(count(world, "seluna.q"), 1);
+  assert.equal(count(world, "seluna.e"), 1);
+  assert.equal(world.state.players.A.deck.filter((c) => c.kind === "skill").length, 0);
   // A respawn is no summon.
+  const before = count(world, "seluna.q") + count(world, "seluna.e") + count(world, "seluna.r");
   kill(world, seluna, null);
   for (let i = 0; i < 2 * RULES.respawnRounds; i++) nextTurn(world);
   assert.equal(seluna.respawnRound, null);
-  assert.equal(count(world, "seluna.q") + count(world, "seluna.e"), RULES.skillCopies.Q + RULES.skillCopies.E, "no card was created");
-  // No copy left in the deck: new cards; a full hand still takes them (nothing burns: the End Phase discards down to the limit).
+  assert.equal(count(world, "seluna.q") + count(world, "seluna.e") + count(world, "seluna.r"), before, "no card was created");
+  // A full hand still takes them (nothing burns: the End Phase discards down to the limit).
   const fresh = createGame(contentHost(), { seed: 7, rosters: { A: ["seluna"], B: ["valbrand"] } });
   const a = fresh.state.players.A;
-  a.deck = a.deck.filter((c) => !(c.kind === "skill" && c.heroId === "seluna" && c.skillId !== "seluna.r"));
   a.hand = Array.from({ length: RULES.handLimit }, (_, i) => ({ cid: `fill-${i}`, kind: "attack" as const }));
   chooseSummon(fresh, "A", { heroId: "seluna", lane: 2 });
   chooseSummon(fresh, "B", { heroId: "valbrand", lane: 2 });
   assert.deepEqual(a.grave, []);
   assert.equal(a.hand.filter((c) => c.kind === "skill" && (c.skillId === "seluna.q" || c.skillId === "seluna.e")).length, 2);
-  assert.equal(a.hand.length, RULES.handLimit + 2);
+  assert.ok(a.hand.length >= RULES.handLimit + 2);
+});
+
+test("a support's first summon also brings 1 R card with RULES.supportRChance (owner, 2026-12-02), seeded", () => {
+  assert.equal(RULES.supportRChance, 0.2);
+  let withR = 0;
+  const games = 300;
+  for (let seed = 1; seed <= games; seed++) {
+    const world = createGame(contentHost(), { seed, rosters: { A: ["seluna"], B: ["valbrand"] } });
+    chooseSummon(world, "A", { heroId: "seluna", lane: 2 });
+    chooseSummon(world, "B", { heroId: "valbrand", lane: 2 });
+    const rs = world.state.players.A.hand.filter((c) => c.kind === "skill" && c.skillId === "seluna.r" && !c.temp).length;
+    assert.ok(rs <= 1);
+    withR += rs;
+  }
+  // About 20%: well inside 10%..30% over 300 seeded games, and both outcomes happen.
+  assert.ok(withR > games * 0.1 && withR < games * 0.3, `R in ${withR} of ${games}`);
 });
 
 test("summon slot: one token per side, hit by every role's basic attack and all-enemy skills, never by single-target skills; it expires and costs no life", () => {

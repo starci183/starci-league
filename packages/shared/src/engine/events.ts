@@ -10,6 +10,11 @@ export type GameEvent =
   | { type: "turnStart"; side: GameState["turn"] }
   /** A side's Standby Phase starts: every "Trong Standby Phase của bạn" effect listens to this (filter on the side yourself). */
   | { type: "standby"; side: GameState["turn"] }
+  /**
+   * A hero entered play by a summon (its first placement from the roster; a respawn is no summon, a token is no hero). Sent once
+   * the unit stands in its lane, so its own passive hears it ("khi tướng này được gọi ra sân").
+   */
+  | { type: "summoned"; unit: Unit }
   /** A unit changed lane (a swap or a pull). */
   | { type: "unitMoved"; unit: Unit; from: number; to: number }
   /** A side paid mana from its shared pool (Aurelle learns from it). */
@@ -22,6 +27,11 @@ export type GameEvent =
   | { type: "spellResolved"; side: GameState["turn"]; spellId: string; targets: Unit[] }
   /** A token left the board: killed (`killer`), expired or replaced (null). Tokens never send `unitDied`. */
   | { type: "tokenGone"; unit: Unit; killer: Unit | null }
+  /**
+   * A hit MISSED its target: a hook cancelled it as a miss (`Hit.missed`: Blind, Owl Eyes). Sent once per missed hit, so an
+   * attack of several hits may send several. `skillId` is null for a basic attack hit.
+   */
+  | { type: "missed"; source: Unit; target: Unit; skillId: string | null }
   /** A hit landed as a critical strike (`skillId` null for a basic attack hit). */
   | { type: "crit"; source: Unit; target: Unit; skillId: string | null }
   /** A hero put on an item (its stats are already added). */

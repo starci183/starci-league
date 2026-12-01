@@ -1,49 +1,56 @@
-import { swapLanes } from "../../engine/combat.ts";
-import type { HeroDef, World } from "../../engine/host.ts";
+import { removeStatus, swapLanes } from "../../engine/combat.ts";
+import { drawCards } from "../../engine/game.ts";
+import type { HeroDef, StatusDef, World } from "../../engine/host.ts";
 import { nextId, rollCount } from "../../engine/rng.ts";
-import type { SkillModule } from "../../engine/skill.ts";
-import type { Unit } from "../../engine/types.ts";
+import type { CastContext } from "../../engine/skill.ts";
+import type { Slot, Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
-import { targetedNow } from "../targeting.ts";
 
 const B = BALANCE.ravessa;
-export const DAGGER = "ravessa.dagger";
-/** Stack on Ravessa: the turn number (`turnsTaken` of her side) in which one of her own Daggers last resolved. */
-export const DAGGER_TURN = "ravessa.daggerTurn";
+
+/** Status on the caster of a Quick Shadow Step: she takes e1 less damage until the end of the current turn (either side's). */
+export const SHADOW_VEIL = "ravessa.shadowVeil";
 
 /**
- * Hands `count` Dagger cards to the unit's side. Dagger cards are ordinary skill cards (not temporary), so they count towards
- * the hand limit, which is checked only in the End Phase (the side discards down to RULES.handLimit); nothing burns.
+ * Whether this cast is a Quick play: it answers a link on the chain, or it resolves in the opponent's turn. A card played on an
+ * empty chain in the caster's own turn is a normal play (the extra effect of "Quick = thêm hiệu ứng" does not apply).
  */
-export const giveDaggers = (world: World, unit: Unit, count: number): void => {
+export const isQuickPlay = (ctx: CastContext): boolean => ctx.answered !== null || ctx.world.state.turn !== ctx.caster.side;
+
+/**
+ * Brings a lasting card of `unit`'s own skill `slot` to the hand: the first one in its side's deck when there is one (Brannoch's
+ * and Kaszhra's R can put skill cards back into a deck), else a new one. Owner, 2026-12-02: the deck holds no skill cards any
+ * more, so the old "a deck with none gives nothing" would have left her passive dead; it now creates the card, like the
+ * support's summon cards and Mirri's Wishing Glass.
+ */
+const fetchFromDeck = (world: World, unit: Unit, slot: Slot): boolean => {
   const player = world.state.players[unit.side];
-  for (let i = 0; i < count; i++) {
-    const card = { cid: nextId(world.state, "c"), kind: "skill" as const, skillId: DAGGER, heroId: unit.heroId };
-    player.hand.push(card);
-  }
+  const skillId = world.host.heroes.get(unit.heroId)?.skills[slot].id;
+  if (!skillId) return false;
+  const index = player.deck.findIndex((c) => c.kind === "skill" && c.skillId === skillId && c.heroId === unit.heroId && !c.temp);
+  const [card] = index >= 0 ? player.deck.splice(index, 1) : [{ cid: nextId(world.state, "c"), kind: "skill" as const, skillId, heroId: unit.heroId }];
+  if (card) player.hand.push(card);
+  return true;
 };
 
-/** Whether Ravessa resolved one of her own Daggers during her side's current turn (Emerald Lotus needs it). */
-const daggerThisTurn = (world: World, unit: Unit): boolean =>
-  unit.stacks[DAGGER_TURN] === world.state.players[unit.side].turnsTaken && world.state.turn === unit.side;
-
-/** The Dagger: a hidden skill (not one of her Q/E/R, never in the deck), only created in the hand by Fallen Blades and Q. */
-export const dagger: SkillModule = {
-  id: DAGGER,
-  slot: "Q",
-  name: "Dagger",
-  speed: "normal",
-  cost: B.p2,
-  target: { kind: "oneEnemy" },
-  resolve: (ctx) => {
-    for (const target of ctx.targets) ctx.deal(target, ctx.power({ base: B.p3, terms: [{ stat: "ad", ratio: B.p4 }] }), "physical");
+/** Shadow Veil: the carrier takes e1 less damage of any type; it leaves when the current turn ends (whoever's turn it is). */
+export const shadowVeil: StatusDef = {
+  id: SHADOW_VEIL,
+  name: "Shadow Veil",
+  harmful: false,
+  beforeHitTaken: (_world, _carrier, hit) => {
+    hit.amount *= 1 - B.e1;
+  },
+  onEvent: (world, carrier, event) => {
+    if (event.type === "turnEnd") removeStatus(world, carrier, SHADOW_VEIL);
   },
 };
 
 /**
- * Ravessa, the Emerald Blade (docs/heroes/ravessa.md). She hoards Dagger cards (one each turn, one more from Q, no cap) and
- * dumps them in one turn: every Dagger slashes any enemy, and once she has thrown one, R Emerald Lotus cuts up to three enemies.
- * E Shadow Step swaps her with an ally, and dodges the link aimed at her when she is targeted.
+ * Ravessa, the Emerald Blade (docs/heroes/ravessa.md; owner's kit of 2026-11-30). Summoned, she brings her own Q and E (and maybe
+ * her R) to the hand (from the deck if one is there, else created). Q and E are Quick: played normally they stab the enemy opposite / swap her with an ally, played
+ * as a Quick answer (or in the opponent's turn) they add an extra effect. R Emerald Lotus is a Quick finisher that only fits as
+ * chain link 3 or later, slashing the enemy opposite her and those in the two lanes next to it.
  */
 export const ravessa: HeroDef = {
   id: "ravessa",
@@ -53,15 +60,11 @@ export const ravessa: HeroDef = {
   stats: { ...B.stats },
   passive: {
     onEvent: (world, carrier, event) => {
-      // Trong Standby Phase của bạn: p1 Dagger cards.
-      if (event.type === "standby" && event.side === carrier.side) {
-        giveDaggers(world, carrier, rollCount(world.state, B.p1));
-        return;
-      }
-      // Only a Dagger Ravessa herself threw opens Emerald Lotus.
-      if (event.type === "skillResolved" && event.skillId === DAGGER && event.caster === carrier) {
-        carrier.stacks[DAGGER_TURN] = world.state.players[carrier.side].turnsTaken;
-      }
+      // Khi tướng này được gọi ra sân: 1 lá Q và 1 lá E của nàng từ Bộ bài lên tay, rồi với xác suất p1 thêm 1 lá R.
+      if (event.type !== "summoned" || event.unit !== carrier) return;
+      const fetched: Slot[] = (["Q", "E"] as const).filter((slot) => fetchFromDeck(world, carrier, slot));
+      if (rollCount(world.state, B.p1) > 0 && fetchFromDeck(world, carrier, "R")) fetched.push("R");
+      if (fetched.length > 0) world.state.log.push(`Fallen Blades: Ravessa lấy ${fetched.join(", ")} lên tay`);
     },
   },
   skills: {
@@ -69,13 +72,14 @@ export const ravessa: HeroDef = {
       id: "ravessa.q",
       slot: "Q",
       name: "Blade Toss",
-      speed: "normal",
-      cost: B.q0,
-      target: { kind: "oneEnemy" },
+      speed: "quick",
+      // Needs an enemy opposite the caster to stab.
+      cost: (_world, _caster, targets) => (targets.length > 0 ? B.q0 : null),
+      target: { kind: "opposite" },
       resolve: (ctx) => {
         for (const target of ctx.targets) ctx.deal(target, ctx.power({ base: B.q1, terms: [{ stat: "ad", ratio: B.q2 }] }), "physical");
-        // Daggers belong to her passive: a thief or a recycler only gets the cut.
-        if (ctx.caster.heroId === "ravessa") giveDaggers(ctx.world, ctx.caster, rollCount(ctx.world.state, B.q3));
+        // Quick = extra effect: the caster's side draws q3 cards (X,Y).
+        if (isQuickPlay(ctx)) drawCards(ctx.world, ctx.caster.side, rollCount(ctx.world.state, B.q3));
       },
     },
     E: {
@@ -83,39 +87,32 @@ export const ravessa: HeroDef = {
       slot: "E",
       name: "Shadow Step",
       speed: "quick",
-      // Needs another living ally. On an empty chain it is a normal play in her own turn; on an open chain only when the caster
-      // is the one targeted (any caster, a thief included).
-      cost: (world, caster, targets) => {
+      // Needs another living ally to swap with; Quick, so it may answer any link while her side holds priority.
+      cost: (_world, caster, targets) => {
         const ally = targets[0];
-        if (!ally || ally === caster) return null;
-        if (world.state.chain.length > 0 && !targetedNow(world, caster)) return null;
-        return B.e0;
+        return !ally || ally === caster ? null : B.e0;
       },
       target: { kind: "oneAlly" },
       resolve: (ctx) => {
         const ally = ctx.targets[0];
         if (!ally || ally === ctx.caster) return ctx.log("Shadow Step hụt: không có đồng minh để đổi chỗ");
-        if (!swapLanes(ctx.world, ctx.caster, ally)) return;
-        // Dodge: she leaves the targets of the link she answers, anyone else it aims at is still hit (no-op on an empty chain).
-        ctx.answer({ damageScale: 1, reflect: 0, exclude: [ctx.caster.uid] });
-        const foe = ctx.opposite(ctx.caster);
-        if (foe) ctx.deal(foe, ctx.power({ base: B.e1, terms: [{ stat: "ad", ratio: B.e2 }] }), "physical");
+        swapLanes(ctx.world, ctx.caster, ally);
+        // Quick = extra effect: she takes e1 less damage until the end of this turn.
+        if (isQuickPlay(ctx)) ctx.status(ctx.caster, SHADOW_VEIL, 1);
       },
     },
     R: {
       id: "ravessa.r",
       slot: "R",
       name: "Emerald Lotus",
-      speed: "normal",
-      // Ravessa must have thrown a Dagger this turn; a borrowed caster (Mirri's Copycat) skips the condition.
-      cost: (world, caster) => (caster.heroId === "ravessa" && !daggerThisTurn(world, caster) ? null : B.r0),
-      target: { kind: "upToEnemies", count: B.r1 },
+      speed: "quick",
+      // Chain link r3 + 1 or later: the chain must already hold r3 links when it is added (a Mirri copy obeys it too, since
+      // Copycat reads this cost when it is played).
+      cost: (world) => (world.state.chain.length >= B.r3 ? B.r0 : null),
+      target: { kind: "oppositeAndAdjacent" },
       resolve: (ctx) => {
-        const facing = ctx.opposite(ctx.caster);
-        for (const target of ctx.targets) {
-          const amount = ctx.power({ base: B.r2, terms: [{ stat: "ad", ratio: B.r3 }] });
-          ctx.deal(target, target === facing ? amount * B.r4 : amount, "magic");
-        }
+        // Targets are re-read around her lane at resolution: whoever stands opposite or next to it now.
+        for (const target of ctx.targets) ctx.deal(target, ctx.power({ base: B.r1, terms: [{ stat: "ad", ratio: B.r2 }] }), "physical");
       },
     },
   },

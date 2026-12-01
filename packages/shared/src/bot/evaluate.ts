@@ -1,6 +1,6 @@
 import type { World } from "../engine/host.ts";
 import { RULES } from "../engine/rules.ts";
-import { otherSide, type Side } from "../engine/types.ts";
+import { isTempCard, otherSide, type Side } from "../engine/types.ts";
 
 /**
  * Weights of the heuristic. One point is about one HP; the other terms are priced against it. They read only the
@@ -85,7 +85,7 @@ const sideValue = (world: World, side: Side): number => {
   value += player.mana * WEIGHTS.mana;
   // Temporary cards vanish soon, so only lasting cards count; the best ones up to the cap, a loss for each past it.
   const worth = player.hand
-    .filter((c) => !(c.kind === "skill" && c.temp))
+    .filter((c) => !isTempCard(c))
     .map((c) => {
       const w = WEIGHTS.card;
       if (c.kind === "skill") return state.units.some((u) => u.side === side && u.heroId === c.heroId && !u.token) ? w.skill : w.skillOffBoard;

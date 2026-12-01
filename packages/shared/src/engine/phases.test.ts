@@ -6,12 +6,29 @@ import { CANNON, GUN, RATTLER } from "../content/heroes/pyrra.ts";
 import { ISOLATED_PREY } from "../content/heroes/kaszhra.ts";
 import { STREAK } from "../content/heroes/tiffany.ts";
 import { hasStatus } from "./combat.ts";
-import { activateTrigger, attack, chooseSummon, createGame, discardCards, endStandby, endTurn, heroAction, pass, playSkill } from "./game.ts";
+import { activateTrigger, attack, chooseSummon, createGame, discardCards, endStandby, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "./game.ts";
 import { RULES } from "./rules.ts";
 import { createHost, loadPlugin, type HeroDef, type PluginHost, type World } from "./host.ts";
 import type { SkillModule } from "./skill.ts";
 import type { Lane } from "../index.ts";
 import type { Side, Unit } from "./types.ts";
+
+
+/**
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
+ * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
+ * turn still waiting there, after a summon round).
+ */
+const endTurn = (world: World, side: Side): void => {
+  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
+  endTurnRaw(world, side);
+  const pending = world.state.pendingDiscard;
+  if (pending?.side === side) {
+    const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
+    discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
+  }
+  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
+};
 
 const contentHost = (): PluginHost => {
   const host = createHost();
@@ -188,17 +205,17 @@ test("Standby effects listen to `standby`, not to `turnStart`: Tiffany's streak 
   assert.equal(tiffany.stacks[STREAK], 2);
 });
 
-test("hand limit 8, Yu-Gi-Oh style: nothing burns; above 8 lasting cards the End Phase waits for discardCards, then the turn passes", () => {
+test("hand limit 6 (owner, 2026-12-02; was 8), Yu-Gi-Oh style: nothing burns; above 6 lasting cards the End Phase waits for discardCards, then the turn passes", () => {
   const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
   const a = world.state.players.A;
   a.hand = Array.from({ length: RULES.handLimit + 2 }, (_, i) => ({ cid: `h-${i}`, kind: "attack" as const }));
   // A temporary card never counts and cannot be discarded (this one lasts through B's turn).
   a.hand.push({ cid: "temp-1", kind: "skill", skillId: "valbrand.q", heroId: "valbrand", temp: true, tempUntil: "B" });
-  endTurn(world, "A");
+  endTurnRaw(world, "A");
   assert.deepEqual(world.state.pendingDiscard, { side: "A", count: 2 });
   assert.equal(world.state.turn, "A");
   assert.equal(world.state.step, "end");
-  assert.throws(() => endTurn(world, "A"), /Phải bỏ 2 lá/);
+  assert.throws(() => endTurnRaw(world, "A"), /Phải bỏ 2 lá/);
   assert.throws(() => attack(world, "A", valbrand.uid, lirien.uid, giveAttack(world, "A")), /Phải bỏ/);
   a.hand.pop();
   assert.throws(() => discardCards(world, "B", ["h-0", "h-1"]), /Không có lá nào phải bỏ/);
@@ -212,10 +229,10 @@ test("hand limit 8, Yu-Gi-Oh style: nothing burns; above 8 lasting cards the End
   assert.equal(a.hand.filter((c) => !(c.kind === "skill" && c.temp)).length, RULES.handLimit);
   assert.equal(world.state.turn, "B", "the turn passed");
   assert.equal(world.state.step, "main");
-  // Exactly 8 lasting cards: no discard step.
+  // Exactly 6 lasting cards: no discard step.
   const b = world.state.players.B;
   b.hand = Array.from({ length: RULES.handLimit }, (_, i) => ({ cid: `b-${i}`, kind: "attack" as const }));
-  endTurn(world, "B");
+  endTurnRaw(world, "B");
   assert.equal(world.state.pendingDiscard, null);
   assert.ok(!b.grave.some((c) => c.cid.startsWith("b-")), "nothing discarded at exactly the limit");
 });

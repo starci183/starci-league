@@ -2,7 +2,7 @@ import type { GameEvent } from "./events.ts";
 import { getHero, getStatus, type Hit, type Restore, type StatusDef, type StatusLanding, type UnitHooks, type World } from "./host.ts";
 import { nextId } from "./rng.ts";
 import { RULES } from "./rules.ts";
-import { otherSide, TOKEN_LANE, type DamageType, type Status, type StatusId, type Unit } from "./types.ts";
+import { otherSide, TOKEN_LANE, type DamageType, type SlotMark, type Status, type StatusId, type Unit } from "./types.ts";
 
 /** Whether a unit is on the board and alive. Dead units stay in their lane but are never targeted. */
 export const isAlive = (unit: Unit): boolean => unit.respawnRound === null;
@@ -182,6 +182,12 @@ export const kill = (world: World, unit: Unit, killer: Unit | null): void => {
   }
 };
 
+/** A cancelled hit deals nothing; when a hook cancelled it as a miss (`Hit.missed`), the `missed` event says so. Returns 0. */
+const missedHit = (world: World, hit: Hit): number => {
+  if (hit.missed && hit.source) emit(world, { type: "missed", source: hit.source, target: hit.target, skillId: hit.skillId });
+  return 0;
+};
+
 /**
  * Deals damage: the source's `beforeHitDealt` hooks and the target's `beforeHitTaken` hooks may change or cancel the hit,
  * then mitigation, shield and HP. Returns the HP the target lost.
@@ -198,9 +204,12 @@ export const dealDamage = (
   if (!isAlive(target) || amount <= 0) return 0;
   const hit: Hit = { source, target, amount, type, skillId, cancelled: false, crit };
   if (source) for (const hooks of hooksOf(world, source)) hooks.beforeHitDealt?.(world, source, hit);
+  // A hit its source cancelled (Blind's miss, Sylvaren's Slow Arrow turning it into a slot mark) never reaches the target's hooks.
+  if (hit.cancelled) return missedHit(world, hit);
   for (const hooks of hooksOf(world, target)) hooks.beforeHitTaken?.(world, target, hit);
   for (const [carrier, hooks] of livingHooks(world)) hooks.beforeAnyHit?.(world, carrier, hit);
-  if (hit.cancelled || hit.amount <= 0) return 0;
+  if (hit.cancelled) return missedHit(world, hit);
+  if (hit.amount <= 0) return 0;
   let damage = Math.round(mitigate(target, hit.amount, hit.type));
   // A typed Shield matching the damage type absorbs first, then the plain Shield; true damage only meets the plain one.
   const typed = hit.type === "physical" ? "shieldPhysical" : hit.type === "magic" ? "shieldMagic" : null;
@@ -220,6 +229,47 @@ export const dealDamage = (
   if (hit.crit && source) emit(world, { type: "crit", source, target, skillId });
   if (target.hp <= 0) kill(world, target, source);
   return lost;
+};
+
+/**
+ * Puts a delayed hit on an enemy slot (see `SlotMark`): `owner`'s side's Standby Phase detonates it on whoever stands in `lane`
+ * of the other side then. `amount` is the damage before mitigation, fixed now. Lanes outside 0..4 are ignored. Returns the mark.
+ */
+export const placeSlotMark = (
+  world: World,
+  owner: Unit,
+  lane: number,
+  amount: number,
+  type: DamageType,
+  skillId: string,
+): SlotMark | null => {
+  if (!Number.isInteger(lane) || lane < 0 || lane > 4 || amount <= 0) return null;
+  const mark: SlotMark = { id: nextId(world.state, "m"), ownerUid: owner.uid, side: owner.side, lane, amount, type, skillId };
+  (world.state.slotMarks ??= []).push(mark);
+  log(world, `${owner.heroId} đặt dấu tên ${Math.round(amount)} lên ô đường ${lane} của phe ${otherSide(owner.side)}`);
+  return mark;
+};
+
+/**
+ * Detonates every slot mark `side` owns (engine, at the start of `side`'s Standby Phase): each hits the living enemy hero standing
+ * in its slot now (looked up mark by mark, so a hero killed by the first mark leaves the rest on an empty slot), dealt from its
+ * owner even when the owner is dead (null when the owner left the board), then every one of them is removed.
+ */
+export const detonateSlotMarks = (world: World, side: Unit["side"]): void => {
+  const { state } = world;
+  const marks = (state.slotMarks ?? []).filter((m) => m.side === side);
+  if (marks.length === 0) return;
+  state.slotMarks = (state.slotMarks ?? []).filter((m) => m.side !== side);
+  for (const mark of marks) {
+    if (state.winner) return;
+    const target = state.units.find((u) => !u.token && u.side !== side && u.lane === mark.lane && isAlive(u));
+    if (!target) {
+      log(world, `Dấu tên ở đường ${mark.lane} nổ vào ô trống`);
+      continue;
+    }
+    const owner = state.units.find((u) => u.uid === mark.ownerUid) ?? null;
+    dealDamage(world, owner, target, mark.amount, mark.type, mark.skillId);
+  }
 };
 
 /** An Isolated unit gets no heal or Shield from its allies; its own and its enemies' still land. */

@@ -2,7 +2,7 @@ import { isAlive, log, pullToLane } from "../../engine/combat.ts";
 import type { HeroDef, World } from "../../engine/host.ts";
 import { random, rollCount } from "../../engine/rng.ts";
 import type { CastContext } from "../../engine/skill.ts";
-import { otherSide, type Card, type Side, type Unit } from "../../engine/types.ts";
+import { isTempCard, otherSide, type Card, type Side, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 
 const B = BALANCE.clasp;
@@ -24,7 +24,7 @@ const gainPart = (thief: Unit): void => {
  */
 export const takeCard = (world: World, thief: Unit, card: Card, owner: Side): void => {
   gainPart(thief);
-  if (card.kind === "skill" && card.temp) {
+  if (isTempCard(card)) {
     log(world, `${thief.heroId} cướp một lá tạm: lá biến mất`);
     return;
   }
@@ -135,7 +135,7 @@ export const clasp: HeroDef = {
         const discards = rollCount(world.state, B.r5);
         let dropped = 0;
         for (let i = 0; i < discards; i++) {
-          const pool = foe.hand.filter((c) => !(c.kind === "skill" && c.temp));
+          const pool = foe.hand.filter((c) => !isTempCard(c));
           const card = pool[pickIndex(world, pool.length)];
           if (!card) break;
           foe.hand = foe.hand.filter((c) => c !== card);

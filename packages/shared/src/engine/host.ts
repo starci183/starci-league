@@ -17,6 +17,11 @@ export type Hit = {
   cancelled: boolean;
   /** A critical strike (the engine already multiplied `amount` by RULES.critDamage); a hook may set or clear it. */
   crit?: boolean;
+  /**
+   * Set together with `cancelled` by a hook that makes the hit MISS (Blind, Noctua's Owl Eyes), as opposed to a hook that
+   * turns it into something else (Sylvaren's slot mark). A cancelled hit marked `missed` sends the `missed` event.
+   */
+  missed?: boolean;
 };
 
 /** A status on its way to a unit: `beforeStatusTaken` hooks may cancel it (Quicksilver Sash). */
@@ -158,6 +163,12 @@ export type HeroDef = {
   stats: Stats;
   passive?: UnitHooks;
   actions?: HeroAction[];
+  /**
+   * Only the value 0 is read (through `cardSlots`): a slot set to 0 never comes as a card: no Draw-Phase skill card, no mage
+   * temporary card, no support card, no item's free card (Aurelle's R is a cardless hero action, the Sunbeam button). Skill
+   * cards are no longer put in the deck (owner, 2026-12-02), so other counts mean nothing.
+   */
+  deckCopies?: Partial<Record<"Q" | "E" | "R", number>>;
   /** The hero never crits: its hits roll no crit whatever its crit chance (Krillmaw turns crit into Hunger). */
   noCrit?: boolean;
   skills: { Q: SkillModule; E: SkillModule; R: SkillModule };

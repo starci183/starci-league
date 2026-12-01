@@ -67,6 +67,11 @@ export type Unit = {
   respawnRound: number | null;
   /** Whether the fighter's cardless attack was used this turn. */
   cardlessUsed: boolean;
+  /**
+   * Whether this tank pulled an enemy skill this turn ("câu chiêu", owner 2026-12-02; see `playSkill`): set on the pull, cleared
+   * at the start of its own side's turn like `cardlessUsed`. Absent = not used.
+   */
+  pullUsed?: boolean;
   /** A summon in the side's extra summon slot (see `summonToken`). */
   token?: boolean;
   /** A token's own turns left: its side's turn ends count down, at 0 it leaves the board. Absent = until it dies. */
@@ -94,10 +99,27 @@ export type Card =
       stolen?: boolean;
       /** Mana this card costs less than its skill, floored at 0 (a Shell's discount, set by the hero that made it). */
       discount?: number;
+      /**
+       * Mana this card costs instead of its skill's cost (and of any chosen spend), when the skill is playable at all (a cost
+       * function returning null still refuses it): the mage's temporary card, `RULES.mageTempCost` (owner, 2026-12-02).
+       */
+      fixedCost?: number;
+      /** Scale of every amount the cast deals, heals or shields (the mage's temporary card: `RULES.mageTempPower`). Absent = 1. */
+      power?: number;
     }
-  | { cid: string; kind: "attack" }
+  | {
+      cid: string;
+      kind: "attack";
+      /** A temporary attack card (the marksman's, owner 2026-12-02): never counts for the hand limit, vanishes after use. */
+      temp?: boolean;
+      /** The side whose End Phase removes it (the opponent: it lasts through the opponent's next turn). */
+      tempUntil?: Side;
+    }
   | { cid: string; kind: "spell"; spellId: string }
   | { cid: string; kind: "item"; itemId: string };
+
+/** Whether a card is temporary (a skill or an attack card with `temp`): it never counts for the hand limit and vanishes. */
+export const isTempCard = (card: Card): boolean => (card.kind === "skill" || card.kind === "attack") && !!card.temp;
 
 /** One player's cards and counters. */
 export type Player = {
@@ -136,6 +158,8 @@ export type ChainLink = {
   attack?: { cardless: boolean };
   /** Mana chosen for a `spend` skill. */
   spent?: number;
+  /** Scale of every amount the skill deals, heals or shields (the mage's temporary card's `power`); absent = 1. */
+  amp?: number;
   /** Index of the link this one answers (the top of the chain when it was played); absent for the first link. */
   answers?: number;
   /** Changes a Quick answer put on this link before it resolves (see `LinkMod`). */
@@ -165,19 +189,45 @@ export type LinkMod = {
   /** The link's targets are replaced by the answering unit (it takes the hit, at `damageScale`, in place of its ally). */
   redirect?: boolean;
   /**
+   * With `redirect`: the unit the link is redirected onto instead of the answering unit (Sylvaren's Leafstep pushes the hit onto
+   * another ally). When it is no longer alive at resolution the link keeps its own targets, as for a fallen guard.
+   */
+  redirectUid?: string;
+  /**
    * A partial dodge: these units are taken out of the link's targets (resolved from its target spec at resolution, so an
    * all-enemy skill still hits everyone else); the rest of the link resolves normally.
    */
   excludeUids?: string[];
 };
 
+/**
+ * A delayed hit waiting on an enemy SLOT (a lane of the enemy side), not on a unit (Sylvaren's arrows, `placeSlotMark`). At the
+ * start of the Standby Phase of its owner's side (`detonateSlotMarks`) it hits whoever then stands in that slot (the living enemy
+ * hero in `lane`; an empty slot or a dead one: nothing) and is removed. Marks on one slot stack: all of them detonate. Its owner
+ * dying does not remove it. Public: both players see every mark.
+ */
+export type SlotMark = {
+  id: string;
+  /** The unit that placed it (dealt from at detonation, even when it is dead by then). */
+  ownerUid: string;
+  /** The owner's side: the mark sits on the other side's slot and detonates in this side's Standby. */
+  side: Side;
+  lane: number;
+  /** Damage before mitigation, fixed when the mark was placed (every scale of the cast already applied). */
+  amount: number;
+  type: DamageType;
+  /** The skill (or passive) id the detonation is tagged with (client icon, VFX key). */
+  skillId: string;
+};
+
 /** The phase of the game flow: the hidden summon of a round, the sides' turns, or the end of the game. */
 export type Phase = "summon" | "main" | "over";
 
 /**
- * The step of a side's turn while `phase` is "main" (docs/CARD_TEXT.md, Yu-Gi-Oh style): Draw Phase (draw, rewards, mana,
+ * The step of a side's turn while `phase` is "main" (docs/CARD_TEXT.md, Yu-Gi-Oh style): Draw Phase (the draw choice, mana,
  * mage cards), Standby Phase ("Trong Standby Phase của bạn" effects, Pyrra's gun), Main Phase (normal cards, attacks, items,
- * hero actions), End Phase (statuses count down, temporary cards vanish). A turn rests only in "standby" or "main".
+ * hero actions), End Phase (statuses count down, temporary cards vanish). A turn rests in "draw" (waiting for `chooseDraw`,
+ * every turn but the side's first; owner, 2026-12-02), "standby" or "main" (and "end" while a discard is pending).
  */
 export type TurnStep = "draw" | "standby" | "main" | "end";
 
@@ -196,6 +246,8 @@ export type GameState = {
   openLanes: Lane[];
   players: Record<Side, Player>;
   units: Unit[];
+  /** Delayed hits on enemy slots (see `SlotMark`); absent or empty when none waits. */
+  slotMarks?: SlotMark[];
   chain: ChainLink[];
   /** The side that may act on the chain now; null when no chain is open. */
   priority: Side | null;

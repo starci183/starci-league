@@ -11,7 +11,7 @@
  */
 import { BALANCE } from "../packages/shared/src/content/balance.ts";
 import { allPlugins } from "../packages/shared/src/content/index.ts";
-import { LIGHT as AURELLE_LIGHT } from "../packages/shared/src/content/heroes/aurelle.ts";
+import { study as aurelleStudy } from "../packages/shared/src/content/heroes/aurelle.ts";
 import { HUNGER } from "../packages/shared/src/content/heroes/krillmaw.ts";
 import { PRISM } from "../packages/shared/src/content/heroes/lirien.ts";
 import { SOULS } from "../packages/shared/src/content/heroes/mordrek.ts";
@@ -31,7 +31,7 @@ const SEEDS = 60;
 const HP = REF.maxHp;
 
 /** The mid-game stack counts used for the scaling heroes (stated in docs/BALANCE.md). */
-export const MID = { mordrekSouls: 25, lirienPrisms: 6, cinderclawScrap: 12, aurelleLight: 30, krillmawHunger: 8, pyrraFrenzy: 10, velothurUnravel: 1, rinkaEssence: 10 };
+export const MID = { mordrekSouls: 25, lirienPrisms: 6, cinderclawScrap: 12, aurelleStudied: 150, krillmawHunger: 8, pyrraFrenzy: 10, velothurUnravel: 1, rinkaEssence: 10 };
 
 // The recorder: the ally test hero listens to every heal and Shield of the run.
 let recorderUid = "";
@@ -115,7 +115,7 @@ const midStacks = (s: Scene): void => {
       for (let i = 0; i < MID.cinderclawScrap; i++) world.state.players.A.grave.push({ cid: `g${i}`, kind: "skill", skillId: "ref.q", heroId: "ref" });
       break;
     case "aurelle":
-      me.stacks[AURELLE_LIGHT] = MID.aurelleLight;
+      aurelleStudy(me, MID.aurelleStudied);
       break;
     case "krillmaw":
       me.stacks[HUNGER] = MID.krillmawHunger;
@@ -157,7 +157,7 @@ type Cast = {
   spread?: boolean;
   /** Adds the heal of the cast (taken at 50% HP) to its damage. */
   withHeal?: boolean;
-  /** A fixed extra value (Ravessa's Q also hands her a Dagger card). */
+  /** A fixed extra value added to the cast's damage (none at the moment). */
   bonus?: () => number;
 };
 
@@ -257,7 +257,7 @@ const measure = (heroId: string, c: Cast, mid: boolean): { value: number; text: 
   const solo = mean(heroId, c, 1, mid);
   const team = mean(heroId, c, 3, mid);
   const bonus = c.bonus?.() ?? 0;
-  const bonusText = bonus > 0 ? ` (gồm lá Dao ${Math.round(bonus)})` : "";
+  const bonusText = bonus > 0 ? ` (gồm phần cộng thêm ${Math.round(bonus)})` : "";
   if (c.value === "damage") {
     const half = mean(heroId, c, 1, mid, 0.5);
     const heal = c.withHeal ? half.heal : 0;
@@ -307,25 +307,6 @@ const measure = (heroId: string, c: Cast, mid: boolean): { value: number; text: 
   return { value: dmg, text: `tiện ích${dmg > 0.5 ? `, sát thương ${pct(dmg)}` : ""}${team.total > dmg + 1 ? `, 3 địch tổng ${pct(team.total)}` : ""}`, total3: team.total };
 };
 
-/** Damage of one Ravessa Dagger card on the reference target. */
-const daggerHit = (() => {
-  let cached: number | null = null;
-  return (): number => {
-    if (cached !== null) return cached;
-    let sum = 0;
-    for (let seed = 1; seed <= SEEDS; seed++) {
-      const s = scene("ravessa", seed * 7919, 1);
-      const foe = s.foes[0] as Unit;
-      s.world.state.chain = [linkFor(s, "ravessa.dagger", [foe])];
-      const hp = foe.hp;
-      resolveChain(s.world);
-      sum += (hp - foe.hp) / SEEDS;
-    }
-    cached = sum;
-    return sum;
-  };
-})();
-
 /** What each skill's main value is, per hero (read from docs/heroes/<id>.md). */
 const KITS: Record<string, { scaling?: string; casts: Cast[]; extras?: { label: string; cast: Cast }[] }> = {
   mirri: {
@@ -362,12 +343,8 @@ const KITS: Record<string, { scaling?: string; casts: Cast[]; extras?: { label: 
     ],
   },
   aurelle: {
-    scaling: `Ánh Sáng ${MID.aurelleLight}`,
-    casts: [{ slot: "Q", value: "answer", answer: "me" }, { slot: "E", value: "damage" }, { slot: "R", value: "damage", spent: 80, note: "chi 80, giữa 40 và 120" }],
-    extras: [
-      { label: "R chi 40", cast: { slot: "R", value: "damage", spent: 40 } },
-      { label: "R chi 120", cast: { slot: "R", value: "damage", spent: 120 } },
-    ],
+    scaling: `${MID.aurelleStudied} mana phe đã tiêu = +${MID.aurelleStudied / BALANCE.aurelle.p1 * BALANCE.aurelle.p2} Phép`,
+    casts: [{ slot: "Q", value: "damage" }, { slot: "E", value: "damage" }, { slot: "R", value: "damage", note: "nút không cần thẻ, 120 mana" }],
   },
   kaszhra: {
     casts: [
@@ -461,9 +438,9 @@ const KITS: Record<string, { scaling?: string; casts: Cast[]; extras?: { label: 
   },
   ravessa: {
     casts: [
-      { slot: "Q", value: "damage", bonus: () => daggerHit() * BALANCE.ravessa.q3 },
-      { slot: "E", value: "damage", answer: "me", aim: "ally" },
-      { slot: "R", value: "damage", aim: "all3", aoe: true },
+      { slot: "Q", value: "damage", note: "Quick: rút thêm q3 lá" },
+      { slot: "E", value: "utility", answer: "me", aim: "ally", note: "đổi chỗ; Quick: giảm e1 sát thương nhận đến hết lượt" },
+      { slot: "R", value: "damage", aim: "all3", aoe: true, note: "chỉ ở mắt xích 3 trở đi" },
     ],
   },
 };
@@ -478,7 +455,7 @@ const BANDS = {
 /** Costs the kit itself sets outside the bands (owner decisions or the kit's own rule). */
 const COST_EXCEPTIONS: Record<string, string> = {
   "lirien.E": "thầy chốt 80",
-  "aurelle.R": "thầy chốt chi 40-120",
+  "aurelle.R": "thầy chốt 120, nút riêng không cần thẻ, 1 lần/lượt",
   "mirri.R": "thầy chốt = giá R bị copy + 20",
   "valbrand.Q": "kit: mọi chiêu 0 mana",
   "valbrand.E": "kit: mọi chiêu 0 mana",
@@ -503,7 +480,6 @@ const JUDGED: Record<string, string> = {
 const costText = (heroId: string, slot: "Q" | "E" | "R"): { text: string; value: number | null } => {
   const b = BALANCE[heroId as keyof typeof BALANCE] as Record<string, unknown>;
   if (heroId === "mirri" && slot === "R") return { text: `R địch + ${b.r0}`, value: null };
-  if (heroId === "aurelle" && slot === "R") return { text: `${b.r0}-${b.r1}`, value: null };
   const v = b[`${slot.toLowerCase()}0`];
   return typeof v === "number" ? { text: String(v), value: v } : { text: "?", value: null };
 };

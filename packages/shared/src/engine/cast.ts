@@ -1,4 +1,4 @@
-import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
+import { addStack, applyStatus, dealDamage, emit, healUnit, isAlive, kill, log, placeSlotMark, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
 import { evaluate } from "./formula.ts";
 import { getSkill, getStatus, heroOfSkill, type World } from "./host.ts";
 import type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
@@ -33,6 +33,9 @@ export const pickTargets = (world: World, caster: Unit, spec: TargetSpec, chosen
       const opposite = oppositeOf(world, caster);
       return opposite && pickable.includes(opposite) ? [opposite] : [];
     }
+    case "oppositeAndAdjacent":
+      // An area around the caster's lane: no single pick, so Stealth and Taunt do not matter; tokens stand in no lane.
+      return caster.token ? [] : heroes.filter((u) => Math.abs(u.lane - caster.lane) <= 1);
     case "allEnemies":
       return enemies;
     case "allAllies":
@@ -93,15 +96,21 @@ export const resolveSkill = (
     execute: (target) => kill(world, target, caster),
     opposite: (unit) => oppositeOf(world, unit),
     castCopied: (innerId, innerTargets, innerAmp = 1) => {
-      dealt += resolveSkill(world, caster, innerId, "copied", innerTargets, [], innerAmp, { damageScale });
+      // The outer cast's scale carries into the copy (a copy skill played from a mage's temporary card stays at its power).
+      dealt += resolveSkill(world, caster, innerId, "copied", innerTargets, [], innerAmp * amp, { damageScale });
     },
     // A copied `spend` skill (Mirri copying Sunbeam) resolves at its minimum spend.
     spent: opts.spent ?? (origin === "copied" ? (skill.spend?.min ?? 0) : 0),
     answered,
-    answer: ({ exclude, ...mod }) => {
+    answer: ({ exclude, redirectTo, ...mod }) => {
       if (!answered) return;
       answered.mod = { ...mod, byUid: caster.uid, bySkillId: skillId };
       if (exclude && exclude.length > 0) answered.mod.excludeUids = exclude;
+      if (redirectTo) answered.mod.redirectUid = redirectTo;
+    },
+    markSlot: (lane, amount, type) => {
+      const converted = origin !== "own" && type !== "true" ? caster.damageType : type;
+      placeSlotMark(world, caster, lane, amount * amp * damageScale, converted, skillId);
     },
     log: (text) => log(world, text),
   };

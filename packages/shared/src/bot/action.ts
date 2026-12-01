@@ -1,5 +1,5 @@
 import type { Lane } from "../index.ts";
-import { attack, chooseSummon, combineItems, discardCards, endStandby, endTurn, equipItem, heroAction, pass, playSkill, playSpell } from "../engine/game.ts";
+import { attack, chooseDraw, chooseSummon, combineItems, discardCards, endStandby, endTurn, equipItem, heroAction, pass, playSkill, playSpell, type DrawChoice } from "../engine/game.ts";
 import type { World } from "../engine/host.ts";
 import type { Side } from "../engine/types.ts";
 
@@ -12,6 +12,11 @@ export type Action =
   | { type: "summon"; heroId: string; lane: Lane }
   /** Summon nobody this round (only allowed while the side has a living unit). */
   | { type: "skipSummon" }
+  /**
+   * The Draw Phase choice (owner, 2026-12-02), every turn but the side's first: a skill card and a basic attack for one own
+   * living hero (`{ kind: "skill", heroId }`), or `RULES.deckDraw` cards from the deck (`{ kind: "deck" }`).
+   */
+  | { type: "chooseDraw"; choice: DrawChoice }
   /** Plays a skill card from the hand; `spend` is the chosen mana of a `spend` skill. */
   | { type: "skill"; cardId: string; casterUid: string; targetUids: string[]; innerTargetUids: string[]; spend?: number }
   /** Plays a spell card from the hand on the targets its target kind takes (none for engine-chosen targets). */
@@ -26,7 +31,7 @@ export type Action =
   | { type: "heroAction"; unitUid: string; actionId: string; args: string[] }
   /** Ends the Standby Phase (when it waited for a Standby choice such as Pyrra's gun) and enters the Main Phase. */
   | { type: "endStandby" }
-  /** The End-Phase discard (hand limit 8): exactly the count the engine asks for, lasting cards only. */
+  /** The End-Phase discard (hand limit 6): exactly the count the engine asks for, lasting cards only. */
   | { type: "discard"; cardIds: string[] }
   /** Passes priority on the open chain; two passes in a row resolve it. */
   | { type: "pass" }
@@ -43,6 +48,8 @@ export const applyAction = (world: World, side: Side, action: Action): void => {
       return chooseSummon(world, side, { heroId: action.heroId, lane: action.lane });
     case "skipSummon":
       return chooseSummon(world, side, null);
+    case "chooseDraw":
+      return chooseDraw(world, side, action.choice);
     case "skill":
       return playSkill(world, side, action.cardId, action.casterUid, action.targetUids, action.innerTargetUids, action.spend);
     case "spell":

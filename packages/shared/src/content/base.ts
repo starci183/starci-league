@@ -25,6 +25,8 @@ export const basePlugin: Plugin = {
       beforeHitDealt: (world, carrier, hit) => {
         if (hit.skillId !== null || hit.target.side === carrier.side || hit.cancelled) return;
         hit.cancelled = true;
+        // A miss, not a conversion: the engine sends `missed` (Noctua's Owl Eyes counters and may give an E card on it).
+        hit.missed = true;
         log(world, `${carrier.heroId} bị Mù, đánh trượt`);
       },
       // The attack is over (all its hits missed): Mù ends.

@@ -1,6 +1,6 @@
 import { oppositeOf } from "../engine/cast.ts";
 import { applyStatus, dealDamage, healUnit, isAlive, shieldUnit } from "../engine/combat.ts";
-import { activateTrigger } from "../engine/game.ts";
+import { activateTrigger, cardSlots } from "../engine/game.ts";
 import { getHero, getStatus, type ItemDef, type Plugin, type StatusDef, type TriggerDef, type World } from "../engine/host.ts";
 import { critChanceOf } from "../engine/items.ts";
 import { nextId, random } from "../engine/rng.ts";
@@ -50,7 +50,10 @@ const FREE = 9999;
 const freeCard = (world: World, me: Unit, slots: Slot[] | "quick"): void => {
   if (!isAlive(me) || me.token) return;
   const hero = getHero(world.host, me.heroId);
-  const pool = slots === "quick" ? (["Q", "E", "R"] as const).filter((s) => hero.skills[s].speed === "quick") : slots;
+  // Only slots that come as cards: a cardless slot (`HeroDef.deckCopies` 0, Aurelle's Sunbeam button) is never handed out.
+  const pool = (slots === "quick" ? (["Q", "E", "R"] as const).filter((s) => hero.skills[s].speed === "quick") : slots).filter((s) =>
+    cardSlots(hero).includes(s),
+  );
   if (pool.length === 0) return;
   const slot = pool[Math.floor(random(world.state) * pool.length)] as Slot;
   world.state.players[me.side].hand.push({

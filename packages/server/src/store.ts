@@ -69,7 +69,12 @@ export const postgresStore = (pool: pg.Pool): PlayerStore => ({
       const order = (r: DeckRow): number => (r.starter_id === null ? STARTER_DECKS.length : STARTER_DECKS.findIndex((d) => d.id === r.starter_id));
       const list = [...decks.rows]
         .sort((a, b) => order(a) - order(b))
-        .map((d): DeckSummary => ({ id: d.id, name: d.name, theme: STARTER_DECKS.find((s) => s.id === d.starter_id)?.theme ?? '', cards: d.cards }));
+        .map((d): DeckSummary => {
+          // A starter deck always plays its current cards: rows seeded before the owner's draw rule of 2026-12-02 still hold
+          // basic attacks, which a deck may no longer contain.
+          const starter = STARTER_DECKS.find((s) => s.id === d.starter_id);
+          return { id: d.id, name: d.name, theme: starter?.theme ?? '', cards: starter ? starter.cards.map((c) => ({ ...c })) : d.cards };
+        });
       return { id: row.id, name: row.name, decks: list };
     } catch (error) {
       await client.query('rollback').catch(() => undefined);

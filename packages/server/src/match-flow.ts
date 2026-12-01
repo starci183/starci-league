@@ -184,9 +184,11 @@ export const createMatchFlow = (options: FlowOptions) => {
       const action = chooseAction(w, 'B', bot);
       const refused = action ? apply('B', action) : 'Bot không có nước đi';
       if (refused) {
-        // A bot move the engine refuses is a bot bug: pass, end the turn or skip the summon so the game goes on.
+        // A bot move the engine refuses is a bot bug: pass, end the turn, skip the summon or draw so the game goes on.
         console.warn('match: bot move refused', action, refused);
-        const fallback = legalActions(w, 'B').find((x) => x.type === 'pass' || x.type === 'endTurn' || x.type === 'skipSummon' || x.type === 'endStandby');
+        const fallback = legalActions(w, 'B').find(
+          (x) => x.type === 'pass' || x.type === 'endTurn' || x.type === 'skipSummon' || x.type === 'endStandby' || x.type === 'chooseDraw',
+        );
         if (fallback) apply('B', fallback);
       }
       runBot();

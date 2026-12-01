@@ -86,6 +86,8 @@ test("Frostmark remembers its placer's side: a stolen Glacier Toss helps the thi
 test("Borvik E Bulwark: the single-target link aimed at another ally moves onto Borvik at 60%, with Twin Armor and a shield first", () => {
   const { world, ua: mirri, ub: lirien } = duel("mirri", "lirien");
   const borvik = addUnit(world, "B", "borvik", 1);
+  // His pull ("câu chiêu", owner 2026-12-02) is spent this turn, so Mirri's Q stays on Lirien for Bulwark to answer.
+  borvik.pullUsed = true;
   playSkill(world, "A", giveSkill(world, "A", "mirri.q", "mirri"), mirri.uid, [lirien.uid]);
   const mana = world.state.players.B.mana;
   playSkill(world, "B", giveSkill(world, "B", "borvik.e", "borvik"), borvik.uid, [borvik.uid]);
@@ -94,10 +96,10 @@ test("Borvik E Bulwark: the single-target link aimed at another ally moves onto 
   pass(world, "B");
   assert.equal(lirien.hp, lirien.base.maxHp, "Lirien takes nothing");
   assert.equal(borvik.stacks[TWIN_ARMOR], B.e5);
-  // Shield 40 + 6% × 500 + 50% × 38 armor = 89. Hex Palm 125 × 60% = 75 magic through 34 + 3 = 37 MR = 54.7 → 55
-  // (Mirri q1 70 → 125 in the balance pass, docs/BALANCE.md).
+  // Shield 40 + 6% × 500 + 50% × 38 armor = 89. Hex Palm 60 × 60% = 36 magic through 34 + 3 = 37 MR = 26.3 → 26
+  // (Mirri q1 125 → 60 on 2026-11-30: her Q is a cheap card to fish for R).
   assert.equal(borvik.hp, borvik.base.maxHp);
-  assert.equal(borvik.shield, 89 - 55);
+  assert.equal(borvik.shield, 89 - 26);
 });
 
 test("Bulwark on a basic attack: Borvik takes it at 60% and the redirected attack also counts for Twin Armor", () => {

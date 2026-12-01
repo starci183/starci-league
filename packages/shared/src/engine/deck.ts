@@ -2,30 +2,28 @@ import type { PluginHost } from "./host.ts";
 import { RULES } from "./rules.ts";
 
 /**
- * One card of a deck, before the game gives it an id: a basic attack, a spell, or an item component. Hero skill cards
- * are not deck cards: they come from the drafted roster (`RULES.skillCopies`). Finished items are made in play
- * (`combineItems`), never put in a deck.
+ * One card of a deck, before the game gives it an id: a spell or an item component (owner, 2026-12-02: no basic attacks
+ * any more). Hero skill cards and basic attacks are not deck cards: the Draw Phase `skill` choice creates them
+ * (`chooseDraw`). Finished items are made in play (`combineItems`), never put in a deck.
  */
-export type DeckCard = { kind: "attack" } | { kind: "spell"; spellId: string } | { kind: "item"; itemId: string };
+export type DeckCard = { kind: "spell"; spellId: string } | { kind: "item"; itemId: string };
 
 /** The key a deck card counts copies under: one key per spell id and per item id. */
 const copyKey = (card: DeckCard): string | null => (card.kind === "spell" ? `spell:${card.spellId}` : card.kind === "item" ? `item:${card.itemId}` : null);
 
 /** The player-facing name of a deck card, for error messages. */
 const cardName = (host: PluginHost, card: DeckCard): string =>
-  card.kind === "attack" ? "Đánh thường" : card.kind === "spell" ? (host.spells.get(card.spellId)?.name ?? card.spellId) : (host.items.get(card.itemId)?.name ?? card.itemId);
+  card.kind === "spell" ? (host.spells.get(card.spellId)?.name ?? card.spellId) : (host.items.get(card.itemId)?.name ?? card.itemId);
 
 /**
- * Checks a deck against the deck rules (`RULES.deck`): exactly 40 cards, at most 3 copies of any one spell or item, at
- * least 12 basic attacks, and every spell and item known to the host (items: components only). Returns every broken rule
- * as a Vietnamese message; an empty list means the deck is legal.
+ * Checks a deck against the deck rules (`RULES.deck`): exactly 40 cards, spells and item components only, at most 3 copies
+ * of any one spell or item, and every spell and item known to the host. Returns every broken rule as a Vietnamese message;
+ * an empty list means the deck is legal.
  */
 export const validateDeck = (host: PluginHost, cards: readonly DeckCard[]): string[] => {
   const errors: string[] = [];
-  const { size, maxCopies, minAttacks } = RULES.deck;
+  const { size, maxCopies } = RULES.deck;
   if (cards.length !== size) errors.push(`Bộ bài phải có đúng ${size} lá (đang có ${cards.length})`);
-  const attacks = cards.filter((c) => c.kind === "attack").length;
-  if (attacks < minAttacks) errors.push(`Cần ít nhất ${minAttacks} lá Đánh thường (đang có ${attacks})`);
   const copies = new Map<string, { card: DeckCard; count: number }>();
   for (const card of cards) {
     if (card.kind === "spell" && !host.spells.has(card.spellId)) errors.push(`Không có phép "${card.spellId}"`);
@@ -34,7 +32,8 @@ export const validateDeck = (host: PluginHost, cards: readonly DeckCard[]): stri
       if (!item) errors.push(`Không có trang bị "${card.itemId}"`);
       else if (!item.component) errors.push(`${item.name} là đồ hoàn chỉnh: bộ bài chỉ chứa mảnh ghép`);
     }
-    if (card.kind !== "attack" && card.kind !== "spell" && card.kind !== "item") errors.push("Bộ bài chỉ chứa Đánh thường, phép và mảnh ghép");
+    // A deck sent by a client is not trusted to match the type: a basic attack or anything else is refused.
+    if (card.kind !== "spell" && card.kind !== "item") errors.push("Bộ bài chỉ chứa phép và mảnh ghép");
     const key = copyKey(card);
     if (!key) continue;
     const entry = copies.get(key) ?? { card, count: 0 };
@@ -48,8 +47,7 @@ export const validateDeck = (host: PluginHost, cards: readonly DeckCard[]): stri
 };
 
 /** How many cards of each kind a deck holds (the deck-pick screen shows these). */
-export const deckCounts = (cards: readonly DeckCard[]): { attack: number; spell: number; item: number } => ({
-  attack: cards.filter((c) => c.kind === "attack").length,
+export const deckCounts = (cards: readonly DeckCard[]): { spell: number; item: number } => ({
   spell: cards.filter((c) => c.kind === "spell").length,
   item: cards.filter((c) => c.kind === "item").length,
 });

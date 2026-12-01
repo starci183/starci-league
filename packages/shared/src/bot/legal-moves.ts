@@ -1,7 +1,7 @@
 import { freeLanes, recipeResult, RuleError, SPELL_PICKS, spellCandidates, summonable } from "../engine/game.ts";
 import { RULES } from "../engine/rules.ts";
 import type { World } from "../engine/host.ts";
-import { otherSide, type Card, type GameState, type Side } from "../engine/types.ts";
+import { isTempCard, otherSide, type Card, type GameState, type Side } from "../engine/types.ts";
 import { applyAction, canAct, type Action } from "./action.ts";
 
 /** A legal action together with the world it leads to (a clone; the chain it opened is still open). */
@@ -90,8 +90,18 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
       if (c.kind === "item") return host.items.get(c.itemId)?.component ? 3 : 6;
       return 4;
     };
-    const lasting = player.hand.filter((c) => !(c.kind === "skill" && c.temp)).sort((x, y) => rank(x) - rank(y));
+    const lasting = player.hand.filter((c) => !isTempCard(c)).sort((x, y) => rank(x) - rank(y));
     list.push({ action: { type: "discard", cardIds: lasting.slice(0, state.pendingDiscard.count).map((c) => c.cid) } });
+    return list;
+  }
+  // The Draw Phase waits for the side's draw choice: it is the only move then (a skill card for each own living hero, or
+  // the deck).
+  if (state.step === "draw") {
+    if (state.turn !== side || state.chain.length > 0) return list;
+    list.push({ action: { type: "chooseDraw", choice: { kind: "deck" } } });
+    for (const unit of state.units) {
+      if (unit.side === side && !unit.token && unit.respawnRound === null) list.push({ action: { type: "chooseDraw", choice: { kind: "skill", heroId: unit.heroId } } });
+    }
     return list;
   }
   // A Standby that waits for a choice (Pyrra's gun, a Standby trigger) can be ended; any Main move ends it too.
@@ -124,7 +134,7 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
           // Inner targets (a skill cast through this one) are tried as each single enemy, only for skills whose own target is
           // picked by the engine (self, opposite, all): the engine cannot tell which skills read them, and a copy skill picks its
           // source that way, so its inner targets are the one choice left. Trying them everywhere would multiply the tries.
-          const automatic = spec.kind === "self" || spec.kind === "opposite" || spec.kind === "allEnemies" || spec.kind === "allAllies";
+          const automatic = spec.kind === "self" || spec.kind === "opposite" || spec.kind === "oppositeAndAdjacent" || spec.kind === "allEnemies" || spec.kind === "allAllies";
           const expand =
             index === 0 && automatic
               ? (base: Action): Action[] => (base.type === "skill" ? enemies.map((u) => ({ ...base, innerTargetUids: [u.uid] })) : [])
@@ -166,7 +176,8 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
   }
 
   if (!chainOpen) {
-    const attackCard = player.hand.find((c) => c.kind === "attack");
+    // A temporary attack card (the marksman's) first: it vanishes anyway.
+    const attackCard = player.hand.find((c) => c.kind === "attack" && c.temp) ?? player.hand.find((c) => c.kind === "attack");
     for (const attacker of allies) {
       for (const target of enemies) {
         if (attackCard) list.push({ action: { type: "attack", attackerUid: attacker.uid, targetUid: target.uid, cardId: attackCard.cid } });
