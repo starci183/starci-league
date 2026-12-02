@@ -4,7 +4,11 @@ dist
 .env.local
 *.log
 coverage/
-.claude/
+.claude/*
+!.claude/README.md
+!.claude/concepts/
+!.claude/tools/
+!.claude/skills/
 *.local.md
 # Cocos Creator sinh ra khi mở project
 cocos/library/

@@ -1,5 +1,7 @@
 # Hero and skill art: the rules (owner, 2026-11-30)
 
+**Concept chốt (thầy, 02/12/2026): see `.claude/README.md`: card art = `.claude/concepts/card.md`, skill icons = `.claude/concepts/icon.md`, how to think a skill into art = `.claude/concepts/thinking.md` (one soft painterly look, like Malus). They override older look/background rules below.**
+
 This is the one rulebook for making the art of a hero, so a new hero can be generated ("vibe") the same way every time.
 It replaces the scattered notes in `art/style-test/` (`pop-rules.md`, `icon-rules.md`, `SKILL-PIPELINE.md`); where they
 disagree, this file wins. Every rule here was set by the owner while reviewing Mirri, Lirien and the first batch.
