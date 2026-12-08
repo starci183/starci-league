@@ -1,0 +1,11 @@
+#!/bin/bash
+# One fresh Codex imagegen run per UI-kit sheet (9-slice pieces on flat magenta). Usage: paint.sh <sheet> [tag]
+R=D:/Repositories/starci-league; K=$R/art/ui/kit/sheets; s=$1; tag=${2:-}
+ROWS=$(awk -F'\t' -v i=$s '$1==i{print $2}' $K/jobs.tsv)
+d=$K/run-$s$tag; rm -rf $d; mkdir -p $d; cd $d
+cp -f $R/cocos/assets/resources/skin/card/card-spell.png ref-frame.png
+cp -f $R/cocos/assets/resources/skin/panel.png ref-panel.png
+cp -f $R/art/aurelle/final/card.jpg ref-card.jpg
+P="With the built-in \$imagegen paint ONE game UI kit sprite sheet, 1536x1024 landscape. BACKGROUND: perfectly flat pure magenta #FF00FF everywhere outside the pieces, no shadows, no vignette, no texture on the background. PIECES, laid out in separate horizontal rows top to bottom, left to right inside each row, with WIDE empty magenta gaps (at least 40 px) between every piece and between rows, nothing touching, nothing overlapping: $ROWS. EVERY PIECE is drawn perfectly FLAT, straight front-on (no perspective, no tilt, no drop shadow onto the background), axis-aligned rectangles with straight edges, built for 9-SLICE scaling: ornament ONLY in the four corners (a small gold filigree / gem corner cap) and optionally one small ornament at the centre of an edge; the long straight edges between corners are a PLAIN even moulding with the same profile all along (no ornaments, no gems, no text along them); the inner centre is a PLAIN EVEN flat fill (deep navy, or the colour named) with NO gradient across it, NO vignette, NO pattern, NO picture. NO TEXT, NO LETTERS, NO NUMBERS, NO ICONS, NO SYMBOLS anywhere in any piece. STYLE (same family as ref-frame.png, ref-panel.png and the painterly card ref-card.jpg): painterly fantasy card-game UI, deep dark navy fills, warm polished gold trim with soft highlights, soft inner glow lines, gentle bevel; colour language: teal = playable / our action, blue = ours, red = enemy, purple = skill, gold = chosen / primary. Clean, crisp silhouettes, readable at small size. Save as sheet.png. Reply with the path only."
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write --image=ref-frame.png --image=ref-panel.png --image=ref-card.jpg -C . "$P" < /dev/null > run.log 2>&1
+if [ -f sheet.png ]; then cp -f sheet.png $K/$s.png; echo "OK $s"; else echo "FAIL $s"; fi

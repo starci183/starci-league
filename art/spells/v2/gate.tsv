@@ -1,0 +1,21 @@
+# id	why (needs a Blender guide: hand, body, pose, weapon; any hero figure is gated by the runner too)
+flash	figures
+teleport	figure stepping out
+root	boots and legs
+ignite	soldiers
+frost	soldiers
+holy-light	soldiers
+blood-moon	soldiers
+silence	soldiers
+cleanse	soldiers
+haste	soldiers
+exhaust	soldiers
+stealth	soldiers
+shroud	soldiers
+taunt	soldiers
+stone-form	soldiers
+barrier	soldiers
+net-trap	soldiers
+switcheroo	soldiers
+frenzy	soldiers
+blind	soldiers

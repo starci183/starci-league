@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Rút bài và bỏ bài</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8b54a}a:hover{color:#f5cf7a}
+.tag{position:absolute;top:-11px;left:14px;background:#e8b54a;color:#1a1204;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:4px;z-index:3;line-height:1;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 32px;border-radius:10px;font-family:inherit;font-weight:700;font-size:18px;text-decoration:none;border:2px solid transparent;cursor:pointer;box-sizing:border-box}
+.gold{background:#e8b54a;color:#1a1204}.gold:hover{background:#f5cf7a;color:#1a1204}
+.ghost{background:transparent;color:#e8edf7;border-color:#3a4f75}.ghost:hover{border-color:#e8b54a}
+.danger{background:#e0565b;color:#fff}
+.off{background:#1a2742;color:#8395b5;border-color:#22324f;cursor:not-allowed}
+.seg{min-height:44px;padding:0 18px;border-radius:8px;border:2px solid #3a4f75;background:#0b1426;color:#c3cbda;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.seg.on{background:#e8b54a;border-color:#e8b54a;color:#1a1204}
+.opt{position:relative;width:560px;height:440px;border-radius:18px;padding:36px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px;font-family:inherit;color:#e8edf7;cursor:pointer;text-align:center}
+.opt.deck{background:#13264d;border:3px solid #4a8fe8}.opt.deck:hover{box-shadow:0 0 30px rgba(74,143,232,.6)}
+.opt.skill{background:#24173f;border:3px solid #9a7bf0}.opt.skill:hover{box-shadow:0 0 30px rgba(154,123,240,.6)}
+.opt.on{box-shadow:0 0 0 3px #e8b54a,0 0 34px rgba(232,181,74,.7)}
+.hpick{display:flex;flex-direction:column;align-items:center;gap:8px;width:200px;padding:12px;border-radius:12px;background:#0e1830;border:2px solid #263755;font-family:inherit;color:#e8edf7;cursor:pointer}
+.hpick.on{border-color:#e8b54a;box-shadow:0 0 22px rgba(232,181,74,.6)}
+.hpick.dead{opacity:.45;cursor:not-allowed}
+.dc{position:relative;width:150px;height:200px;padding:9px;border-radius:10px;background:#16233f;border:2px solid #2c3d5f;color:#e8edf7;font-family:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.dc.mark{border-color:#e0565b;box-shadow:0 0 0 2px #e0565b,0 0 20px rgba(224,86,91,.6)}
+.orb{position:absolute;top:-10px;left:-10px;width:34px;height:34px;border-radius:50%;background:#2b6fd6;border:2px solid #9cc2ff;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div data-zone="draw-overlay" style="position:relative;width:1920px;height:1080px;box-sizing:border-box;background:radial-gradient(circle at 50% 40%,#16244a 0%,#070d1a 75%);color:#e8edf7;font-family:'Be Vietnam Pro',sans-serif;display:flex;flex-direction:column;align-items:center;padding:36px 56px;gap:24px">
+  <div style="align-self:stretch;display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;gap:8px">
+      <span style="display:flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;{{p1}}">1 Rút bài</span>
+      <span style="display:flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;background:#16233f;color:#9fb0cc">2 Chuẩn bị</span>
+      <span style="display:flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;background:#16233f;color:#9fb0cc">3 Chính</span>
+      <span style="display:flex;align-items:center;height:30px;padding:0 12px;border-radius:15px;font-size:13px;font-weight:600;{{p4}}">4 Kết thúc</span>
+    </div>
+    <div style="display:flex;gap:8px" aria-label="Xem trạng thái">
+      <button type="button" class="{{s1}}" onClick="{{goChoice}}">Chọn cách rút</button>
+      <button type="button" class="{{s2}}" onClick="{{goSkill}}">Đã chọn CHIÊU</button>
+      <button type="button" class="{{s3}}" onClick="{{goDiscard}}">Bỏ bài cuối lượt</button>
+    </div>
+  </div>
+
+  <sc-if value="{{isChoice}}" hint-placeholder-val="{{ true }}">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:8px">
+      <h1 style="margin:0;font-size:48px;font-weight:800">Bước Rút bài · chọn một cách rút</h1>
+      <p style="margin:0;font-size:19px;color:#c3cbda">Vòng 22 · Lượt của bạn · chồng BỘ BÀI và CHIÊU trên sân cũng sáng lên</p>
+    </div>
+    <div data-zone="draw-choice" style="display:flex;gap:48px;margin-top:12px">
+      <a class="opt deck" data-zone="draw-deck" href="Match.dc.html" style="text-decoration:none">
+        <span class="tag" style="left:24px">BỘ BÀI</span>
+        <div style="width:120px;height:160px;border-radius:12px;background:#163063;border:3px solid #4a8fe8;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800">26</div>
+        <span style="font-size:36px;font-weight:800">BỘ BÀI</span>
+        <span style="font-size:22px;font-weight:600">Rút 2 lá phép / đồ</span>
+        <span style="font-size:16px;color:#c3cbda">Từ bộ 40 lá của bạn. Hết bài khi rút là thua.</span>
+      </a>
+      <button type="button" class="opt skill" data-zone="draw-skill" onClick="{{goSkill}}">
+        <span class="tag" style="left:24px">CHIÊU</span>
+        <div style="width:120px;height:160px;border-radius:12px;background:#2c1c52;border:3px solid #9a7bf0;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;letter-spacing:.08em">Q E R</div>
+        <span style="font-size:36px;font-weight:800">CHIÊU</span>
+        <span style="font-size:22px;font-weight:600">1 chiêu của 1 tướng + 1 Đánh Thường</span>
+        <span style="font-size:16px;color:#c3cbda">Chọn tướng còn sống trên sân. Q 40% · E 40% · R 20%.</span>
+      </button>
+    </div>
+    <div data-zone="turn-start-banner" style="position:relative;display:flex;gap:28px;align-items:center;padding:18px 28px;border-radius:12px;background:#101b33;border:1px solid #263755;font-size:17px;margin-top:auto">
+      <span class="tag">ĐẦU LƯỢT</span>
+      <span><b style="color:#9cc2ff">+5 mana</b> (85 / 200)</span>
+      <span><b style="color:#f5a868">Aurelle (Pháp sư)</b>: 1 lá chiêu Tạm, 0 mana, sức 70%</span>
+      <span><b style="color:#f5a868">Sylvaren (Xạ thủ)</b>: 1 Đánh Thường Tạm</span>
+    </div>
+    <button type="button" class="btn off" disabled>Chọn cách rút trước</button>
+  </sc-if>
+
+  <sc-if value="{{isSkill}}" hint-placeholder-val="{{ false }}">
+    <div style="text-align:center;display:flex;flex-direction:column;gap:8px">
+      <h1 style="margin:0;font-size:44px;font-weight:800">Rút CHIÊU cho tướng nào?</h1>
+      <p style="margin:0;font-size:19px;color:#c3cbda">Nhận 1 lá chiêu (bốc theo tỉ lệ) và 1 lá Đánh Thường. Cả hai là lá lâu dài.</p>
+    </div>
+    <div data-zone="skill-tray" style="position:relative;margin-top:auto;align-self:stretch;padding:36px 32px 28px;border-radius:18px 18px 0 0;background:#1a1433;border:2px solid #9a7bf0;border-bottom:none;display:flex;gap:32px;align-items:flex-end">
+      <span class="tag" style="background:#9a7bf0;color:#140b2e">KHAY CHIÊU</span>
+      <div style="display:flex;gap:16px">
+        <sc-for list="{{heroes}}" as="h" hint-placeholder-count="4">
+          <button type="button" class="{{h.cls}}" onClick="{{h.pick}}">
+            <img src="{{h.img}}" alt="" style="width:120px;height:120px;border-radius:10px;object-fit:cover;object-position:center 20%;{{h.imgStyle}}">
+            <b style="font-size:18px">{{h.name}}</b>
+            <span style="font-size:13px;color:#c3cbda">{{h.note}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div data-zone="skill-odds" style="flex:1;display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:12px;background:#0e1830">
+        <b style="font-size:20px">{{hero.name}} · tỉ lệ</b>
+        <sc-for list="{{hero.odds}}" as="o" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:12px;font-size:16px">
+            <span style="width:28px;font-weight:800;color:#c7b4ff">{{o.slot}}</span>
+            <span style="width:190px">{{o.name}}</span>
+            <div style="flex:1;height:12px;border-radius:6px;background:#241a44;overflow:hidden"><div style="height:100%;background:#9a7bf0;{{o.w}}"></div></div>
+            <b style="width:48px;text-align:right">{{o.pct}}</b>
+          </div>
+        </sc-for>
+        <div style="display:flex;align-items:center;gap:12px;font-size:16px;padding-top:8px;border-top:1px solid #263755"><span style="width:28px;font-weight:800;color:#9fb0cc">+</span><span>Đánh Thường (chắc chắn có)</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;width:240px">
+        <a class="btn gold" href="Match.dc.html" style="min-height:72px;font-size:22px">Rút</a>
+        <button type="button" class="btn ghost" onClick="{{goChoice}}">Quay lại</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isDiscard}}" hint-placeholder-val="{{ false }}">
+    <div data-zone="discard-modal" style="position:relative;margin:auto 0;width:1400px;padding:40px;border-radius:18px;background:#1a1020;border:3px solid #e0565b;display:flex;flex-direction:column;gap:22px;box-sizing:border-box">
+      <span class="tag" style="background:#e0565b;color:#fff">BỎ BÀI · BƯỚC KẾT THÚC</span>
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <h1 style="margin:0;font-size:38px;font-weight:800">Tay có 8 lá, giữ tối đa 6</h1>
+        <span style="font-size:20px;font-weight:700;color:#ffb3b6">Đã chọn {{marked}} / 2</span>
+      </div>
+      <p style="margin:0;font-size:17px;color:#c3cbda">Chạm để đánh dấu 2 lá sẽ bỏ vào Mộ. Lá Tạm không tính và không bỏ được, nên không có ở đây.</p>
+      <div data-zone="discard-list" style="display:flex;gap:16px;justify-content:center;padding:14px 0 4px 10px">
+        <sc-for list="{{dHand}}" as="c" hint-placeholder-count="8">
+          <button type="button" class="{{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.name}}">
+            <span class="orb">{{c.cost}}</span>
+            <img src="{{c.img}}" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-top:14px">
+            <b style="font-size:15px">{{c.name}}</b>
+            <span style="font-size:12px;color:{{c.noteColor}}">{{c.note}}</span>
+          </button>
+        </sc-for>
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button type="button" class="{{discardCls}}" style="min-height:64px;font-size:20px;min-width:260px">Bỏ 2 lá</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { view: 'choice', hero: 'aurelle', marks: ['heal2'] }; }
+  renderVals() {
+    const B = '/_blob/';
+    const v = this.state.view;
+    const H = [
+      { id: 'solenne', name: 'Solenne', img: 'ae0eb29c4747a1807ea99e51a675294c', odds: [['Q','Sunrise Bash',40],['E','Dawn Riposte',40],['R','Daybreak',20]] },
+      { id: 'aurelle', name: 'Aurelle', img: '8225402de7008f5b55448d1e3bf8f3d6', odds: [['Q','Light Bind',50],['E','Lucent Orb',50]], note: 'R là nút, không rút' },
+      { id: 'brannoch', name: 'Brannoch', img: '5f9684b8d6fc8f2554bb475f041e9a52', dead: true },
+      { id: 'sylvaren', name: 'Sylvaren', img: '5d9773ff136b45d9f511ba55e7d52c88', odds: [['Q','Thornshot',40],['E','Leafstep',40],['R','Verdant Volley',20]] }
+    ];
+    const cur = H.find((h) => h.id === this.state.hero) || H[1];
+    const heroes = H.map((h) => ({ name: h.name, img: B + h.img,
+      note: h.dead ? 'Chờ hồi sinh' : h.note || 'Q 40 · E 40 · R 20',
+      imgStyle: h.dead ? 'filter:grayscale(1) brightness(.5)' : '',
+      cls: 'hpick' + (h.dead ? ' dead' : h.id === cur.id ? ' on' : ''),
+      pick: () => !h.dead && this.setState({ hero: h.id }) }));
+    const D = [
+      ['heal1','Hồi Máu',20,'38eceedbfe60b44fb0c20ced809c6d2f'],['heal2','Hồi Máu',20,'38eceedbfe60b44fb0c20ced809c6d2f'],['barrier','Lá Chắn',20,'7b1cfbea51b4bf6de9406cd1540d0dd8'],['ignite','Thiêu Đốt',25,'be3b636417698d0537b73ce5f542b1f0'],
+      ['counter','Phá Phép',30,'9bece0468b164f8b1c17bfe65bc28ab5'],['silence','Câm Lặng',30,'b9cc9905a5eb019ad47c4d4a42c8bef6'],['flash','Hoán Vị',15,'56aac77239a926053556841b1dacea44'],['lb','Light Bind',15,'c6ba8a67cc2707aa13ffe94c9606dc4e']
+    ];
+    const marks = this.state.marks;
+    const dHand = D.map((d) => { const on = marks.indexOf(d[0]) >= 0; return { name: d[1], cost: d[2], img: B + d[3], cls: on ? 'dc mark' : 'dc', note: on ? 'Sẽ bỏ' : 'Giữ', noteColor: on ? '#ffb3b6' : '#9fb0cc',
+      pick: () => this.setState({ marks: on ? marks.filter((m) => m !== d[0]) : marks.length < 2 ? marks.concat(d[0]) : marks }) }; });
+    const on = 'background:#e8b54a;color:#1a1204', off = 'background:#16233f;color:#9fb0cc';
+    return {
+      isChoice: v === 'choice', isSkill: v === 'skill', isDiscard: v === 'discard',
+      p1: v === 'discard' ? off : on, p4: v === 'discard' ? on : off,
+      s1: v === 'choice' ? 'seg on' : 'seg', s2: v === 'skill' ? 'seg on' : 'seg', s3: v === 'discard' ? 'seg on' : 'seg',
+      goChoice: () => this.setState({ view: 'choice' }), goSkill: () => this.setState({ view: 'skill' }), goDiscard: () => this.setState({ view: 'discard' }),
+      pickDeck: () => this.setState({ view: 'choice' }),
+      heroes,
+      hero: { name: cur.name, odds: (cur.odds || []).map((o) => ({ slot: o[0], name: o[1], pct: o[2] + '%', w: 'width:' + o[2] + '%' })) },
+      dHand, marked: marks.length,
+      discardCls: marks.length === 2 ? 'btn danger' : 'btn off'
+    };
+  }
+}
+</script>
+</body>
+</html>

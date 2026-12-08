@@ -1,0 +1,54 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1600px;background:#0b1426;color:#e8edf7;font-family:"Segoe UI",Arial,sans-serif}
+h1{font-size:32px;color:#e8b54a;margin:24px 36px 4px}
+p.l{font-size:18px;color:#c3cbda;margin:2px 36px 14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:0 36px 30px}
+.pan{background:#0e1830;border:1px solid #263755;border-radius:14px;padding:14px 16px}
+.pan h2{margin:0 0 4px;font-size:23px;color:#e8b54a}.pan p{margin:0 0 10px;font-size:16px;color:#c3cbda;line-height:1.4}
+.board{position:relative;height:330px;border-radius:10px;background:radial-gradient(ellipse,#16294a,#0a1222 80%)}
+.c{position:absolute;width:104px;height:140px;border-radius:8px;border:2px solid #2c3d5f;background:rgba(8,14,28,.6) center 15%/cover}
+.c.h{border:3px solid #d9a441}
+.mid{position:absolute;left:0;right:0;top:164px;height:2px;background:linear-gradient(90deg,transparent,#e8b54a,transparent)}
+.med{position:absolute;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:30px;background:rgba(10,16,30,.9);border:2px solid #e8b54a;font-size:14px;line-height:1.25}
+.med i{flex:none;width:50px;height:50px;border-radius:50%;background:#111 center/cover;box-shadow:0 0 0 2px #e8b54a,0 0 16px #e8b54a;position:relative}
+.med.rd{border-color:#e0565b}.med.rd i{box-shadow:0 0 0 2px #e0565b,0 0 16px #e0565b}
+.t{position:absolute;right:-5px;bottom:-5px;width:22px;height:22px;border-radius:50%;background:#0b1426;border:2px solid #fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.gg{box-shadow:0 0 0 2px #e8b54a,0 0 26px 6px rgba(232,181,74,.45)}
+.gg2{box-shadow:0 0 0 3px #ffd36b,0 0 40px 12px rgba(255,211,107,.7)}
+.x2{position:absolute;top:-12px;right:-8px;background:#ffd36b;color:#1a1204;font-weight:900;font-size:13px;padding:2px 6px;border-radius:6px}
+.band{position:absolute;border-radius:12px;border:3px solid #e0565b;background:rgba(224,86,91,.13);box-shadow:0 0 26px rgba(224,86,91,.5)}
+.sig{position:absolute;width:96px;height:96px;border-radius:50%;border:3px solid #a46bff;box-shadow:0 0 24px #a46bff,inset 0 0 20px #a46bff}
+.stars{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:80px;height:20px;border:2px solid #ffe39a;border-radius:50%}
+.tag{position:absolute;font-size:13px;color:#ffe08a;background:rgba(0,0,0,.65);padding:4px 8px;border-radius:6px;border:1px dashed #e8b54a}
+</style></head><body>
+<h1>4 tầng hiệu ứng, mỗi tầng một chỗ hiện</h1>
+<p class="l">Không bao giờ dán cùng một icon lên 5 tướng. Icon gắn vào CHỖ mà hiệu ứng thuộc về: cả sân, một vùng nhiều ô, một ô, hay một tướng.</p>
+<div class="grid">
+ <div class="pan"><h2>1. Hiệu ứng sân (cả phe)</h2><p>Ví dụ Orrund nội tại Lõi Núi: mọi đồng minh +Giáp, hai đường kề gấp đôi. <b>Một</b> huy hiệu ở đầu hàng phe mình (icon chiêu của Orrund + giá trị). Sàn các ô được hưởng sáng vàng; ô kề sáng đậm hơn, nhãn "x2".</p><div class="board" id="b1"></div></div>
+ <div class="pan"><h2>2. Hiệu ứng zone (một vùng nhiều ô)</h2><p>Ví dụ Orrund Q Núi Hút: 3 tướng địch đối diện và kề Orrund buộc đánh vào Orrund. Một <b>dải viền</b> bao đúng 3 ô đó, huy hiệu chiêu đặt trên dải, số lượt còn lại.</p><div class="board" id="b2"></div></div>
+ <div class="pan"><h2>3. Hiệu ứng ô (gắn vào một ô)</h2><p>Gắn vào ô chứ không gắn vào tướng: tướng rời đi, hiệu ứng vẫn nằm đó. Hiện thành <b>vòng ấn trên thảm</b> của ô, icon + số lượt. (Ví dụ minh hoạ; game hiện chưa có chiêu gắn vào ô.)</p><div class="board" id="b3"></div></div>
+ <div class="pan"><h2>4. Hiệu ứng tướng (một tướng)</h2><p>Choáng, câm, cấm đánh, khiên trên một tướng: <b>không icon</b>. Chỉ VFX chung trên thẻ (vòng sao choáng...), chữ của chiêu đã ghi rõ. Chạm tướng = danh sách bằng chữ.</p><div class="board" id="b4"></div></div>
+</div>
+<script>
+const R='../../../../art/';
+const H={orrund:R+'orrund/final/card.jpg',solenne:R+'solenne/final/card.jpg',valbrand:R+'valbrand/final/card.jpg',pyrra:R+'pyrra/final/card.jpg',noctua:R+'noctua/final/card.jpg',aurelle:R+'aurelle/final/card.jpg',borvik:R+'borvik/final/card.jpg',lirien:R+'lirien/final/card.jpg'};
+const X=i=>138+i*118;
+function board(id,top,bot){const b=document.getElementById(id);let s='<div class="mid"></div>';
+ top.forEach((h,i)=>s+='<div class="c'+(h?' h':'')+'" id="'+id+'t'+i+'" style="left:'+X(i)+'px;top:14px;'+(h?'background-image:url('+H[h]+')':'')+'"></div>');
+ bot.forEach((h,i)=>s+='<div class="c'+(h?' h':'')+'" id="'+id+'b'+i+'" style="left:'+X(i)+'px;top:178px;'+(h?'background-image:url('+H[h]+')':'')+'"></div>');
+ b.innerHTML=s;return b;}
+const add=(b,h)=>b.insertAdjacentHTML('beforeend',h);
+const cl=(id,c)=>document.getElementById(id).classList.add(c);
+let b=board('b1',['pyrra','noctua','borvik','lirien',''],['solenne','orrund','valbrand','aurelle','']);
+['b1b0','b1b2'].forEach(i=>{cl(i,'gg2');document.getElementById(i).insertAdjacentHTML('beforeend','<span class="x2">x2</span>')});
+['b1b1','b1b3'].forEach(i=>cl(i,'gg'));
+add(b,'<div class="med" style="left:4px;top:200px;flex-direction:column;gap:3px;padding:6px;border-radius:14px;width:110px;text-align:center"><i style="background-image:url('+R+'orrund/final/p-loi-nui.png)"></i><b>Lõi Núi</b>+28 Giáp</div>');
+b=board('b2',['pyrra','noctua','borvik','lirien',''],['solenne','orrund','valbrand','aurelle','']);
+add(b,'<div class="band" style="left:'+(X(0)-8)+'px;top:6px;width:'+(118*3+4)+'px;height:156px"></div>');
+add(b,'<div class="med rd" style="left:'+(X(1)+2)+'px;top:118px;z-index:2"><i style="background-image:url('+R+'orrund/final/q-boi-nui.png)"><span class="t">2</span></i><b>Núi Hút</b></div>');
+cl('b2b1','gg');
+b=board('b3',['pyrra','','borvik','lirien',''],['solenne','orrund','','aurelle','']);
+add(b,'<div class="sig" style="left:'+(X(2)+4)+'px;top:200px"></div><div class="med" style="left:'+(X(2)-14)+'px;top:290px;border-color:#a46bff"><i style="background-image:url('+R+'spells/spike-trap-256.png);box-shadow:0 0 0 2px #a46bff"><span class="t">2</span></i><b>Ô bẫy</b></div>');
+b=board('b4',['pyrra','noctua','borvik','lirien',''],['solenne','orrund','valbrand','aurelle','']);
+add(b,'<div class="stars" style="left:'+(X(1)+52)+'px;top:22px"></div><div class="tag" style="left:'+(X(1)-40)+'px;top:118px">Noctua choáng: chỉ VFX, không icon</div>');
+</script></body></html>

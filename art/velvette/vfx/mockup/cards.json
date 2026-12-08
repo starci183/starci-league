@@ -1,0 +1,144 @@
+{
+ "note": "1280x720 board.png; card = name + portrait + hp bar + hp text unit; x,y = centre, w,h in px; velvette portrait is an empty frame in the build",
+ "A": [
+  {
+   "hero": "aurelle",
+   "x": 343,
+   "y": 459,
+   "w": 102,
+   "h": 128
+  },
+  {
+   "hero": "seluna",
+   "x": 483,
+   "y": 459,
+   "w": 102,
+   "h": 128
+  },
+  {
+   "hero": "velvette",
+   "x": 623,
+   "y": 459,
+   "w": 102,
+   "h": 128
+  },
+  {
+   "hero": "rinka",
+   "x": 763,
+   "y": 459,
+   "w": 102,
+   "h": 128
+  },
+  {
+   "hero": "lirien",
+   "x": 903,
+   "y": 459,
+   "w": 102,
+   "h": 128
+  }
+ ],
+ "B": [
+  {
+   "hero": "pyrra",
+   "x": 343,
+   "y": 231,
+   "w": 102,
+   "h": 130
+  },
+  {
+   "hero": "zephyra",
+   "x": 483,
+   "y": 231,
+   "w": 102,
+   "h": 130
+  },
+  {
+   "hero": "valbrand",
+   "x": 623,
+   "y": 231,
+   "w": 102,
+   "h": 130
+  },
+  {
+   "hero": "krillmaw",
+   "x": 763,
+   "y": 231,
+   "w": 102,
+   "h": 130
+  },
+  {
+   "hero": "mirri",
+   "x": 903,
+   "y": 231,
+   "w": 102,
+   "h": 130
+  }
+ ],
+ "hands": {
+  "note": "no cards in hand in this scenario (Tay 0/6)",
+  "A": {
+   "label_box": [
+    245,
+    632,
+    300,
+    655
+   ],
+   "fan_area_est": [
+    300,
+    590,
+    980,
+    720
+   ]
+  },
+  "B": {
+   "label_box": [
+    690,
+    8,
+    760,
+    25
+   ],
+   "fan_area_est": [
+    300,
+    0,
+    980,
+    40
+   ]
+  }
+ },
+ "graves": {
+  "A": {
+   "box": [
+    990,
+    380,
+    1046,
+    470
+   ],
+   "label": "Mo cua ban"
+  },
+  "B": {
+   "box": [
+    990,
+    215,
+    1046,
+    290
+   ],
+   "label": "Mo doi thu"
+  },
+  "deckA": {
+   "box": [
+    990,
+    482,
+    1046,
+    558
+   ]
+  },
+  "deckB": {
+   "box": [
+    990,
+    125,
+    1046,
+    190
+   ]
+  }
+ }
+}

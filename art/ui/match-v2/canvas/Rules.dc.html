@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bảng luật</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8b54a}a:hover{color:#f5cf7a}
+.tag{position:absolute;top:-11px;left:14px;background:#e8b54a;color:#1a1204;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:4px;z-index:3;line-height:1}
+.blk{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:12px;background:#0e1830;border:1px solid #263755}
+.blk h2{margin:0;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+.blk p{margin:0;font-size:16px;line-height:1.6;color:#c3cbda}
+.n{width:30px;height:30px;border-radius:50%;background:#e8b54a;color:#1a1204;font-size:15px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div data-zone="rules-overlay" style="width:1920px;height:1080px;box-sizing:border-box;background:rgba(5,9,18,.92);color:#e8edf7;font-family:'Be Vietnam Pro',sans-serif;display:flex;align-items:center;justify-content:center">
+  <section data-zone="rules-panel" style="position:relative;width:1440px;padding:44px;border-radius:20px;background:#111d35;border:2px solid #3a4f75;display:flex;flex-direction:column;gap:24px;box-sizing:border-box">
+    <span class="tag">LUẬT CHƠI</span>
+    <a href="Match.dc.html" aria-label="Đóng" style="position:absolute;top:20px;right:20px;width:48px;height:48px;border-radius:50%;border:2px solid #3a4f75;display:flex;align-items:center;justify-content:center;color:#e8edf7">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <h1 style="margin:0;font-size:40px;font-weight:800">Luật chơi</h1>
+      <p style="margin:0;font-size:20px;color:#e8b54a;font-weight:600">Thắng khi đối thủ hết 7 mạng, hoặc đối thủ phải rút từ bộ bài đã hết.</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px">
+      <div class="blk"><h2><span class="n">1</span>Lượt</h2><p>Mỗi lượt có 4 bước: Rút bài, Chuẩn bị, Chính, Kết thúc. Lá tốc thường chỉ dùng ở bước Chính khi chuỗi trống. Cuối lượt, tay giữ tối đa 6 lá; lá Tạm không tính.</p></div>
+      <div class="blk"><h2><span class="n">2</span>Rút bài</h2><p>Chọn một: BỘ BÀI cho 2 lá phép hoặc đồ; CHIÊU cho 1 lá chiêu của một tướng còn sống (Q 40%, E 40%, R 20%) cộng 1 Đánh Thường. Lượt đầu không rút.</p></div>
+      <div class="blk"><h2><span class="n">3</span>Mana</h2><p>Cả đội dùng chung một thanh mana, tối đa 200, bắt đầu 80, mỗi lượt cộng 5. Mỗi lá ghi giá ở góc trái trên.</p></div>
+      <div class="blk"><h2><span class="n">4</span>Chuỗi</h2><p>Đánh một lá là mở chuỗi. Bên kia được trả lời bằng lá Nhanh, lá mới chồng lên trên. Khi cả hai cùng bỏ qua, chuỗi giải từ trên xuống.</p></div>
+      <div class="blk"><h2><span class="n">5</span>Lá Nhanh</h2><p>Lá có nhãn Nhanh dùng được bất cứ lúc nào có chuỗi, kể cả lượt đối thủ. Lá dùng được sẽ sáng xanh; hết giờ trả lời thì tự bỏ qua.</p></div>
+      <div class="blk"><h2><span class="n">6</span>Vai trò</h2><p>Pháp sư: mỗi lượt 1 lá chiêu Tạm miễn phí, sức 70%. Xạ thủ: 1 Đánh Thường Tạm. Đỡ đòn: câu 1 chiêu đơn về mình mỗi lượt. Hỗ trợ: lần đầu ra sân mang theo lá Q và E.</p></div>
+    </div>
+    <p style="margin:0;font-size:15px;color:#9fb0cc">Tướng gục nằm xám ở đường của mình và hồi sinh đầy máu sau 3 vòng; mỗi tướng gục mất 1 mạng. Đồng hồ trả lời vẫn chạy khi bảng này mở.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

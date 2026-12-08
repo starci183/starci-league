@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chọn bộ bài</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8b54a}a:hover{color:#f5cf7a}
+.z{position:relative;background:#111d35;border:1px solid #263755;border-radius:12px;box-sizing:border-box}
+.tag{position:absolute;top:-11px;left:14px;background:#e8b54a;color:#1a1204;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:4px;z-index:3;line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:10px;font-family:inherit;font-weight:700;font-size:18px;text-decoration:none;border:2px solid transparent;cursor:pointer;box-sizing:border-box}
+.gold{background:#e8b54a;color:#1a1204}.gold:hover{background:#f5cf7a;color:#1a1204}
+.ghost{background:transparent;color:#e8edf7;border-color:#3a4f75}.ghost:hover{border-color:#e8b54a;color:#e8edf7}
+.deck{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;padding:0 16px;background:#0e1830;border:2px solid #22324f;border-radius:10px;color:#e8edf7;font-family:inherit;font-size:17px;font-weight:600;cursor:pointer;box-sizing:border-box}
+.deck:hover{border-color:#3a4f75}
+.deck.on{border-color:#e8b54a;background:#1a2440}
+.row{display:grid;grid-template-columns:40px minmax(0,1fr) 110px 70px 64px;align-items:center;gap:10px;height:38px;padding:0 12px;border-bottom:1px solid #1f2d4a;font-size:15px}
+.tq{font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:#3fd6c2;color:#06231f}
+</style>
+</helmet>
+<div data-zone="deck-pick" style="width:1920px;height:1080px;box-sizing:border-box;padding:40px 56px;background:#0b1426;color:#e8edf7;font-family:'Be Vietnam Pro',sans-serif;display:flex;flex-direction:column;gap:28px">
+  <header style="display:flex;align-items:center;gap:20px">
+    <a class="btn ghost" href="Main.dc.html" style="min-height:48px;padding:0 18px;font-size:16px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      Về sảnh
+    </a>
+    <h1 style="margin:0;font-size:40px;font-weight:800">Chọn bộ bài</h1>
+    <span style="font-size:16px;color:#9fb0cc">Đấu với máy</span>
+  </header>
+  <div style="flex:1;display:grid;grid-template-columns:420px minmax(0,1fr);gap:28px;min-height:0">
+    <section data-zone="deck-list" class="z" style="padding:28px 16px 16px;display:flex;flex-direction:column;gap:10px">
+      <span class="tag">BỘ BÀI CỦA BẠN</span>
+      <sc-for list="{{decks}}" as="d" hint-placeholder-count="10">
+        <button type="button" class="{{d.cls}}" onClick="{{d.pick}}" data-deck="{{d.id}}"><span>{{d.name}}</span><span style="font-size:13px;color:#9fb0cc">40 lá</span></button>
+      </sc-for>
+    </section>
+    <section data-zone="deck-detail" class="z" style="padding:28px 24px 20px;display:flex;flex-direction:column;gap:14px;min-height:0">
+      <span class="tag">DANH SÁCH LÁ</span>
+      <h2 style="margin:0;font-size:34px;font-weight:800">{{deck.name}}</h2>
+      <p style="margin:0;font-size:17px;line-height:1.5;color:#c3cbda">{{deck.theme}}</p>
+      <div style="display:flex;gap:12px">
+        <span style="padding:8px 14px;border-radius:8px;background:#163063;font-size:15px;font-weight:600">{{deck.nSpell}} lá phép</span>
+        <span style="padding:8px 14px;border-radius:8px;background:#3a2a12;font-size:15px;font-weight:600">{{deck.nItem}} mảnh đồ</span>
+        <span style="padding:8px 14px;border-radius:8px;background:#123d3a;font-size:15px;font-weight:600">{{deck.nQuick}} lá Nhanh</span>
+      </div>
+      <div style="flex:1;overflow:auto;min-height:0;border:1px solid #1f2d4a;border-radius:10px">
+        <div class="row" style="color:#9fb0cc;font-size:13px;font-weight:700;background:#0e1830"><span>SL</span><span>Tên lá</span><span>Loại</span><span>Mana</span><span>Tốc</span></div>
+        <sc-for list="{{deck.rows}}" as="r" hint-placeholder-count="12">
+          <div class="row"><b style="color:#e8b54a">{{r.n}}×</b><span>{{r.name}}</span><span style="color:#9fb0cc">{{r.kind}}</span><span>{{r.cost}}</span><span><sc-if value="{{r.quick}}" hint-placeholder-val="{{ false }}"><span class="tq">Nhanh</span></sc-if></span></div>
+        </sc-for>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:20px">
+        <p style="margin:0;font-size:14px;color:#9fb0cc;line-height:1.5">Bộ bài không có tướng và không có lá chiêu. Đội 5 tướng chọn ở bước Cấm &amp; Chọn; lá chiêu và Đánh Thường đến từ chồng CHIÊU ở bước Rút bài.</p>
+        <a class="btn gold" href="Draft.dc.html" style="flex:none;min-height:72px;font-size:22px">Tiếp: Cấm &amp; Chọn tướng</a>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { picked: 'can-bang' }; }
+  renderVals() {
+    const S = { frenzy:['Cuồng Nộ',20], haste:['Liên Kích',25], exhaust:['Kiệt Sức',25,1], root:['Xích Chân',20], smite:['Trừng Phạt',20], 'blood-moon':['Trăng Máu',35], flash:['Hoán Vị',15], ignite:['Thiêu Đốt',25], blind:['Mù Lòa',20], 'true-sight':['Mắt Thần',15,1], counterspell:['Phá Phép',30,1], silence:['Câm Lặng',30,1], stealth:['Tàng Hình',25,1], 'net-trap':['Lưới Bắt',20,1], 'spike-trap':['Phản Gai',15,1], barrier:['Lá Chắn',20,1], 'stone-form':['Hóa Đá',30,1], cleanse:['Thanh Tẩy',20,1], 'mana-spring':['Suối Mana',0], foresight:['Tiên Tri',10], undying:['Bất Khuất',35,1], heal:['Hồi Máu',20], 'holy-light':['Thánh Quang',30], sanctuary:['Thánh Địa',30], taunt:['Khiêu Khích',20], frost:['Băng Giá',20], shroud:['Ẩn Thân',30], switcheroo:['Đánh Tráo',20], teleport:['Hồi Sinh',40], sacrifice:['Hiến Tế',0] };
+    const I = { 'long-sword':'Kiếm Dài', 'oversized-rod':'Gậy Quá Khổ', 'recurve-bow':'Cung Gỗ', glove:'Găng Đấu Tập', 'chain-vest':'Giáp Lưới', cloak:'Áo Choàng Bạc', 'giants-belt':'Đai Khổng Lồ', tear:'Nước Mắt Nữ Thần' };
+    const R = [
+      ['cuong-phong','Cuồng Phong','Cuồng Nộ, Liên Kích và đồ công: mỗi lá Đánh thường thành một đòn thật đau cho tướng chủ lực.',{frenzy:3,haste:3,exhaust:3,root:3,smite:3,'blood-moon':3,flash:3,ignite:3,blind:2,'true-sight':2},{'long-sword':3,'recurve-bow':3,glove:3,'giants-belt':3}],
+      ['phep-nhanh','Phép Nhanh','Giữ mana, đáp trả bằng lá Nhanh: phá phép, câm lặng, bẫy và tàng hình.',{counterspell:3,silence:3,exhaust:3,stealth:3,'net-trap':3,'spike-trap':3,barrier:3,'true-sight':3,'stone-form':3,cleanse:3,flash:3,'mana-spring':3,foresight:3,undying:1},{}],
+      ['lo-ren','Lò Rèn','Đủ cả 8 mảnh ghép: ghép đồ hoàn chỉnh sớm và mặc kín 3 ô cho tướng.',{'mana-spring':3,foresight:3,haste:3,barrier:3,heal:2,frenzy:2},{'long-sword':3,'oversized-rod':3,'recurve-bow':3,glove:3,'chain-vest':3,cloak:3,'giants-belt':3,tear:3}],
+      ['thanh-quang','Thánh Quang','Hồi máu, lá chắn và thánh địa: đội của bạn đứng vững tới khi đối thủ cạn bài.',{heal:3,barrier:3,'holy-light':3,sanctuary:3,cleanse:3,undying:3,'mana-spring':3,'stone-form':3,'net-trap':2,taunt:2},{'giants-belt':3,'chain-vest':3,cloak:3,tear:3}],
+      ['hoa-nguc','Hỏa Ngục','Thiêu Đốt, Trăng Máu và Băng Giá: sát thương theo lượt, đốt đối thủ từ từ.',{ignite:3,'blood-moon':3,smite:3,frost:3,blind:3,'mana-spring':3,'spike-trap':3,exhaust:3,silence:3,root:3,foresight:2},{'oversized-rod':3,tear:3,glove:2}],
+      ['phao-dai','Pháo Đài Thép','Khiêu Khích, Hóa Đá và giáp dày: đỡ đòn ở tuyến trên rồi phản công.',{taunt:3,'stone-form':3,barrier:3,undying:3,root:3,'net-trap':3,heal:3,sanctuary:3,cleanse:3,exhaust:3,'spike-trap':1},{'chain-vest':3,cloak:3,'giants-belt':3}],
+      ['bong-dem','Bóng Đêm','Ẩn Thân, Tàng Hình rồi dồn sát thương: một nhát quyết định ván đấu.',{shroud:3,stealth:3,frenzy:3,'true-sight':3,flash:3,blind:3,smite:3,haste:3,switcheroo:3,teleport:2},{'long-sword':3,glove:3,'recurve-bow':3,cloak:2}],
+      ['bang-xich','Băng Xích','Trói chân, làm mù, câm lặng: đối thủ không đánh nổi một lượt trọn vẹn.',{frost:3,root:3,'net-trap':3,silence:3,blind:3,exhaust:3,switcheroo:3,counterspell:3,'spike-trap':3,teleport:3,'mana-spring':1},{cloak:3,tear:3,'oversized-rod':3}],
+      ['muu-si','Mưu Sĩ','Hoán Vị, Đánh Tráo và Hồi Sinh: đổi đường, rút bài, luôn đi trước một bước.',{flash:3,switcheroo:3,teleport:3,foresight:3,sacrifice:3,'mana-spring':3,counterspell:3,'true-sight':3,stealth:3,silence:3},{'recurve-bow':3,glove:3,tear:3,'oversized-rod':1}],
+      ['can-bang','Cân Bằng','Mỗi thứ một ít: hồi máu, khống chế, sát thương và đồ. Dễ chơi cho trận đầu.',{heal:3,barrier:3,ignite:3,exhaust:3,silence:2,haste:3,frost:3,root:2,flash:2,cleanse:2},{'long-sword':2,'oversized-rod':2,'chain-vest':2,cloak:2,'recurve-bow':2,'giants-belt':2,tear:2}]
+    ];
+    const picked = this.state.picked;
+    const r = R.find((x) => x[0] === picked) || R[9];
+    const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+    const rows = Object.entries(r[3]).map(([id, n]) => ({ n, name: S[id][0], kind: 'Phép', cost: S[id][1], quick: !!S[id][2] }))
+      .concat(Object.entries(r[4]).map(([id, n]) => ({ n, name: I[id], kind: 'Mảnh đồ', cost: '–', quick: false })));
+    const nQuick = Object.entries(r[3]).reduce((a, [id, n]) => a + (S[id][2] ? n : 0), 0);
+    return {
+      decks: R.map((x) => ({ id: x[0], name: x[1], cls: x[0] === picked ? 'deck on' : 'deck', pick: () => this.setState({ picked: x[0] }) })),
+      deck: { name: r[1], theme: r[2], rows, nSpell: sum(r[3]), nItem: sum(r[4]), nQuick }
+    };
+  }
+}
+</script>
+</body>
+</html>

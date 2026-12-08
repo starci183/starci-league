@@ -1,0 +1,90 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1600px;background:#0b1426;color:#e8edf7;font-family:"Segoe UI",Arial,sans-serif}
+h1{font-size:34px;color:#e8b54a;margin:28px 40px 6px}
+h2{font-size:26px;color:#e8b54a;margin:26px 40px 10px}
+p.l{font-size:19px;color:#c3cbda;margin:4px 40px 12px;line-height:1.45}
+.row{display:flex;gap:40px;padding:0 40px;align-items:flex-start}
+.card{position:relative;width:420px;height:590px;border-radius:16px;border:5px solid #d9a441;box-shadow:0 0 0 2px #6b4c16,0 10px 40px #000;background:url(../../../../art/solenne/final/card.jpg) center 15%/cover;overflow:visible}
+.ic{position:absolute;width:56px;height:56px;border-radius:50%;background:#1a1204;border:3px solid #e8b54a;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.sq{position:absolute;width:54px;height:54px;border-radius:8px;border:2px solid #e8b54a;background:#111 center/cover}
+.sq.empty{background:rgba(10,16,30,.55);border:2px dashed #8a7444}
+.st{position:absolute;width:50px;height:50px;border-radius:10px;background:#111 center/cover}
+.st.good{border:3px solid #4a8fe8}.st.bad{border:3px solid #e0565b}
+.bd{position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;border-radius:50%;background:#0b1426;border:2px solid #fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.plate{position:absolute;left:0;right:0;bottom:0;height:118px;background:linear-gradient(transparent,rgba(5,9,18,.94) 30%);border-radius:0 0 12px 12px}
+.name{position:absolute;left:0;right:0;bottom:62px;text-align:center;font-size:30px;font-weight:800;letter-spacing:.04em}
+.hp{position:absolute;left:30px;right:30px;bottom:22px;height:30px;border-radius:15px;background:#13251f;border:2px solid #d9a441;overflow:hidden;display:flex}
+.hp .g{width:62%;background:#4cc38a}.hp .s{width:16%;background:#bfe3ff}
+.hpt{position:absolute;left:0;right:0;bottom:25px;text-align:center;font-weight:800;font-size:18px;text-shadow:0 0 4px #000}
+.n{position:absolute;width:38px;height:38px;border-radius:50%;background:#e8b54a;color:#1a1204;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #0b1426}
+.leg{flex:1;font-size:19px;line-height:1.5}
+.leg div{display:flex;gap:12px;margin:0 0 12px}
+.leg b.k{flex:none;width:34px;height:34px;border-radius:50%;background:#e8b54a;color:#1a1204;display:flex;align-items:center;justify-content:center}
+.leg span{color:#c3cbda}.leg strong{color:#fff}
+.stack{position:absolute;left:50%;transform:translateX(-50%);bottom:128px;background:#1a1204;border:2px solid #e8b54a;border-radius:14px;padding:3px 12px;font-weight:800;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;padding:0 40px}
+.box{background:#111d35;border:1px solid #263755;border-radius:12px;padding:16px 20px;font-size:18px;line-height:1.5;color:#c3cbda}
+.box b{color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;border-radius:10px;background:#0e1830;font-size:16px;color:#e8edf7}
+.chip i{width:34px;height:34px;border-radius:8px;background:#222 center/cover;display:block}
+.chip.good i{border:2px solid #4a8fe8}.chip.bad i{border:2px solid #e0565b}
+.chip.miss i{border:2px dashed #8395b5;background:#1a2742}
+</style></head><body>
+<h1>Mỗi thứ nằm ở đâu trên lá tướng</h1>
+<p class="l">Quy tắc chung: mặt tướng (nửa trên giữa) không bao giờ bị che. Thông tin cố định nằm sát mép; thứ thoáng qua (số sát thương, nhãn chuỗi) nằm NGOÀI mép trên.</p>
+<div class="row">
+ <div class="card">
+  <div class="ic" style="left:12px;top:12px">KHIÊN</div><span class="n" style="left:-22px;top:-22px">1</span>
+  <div class="ic" style="right:12px;top:12px;background:#2a1204">KIẾM</div><span class="n" style="right:-22px;top:-22px">2</span>
+  <div class="sq" style="left:12px;top:210px;background-image:url(../../../../art/items/combined/ao_choang_bong_toi-256.png)"></div>
+  <div class="sq" style="left:12px;top:272px;background-image:url(../../../../art/items/combined/ao_choang_gai-256.png)"></div>
+  <div class="sq empty" style="left:12px;top:334px"></div><span class="n" style="left:-26px;top:255px">3</span>
+  <div class="st good" style="right:12px;top:200px;background-image:url(../../../../cocos/assets/resources/status/apple.png)"><span class="bd">2</span></div>
+  <div class="st bad" style="right:12px;top:262px;background-image:url(../../../../cocos/assets/resources/status/root.png)"><span class="bd">1</span></div>
+  <div class="st bad" style="right:12px;top:324px;background-image:url(../../../../cocos/assets/resources/status/silence.png)"><span class="bd">1</span></div><span class="n" style="right:-26px;top:255px">4</span>
+  <div class="plate"></div>
+  <div class="stack">Ánh bình minh 2</div><span class="n" style="left:300px;bottom:130px">5</span>
+  <div class="name">SOLENNE</div>
+  <div class="hp"><div class="g"></div><div class="s"></div></div><div class="hpt">310 / 500 · khiên 80</div><span class="n" style="left:-22px;bottom:18px">6</span>
+ </div>
+ <div class="leg">
+  <div><b class="k">1</b><p style="margin:0"><strong>Góc trên trái: vai trò.</strong> <span>Icon tròn: khiên = Đỡ đòn, kiếm chéo = Đấu sĩ, cung = Xạ thủ, gậy = Pháp sư, bàn tay = Hỗ trợ. Thay chữ "Đấu sĩ".</span></p></div>
+  <div><b class="k">2</b><p style="margin:0"><strong>Góc trên phải: loại sát thương.</strong> <span>Kiếm vàng = vật lý, cầu đỏ = phép. Cùng màu với số sát thương nổi lên.</span></p></div>
+  <div><b class="k">3</b><p style="margin:0"><strong>Mép trái: đồ đang mặc, đủ 3 ô.</strong> <span>Ô có đồ = hình món đồ. Ô trống = viền đứt mờ, để biết còn chỗ. Đồ theo tướng cả khi chết.</span></p></div>
+  <div><b class="k">4</b><p style="margin:0"><strong>Mép phải: hiệu ứng.</strong> <span>Có lợi ở trên (viền xanh), bất lợi ở dưới (viền đỏ). Góc mỗi icon là số lượt còn lại. Tối đa 4 icon, hơn thì ô cuối thành "+N".</span></p></div>
+  <div><b class="k">5</b><p style="margin:0"><strong>Trên tên: đếm cộng dồn của nội tại.</strong> <span>Chỉ hiện khi tướng có đếm (đạn của Pyrra, dấu ấn...). Không có thì ẩn.</span></p></div>
+  <div><b class="k">6</b><p style="margin:0"><strong>Dưới cùng: tên + thanh máu.</strong> <span>Khiên là đoạn xanh nhạt nối đuôi thanh máu, số khiên ghi cạnh số máu. Hết máu: thẻ xám, thanh thành "Hồi sinh sau N vòng".</span></p></div>
+  <div><b class="k">+</b><p style="margin:0"><strong>Khống chế cứng</strong> <span>(choáng, trói, câm): thêm viền thẻ đổi màu (choáng vàng, trói xanh lá, câm tím) để nhìn từ xa vẫn thấy, icon vẫn ở cột 4.</span></p></div>
+  <div><b class="k">i</b><p style="margin:0"><strong>Chạm bất kỳ icon nào</strong> <span>= khung chi tiết hiện tên, tác dụng, số lượt. Chạm thẻ = toàn bộ chỉ số.</span></p></div>
+ </div>
+</div>
+
+<h2>Quanh lá tướng, trên sân</h2>
+<div class="grid">
+ <div class="box"><b>Ngoài mép trên (thoáng qua):</b> số sát thương nổi lên và bay lên; nhãn chuỗi "MỤC TIÊU · LÁ 2"; vòng sáng xanh "chạm để nhắm" khi đang chọn mục tiêu. Không bao giờ đè vào mặt.</div>
+ <div class="box"><b>Vật triệu hồi:</b> huy hiệu tròn ở cạnh phải ô của tướng gọi ra nó (máu ghi dưới huy hiệu). Bên nào không có vật triệu hồi thì không hiện ô trống.</div>
+ <div class="box"><b>"Hiệu ứng sân" (Thánh Địa, Trăng Máu...):</b> engine lưu chúng là hiệu ứng trên TỪNG tướng, không có hiệu ứng gắn vào đường. Nên: icon ở cột 4 của mỗi tướng bị dính, cộng một vầng sáng mờ trên sàn ô của tướng đó (vàng = có lợi, đỏ = bất lợi) để nhìn cả sân thấy ngay phe nào đang được buff.</div>
+ <div class="box"><b>Ô trống / đường khoá:</b> ổ khoá + "Vòng N" (cùng số cho cả hai hàng của một đường). Tên đường ghi trên vạch giữa sân.</div>
+</div>
+
+<h2>Icon hiệu ứng: có sẵn và cần vẽ thêm</h2>
+<div class="grid">
+ <div class="box"><b>Có lợi (viền xanh)</b><div class="chips">
+  <span class="chip good"><i style="background-image:url(../../../../cocos/assets/resources/status/apple.png)"></i>Táo</span>
+  <span class="chip good"><i style="background-image:url(../../../../cocos/assets/resources/status/shadow.png)"></i>Bóng tối</span>
+  <span class="chip miss"><i></i>Tăng tốc</span><span class="chip miss"><i></i>Bất tử</span><span class="chip miss"><i></i>Ẩn thân</span><span class="chip miss"><i></i>Thánh Địa</span><span class="chip miss"><i></i>Khiêu khích</span><span class="chip miss"><i></i>Hoá đá</span><span class="chip miss"><i></i>Cuồng nộ</span>
+ </div></div>
+ <div class="box"><b>Bất lợi (viền đỏ)</b><div class="chips">
+  <span class="chip bad"><i style="background-image:url(../../../../cocos/assets/resources/status/stun.png)"></i>Choáng</span>
+  <span class="chip bad"><i style="background-image:url(../../../../cocos/assets/resources/status/root.png)"></i>Trói</span>
+  <span class="chip bad"><i style="background-image:url(../../../../cocos/assets/resources/status/silence.png)"></i>Câm lặng</span>
+  <span class="chip bad"><i style="background-image:url(../../../../cocos/assets/resources/status/blind.png)"></i>Mù</span>
+  <span class="chip bad"><i style="background-image:url(../../../../cocos/assets/resources/status/charm.png)"></i>Mê hoặc</span>
+  <span class="chip bad"><i style="background-image:url(../../../../cocos/assets/resources/status/frost.png)"></i>Băng giá</span>
+  <span class="chip bad"><i style="background-image:url(../../../../cocos/assets/resources/status/pollen.png)"></i>Phấn hoa</span>
+  <span class="chip miss"><i></i>Vết thương sâu</span><span class="chip miss"><i></i>Xé giáp</span><span class="chip miss"><i></i>Thiêu đốt</span><span class="chip miss"><i></i>Lạnh cóng</span><span class="chip miss"><i></i>Kiệt sức</span><span class="chip miss"><i></i>Bị khiêu khích</span>
+ </div></div>
+</div>
+<p class="l" style="margin-bottom:30px">Viền đứt = chưa có icon, sẽ vẽ bằng imagegen cùng bộ với 9 icon đang có.</p>
+</body></html>

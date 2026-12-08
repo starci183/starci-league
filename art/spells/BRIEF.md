@@ -24,13 +24,13 @@ The file name is the id. The 8 old ids keep their current names; their art in th
 | # | id | Tên | Loại | Hiệu ứng | Ý tưởng hình |
 |---|---|---|---|---|---|
 | 1 | heal | Hồi Máu | Thường | 1 tướng mình hồi 100 + 10% máu tối đa | đôi bàn tay nâng một giọt sáng xanh lá, lá non bay quanh |
-| 2 | flash | Tốc Biến | Thường | 2 tướng mình đổi đường | vệt chớp vàng, bóng mờ nhân vật để lại sau |
+| 2 | flash | Hoán Vị | Thường | 2 tướng mình đổi đường | vệt chớp vàng, bóng mờ nhân vật để lại sau |
 | 3 | ignite | Thiêu Đốt | Thường | 40 sát thương mỗi lượt trong 2 lượt, kèm Vết Thương Sâu | ngọn lửa cam ôm một vết cắt |
 | 4 | exhaust | Kiệt Sức | Nhanh | 1 tướng địch gây ít hơn 40% sát thương tới hết lượt kế | xiềng khói xám tím quấn cánh tay giơ vũ khí |
 | 5 | barrier | Lá Chắn | Nhanh | Khiên 80 + 10% máu tối đa | vòm lục giác vàng sáng |
 | 6 | cleanse | Thanh Tẩy | Nhanh | gỡ mọi khống chế và hiệu ứng xấu khỏi 1 tướng mình | xiềng vỡ tan trong luồng nước sáng trắng xanh |
 | 7 | smite | Trừng Phạt | Thường | 150 sát thương chuẩn lên vật triệu hồi địch | tia sét vàng giáng xuống từ trên |
-| 8 | teleport | Dịch Chuyển | Thường | tướng chết quay lại ngay với 50% máu | cổng tròn tím, bóng người bước ra |
+| 8 | teleport | Hồi Sinh | Thường | tướng chết quay lại ngay với 50% máu | cổng tròn tím, bóng người bước ra |
 | 9 | stealth | Tàng Hình | Nhanh | 1 chiêu đơn mục tiêu nhắm vào tướng mình trượt | mũi tên xuyên qua một bóng người trong suốt |
 | 10 | shroud | Ẩn Thân | Thường | 1 tướng mình không bị chọn làm mục tiêu đơn trong 2 lượt; lộ khi đánh hoặc dùng chiêu | áo choàng mù tím tan vào bóng tối, chỉ còn đôi mắt |
 | 11 | true-sight | Mắt Thần | Nhanh | lật mọi thứ úp của địch, gỡ Ẩn Thân | con mắt vàng mở giữa vòng ánh sáng |
@@ -43,7 +43,7 @@ The file name is the id. The 8 old ids keep their current names; their art in th
 | 18 | stone-form | Hóa Đá | Nhanh | 1 tướng mình miễn mọi sát thương và hiệu ứng tới đầu lượt sau, nhưng không làm gì được | bức tượng đá nứt, ánh vàng trong khe |
 | 19 | undying | Bất Khuất | Nhanh | 1 tướng mình không tụt dưới 1 máu tới hết lượt | trái tim đỏ nứt vẫn rực, quấn xích vàng |
 | 20 | frenzy | Cuồng Nộ | Thường | +30% sát thương lượt này, nhận thêm 20% | mắt đỏ, hào quang lửa đỏ thẫm |
-| 21 | haste | Tăng Tốc | Thường | 1 tướng mình đánh thêm 1 đòn lượt này | đôi cánh gió trên giày, vệt tốc độ |
+| 21 | haste | Liên Kích | Thường | 1 tướng mình đánh thêm 1 đòn lượt này | đôi cánh gió trên giày, vệt tốc độ |
 | 22 | holy-light | Thánh Quang | Thường | mọi tướng mình nhận Khiên 40 | cột sáng trắng vàng từ trời rọi xuống |
 | 23 | mana-spring | Suối Mana | Thường | đội hồi 30 mana | suối pha lê xanh dương trào lên |
 | 24 | foresight | Tiên Tri | Thường | xem 3 lá trên cùng, lấy 1, xếp lại 2 | ba lá bài bay quanh quả cầu tiên tri |

@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css"><script src="kit.js"></script></head><body style="width:1920px">
+<div class="h1">Bước Rút bài: 2 chồng, chọn 1 · Giới hạn 6 lá</div>
+<div class="sub">Mỗi lượt (trừ lượt đầu) bạn chọn rút từ BỘ BÀI hoặc từ CHIÊU. Cuối lượt mà giữ quá 6 lá thì phải bỏ bớt.</div>
+<div id="s"></div>
+<script>
+const T = { turn: "Vòng 14 · LƯỢT CỦA BẠN", phaseOn: 0, buttons: `<div class="btn dis abs" style="${at(0, 40, 446, 110)};font-size:30px">Chọn cách rút trước</div>` };
+const dimAll = `<div class="abs" style="left:0;top:76px;width:1920px;height:1004px;background:#000a;z-index:20"></div>`;
+const ATK = { art: "", name: "Đánh Thường", type: "Đòn đánh", mana: 0, css: "background:linear-gradient(#5a4020,#2a2010)" };
+const option = (x, title, color, big, lines, btn) => `<div class="abs" style="${at(x, 210, 640, 600)};z-index:21;border-radius:22px;border:5px solid ${color};background:#141a2ef2;padding:24px">
+  <div style="font-size:46px;font-weight:900;color:${color}">${title}</div>
+  <div style="font-size:30px;font-weight:800;margin-top:8px">${big}</div>
+  ${lines.map((t) => `<div style="font-size:25px;line-height:34px;margin-top:12px;color:#d8def5">• ${t}</div>`).join("")}
+  <div class="btn ${btn[1]} abs" style="${at(24, 494, 588, 84)};font-size:34px">${btn[0]}</div></div>`;
+const head = (t, y) => `<div class="abs" style="${at(0, y || 110, 1920)};text-align:center;font-size:40px;font-weight:900;color:#ffd54a;z-index:21">${t}</div>`;
+let out = "";
+out += story(1, "Đầu lượt: chọn chồng rút", ["Màn hình tối đi, hiện <b>2 lựa chọn lớn</b>.", "<b>BỘ BÀI</b>: 2 lá phép hoặc đồ. Còn 29 lá; rút khi hết bài = thua.", "<b>CHIÊU</b>: chọn 1 tướng, nhận 1 lá chiêu của tướng đó + 1 Đánh thường.", "Chưa chọn thì chưa dùng được lá nào."],
+  board({ ...T, piles: piles(true), extra: dimAll + head("Bước 1 · Rút bài: chọn 1 trong 2")
+    + option(300, "BỘ BÀI", "#6fb0ff", "Rút 2 lá phép / đồ", ["Lá úp, không biết trước là gì", "Còn 29 lá trong bộ", "Rút khi bộ bài hết = thua trận"], ["Rút 2 lá", "teal"])
+    + option(980, "CHIÊU", "#d08cff", "1 lá chiêu + 1 Đánh thường", ["Bạn chọn tướng nào nhận chiêu", "Q 40% · E 40% · R 20%", "Lá tạo mới, không lấy từ bộ bài"], ["Chọn tướng", "gold"]) }));
+out += story(2, "Chọn CHIÊU: chạm 1 tướng", ["Tướng còn sống sáng lên. Chạm <b>Aurelle</b>.", "Khay dưới cho thấy Aurelle có thể cho lá nào và tỉ lệ.", "Chạm <b>Rút</b> để nhận, <b>Quay lại</b> để đổi sang BỘ BÀI."],
+  board({ ...T, mine: MINE().map((h) => ({ ...h, css: h.id === "aurelle" ? PICK : GLOW })), piles: piles(true),
+    extra: banner("Chạm 1 tướng để nhận chiêu của tướng đó", 520, 400)
+    + `<div class="abs" style="${at(322, 770, 1120, 306)};z-index:21;border-radius:18px 18px 0 0;border:4px solid #d08cff;background:#141a2ef5;padding:16px 22px">
+      <div style="font-size:30px;font-weight:900;color:#d08cff">Aurelle sẽ cho bạn 1 trong 3 lá + 1 Đánh thường</div>
+      ${[["q-light-bind","Q · Light Bind","40%"],["e-lucent-orb","E · Lucent Orb","40%"],["r-sunbeam","R · Sunbeam","20%"]].map(([f,n,p],i)=>`<div class="abs" style="${at(22+i*200,62,180,200)};text-align:center"><div style="width:130px;height:130px;margin:0 auto;border-radius:14px;border:3px solid #c9a24a;background:url(${K("aurelle",f)}) center/cover"></div><div style="font-size:21px;font-weight:800;margin-top:4px">${n}</div><div style="font-size:30px;font-weight:900;color:#ffd54a">${p}</div></div>`).join("")}
+      <div class="abs" style="${at(630,130,40)};font-size:44px;font-weight:900">+</div>
+      ${card({ ...ATK, x: 680, y: 60, w: 130, h: 190 })}
+      <div class="btn gold abs" style="${at(850, 70, 240, 100)};font-size:36px">Rút</div>
+      <div class="btn ghost abs" style="${at(850, 186, 240, 70)};font-size:26px">Quay lại</div></div>` }));
+const NEW = (c) => ({ ...c, css: (c.css || "") + "box-shadow:0 0 26px 8px rgba(255,213,74,.9);border-color:#ffd54a;" });
+out += story(3, "Nhận lá, rồi vào lượt", ["2 lá mới bay vào tay, viền <b>vàng</b> trong 1 lượt để dễ thấy.", "Cùng lúc tự nhận: <b>+5 mana</b>; Pháp sư: 1 lá <b>Tạm</b> miễn phí; Xạ thủ: 1 Đánh thường <b>Tạm</b>.", "Thanh lượt sang bước 2, rồi bước 3 Chính."],
+  board({ ...T, phaseOn: 1, myMana: 90, buttons: `<div class="btn gold abs" style="${at(0, 40, 446, 110)};font-size:34px">Vào bước Chính</div>`,
+    hand: [HAND()[0], HAND()[1], HAND()[2], NEW({ art: K("aurelle", "e-lucent-orb"), name: "Lucent Orb", type: "Chiêu E · Aurelle", mana: 30 }), NEW(ATK), { ...HAND()[5] }],
+    extra: banner("Nhận: Lucent Orb + Đánh Thường · +5 mana · 1 lá Tạm", 400, 400) }));
+const HAND8 = [...HAND().slice(0, 5), { art: S("frost"), name: "Băng Giá", type: "Phép · 1 địch", mana: 20 }, { art: S("heal"), name: "Hồi Máu", type: "Phép · 1 tướng mình", mana: 20 }, { ...ATK }];
+out += story(4, "Cuối lượt: quá 6 lá thì bỏ bớt", ["Bạn giữ <b>8 lá</b> (lá Tạm không tính). Bỏ <b>2 lá</b> vào mộ.", "Chạm lá để đánh dấu (viền đỏ), chạm lại để bỏ chọn.", "Nút <b>Bỏ 2 lá</b> chỉ sáng khi chọn đủ. Lá Tạm tự mất, không cần chọn."],
+  board({ ...T, turn: "Vòng 14 · LƯỢT CỦA BẠN", phaseOn: 3, hand: [], buttons: "",
+    extra: dimAll + `<div class="abs" style="${at(130, 130, 1660, 700)};z-index:21;border-radius:22px;border:4px solid #ff6b6b;background:#10162cfa"></div>` + head("Bước 4 · Kết thúc: bạn đang giữ 8 lá, tối đa 6", 150)
+    + `<div class="abs" style="${at(0, 216, 1920)};text-align:center;font-size:30px;z-index:21">Chọn <b style="color:#ff6b6b">2 lá</b> bỏ vào mộ · đã chọn <b style="color:#ffd54a">1/2</b></div>`
+    + `<div class="abs" style="left:0;top:0;z-index:22">${HAND8.map((c, i) => card({ ...c, x: 176 + i * 200, y: 330, w: 170, h: 240, css: (c.css || "") + (i === 1 ? "border-color:#ff4d4d;box-shadow:0 0 24px 8px rgba(255,60,60,.9);transform:translateY(-20px)" : "") })).join("")}
+      <div class="abs" style="${at(376, 280, 170)};text-align:center;font-size:26px;font-weight:900;color:#ff6b6b">Bỏ</div></div>`
+    + `<div class="btn dis abs" style="${at(660, 630, 600, 100)};font-size:36px;z-index:22;opacity:.55">Bỏ 2 lá (chọn thêm 1)</div>`
+    + `<div class="abs" style="${at(0, 760, 1920)};text-align:center;font-size:26px;color:#c8d2f0;z-index:22">Light Bind (Tạm) không hiện ở đây: lá Tạm không tính vào 6 lá.</div>` }));
+document.getElementById("s").innerHTML = out;
+</script></body></html>

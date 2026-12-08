@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1600px;background:#0b1426;color:#e8edf7;font-family:"Segoe UI",Arial,sans-serif}
+h1{font-size:32px;color:#e8b54a;margin:26px 40px 4px}
+p.l{font-size:19px;color:#c3cbda;margin:4px 40px 14px;line-height:1.45}
+.mat{position:relative;margin:0 40px;height:900px;border-radius:18px;background:radial-gradient(ellipse at center,#16294a,#0a1222 75%);border:2px solid #6b4c16;overflow:hidden}
+.mid{position:absolute;left:0;right:0;top:449px;height:2px;background:linear-gradient(90deg,transparent,#e8b54a,transparent)}
+.zone{position:absolute;width:250px;height:350px;border-radius:14px;border:2px solid #3a4f75;background:rgba(8,14,28,.6)}
+.glow-g{box-shadow:0 0 0 2px #e8b54a,0 0 60px 18px rgba(232,181,74,.45);border-color:#e8b54a}
+.glow-r{box-shadow:0 0 0 2px #e0565b,0 0 60px 18px rgba(224,86,91,.45);border-color:#e0565b}
+.card{position:absolute;inset:10px;border-radius:10px;border:4px solid #d9a441;background:#222 center 15%/cover}
+.r{position:absolute;width:40px;height:40px;border-radius:50%;background:#1a1204;border:2px solid #e8b54a;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.it{position:absolute;left:8px;width:38px;height:38px;border-radius:6px;border:2px solid #e8b54a;background:#111 center/cover}
+.it.e{background:rgba(10,16,30,.55);border:2px dashed #8a7444}
+.pl{position:absolute;left:0;right:0;bottom:0;height:86px;background:linear-gradient(transparent,rgba(5,9,18,.95) 35%);border-radius:0 0 7px 7px}
+.nm{position:absolute;left:0;right:0;bottom:40px;text-align:center;font-weight:800;font-size:20px}
+.hp{position:absolute;left:16px;right:16px;bottom:12px;height:20px;border-radius:10px;border:2px solid #d9a441;background:#1b1b1b;overflow:hidden}
+.fx{position:absolute;width:300px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:40px;background:rgba(10,16,30,.85)}
+.fx i{flex:none;width:76px;height:76px;border-radius:50%;background:#111 center/cover;display:block;position:relative}
+.fx.g{border:2px solid #e8b54a}.fx.g i{box-shadow:0 0 0 3px #e8b54a,0 0 24px #e8b54a}
+.fx.rd{border:2px solid #e0565b}.fx.rd i{box-shadow:0 0 0 3px #e0565b,0 0 24px #e0565b}
+.fx b{font-size:20px;display:block}.fx span{font-size:15px;color:#c3cbda}
+.t{position:absolute;right:-6px;bottom:-6px;width:30px;height:30px;border-radius:50%;background:#0b1426;border:2px solid #fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:16px}
+.stars{position:absolute;left:50%;top:30px;transform:translateX(-50%);width:160px;height:40px;border:3px solid #ffe39a;border-radius:50%;opacity:.9}
+.stars:before,.stars:after{content:"";position:absolute;width:14px;height:14px;background:#fff3c4;transform:rotate(45deg);top:-8px;left:30px}.stars:after{left:110px;top:26px}
+.note{position:absolute;font-size:16px;color:#ffe08a;background:rgba(0,0,0,.6);padding:6px 10px;border-radius:8px;border:1px dashed #e8b54a}
+.lk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:20px;color:#8395b5}
+</style></head><body>
+<h1>Hiệu ứng sân có icon, hiệu ứng trên tướng thì không</h1>
+<p class="l">Phép tác động cả phe (Thánh Địa, Trăng Máu) hiện thành <b>một icon tròn ở đầu hàng của phe bị dính</b> (dùng chính hình lá phép), có số lượt còn lại; các ô tướng bị dính thì sàn phát sáng cùng màu (vàng = có lợi, đỏ = bất lợi). Choáng, câm, cấm đánh trên một tướng: <b>không icon</b>, chỉ VFX chung trên thẻ.</p>
+<div class="mat"><div class="mid"></div>
+ <div class="fx rd" style="left:24px;top:150px"><i style="background-image:url(../../../../art/spells/blood-moon-256.png)"><span class="t">1</span></i><div><b>Trăng Máu</b><span>Đối thủ: hồi máu giảm<br>hết lượt tới của họ</span></div></div>
+ <div class="zone glow-r" style="left:360px;top:60px"><div class="card" style="background-image:url(../../../../art/pyrra/final/card.jpg)"><span class="r" style="left:8px;top:8px">CUNG</span><span class="r" style="right:8px;top:8px">KIẾM</span><span class="it" style="top:170px;background-image:url(../../../../art/items/combined/ao_choang_gai-256.png)"></span><span class="it e" style="top:214px"></span><span class="it e" style="top:258px"></span><div class="pl"></div><div class="nm">PYRRA</div><div class="hp"><div style="width:80%;height:100%;background:#e0565b"></div></div></div></div>
+ <div class="zone glow-r" style="left:640px;top:60px"><div class="card" style="background-image:url(../../../../art/noctua/final/card.jpg)"><span class="r" style="left:8px;top:8px">GẬY</span><span class="r" style="right:8px;top:8px">CẦU</span><span class="it e" style="top:170px"></span><span class="it e" style="top:214px"></span><span class="it e" style="top:258px"></span><div class="pl"></div><div class="nm">NOCTUA</div><div class="hp"><div style="width:55%;height:100%;background:#e0565b"></div></div><div class="stars"></div></div></div>
+ <div class="note" style="left:640px;top:398px;z-index:3">Noctua bị choáng: chỉ vòng sao VFX chung,<br>không icon. Chiêu gây choáng đã ghi "Choáng 1 lượt".</div>
+ <div class="zone" style="left:920px;top:60px"><div class="lk">Khoá · Vòng 5</div></div>
+ <div class="zone" style="left:1200px;top:60px"><div class="lk">Khoá · Vòng 12</div></div>
+ <div class="fx g" style="left:24px;top:620px"><i style="background-image:url(../../../../art/spells/sanctuary-256.png)"><span class="t">3</span></i><div><b>Thánh Địa</b><span>Phe bạn: hồi 5% máu<br>đầu mỗi lượt, còn 3 lượt</span></div></div>
+ <div class="zone glow-g" style="left:360px;top:490px"><div class="card" style="background-image:url(../../../../art/solenne/final/card.jpg)"><span class="r" style="left:8px;top:8px">KHIÊN</span><span class="r" style="right:8px;top:8px">KIẾM</span><span class="it e" style="top:170px"></span><span class="it e" style="top:214px"></span><span class="it e" style="top:258px"></span><div class="pl"></div><div class="nm">SOLENNE</div><div class="hp"><div style="width:70%;height:100%;background:#4cc38a;float:left"></div><div style="width:12%;height:100%;background:#bfe3ff;float:left"></div></div></div></div>
+ <div class="zone glow-g" style="left:640px;top:490px"><div class="card" style="background-image:url(../../../../art/valbrand/final/card.jpg)"><span class="r" style="left:8px;top:8px">KIẾM</span><span class="r" style="right:8px;top:8px">KIẾM</span><span class="it e" style="top:170px"></span><span class="it e" style="top:214px"></span><span class="it e" style="top:258px"></span><div class="pl"></div><div class="nm">VALBRAND</div><div class="hp"><div style="width:40%;height:100%;background:#4cc38a"></div></div></div></div>
+ <div class="zone" style="left:920px;top:490px"><div class="lk">Khoá · Vòng 5</div></div>
+ <div class="zone" style="left:1200px;top:490px"><div class="lk">Khoá · Vòng 12</div></div>
+ <div class="note" style="left:24px;top:420px">Chạm icon sân = tên, tác dụng, số lượt còn lại</div>
+</div>
+<p class="l">Nhiều hiệu ứng sân cùng lúc: icon xếp dọc ở đầu hàng, mới nhất ở trên. Hết lượt: icon mờ dần rồi biến mất, sàn hết sáng.</p>
+</body></html>

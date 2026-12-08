@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sảnh</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8b54a}a:hover{color:#f5cf7a}
+.z{position:relative;background:#111d35;border:1px solid #263755;border-radius:12px;box-sizing:border-box}
+.tag{position:absolute;top:-11px;left:14px;background:#e8b54a;color:#1a1204;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:4px;z-index:3;line-height:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:10px;font-family:inherit;font-weight:700;font-size:18px;text-decoration:none;border:2px solid transparent;cursor:pointer;box-sizing:border-box}
+.gold{background:#e8b54a;color:#1a1204}.gold:hover{background:#f5cf7a;color:#1a1204}
+.ghost{background:transparent;color:#e8edf7;border-color:#3a4f75}.ghost:hover{border-color:#e8b54a;color:#e8edf7}
+.deck{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#0e1830;border:2px solid #22324f;border-radius:10px;padding:12px 16px;color:#e8edf7;font-family:inherit;cursor:pointer;box-sizing:border-box}
+.deck:hover{border-color:#3a4f75}
+.deck.on{border-color:#e8b54a;background:#1a2440}
+</style>
+</helmet>
+<div data-zone="lobby" style="width:1920px;height:1080px;box-sizing:border-box;padding:48px 64px;background:#0b1426;color:#e8edf7;font-family:'Be Vietnam Pro',sans-serif;display:grid;grid-template-columns:560px 1fr;gap:48px">
+  <div style="display:flex;flex-direction:column;gap:28px">
+    <div>
+      <div style="font-size:14px;font-weight:600;letter-spacing:.2em;color:#e8b54a">STARCI</div>
+      <h1 style="margin:4px 0 0;font-size:64px;font-weight:800;line-height:1.05">League</h1>
+    </div>
+    <div class="z" data-zone="profile" style="display:flex;align-items:center;gap:20px;padding:20px">
+      <span class="tag">NGƯỜI CHƠI</span>
+      <img src="/_blob/8225402de7008f5b55448d1e3bf8f3d6" alt="Ảnh đại diện" style="width:88px;height:88px;border-radius:50%;object-fit:cover;border:3px solid #e8b54a">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="font-size:26px;font-weight:700">[TÊN NGƯỜI CHƠI]</div>
+        <div style="font-size:15px;color:#9fb0cc">Bộ bài đang chọn: {{pickedName}}</div>
+      </div>
+    </div>
+    <div class="z" data-zone="play" style="display:flex;flex-direction:column;gap:16px;padding:28px 20px 20px">
+      <span class="tag">VÀO TRẬN</span>
+      <a class="btn gold" href="DeckPick.dc.html" style="min-height:96px;font-size:28px;justify-content:space-between">
+        <span>Đấu với máy</span>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+      </a>
+      <a class="btn ghost" href="DeckPick.dc.html" style="min-height:96px;font-size:28px;justify-content:space-between">
+        <span>Đấu online</span>
+        <span style="font-size:15px;font-weight:500;color:#9fb0cc">tìm đối thủ</span>
+      </a>
+    </div>
+    <nav data-zone="menu" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:auto">
+      <a class="btn ghost" href="https://claude.ai/artifact/7pPQmAwCu3cQ4opiiJUkuv" style="flex-direction:column;min-height:96px;font-size:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="10" rx="1.5"></rect><rect x="14" y="4" width="7" height="10" rx="1.5"></rect><path d="M3 19h18"></path></svg>
+        Bộ sưu tập
+      </a>
+      <a class="btn ghost" href="Rules.dc.html" style="flex-direction:column;min-height:96px;font-size:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.7-2.5 2-2.5 4"></path><path d="M12 17h.01"></path></svg>
+        Luật chơi
+      </a>
+      <button class="btn ghost" type="button" style="flex-direction:column;min-height:96px;font-size:16px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+        Cài đặt
+      </button>
+    </nav>
+  </div>
+  <div class="z" data-zone="deck-list" style="padding:32px 28px 24px;display:flex;flex-direction:column;gap:16px;min-height:0">
+    <span class="tag">CHỌN BỘ BÀI</span>
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <h2 style="margin:0;font-size:30px;font-weight:700">Chọn bộ bài</h2>
+      <span style="font-size:15px;color:#9fb0cc">10 bộ khởi đầu · mỗi bộ 40 lá phép và đồ</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+      <sc-for list="{{decks}}" as="d" hint-placeholder-count="10">
+        <button type="button" class="{{d.cls}}" onClick="{{d.pick}}" data-deck="{{d.id}}" style="min-height:142px;align-items:flex-start">
+          <span style="flex:none;width:44px;height:44px;border-radius:50%;background:#1f2e4d;color:#e8b54a;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px">{{d.n}}</span>
+          <span style="display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:20px;font-weight:700">{{d.name}}</span>
+            <span style="font-size:14px;line-height:1.45;color:#b4c2da">{{d.theme}}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:auto">
+      <a class="btn gold" href="DeckPick.dc.html">Xem bộ {{pickedName}}</a>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { picked: 'can-bang' }; }
+  renderVals() {
+    const list = [
+      ['cuong-phong','Cuồng Phong','Cuồng Nộ, Liên Kích và đồ công: mỗi lá Đánh thường thành một đòn thật đau cho tướng chủ lực.'],
+      ['phep-nhanh','Phép Nhanh','Giữ mana, đáp trả bằng lá Nhanh: phá phép, câm lặng, bẫy và tàng hình.'],
+      ['lo-ren','Lò Rèn','Đủ cả 8 mảnh ghép: ghép đồ hoàn chỉnh sớm và mặc kín 3 ô cho tướng.'],
+      ['thanh-quang','Thánh Quang','Hồi máu, lá chắn và thánh địa: đội của bạn đứng vững tới khi đối thủ cạn bài.'],
+      ['hoa-nguc','Hỏa Ngục','Thiêu Đốt, Trăng Máu và Băng Giá: sát thương theo lượt, đốt đối thủ từ từ.'],
+      ['phao-dai','Pháo Đài Thép','Khiêu Khích, Hóa Đá và giáp dày: đỡ đòn ở tuyến trên rồi phản công.'],
+      ['bong-dem','Bóng Đêm','Ẩn Thân, Tàng Hình rồi dồn sát thương: một nhát quyết định ván đấu.'],
+      ['bang-xich','Băng Xích','Trói chân, làm mù, câm lặng: đối thủ không đánh nổi một lượt trọn vẹn.'],
+      ['muu-si','Mưu Sĩ','Hoán Vị, Đánh Tráo và Hồi Sinh: đổi đường, rút bài, luôn đi trước một bước.'],
+      ['can-bang','Cân Bằng','Mỗi thứ một ít: hồi máu, khống chế, sát thương và đồ. Dễ chơi cho trận đầu.']
+    ];
+    const picked = this.state.picked;
+    const decks = list.map((d, i) => ({ id: d[0], name: d[1], theme: d[2], n: i + 1, cls: d[0] === picked ? 'deck on' : 'deck', pick: () => this.setState({ picked: d[0] }) }));
+    return { decks, pickedName: (list.find((d) => d[0] === picked) || list[9])[1] };
+  }
+}
+</script>
+</body>
+</html>

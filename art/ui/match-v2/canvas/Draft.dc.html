@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Cấm và chọn tướng</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8b54a}a:hover{color:#f5cf7a}
+.z{position:relative;background:#111d35;border:1px solid #263755;border-radius:12px;box-sizing:border-box}
+.tag{position:absolute;top:-10px;left:12px;background:#e8b54a;color:#1a1204;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:4px;z-index:4;line-height:1;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:10px;font-family:inherit;font-weight:700;font-size:17px;text-decoration:none;border:2px solid transparent;cursor:pointer;box-sizing:border-box}
+.gold{background:#e8b54a;color:#1a1204}.gold:hover{background:#f5cf7a;color:#1a1204}
+.ghost{background:transparent;color:#e8edf7;border-color:#3a4f75}.ghost:hover{border-color:#e8b54a;color:#e8edf7}
+.tile{position:relative;display:flex;flex-direction:column;padding:0;border-radius:10px;overflow:hidden;background:#0e1830;border:2px solid #263755;font-family:inherit;color:#e8edf7;text-align:left;cursor:default;box-sizing:border-box}
+.tile.free{cursor:pointer}.tile.free:hover{border-color:#3fd6c2;box-shadow:0 0 18px rgba(63,214,194,.5)}
+.tile.ban{opacity:.55}.tile.ban img{filter:grayscale(1)}
+.tile.us{border-color:#4a8fe8;opacity:.6}.tile.them{border-color:#e0565b;opacity:.6}.tile.hid{border-color:#9a7bf0;opacity:.6}
+.badge{position:absolute;top:6px;right:6px;font-size:10px;font-weight:800;padding:3px 6px;border-radius:4px;z-index:2}
+.slot{position:relative;display:flex;align-items:center;gap:12px;min-height:84px;padding:8px 10px;border-radius:10px;background:#0e1830;border:2px solid #263755;box-sizing:border-box}
+.slot.cur{border-color:#e8b54a;box-shadow:0 0 18px rgba(232,181,74,.5)}
+.step{display:flex;align-items:center;justify-content:center;min-width:44px;height:30px;padding:0 6px;border-radius:6px;font-size:11px;font-weight:700;box-sizing:border-box}
+.back{width:64px;height:64px;border-radius:8px;background:repeating-linear-gradient(45deg,#3a2330 0 8px,#2a1a26 8px 16px);border:2px solid #e0565b;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#ffb3b6}
+</style>
+</helmet>
+<div data-zone="draft" style="width:1920px;height:1080px;box-sizing:border-box;padding:28px 32px;background:#0b1426;color:#e8edf7;font-family:'Be Vietnam Pro',sans-serif;display:grid;grid-template-columns:360px minmax(0,1fr) 360px;grid-template-rows:auto minmax(0,1fr);gap:20px 24px">
+
+  <header style="grid-column:1 / 4;display:flex;align-items:center;gap:20px">
+    <a class="btn ghost" href="DeckPick.dc.html" style="min-height:44px;padding:0 16px;font-size:15px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+      Bộ bài
+    </a>
+    <h1 style="margin:0;font-size:32px;font-weight:800">Cấm &amp; Chọn tướng</h1>
+    <div data-zone="draft-banner" style="flex:1;display:flex;align-items:center;justify-content:center;gap:14px;height:56px;border-radius:12px;font-size:22px;font-weight:800;{{bannerStyle}}">{{banner}}</div>
+    <svg width="56" height="56" viewBox="0 0 64 64" role="img" aria-label="Còn 20 giây" data-zone="draft-timer">
+      <circle cx="32" cy="32" r="27" fill="none" stroke="#1a2742" stroke-width="7"></circle>
+      <circle cx="32" cy="32" r="27" fill="none" stroke="#3fd6c2" stroke-width="7" stroke-linecap="round" stroke-dasharray="113 169.6" transform="rotate(-90 32 32)"></circle>
+      <text x="32" y="38" text-anchor="middle" font-size="18" font-weight="800" fill="#e8edf7" font-family="Be Vietnam Pro, sans-serif">20</text>
+    </svg>
+    <button type="button" class="btn ghost" onClick="{{reset}}" style="min-height:44px;font-size:14px">Làm lại</button>
+  </header>
+
+  <section data-zone="our-team" class="z" style="padding:22px 14px 14px;display:flex;flex-direction:column;gap:10px;border-color:#25406e">
+    <span class="tag" style="background:#4a8fe8;color:#fff">ĐỘI BẠN · 5 LƯỢT CHỌN</span>
+    <sc-for list="{{ourSlots}}" as="s" hint-placeholder-count="5">
+      <div class="{{s.cls}}" data-zone="our-pick-{{s.i}}">
+        <sc-if value="{{s.filled}}" hint-placeholder-val="{{ false }}">
+          <img src="{{s.img}}" alt="" style="width:64px;height:64px;border-radius:8px;object-fit:cover;object-position:center 20%;background:#1f2e4d">
+        </sc-if>
+        <sc-if value="{{s.empty}}" hint-placeholder-val="{{ true }}">
+          <div style="width:64px;height:64px;border-radius:8px;border:2px dashed #3a4f75;box-sizing:border-box"></div>
+        </sc-if>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">
+          <b style="font-size:16px">{{s.name}}</b>
+          <span style="font-size:12px;color:#9fb0cc">{{s.sub}}</span>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:#e8b54a;white-space:nowrap">Vòng {{s.round}}</span>
+      </div>
+    </sc-for>
+    <div data-zone="our-bans" style="display:flex;flex-direction:column;gap:8px;margin-top:auto">
+      <span style="font-size:13px;font-weight:700;color:#9fb0cc">BẠN CẤM</span>
+      <div style="display:flex;gap:10px">
+        <sc-for list="{{ourBans}}" as="b" hint-placeholder-count="2">
+          <div style="flex:1;height:52px;border-radius:8px;border:2px dashed #5a3040;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#ffb3b6;{{b.style}}">{{b.name}}</div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:14px;min-width:0;min-height:0">
+    <div data-zone="draft-order" class="z" style="padding:18px 12px 10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
+      <span class="tag">THỨ TỰ CẤM · CHỌN (RẮN)</span>
+      <sc-for list="{{order}}" as="o" hint-placeholder-count="14">
+        <span class="step" style="{{o.style}}">{{o.label}}</span>
+      </sc-for>
+    </div>
+    <div data-zone="roster" class="z" style="flex:1;padding:22px 14px 14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-content:start">
+      <span class="tag">TẤT CẢ TƯỚNG · 25</span>
+      <sc-for list="{{roster}}" as="h" hint-placeholder-count="25">
+        <button type="button" class="{{h.cls}}" onClick="{{h.pick}}" aria-label="{{h.name}}">
+          <sc-if value="{{h.img}}" hint-placeholder-val="{{ true }}">
+            <img src="{{h.img}}" alt="" style="width:100%;height:104px;object-fit:cover;object-position:center 20%">
+          </sc-if>
+          <sc-if value="{{h.noImg}}" hint-placeholder-val="{{ false }}">
+            <div style="width:100%;height:104px;background:#1f2e4d;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#9fb0cc">{{h.initial}}</div>
+          </sc-if>
+          <sc-if value="{{h.badge}}" hint-placeholder-val="{{ false }}"><span class="badge" style="{{h.badgeStyle}}">{{h.badge}}</span></sc-if>
+          <sc-if value="{{h.banned}}" hint-placeholder-val="{{ false }}">
+            <svg style="position:absolute;top:8px;left:50%;margin-left:-44px" width="88" height="88" viewBox="0 0 24 24" fill="none" stroke="#e0565b" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"></path></svg>
+          </sc-if>
+          <span style="padding:6px 8px 0;font-size:14px;font-weight:700">{{h.name}}</span>
+          <span style="padding:0 8px 8px;font-size:11px;color:#9fb0cc">{{h.role}}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+
+  <section data-zone="their-team" class="z" style="padding:22px 14px 14px;display:flex;flex-direction:column;gap:10px;border-color:#4a2530">
+    <span class="tag" style="background:#e0565b;color:#fff">ĐỐI THỦ · 5 LƯỢT CHỌN</span>
+    <sc-for list="{{theirSlots}}" as="s" hint-placeholder-count="5">
+      <div class="{{s.cls}}" data-zone="their-pick-{{s.i}}">
+        <sc-if value="{{s.filled}}" hint-placeholder-val="{{ false }}">
+          <img src="{{s.img}}" alt="" style="width:64px;height:64px;border-radius:8px;object-fit:cover;object-position:center 20%;background:#1f2e4d">
+        </sc-if>
+        <sc-if value="{{s.faceDown}}" hint-placeholder-val="{{ false }}">
+          <div class="back">?</div>
+        </sc-if>
+        <sc-if value="{{s.empty}}" hint-placeholder-val="{{ true }}">
+          <div style="width:64px;height:64px;border-radius:8px;border:2px dashed #5a3040;box-sizing:border-box"></div>
+        </sc-if>
+        <div style="flex:1;display:flex;flex-direction:column;gap:3px;min-width:0">
+          <b style="font-size:16px">{{s.name}}</b>
+          <span style="font-size:12px;color:#9fb0cc">{{s.sub}}</span>
+        </div>
+        <span style="font-size:12px;font-weight:700;color:#e8b54a;white-space:nowrap">Vòng {{s.round}}</span>
+      </div>
+    </sc-for>
+    <div data-zone="their-bans" style="display:flex;flex-direction:column;gap:8px;margin-top:auto">
+      <span style="font-size:13px;font-weight:700;color:#9fb0cc">ĐỐI THỦ CẤM</span>
+      <div style="display:flex;gap:10px">
+        <sc-for list="{{theirBans}}" as="b" hint-placeholder-count="2">
+          <div style="flex:1;height:52px;border-radius:8px;border:2px dashed #5a3040;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#ffb3b6;{{b.style}}">{{b.name}}</div>
+        </sc-for>
+      </div>
+    </div>
+    <sc-if value="{{done}}" hint-placeholder-val="{{ false }}">
+      <a class="btn gold" href="Match.dc.html" style="min-height:64px;font-size:20px">Vào trận</a>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = this.fresh(); }
+  fresh() { return { step: 0, bans: { A: [], B: [] }, picks: { A: [], B: [] }, hidden: { A: null, B: null } }; }
+  order() {
+    const o = [{ side: 'A', act: 'ban' }, { side: 'B', act: 'ban' }, { side: 'A', act: 'ban' }, { side: 'B', act: 'ban' }];
+    for (let i = 0; i < 10; i++) o.push({ side: Math.floor((i + 1) / 2) % 2 === 0 ? 'A' : 'B', act: 'pick' });
+    return o;
+  }
+  heroes() {
+    const r = { tank: 'Đỡ đòn', fighter: 'Đấu sĩ', assassin: 'Sát thủ', marksman: 'Xạ thủ', mage: 'Pháp sư', support: 'Hỗ trợ' };
+    return [
+      ['mirri','Mirri','mage','b3e7c5afefb497db471ee1834e8557f3'],['lirien','Lirien','mage','96c1d84b54a2e0fd434b7b5ae412f673'],['valbrand','Valbrand','fighter','8cb0b326a99ba4eb3e42dad2af09019c'],
+      ['cinderclaw','Cinderclaw','mage',''],['mordrek','Mordrek','fighter','2615c393f2cbe8a6bd37b6a6c23ae4f0'],['pyrra','Pyrra','marksman','e2ad716e92526341c9c90820e510e468'],
+      ['aurelle','Aurelle','mage','8225402de7008f5b55448d1e3bf8f3d6'],['velothur','Velothur','mage','3124fd40816a765ff32ca617d022d8f0'],['krillmaw','Krillmaw','marksman','8a54da6df0d0f5d482fde691adb01d6b'],
+      ['rinka','Rinka','mage','63039faf941b1319c74d866c43e157ab'],['kaszhra','Kaszhra','assassin','e5cf6518b023e61f68ecf424bd234e4c'],['seluna','Seluna','support','72c74069bdfa90a504095538b4a5d535'],
+      ['solenne','Solenne','tank','ae0eb29c4747a1807ea99e51a675294c'],['zephyra','Zephyra','support','f262bc4aa5b3cb785651662062365e07'],['borvik','Borvik','tank','5e00d4b264df682ca514aca4d166e8b1'],
+      ['sangrath','Sangrath','fighter','2c28bdb9b35639bd7929014a855e6cd4'],['noctua','Noctua','fighter','2a5b29321ed8789fc7c19fe977fbd3f8'],['malus','Malus','support','f5cfdfafe8929d7bbf95bd2e3d716f8d'],
+      ['clasp','Clasp','tank','51b839b42bf92d7defef2e0028459425'],['ravessa','Ravessa','assassin','ad4b022a9642e96447c240fe835294db'],['brannoch','Brannoch','fighter','5f9684b8d6fc8f2554bb475f041e9a52'],
+      ['tiffany','Tiffany','mage','b4b1dee12d85b9aa1000359580d328d1'],['sylvaren','Sylvaren','marksman','5d9773ff136b45d9f511ba55e7d52c88'],['velvette','Velvette','support','e235709dbb02894050e6c107ebacaf3c'],
+      ['orrund','Orrund','tank','3f82a8f7179cd55bd2b8b33061afbfba']
+    ].map((h) => ({ id: h[0], name: h[1], roleKey: h[2], role: r[h[2]], img: h[3] ? '/_blob/' + h[3] : '' }));
+  }
+  takenSet(s) {
+    const t = [].concat(s.bans.A, s.bans.B, s.picks.A, s.picks.B, s.hidden.A ? s.hidden.A.cands : [], s.hidden.B ? s.hidden.B.cands : []);
+    return new Set(t);
+  }
+  play(side, id) {
+    const s = this.state, turn = this.order()[s.step];
+    if (!turn || turn.side !== side || this.takenSet(s).has(id)) return;
+    const bans = { A: s.bans.A.slice(), B: s.bans.B.slice() }, picks = { A: s.picks.A.slice(), B: s.picks.B.slice() }, hidden = { A: s.hidden.A, B: s.hidden.B };
+    if (turn.act === 'ban') bans[side].push(id);
+    else {
+      if (picks[side].length === 4) {
+        const taken = this.takenSet(s);
+        const decoys = this.heroes().map((h) => h.id).filter((x) => x !== id && !taken.has(x)).slice(0, 2);
+        const cands = side === 'B' ? [decoys[0], id, decoys[1]] : [id].concat(decoys);
+        hidden[side] = { hero: id, cands };
+      }
+      picks[side].push(id);
+    }
+    this.setState({ step: s.step + 1, bans, picks, hidden });
+  }
+  botMove() {
+    this._t = null;
+    const s = this.state, turn = this.order()[s.step];
+    if (!turn || turn.side !== 'B') return;
+    const taken = this.takenSet(s), all = this.heroes();
+    const free = all.filter((h) => !taken.has(h.id));
+    const pref = ['aurelle', 'ravessa', 'solenne', 'lirien'];
+    let pick;
+    if (turn.act === 'ban') pick = free.find((h) => pref.indexOf(h.id) >= 0) || free[0];
+    else {
+      const have = new Set(s.picks.B.map((id) => all.find((h) => h.id === id).roleKey));
+      pick = free.slice().reverse().find((h) => !have.has(h.roleKey)) || free[free.length - 1];
+    }
+    if (pick) this.play('B', pick.id);
+  }
+  componentDidUpdate() { this.queueBot(); }
+  componentDidMount() { this.queueBot(); }
+  componentWillUnmount() { if (this._t) clearTimeout(this._t); }
+  queueBot() {
+    const turn = this.order()[this.state.step];
+    if (turn && turn.side === 'B' && !this._t) this._t = setTimeout(() => this.botMove(), 1100);
+  }
+  renderVals() {
+    const s = this.state, order = this.order(), turn = order[s.step] || null, all = this.heroes();
+    const byId = (id) => all.find((h) => h.id === id);
+    const rounds = [1, 5, 12, 21, 30];
+    const hidA = s.hidden.A, hidB = s.hidden.B;
+    const roster = all.map((h) => {
+      let cls = 'tile', badge = '', badgeStyle = '', banned = false;
+      if (s.bans.A.indexOf(h.id) >= 0 || s.bans.B.indexOf(h.id) >= 0) { cls += ' ban'; banned = true; badge = 'CẤM'; badgeStyle = 'background:#e0565b;color:#fff'; }
+      else if (hidB && hidB.cands.indexOf(h.id) >= 0) { cls += ' hid'; badge = 'ỨNG VIÊN ÚP'; badgeStyle = 'background:#9a7bf0;color:#140b2e'; }
+      else if (s.picks.A.indexOf(h.id) >= 0) { cls += ' us'; badge = hidA && hidA.hero === h.id ? 'BẠN · ÚP' : 'BẠN'; badgeStyle = 'background:#4a8fe8;color:#fff'; }
+      else if (hidA && hidA.cands.indexOf(h.id) >= 0) { cls += ' hid'; badge = 'MỒI'; badgeStyle = 'background:#9a7bf0;color:#140b2e'; }
+      else if (s.picks.B.indexOf(h.id) >= 0) { cls += ' them'; badge = 'ĐỐI THỦ'; badgeStyle = 'background:#e0565b;color:#fff'; }
+      else if (turn && turn.side === 'A') cls += ' free';
+      return { ...h, cls, badge, badgeStyle, banned, noImg: !h.img, initial: h.name[0], pick: () => this.play('A', h.id) };
+    });
+    const pickIdx = turn && turn.act === 'pick' ? s.picks[turn.side].length : -1;
+    const ourSlots = rounds.map((r, i) => {
+      const id = s.picks.A[i], h = id && byId(id);
+      const hidden = i === 4;
+      return { i: i + 1, round: r, filled: !!h, empty: !h, img: h ? h.img : '',
+        cls: 'slot' + (turn && turn.side === 'A' && turn.act === 'pick' && pickIdx === i ? ' cur' : ''),
+        name: h ? h.name : hidden ? 'Lượt chọn úp' : 'Chưa chọn',
+        sub: h ? (hidden && hidA ? 'Úp · đối thủ thấy: ' + hidA.cands.map((c) => byId(c).name).join(', ') : h.role) : hidden ? 'Đối thủ chỉ thấy 3 ứng viên' : 'Vào sân ở vòng ' + r };
+    });
+    const theirSlots = rounds.map((r, i) => {
+      const id = s.picks.B[i], h = id && byId(id);
+      const fd = i === 4 && !!hidB;
+      return { i: i + 1, round: r, filled: !!h && !fd, faceDown: fd, empty: !h, img: h ? h.img : '',
+        cls: 'slot' + (turn && turn.side === 'B' && turn.act === 'pick' && pickIdx === i ? ' cur' : ''),
+        name: fd ? 'Tướng úp' : h ? h.name : i === 4 ? 'Lượt chọn úp' : 'Chưa chọn',
+        sub: fd ? 'Một trong: ' + hidB.cands.map((c) => byId(c).name).join(', ') : h ? h.role : 'Vào sân ở vòng ' + r };
+    });
+    const bansOf = (side) => [0, 1].map((i) => { const id = s.bans[side][i]; return { name: id ? byId(id).name : 'Trống', style: id ? 'background:#2a1820;border-style:solid;text-decoration:line-through' : 'color:#8395b5' }; });
+    let left = 0;
+    if (turn) for (let k = s.step; k < order.length && order[k].side === turn.side && order[k].act === turn.act; k++) left++;
+    let banner, bannerStyle;
+    if (!turn) { banner = 'Xong · đội hình đã chốt'; bannerStyle = 'background:#3a2a12;color:#ffe08a'; }
+    else if (turn.side === 'A') {
+      bannerStyle = 'background:#123d3a;color:#8ff0e2';
+      banner = turn.act === 'ban' ? 'Lượt bạn cấm · 1 tướng' : pickIdx === 4 ? 'Lượt bạn chọn · tướng úp cuối' : 'Lượt bạn chọn · ' + left + ' tướng';
+    } else { bannerStyle = 'background:#3a1a20;color:#ffb3b6'; banner = turn.act === 'ban' ? 'Đối thủ đang cấm…' : 'Đối thủ đang chọn…'; }
+    return {
+      roster, ourSlots, theirSlots, ourBans: bansOf('A'), theirBans: bansOf('B'), banner, bannerStyle, done: !turn,
+      order: order.map((o, k) => ({ label: (o.side === 'A' ? 'Bạn' : 'ĐT') + ' ' + (o.act === 'ban' ? 'cấm' : 'chọn'),
+        style: k === s.step ? 'background:#e8b54a;color:#1a1204' : k < s.step ? 'background:#16233f;color:#5d6f8f' : o.side === 'A' ? 'background:#163063;color:#a9cbff' : 'background:#3a1a20;color:#ffb3b6' })),
+      reset: () => { if (this._t) { clearTimeout(this._t); this._t = null; } this.setState(this.fresh()); }
+    };
+  }
+}
+</script>
+</body>
+</html>

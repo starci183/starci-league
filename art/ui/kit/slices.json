@@ -1,0 +1,670 @@
+{
+ "panels/panel": {
+  "file": "panels/panel.png",
+  "w": 436,
+  "h": 283,
+  "insets": {
+   "left": 51,
+   "right": 50,
+   "top": 44,
+   "bottom": 45
+  }
+ },
+ "panels/modal": {
+  "file": "panels/modal.png",
+  "w": 458,
+  "h": 297,
+  "insets": {
+   "left": 71,
+   "right": 71,
+   "top": 71,
+   "bottom": 64
+  }
+ },
+ "panels/modal-danger": {
+  "file": "panels/modal-danger.png",
+  "w": 448,
+  "h": 291,
+  "insets": {
+   "left": 52,
+   "right": 52,
+   "top": 50,
+   "bottom": 49
+  }
+ },
+ "panels/top-bar": {
+  "file": "panels/top-bar.png",
+  "w": 1406,
+  "h": 87,
+  "insets": {
+   "left": 70,
+   "right": 68,
+   "top": 23,
+   "bottom": 22
+  }
+ },
+ "panels/bottom-tray": {
+  "file": "panels/bottom-tray.png",
+  "w": 562,
+  "h": 174,
+  "insets": {
+   "left": 47,
+   "right": 47,
+   "top": 39,
+   "bottom": 4
+  }
+ },
+ "panels/log-panel": {
+  "file": "panels/log-panel.png",
+  "w": 305,
+  "h": 227,
+  "insets": {
+   "left": 31,
+   "right": 31,
+   "top": 27,
+   "bottom": 29
+  }
+ },
+ "panels/tooltip": {
+  "file": "panels/tooltip.png",
+  "w": 243,
+  "h": 115,
+  "insets": {
+   "left": 21,
+   "right": 21,
+   "top": 20,
+   "bottom": 20
+  }
+ },
+ "panels/draw-option-deck": {
+  "file": "panels/draw-option-deck.png",
+  "w": 236,
+  "h": 263,
+  "insets": {
+   "left": 41,
+   "right": 40,
+   "top": 42,
+   "bottom": 41
+  }
+ },
+ "panels/draw-option-skill": {
+  "file": "panels/draw-option-skill.png",
+  "w": 237,
+  "h": 264,
+  "insets": {
+   "left": 45,
+   "right": 50,
+   "top": 44,
+   "bottom": 44
+  }
+ },
+ "panels/chain-slot-ours": {
+  "file": "panels/chain-slot-ours.png",
+  "w": 284,
+  "h": 69,
+  "insets": {
+   "left": 35,
+   "right": 39,
+   "top": 24,
+   "bottom": 25
+  }
+ },
+ "panels/chain-slot-theirs": {
+  "file": "panels/chain-slot-theirs.png",
+  "w": 284,
+  "h": 69,
+  "insets": {
+   "left": 39,
+   "right": 40,
+   "top": 22,
+   "bottom": 24
+  }
+ },
+ "buttons/btn-teal": {
+  "file": "buttons/btn-teal.png",
+  "w": 296,
+  "h": 103,
+  "insets": {
+   "left": 31,
+   "right": 31,
+   "top": 28,
+   "bottom": 29
+  }
+ },
+ "buttons/btn-teal-hover": {
+  "file": "buttons/btn-teal-hover.png",
+  "w": 329,
+  "h": 133,
+  "insets": {
+   "left": 47,
+   "right": 48,
+   "top": 43,
+   "bottom": 45
+  }
+ },
+ "buttons/btn-teal-pressed": {
+  "file": "buttons/btn-teal-pressed.png",
+  "w": 296,
+  "h": 103,
+  "insets": {
+   "left": 31,
+   "right": 30,
+   "top": 28,
+   "bottom": 29
+  }
+ },
+ "buttons/btn-teal-disabled": {
+  "file": "buttons/btn-teal-disabled.png",
+  "w": 295,
+  "h": 103,
+  "insets": {
+   "left": 31,
+   "right": 31,
+   "top": 27,
+   "bottom": 28
+  }
+ },
+ "buttons/btn-gold": {
+  "file": "buttons/btn-gold.png",
+  "w": 296,
+  "h": 103,
+  "insets": {
+   "left": 30,
+   "right": 30,
+   "top": 26,
+   "bottom": 28
+  }
+ },
+ "buttons/btn-gold-hover": {
+  "file": "buttons/btn-gold-hover.png",
+  "w": 331,
+  "h": 138,
+  "insets": {
+   "left": 48,
+   "right": 51,
+   "top": 44,
+   "bottom": 46
+  }
+ },
+ "buttons/btn-gold-pressed": {
+  "file": "buttons/btn-gold-pressed.png",
+  "w": 296,
+  "h": 104,
+  "insets": {
+   "left": 30,
+   "right": 31,
+   "top": 27,
+   "bottom": 30
+  }
+ },
+ "buttons/btn-gold-disabled": {
+  "file": "buttons/btn-gold-disabled.png",
+  "w": 294,
+  "h": 103,
+  "insets": {
+   "left": 30,
+   "right": 30,
+   "top": 27,
+   "bottom": 28
+  }
+ },
+ "buttons/btn-red": {
+  "file": "buttons/btn-red.png",
+  "w": 296,
+  "h": 104,
+  "insets": {
+   "left": 31,
+   "right": 31,
+   "top": 27,
+   "bottom": 30
+  }
+ },
+ "buttons/btn-red-hover": {
+  "file": "buttons/btn-red-hover.png",
+  "w": 307,
+  "h": 116,
+  "insets": {
+   "left": 36,
+   "right": 36,
+   "top": 32,
+   "bottom": 35
+  }
+ },
+ "buttons/btn-red-pressed": {
+  "file": "buttons/btn-red-pressed.png",
+  "w": 296,
+  "h": 104,
+  "insets": {
+   "left": 30,
+   "right": 31,
+   "top": 27,
+   "bottom": 30
+  }
+ },
+ "buttons/btn-red-disabled": {
+  "file": "buttons/btn-red-disabled.png",
+  "w": 295,
+  "h": 104,
+  "insets": {
+   "left": 31,
+   "right": 30,
+   "top": 27,
+   "bottom": 29
+  }
+ },
+ "buttons/icon-btn": {
+  "file": "buttons/icon-btn.png",
+  "w": 148,
+  "h": 151,
+  "insets": {
+   "left": 73,
+   "right": 73,
+   "top": 75,
+   "bottom": 75
+  },
+  "fixed": true
+ },
+ "buttons/icon-btn-pressed": {
+  "file": "buttons/icon-btn-pressed.png",
+  "w": 148,
+  "h": 151,
+  "insets": {
+   "left": 73,
+   "right": 73,
+   "top": 75,
+   "bottom": 75
+  },
+  "fixed": true
+ },
+ "buttons/icon-btn-glow": {
+  "file": "buttons/icon-btn-glow.png",
+  "w": 185,
+  "h": 186,
+  "insets": {
+   "left": 92,
+   "right": 92,
+   "top": 92,
+   "bottom": 92
+  },
+  "fixed": true
+ },
+ "inputs/input": {
+  "file": "inputs/input.png",
+  "w": 421,
+  "h": 83,
+  "insets": {
+   "left": 41,
+   "right": 40,
+   "top": 29,
+   "bottom": 30
+  }
+ },
+ "inputs/input-focus": {
+  "file": "inputs/input-focus.png",
+  "w": 430,
+  "h": 88,
+  "insets": {
+   "left": 54,
+   "right": 55,
+   "top": 32,
+   "bottom": 32
+  }
+ },
+ "inputs/input-error": {
+  "file": "inputs/input-error.png",
+  "w": 434,
+  "h": 92,
+  "insets": {
+   "left": 48,
+   "right": 47,
+   "top": 34,
+   "bottom": 33
+  }
+ },
+ "inputs/dropdown": {
+  "file": "inputs/dropdown.png",
+  "w": 423,
+  "h": 80,
+  "insets": {
+   "left": 41,
+   "right": 52,
+   "top": 15,
+   "bottom": 15
+  }
+ },
+ "inputs/tab-off": {
+  "file": "inputs/tab-off.png",
+  "w": 227,
+  "h": 72,
+  "insets": {
+   "left": 39,
+   "right": 39,
+   "top": 28,
+   "bottom": 7
+  }
+ },
+ "inputs/tab-on": {
+  "file": "inputs/tab-on.png",
+  "w": 228,
+  "h": 77,
+  "insets": {
+   "left": 54,
+   "right": 55,
+   "top": 33,
+   "bottom": 7
+  }
+ },
+ "inputs/checkbox-off": {
+  "file": "inputs/checkbox-off.png",
+  "w": 69,
+  "h": 70,
+  "insets": {
+   "left": 24,
+   "right": 24,
+   "top": 21,
+   "bottom": 24
+  }
+ },
+ "inputs/checkbox-on": {
+  "file": "inputs/checkbox-on.png",
+  "w": 69,
+  "h": 70,
+  "insets": {
+   "left": 24,
+   "right": 25,
+   "top": 20,
+   "bottom": 24
+  }
+ },
+ "inputs/toggle-off": {
+  "file": "inputs/toggle-off.png",
+  "w": 143,
+  "h": 68,
+  "insets": {
+   "left": 71,
+   "right": 71,
+   "top": 33,
+   "bottom": 33
+  },
+  "fixed": true
+ },
+ "inputs/toggle-on": {
+  "file": "inputs/toggle-on.png",
+  "w": 143,
+  "h": 68,
+  "insets": {
+   "left": 71,
+   "right": 71,
+   "top": 33,
+   "bottom": 33
+  },
+  "fixed": true
+ },
+ "inputs/slider-track": {
+  "file": "inputs/slider-track.png",
+  "w": 424,
+  "h": 37,
+  "insets": {
+   "left": 19,
+   "right": 22,
+   "top": 16,
+   "bottom": 15
+  }
+ },
+ "inputs/slider-knob": {
+  "file": "inputs/slider-knob.png",
+  "w": 68,
+  "h": 68,
+  "insets": {
+   "left": 33,
+   "right": 33,
+   "top": 33,
+   "bottom": 33
+  },
+  "fixed": true
+ },
+ "cards/hero-ally": {
+  "file": "cards/hero-ally.png",
+  "w": 240,
+  "h": 321,
+  "insets": {
+   "left": 50,
+   "right": 51,
+   "top": 49,
+   "bottom": 47
+  }
+ },
+ "cards/hero-enemy": {
+  "file": "cards/hero-enemy.png",
+  "w": 240,
+  "h": 321,
+  "insets": {
+   "left": 49,
+   "right": 48,
+   "top": 48,
+   "bottom": 47
+  }
+ },
+ "cards/hand-normal": {
+  "file": "cards/hand-normal.png",
+  "w": 240,
+  "h": 320,
+  "insets": {
+   "left": 48,
+   "right": 48,
+   "top": 50,
+   "bottom": 47
+  }
+ },
+ "cards/hand-playable": {
+  "file": "cards/hand-playable.png",
+  "w": 257,
+  "h": 338,
+  "insets": {
+   "left": 58,
+   "right": 57,
+   "top": 58,
+   "bottom": 56
+  }
+ },
+ "cards/hand-selected": {
+  "file": "cards/hand-selected.png",
+  "w": 258,
+  "h": 339,
+  "insets": {
+   "left": 62,
+   "right": 59,
+   "top": 60,
+   "bottom": 56
+  }
+ },
+ "cards/back-deck": {
+  "file": "cards/back-deck.png",
+  "w": 239,
+  "h": 320,
+  "insets": {
+   "left": 47,
+   "right": 46,
+   "top": 46,
+   "bottom": 43
+  }
+ },
+ "cards/back-skill": {
+  "file": "cards/back-skill.png",
+  "w": 238,
+  "h": 319,
+  "insets": {
+   "left": 46,
+   "right": 45,
+   "top": 46,
+   "bottom": 42
+  }
+ },
+ "cards/lane-open": {
+  "file": "cards/lane-open.png",
+  "w": 236,
+  "h": 319,
+  "insets": {
+   "left": 38,
+   "right": 38,
+   "top": 38,
+   "bottom": 38
+  }
+ },
+ "cards/lane-locked": {
+  "file": "cards/lane-locked.png",
+  "w": 236,
+  "h": 319,
+  "insets": {
+   "left": 33,
+   "right": 34,
+   "top": 44,
+   "bottom": 46
+  }
+ },
+ "bars/hp-frame": {
+  "file": "bars/hp-frame.png",
+  "w": 764,
+  "h": 76,
+  "insets": {
+   "left": 127,
+   "right": 109,
+   "top": 22,
+   "bottom": 20
+  }
+ },
+ "bars/hp-fill-green": {
+  "file": "bars/hp-fill-green.png",
+  "w": 431,
+  "h": 34,
+  "insets": {
+   "left": 20,
+   "right": 21,
+   "top": 14,
+   "bottom": 6
+  }
+ },
+ "bars/hp-fill-red": {
+  "file": "bars/hp-fill-red.png",
+  "w": 432,
+  "h": 33,
+  "insets": {
+   "left": 21,
+   "right": 36,
+   "top": 12,
+   "bottom": 6
+  }
+ },
+ "bars/shield-fill": {
+  "file": "bars/shield-fill.png",
+  "w": 430,
+  "h": 33,
+  "insets": {
+   "left": 21,
+   "right": 32,
+   "top": 11,
+   "bottom": 6
+  }
+ },
+ "bars/mana-frame": {
+  "file": "bars/mana-frame.png",
+  "w": 697,
+  "h": 66,
+  "insets": {
+   "left": 133,
+   "right": 89,
+   "top": 21,
+   "bottom": 20
+  }
+ },
+ "bars/mana-fill": {
+  "file": "bars/mana-fill.png",
+  "w": 524,
+  "h": 31,
+  "insets": {
+   "left": 19,
+   "right": 20,
+   "top": 12,
+   "bottom": 6
+  }
+ },
+ "bars/status-chip": {
+  "file": "bars/status-chip.png",
+  "w": 198,
+  "h": 79,
+  "insets": {
+   "left": 41,
+   "right": 43,
+   "top": 27,
+   "bottom": 28
+  }
+ },
+ "bars/role-tag": {
+  "file": "bars/role-tag.png",
+  "w": 188,
+  "h": 68,
+  "insets": {
+   "left": 54,
+   "right": 56,
+   "top": 21,
+   "bottom": 21
+  }
+ },
+ "bars/phase-off": {
+  "file": "bars/phase-off.png",
+  "w": 238,
+  "h": 84,
+  "insets": {
+   "left": 40,
+   "right": 40,
+   "top": 29,
+   "bottom": 30
+  }
+ },
+ "bars/phase-on": {
+  "file": "bars/phase-on.png",
+  "w": 249,
+  "h": 92,
+  "insets": {
+   "left": 73,
+   "right": 77,
+   "top": 19,
+   "bottom": 25
+  }
+ },
+ "bars/timer-track": {
+  "file": "bars/timer-track.png",
+  "w": 171,
+  "h": 172,
+  "insets": {
+   "left": 85,
+   "right": 85,
+   "top": 85,
+   "bottom": 85
+  },
+  "fixed": true
+ },
+ "bars/timer-fill": {
+  "file": "bars/timer-fill.png",
+  "w": 178,
+  "h": 176,
+  "insets": {
+   "left": 88,
+   "right": 88,
+   "top": 87,
+   "bottom": 87
+  },
+  "fixed": true
+ },
+ "bars/target-banner": {
+  "file": "bars/target-banner.png",
+  "w": 1168,
+  "h": 106,
+  "insets": {
+   "left": 191,
+   "right": 171,
+   "top": 23,
+   "bottom": 19
+  }
+ }
+}

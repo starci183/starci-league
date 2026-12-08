@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css"><script src="kit.js"></script></head><body style="width:1920px">
+<div class="h1">Chuỗi: một lượt trả lời từ đầu tới cuối</div>
+<div class="sub">Bạn là người chơi B. Đối thủ (A) đang trong lượt của họ. Số liệu chỉ để minh hoạ.</div>
+<div id="s"></div>
+<script>
+const T = { turn: "Vòng 13 · LƯỢT ĐỐI THỦ", turnColor: "#ff8f8f" };
+const L1 = (st) => ({ side: "foe", st, art: K("ravessa", "q-blade-toss"), name: "Chém Ngọc (đối thủ)", text: "Ravessa đánh Aurelle" });
+const L2 = (st) => ({ side: "me", st, art: S("barrier"), name: "Lá Chắn (bạn)", text: "Aurelle nhận khiên" });
+const wait = (t) => `<div class="btn ghost abs" style="${at(0, 40, 446, 110)};font-size:30px">${t}</div>`;
+const answer = (s) => `<div class="ring" style="left:0;top:0;background:conic-gradient(#3fe0d0 0 ${s*10}%,#203050 ${s*10}% 100%)"><span>${s}</span></div>
+  <div class="btn teal abs" style="${at(124, 0, 322, 110)};font-size:36px">Trả lời</div>
+  <div class="btn gold abs" style="${at(0, 124, 446, 80)};font-size:32px">Bỏ qua</div>`;
+const quickHand = (sel) => { const h = HAND(); h.forEach((c, i) => c.cls = c.quick ? "glow" : "dim"); if (sel) h[0].cls = "sel"; return h; };
+const mine = (o) => MINE().map((h) => h.id === "aurelle" ? { ...h, ...o } : h);
+const ARROW = arrow(868, 300, 868, 560);
+let out = "";
+out += story(1, "Đối thủ dùng chiêu", ["Ravessa dùng <b>Chém Ngọc</b> lên Aurelle.", "Lá 1 hiện trong ô CHUỖI, mũi tên vàng chỉ ai bị nhắm.", "Bạn chưa cần làm gì: chờ một nhịp."],
+  board({ ...T, links: [L1()], chainNote: "Đối thủ vừa mở chuỗi", chainNoteColor: "#ff8f8f", buttons: wait("Đối thủ đang đi…"),
+    mine: mine({ css: PICK }), extra: ARROW + banner("Ravessa dùng Chém Ngọc lên Aurelle", 560, 400) }));
+out += story(2, "Tới bạn: trả lời hay bỏ qua", ["Đồng hồ <b>10 giây</b> chạy.", "Lá <b>Nhanh</b> dùng được thì sáng xanh, lá khác tối đi.", "Chạm <b>Trả lời</b> (hoặc chạm thẳng lá sáng) để chặn. Chạm <b>Bỏ qua</b> để chuỗi giải luôn.", "Hết giờ = tự bỏ qua."],
+  board({ ...T, links: [L1()], chainNote: "Tới bạn trả lời · còn 10 giây", hand: quickHand(), buttons: answer(10),
+    mine: mine({ css: PICK }), extra: ARROW + banner("Bạn có thể trả lời bằng lá Nhanh", 540, 400) }));
+out += story(3, "Chọn lá và mục tiêu", ["Chạm <b>Lá Chắn</b>: lá nhô lên.", "Tướng nhận được lá này sáng xanh. Chạm <b>Aurelle</b>.", "Hiện giá: 20 mana. Chạm <b>Dùng</b> để đặt lá, <b>Huỷ</b> để chọn lại."],
+  board({ ...T, links: [L1()], chainNote: "Chọn tướng nhận khiên", hand: quickHand(true),
+    mine: MINE().map((h) => ({ ...h, css: h.id === "aurelle" ? PICK : GLOW })),
+    buttons: `<div class="btn gold abs" style="${at(0, 20, 446, 110)};font-size:36px">Dùng · 20 mana</div><div class="btn ghost abs" style="${at(0, 150, 446, 76)};font-size:28px">Huỷ</div>`,
+    extra: banner("Lá Chắn: chạm 1 tướng của bạn", 560, 400) }));
+out += story(4, "Lá 2 chồng lên trên", ["Lá Chắn thành <b>lá 2</b>, nằm trên lá 1.", "Đối thủ được trả lời trước (họ có đồng hồ riêng). Ở đây họ <b>Bỏ qua</b>.", "Lá trên cùng là của bạn, nên bạn được thêm 1 lá Nhanh nữa hoặc chạm <b>Bỏ qua</b>.", "Hai bên lần lượt bỏ qua = chuỗi bắt đầu giải."],
+  board({ ...T, myMana: 65, links: [L1(), L2()], chainNote: "Đối thủ đã bỏ qua · tới bạn", buttons: answer(10),
+    hand: HAND().filter((c, i) => i !== 0), extra: banner("Đối thủ bỏ qua: bạn thêm lá hay giải?", 500, 400) }));
+out += story(5, "Giải lá trên cùng trước", ["Lá đang giải <b>sáng vàng</b>, chạy hiệu ứng trên bàn.", "Lá 2 (Lá Chắn): Aurelle nhận <b>117 khiên</b> (sọc trắng trên thanh máu).", "Không ai bấm được gì trong lúc giải."],
+  board({ ...T, myMana: 65, links: [L1(), L2("now")], chainNote: "Đang giải lá 2 / 2", chainNoteColor: "#ffd54a", buttons: wait("Đang giải chuỗi…"),
+    hand: HAND().filter((c, i) => i !== 0), mine: mine({ shield: 117, css: PICK }), extra: banner("Lá 2: Aurelle +117 khiên", 640, 400) }));
+out += story(6, "Rồi tới lá dưới, chuỗi trống", ["Lá 1 (Chém Ngọc) giải: khiên đỡ 117, Aurelle chỉ mất <b>33 máu</b>.", "Lá đã giải mờ đi, rồi cả chuỗi biến mất. Nhật ký ghi lại.", "Lượt đối thủ đi tiếp."],
+  board({ ...T, myMana: 65, links: [L1("now"), L2("done")], chainNote: "Đang giải lá 1 / 2, xong thì chuỗi trống", chainNoteColor: "#ffd54a", buttons: wait("Đối thủ đang đi…"),
+    hand: HAND().filter((c, i) => i !== 0), mine: mine({ hp: 217, css: PICK }), log: ["Ravessa dùng Chém Ngọc lên Aurelle", "Bạn trả lời: Lá Chắn lên Aurelle", "Aurelle nhận 117 khiên", "Chém Ngọc: khiên đỡ 117, Aurelle mất 33 máu"],
+    extra: ARROW + banner("Lá 1: khiên đỡ, Aurelle mất 33 máu", 560, 400) }));
+document.getElementById("s").innerHTML = out;
+</script></body></html>

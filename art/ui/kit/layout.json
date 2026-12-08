@@ -1,0 +1,7 @@
+{
+ "panels": [["panel", "modal", "modal-danger"], ["top-bar"], ["bottom-tray", "log-panel", "tooltip"], ["draw-option-deck", "draw-option-skill", "chain-slot-ours", "chain-slot-theirs"]],
+ "buttons": [["btn-teal", "btn-teal-hover", "btn-teal-pressed", "btn-teal-disabled"], ["btn-gold", "btn-gold-hover", "btn-gold-pressed", "btn-gold-disabled"], ["btn-red", "btn-red-hover", "btn-red-pressed", "btn-red-disabled"], ["icon-btn", "icon-btn-pressed", "icon-btn-glow"]],
+ "inputs": [["input", "input-focus", "input-error"], ["dropdown", "tab-off", "tab-on"], ["checkbox-off", "checkbox-on", "toggle-off", "toggle-on", "slider-track", "slider-knob"]],
+ "cards": [["hero-ally", "hero-enemy", "hand-normal", "hand-playable", "hand-selected"], ["back-deck", "back-skill", "lane-open", "lane-locked"]],
+ "bars": [["hp-frame"], ["hp-fill-green", "hp-fill-red", "shield-fill"], ["mana-frame", "mana-fill"], ["status-chip", "role-tag", "phase-off", "phase-on", "timer-track", "timer-fill"], ["target-banner"]]
+}

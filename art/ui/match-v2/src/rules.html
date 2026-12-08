@@ -1,0 +1,35 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css"><script src="kit.js"></script></head><body style="width:1920px">
+<div class="h1">Bảng luật trong trận (nút ?)</div>
+<div class="sub">Mở bất cứ lúc nào, trận không dừng nhưng đồng hồ trả lời vẫn chạy. Mỗi mục 3-4 dòng, chữ to.</div>
+<div id="f"></div>
+<script>
+const B = [
+ ["Lượt chơi", "#ffd54a", ["Mỗi lượt có 4 bước: <b>1 Rút bài, 2 Chuẩn bị, 3 Chính, 4 Kết thúc</b>.", "Bước đang chạy sáng vàng trên thanh lượt.", "Hai bên đi lần lượt; ai đi trước thì đổi nhau mỗi vòng."], "Bạn đang ở: bước 3 Chính"],
+ ["Rút bài", "#d08cff", ["Đầu lượt chọn 1: <b>BỘ BÀI</b> (2 lá phép/đồ) hoặc <b>CHIÊU</b> (1 chiêu của 1 tướng + 1 Đánh thường).", "Giữ tối đa <b>6 lá</b>. Cuối lượt quá 6 thì bỏ bớt.", "Lá <b>Tạm</b> (cam) không tính, tự mất."]],
+ ["Mana", "#6fb0ff", ["Cả đội dùng <b>chung 1 kho mana</b>.", "Bắt đầu 80, tối đa 200, <b>+5</b> mỗi lượt.", "Số xanh ở góc lá = giá mana."]],
+ ["Chuỗi", "#ffd54a", ["Dùng 1 lá = mở <b>chuỗi</b>. Bên kia được trả lời bằng lá Nhanh, lá mới chồng lên trên.", "Hai bên lần lượt <b>Bỏ qua</b> thì chuỗi giải <b>từ trên xuống</b>.", "Chiêu đã nhắm ai thì vẫn đánh người đó, kể cả khi họ đổi chỗ."]],
+ ["Lá Nhanh", "#3fe0d0", ["Lá có nhãn <b>Nhanh</b> dùng được cả trong lượt đối thủ, để trả lời chuỗi.", "Lá thường chỉ dùng trong bước Chính của bạn, khi chuỗi trống.", "Có chuỗi: lá dùng được sẽ <b>sáng xanh</b>."]],
+ ["Vai trò", "#f39b2a", ["<b>Pháp sư</b>: mỗi lượt 1 lá chiêu Tạm, 0 mana, yếu hơn (70%).", "<b>Xạ thủ</b>: mỗi lượt 1 Đánh thường Tạm. <b>Đỡ đòn</b>: kéo 1 chiêu đơn về mình mỗi lượt, buộc Xạ thủ địch đánh mình.", "<b>Hỗ trợ</b>: lần đầu ra trận mang theo 1 Q + 1 E."]],
+];
+const block = ([t, c, lines, tag], i) => `<div class="abs" style="${at(200 + (i % 3) * 516, 196 + Math.floor(i / 3) * 400, 496, 380)};border-radius:18px;border:3px solid ${c};background:#1a2240;padding:18px 20px">
+  <div style="font-size:36px;font-weight:900;color:${c}">${i + 1}. ${t}</div>
+  ${lines.map((l) => `<div style="font-size:23px;line-height:31px;margin-top:10px">${l}</div>`).join("")}
+  ${tag ? `<div style="position:absolute;bottom:16px;left:20px;padding:4px 12px;border-radius:10px;background:#ffd54a;color:#241800;font-weight:900;font-size:20px">${tag}</div>` : ""}</div>`;
+document.getElementById("f").innerHTML = board({ extra: `<div class="abs" style="left:0;top:0;width:1920px;height:1080px;background:#000c;z-index:20"></div>
+  <div class="abs" style="${at(170, 96, 1580, 940)};z-index:21;border-radius:26px;border:5px solid #c9a24a;background:#10162cfa">
+    <div class="abs" style="${at(30, 18)};font-size:44px;font-weight:900;color:#ffd54a">Luật chơi ngắn</div>
+    <div class="abs" style="${at(420, 34)};font-size:24px;color:#c8d2f0">Thắng: đối thủ hết 7 mạng, hoặc hết bài khi phải rút. Tướng gục hồi sinh sau 3 vòng.</div>
+    <div class="btn ghost abs" style="${at(1460, 16, 96, 64)};font-size:34px;border-radius:50%">X</div>
+  </div>`
+  + `<div class="abs" style="left:0;top:0;z-index:22">${B.map(block).join("")}
+     <div class="btn abs" style="${at(760, 982, 400, 46)};font-size:22px">Xem luật đầy đủ</div></div>`
+  + `<div class="btn abs" style="${at(1844, 12, 60, 52)};border-radius:50%;font-size:32px;z-index:23;box-shadow:0 0 24px 8px #ffd54a">?</div>`
+  + co(1, 1790, 10) + co(2, 1690, 80) + co(3, 540, 128) + co(4, 670, 540) + co(5, 1170, 978) });
+document.body.insertAdjacentHTML("beforeend", legend([
+ [1, "Nút ?", "luôn ở góc phải trên; chạm để mở, chạm lại để đóng"],
+ [2, "Đóng", "nút X hoặc chạm ra ngoài bảng"],
+ [3, "Dòng thắng thua", "một câu ở đầu bảng: thắng thế nào, tướng gục bao lâu thì về"],
+ [4, "6 mục", "Lượt chơi, Rút bài, Mana, Chuỗi, Lá Nhanh, Vai trò; mục Lượt chơi ghi bạn đang ở bước nào"],
+ [5, "Luật đầy đủ", "mở trang luật dài (sau này), bảng này chỉ là bản tóm tắt"],
+]));
+</script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="kit.css"><script src="kit.js"></script></head><body style="width:1920px">
+<div class="h1">Màn trận mới: bố cục toàn màn hình</div>
+<div class="sub">Ảnh chụp lúc đang có chuỗi 2 lá và tới lượt bạn trả lời. Số hồng = vùng màn hình, giải thích ở dưới.</div>
+<div id="f"></div>
+<script>
+const H = HAND(); H[0].cls = "glow"; H[3].cls = "glow"; H[5].cls = "glow"; [1,2,4].forEach(i => H[i].cls = "dim");
+document.getElementById("f").innerHTML = board({
+  hand: H,
+  links: [
+    { side: "me", art: K("seluna", "q-falling-star"), name: "Ánh Trăng (bạn)", text: "Seluna đánh Ravessa" },
+    { side: "foe", art: S("barrier"), name: "Lá Chắn (đối thủ)", text: "Ravessa nhận khiên" },
+  ],
+  chainNote: "Tới bạn trả lời · còn 8 giây",
+  buttons: `<div class="ring" style="left:0;top:0"><span>8</span></div>
+    <div class="btn teal abs" style="${at(124, 0, 322, 110)};font-size:36px">Trả lời</div>
+    <div class="btn gold abs" style="${at(0, 124, 446, 74)};font-size:30px">Bỏ qua</div>
+    <div class="btn dis abs" style="${at(0, 210, 446, 66)};font-size:26px">Kết thúc lượt (khoá khi có chuỗi)</div>`,
+  extra: [co(1,104,30), co(2,480,24), co(3,630,4), co(4,1790,10), co(5,500,200), co(6,1395,530), co(7,500,600), co(8,1150,100), co(9,130,640), co(10,250,96),
+          co(11,1420,92), co(12,1420,580), co(13,300,770), co(14,700,1010), co(15,125,1015), co(16,250,700), co(17,1856,840), co(18,1530,860)].join("")
+          + zone(1458,90,450,474) + zone(320,830,1000,240) + zone(10,770,310,300),
+});
+</script>
+<script>document.body.insertAdjacentHTML("beforeend", legend([
+ [1,"Menu","đầu hàng, cài đặt, thoát trận"],
+ [2,"Đối thủ","tên, mạng còn lại (7), số lá trên tay (chỉ thấy mặt sau)"],
+ [3,"Thanh lượt","vòng mấy, lượt của ai, đang ở bước nào trong 4 bước: Rút bài, Chuẩn bị, Chính, Kết thúc"],
+ [4,"Nút ?","mở bảng luật chơi ngắn, xem bất cứ lúc nào"],
+ [5,"Hàng tướng địch","máu, khiên (sọc trắng), hiệu ứng kèm số lượt, vai trò ở đầu thẻ"],
+ [6,"5 đường","mở dần theo vòng, đường giữa trước; ô khoá ghi vòng sẽ mở"],
+ [7,"Hàng tướng của bạn","chạm 1 lần xem chi tiết, kéo lá bài lên tướng để dùng"],
+ [8,"Tướng gục","xám, ghi số vòng còn lại trước khi hồi sinh"],
+ [9,"Ô triệu hồi phụ","mỗi bên 1 vật triệu hồi, cái mới thay cái cũ"],
+ [10,"Góc đối thủ","mana, bộ bài, mộ, ô triệu hồi của đối thủ"],
+ [11,"CHUỖI","lá mới chồng lên trên; khi hai bên cùng bỏ qua thì giải từ trên xuống"],
+ [12,"Nhật ký","4 dòng gần nhất, chạm để xem cả trận"],
+ [13,"Mana đội bạn","1 kho chung cho cả đội, tối đa 200, +5 mỗi lượt"],
+ [14,"Tay bài","giữ tối đa 6 lá; lá Tạm (cam) không tính và tự mất; lá sáng xanh = dùng được ngay"],
+ [15,"2 chồng rút","Bộ bài: rút 2 lá phép/đồ. Chiêu: 1 lá chiêu của 1 tướng + 1 đánh thường"],
+ [16,"Mộ của bạn","lá đã dùng; chạm để xem"],
+ [17,"Nút hành động","Trả lời / Bỏ qua khi có chuỗi; Kết thúc lượt khi chuỗi trống"],
+ [18,"Đồng hồ","thời gian còn lại để trả lời, hết giờ = tự bỏ qua"],
+]));</script>
+</body></html>

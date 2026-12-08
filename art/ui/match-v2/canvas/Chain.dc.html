@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Chuỗi mở, cửa sổ Nhanh</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#e8b54a}a:hover{color:#f5cf7a}
+.z{position:relative;background:#111d35;border:1px solid #263755;border-radius:12px;box-sizing:border-box}
+.tag{position:absolute;top:-10px;left:12px;background:#e8b54a;color:#1a1204;font-size:11px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:4px;z-index:4;line-height:1;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 22px;border-radius:10px;font-family:inherit;font-weight:700;font-size:18px;text-decoration:none;border:2px solid transparent;cursor:pointer;box-sizing:border-box}
+.gold{background:#e8b54a;color:#1a1204}.gold:hover{background:#f5cf7a;color:#1a1204}
+.teal{background:#3fd6c2;color:#06231f}.teal:hover{background:#7de6d8}
+.ghost{background:transparent;color:#e8edf7;border-color:#3a4f75}
+.off{background:#1a2742;color:#8395b5;border-color:#22324f;cursor:not-allowed}
+.mini{position:relative;display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:#0e1830;border:2px solid #263755}
+.mini.e{border-color:#e0565b}.mini.a{border-color:#4a8fe8}
+.mini.hit{box-shadow:0 0 0 3px #e8b54a,0 0 22px rgba(232,181,74,.7);border-color:#e8b54a}
+.card{position:relative;flex:none;width:150px;height:212px;padding:9px;border-radius:10px;background:#16233f;border:2px solid #2c3d5f;color:#e8edf7;font-family:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-sizing:border-box}
+.card.play{border-color:#3fd6c2;box-shadow:0 0 20px rgba(63,214,194,.6)}
+.card.dim{opacity:.35;filter:saturate(.2);cursor:not-allowed}
+.card.sel{border-color:#e8b54a;box-shadow:0 0 0 2px #e8b54a,0 0 26px rgba(232,181,74,.8);transform:translateY(-22px)}
+.orb{position:absolute;top:-10px;left:-10px;width:36px;height:36px;border-radius:50%;background:#2b6fd6;border:2px solid #9cc2ff;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.tq{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:#3fd6c2;color:#06231f}
+.tt{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:#f08a3c;color:#2a1204}
+.link{position:relative;display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#0e1830;border:2px solid #263755}
+.link.them{border-color:#e0565b}.link.us{border-color:#4a8fe8}.link.res{border-color:#e8b54a;box-shadow:0 0 18px rgba(232,181,74,.6)}.link.done{opacity:.4}
+.num{flex:none;width:32px;height:32px;border-radius:50%;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+</style>
+</helmet>
+<div data-zone="match" style="width:1920px;height:1080px;box-sizing:border-box;padding:24px;background:#0b1426;color:#e8edf7;font-family:'Be Vietnam Pro',sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 520px;grid-template-rows:minmax(0,1fr) 330px;gap:20px">
+  <section data-zone="board" class="z" style="padding:26px 20px 20px;display:flex;flex-direction:column;gap:16px;background:#0d172d">
+    <span class="tag">SÂN (THU GỌN ĐỂ THẤY CHUỖI)</span>
+    <div style="font-size:15px;color:#9fb0cc">Vòng 22 · Lượt của bạn · Bước 3 Chính · mũi tên vàng nối lá trên chuỗi với mục tiêu</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+      <sc-for list="{{enemy}}" as="h" hint-placeholder-count="4">
+        <div class="{{h.cls}}" data-zone="lane-{{h.n}}-enemy">
+          <img src="{{h.img}}" alt="" style="width:64px;height:64px;border-radius:8px;object-fit:cover;object-position:center 20%">
+          <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0">
+            <b style="font-size:15px">{{h.name}}</b>
+            <div style="height:8px;border-radius:4px;background:#2a1820;overflow:hidden"><div style="height:100%;background:#e0565b;{{h.w}}"></div></div>
+            <span style="font-size:12px;color:#c3cbda">{{h.hp}}</span>
+          </div>
+          <sc-if value="{{h.mark}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-10px;right:8px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:4px;background:#e8b54a;color:#1a1204">{{h.markText}}</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="height:2px;background:#1f2d4a"></div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+      <sc-for list="{{ours}}" as="h" hint-placeholder-count="4">
+        <div class="{{h.cls}}" data-zone="lane-{{h.n}}-ally">
+          <img src="{{h.img}}" alt="" style="width:64px;height:64px;border-radius:8px;object-fit:cover;object-position:center 20%;{{h.imgStyle}}">
+          <div style="display:flex;flex-direction:column;gap:4px;flex:1;min-width:0">
+            <b style="font-size:15px">{{h.name}}</b>
+            <div style="height:8px;border-radius:4px;background:#13251f;overflow:hidden"><div style="height:100%;background:#4cc38a;{{h.w}}"></div></div>
+            <span style="font-size:12px;color:#c3cbda">{{h.hp}}</span>
+          </div>
+          <sc-if value="{{h.mark}}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-10px;right:8px;font-size:11px;font-weight:800;padding:3px 7px;border-radius:4px;background:#e8b54a;color:#1a1204">{{h.markText}}</span></sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:10px;background:#101b33;font-size:15px;line-height:1.55;color:#c3cbda">
+      <b style="color:#e8edf7">Đang xảy ra</b>
+      <span>1. Bạn dùng Lucent Orb của Aurelle lên Ravessa.</span>
+      <span>2. Đối thủ trả lời bằng lá Nhanh Crystal Ward của Lirien: Ravessa được che chắn.</span>
+      <span>3. Tới bạn: thêm một lá Nhanh lên trên, hoặc Bỏ qua để chuỗi giải từ trên xuống.</span>
+    </div>
+  </section>
+
+  <section data-zone="chain" class="z" style="grid-row:1 / 3;grid-column:2;padding:26px 18px 18px;display:flex;flex-direction:column;gap:12px;border-color:#3a4f75">
+    <span class="tag">CHUỖI</span>
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-size:24px;font-weight:800">Chuỗi · {{count}} lá</span>
+      <span style="font-size:13px;color:#9fb0cc">mới nhất ở trên</span>
+    </div>
+    <sc-if value="{{hasOurs}}" hint-placeholder-val="{{ false }}">
+      <div class="{{l3cls}}" data-zone="chain-link-3">
+        <span class="num" style="background:#4a8fe8">3</span>
+        <img src="{{l3.img}}" alt="" style="width:56px;height:56px;border-radius:8px">
+        <div style="display:flex;flex-direction:column;gap:3px"><b style="font-size:16px">{{l3.name}}</b><span style="font-size:13px;color:#c3cbda">{{l3.sub}}</span></div>
+      </div>
+    </sc-if>
+    <div class="{{l2cls}}" data-zone="chain-link-2">
+      <span class="num" style="background:#e0565b">2</span>
+      <img src="/_blob/96c1d84b54a2e0fd434b7b5ae412f673" alt="" style="width:56px;height:56px;border-radius:8px;object-fit:cover">
+      <div style="display:flex;flex-direction:column;gap:3px"><b style="font-size:16px">Lirien · Crystal Ward</b><span style="font-size:13px;color:#c3cbda">Nhanh · che chắn Ravessa · đối thủ</span></div>
+    </div>
+    <div class="{{l1cls}}" data-zone="chain-link-1">
+      <span class="num" style="background:#4a8fe8">1</span>
+      <img src="/_blob/452fc25c6c390d480505f889448ea400" alt="" style="width:56px;height:56px;border-radius:8px">
+      <div style="display:flex;flex-direction:column;gap:3px"><b style="font-size:16px">Aurelle · Lucent Orb</b><span style="font-size:13px;color:#c3cbda">nhắm Ravessa · 25 mana · của bạn</span></div>
+    </div>
+    <div data-zone="chain-status" style="margin-top:auto;padding:14px;border-radius:10px;font-size:17px;font-weight:700;{{statusStyle}}">{{status}}</div>
+    <div data-zone="actions" style="position:relative;display:flex;flex-direction:column;gap:10px;padding-top:18px;border-top:1px solid #263755">
+      <span class="tag" style="top:-10px">NÚT HÀNH ĐỘNG</span>
+      <sc-if value="{{window}}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:14px">
+          <svg width="72" height="72" viewBox="0 0 64 64" role="img" aria-label="Còn 8 giây">
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#1a2742" stroke-width="7"></circle>
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#3fd6c2" stroke-width="7" stroke-linecap="round" stroke-dasharray="135.7 169.6" transform="rotate(-90 32 32)"></circle>
+            <text x="32" y="38" text-anchor="middle" font-size="18" font-weight="800" fill="#e8edf7" font-family="Be Vietnam Pro, sans-serif">8</text>
+          </svg>
+          <button type="button" class="{{answerCls}}" onClick="{{answer}}" style="flex:1">{{answerText}}</button>
+        </div>
+        <button type="button" class="btn gold" onClick="{{pass}}">Bỏ qua</button>
+        <button type="button" class="btn off" disabled>Kết thúc lượt (khoá khi có chuỗi)</button>
+      </sc-if>
+      <sc-if value="{{waiting}}" hint-placeholder-val="{{ false }}">
+        <button type="button" class="btn ghost" onClick="{{next}}">{{waitText}} (bấm để đi tiếp)</button>
+        <button type="button" class="btn ghost" onClick="{{reset}}" style="min-height:44px;font-size:14px">Xem lại từ đầu</button>
+      </sc-if>
+    </div>
+  </section>
+
+  <section data-zone="hand" class="z" style="padding:30px 20px 14px;display:flex;flex-direction:column;gap:10px">
+    <span class="tag">TAY BÀI · CỬA SỔ NHANH</span>
+    <div style="display:flex;gap:16px;justify-content:center;padding-left:10px">
+      <sc-for list="{{hand}}" as="c" hint-placeholder-count="6">
+        <button type="button" class="{{c.cls}}" onClick="{{c.pick}}" aria-label="{{c.name}}">
+          <span class="orb">{{c.cost}}</span>
+          <span style="display:flex;justify-content:flex-end;gap:4px;min-height:18px">
+            <sc-if value="{{c.quick}}" hint-placeholder-val="{{ false }}"><span class="tq">Nhanh</span></sc-if>
+            <sc-if value="{{c.temp}}" hint-placeholder-val="{{ false }}"><span class="tt">Tạm</span></sc-if>
+          </span>
+          <img src="{{c.img}}" alt="" style="width:100%;height:96px;object-fit:cover;border-radius:6px">
+          <span style="font-size:15px;font-weight:700">{{c.name}}</span>
+          <span style="font-size:11px;color:#9fb0cc;line-height:1.3">{{c.why}}</span>
+        </button>
+      </sc-for>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:13px;color:#9fb0cc;margin-top:auto"><span>Mana đội 60 / 200</span><span>Chỉ lá Nhanh sáng xanh trả lời được · lá khác tối đi</span></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { sel: null, step: 'window', played: null }; }
+  renderVals() {
+    const B = '/_blob/';
+    const st = this.state.step;
+    const cards = [
+      { id: 'heal', name: 'Hồi Máu', cost: 20, img: B + '38eceedbfe60b44fb0c20ced809c6d2f', why: 'Tốc thường: chỉ dùng khi chuỗi trống' },
+      { id: 'barrier', name: 'Lá Chắn', cost: 20, quick: true, ok: true, img: B + '7b1cfbea51b4bf6de9406cd1540d0dd8', why: 'Nhanh · khiên cho 1 đồng minh' },
+      { id: 'ignite', name: 'Thiêu Đốt', cost: 25, img: B + 'be3b636417698d0537b73ce5f542b1f0', why: 'Tốc thường' },
+      { id: 'counterspell', name: 'Phá Phép', cost: 30, quick: true, img: B + '9bece0468b164f8b1c17bfe65bc28ab5', why: 'Lá trên cùng không phải phép' },
+      { id: 'light-bind', name: 'Light Bind', cost: 15, quick: true, ok: true, img: B + 'c6ba8a67cc2707aa13ffe94c9606dc4e', why: 'Nhanh · Xích Chân 1 địch' },
+      { id: 'attack', name: 'Đánh Thường', cost: 0, temp: true, img: B + '5d9773ff136b45d9f511ba55e7d52c88', why: 'Đòn đánh không phải lá Nhanh' }
+    ];
+    const live = st === 'window';
+    const hand = cards.map((c) => ({ ...c, quick: !!c.quick, temp: !!c.temp,
+      cls: 'card ' + (this.state.sel === c.id ? 'sel' : live && c.ok ? 'play' : 'dim'),
+      pick: () => live && c.ok && this.setState({ sel: this.state.sel === c.id ? null : c.id }) }));
+    const added = st === 'answered' || st === 'resolving';
+    const mk = (n, name, img, hp, pct, side, extra) => ({ n, name, img: B + img, hp, w: 'width:' + pct + '%', cls: 'mini ' + side, mark: false, ...(extra || {}) });
+    const enemy = [
+      mk(1, 'Borvik', '5e00d4b264df682ca514aca4d166e8b1', '410 / 500', 82, 'e'),
+      mk(2, 'Lirien', '96c1d84b54a2e0fd434b7b5ae412f673', '210 / 330', 64, 'e', added && this.state.played === 'light-bind' ? { cls: 'mini e hit', mark: true, markText: 'LÁ 3' } : {}),
+      mk(3, 'Ravessa', 'ad4b022a9642e96447c240fe835294db', '150 / 320', 47, 'e', { cls: 'mini e hit', mark: true, markText: 'LÁ 1 · LÁ 2' }),
+      mk(4, 'Krillmaw', '8a54da6df0d0f5d482fde691adb01d6b', '300 / 340', 88, 'e')
+    ];
+    const ours = [
+      mk(1, 'Solenne', 'ae0eb29c4747a1807ea99e51a675294c', '352 / 500', 70, 'a', added && this.state.played === 'barrier' ? { cls: 'mini a hit', mark: true, markText: 'LÁ 3' } : {}),
+      mk(2, 'Aurelle', '8225402de7008f5b55448d1e3bf8f3d6', '196 / 320', 61, 'a'),
+      mk(3, 'Brannoch', '5f9684b8d6fc8f2554bb475f041e9a52', 'Hồi sinh sau 2 vòng', 0, 'a', { imgStyle: 'filter:grayscale(1) brightness(.5)' }),
+      mk(4, 'Sylvaren', '5d9773ff136b45d9f511ba55e7d52c88', '270 / 330', 82, 'a')
+    ];
+    const status = { window: 'Tới bạn trả lời · còn 8 giây', answered: 'Đối thủ đang trả lời…', resolving: 'Đang giải lá ' + (added ? '3/3' : '2/2') };
+    return {
+      hand, enemy, ours,
+      count: added ? 3 : 2, hasOurs: added,
+      l3cls: st === 'resolving' ? 'link res' : 'link us',
+      l2cls: st === 'resolving' && !added ? 'link res' : 'link them',
+      l1cls: 'link us',
+      status: st === 'resolving' && !added ? 'Đang giải lá 2/2' : status[st],
+      statusStyle: st === 'window' ? 'background:#123d3a;color:#8ff0e2' : 'background:#3a2a12;color:#ffe08a',
+      window: live, waiting: !live,
+      waitText: st === 'answered' ? 'Chờ đối thủ…' : 'Đang giải chuỗi…',
+      next: () => this.setState({ step: 'resolving' }),
+      answerCls: this.state.sel ? 'btn teal' : 'btn off',
+      answerText: this.state.sel ? 'Dùng lá đã chọn' : 'Trả lời (chọn lá Nhanh)',
+      answer: () => this.state.sel && this.setState({ step: 'answered', played: this.state.sel, sel: null }),
+      l3: this.state.played === 'barrier' ? { name: 'Lá Chắn', img: B + '7b1cfbea51b4bf6de9406cd1540d0dd8', sub: 'Nhanh · khiên cho Solenne · 20 mana' } : { name: 'Aurelle · Light Bind', img: B + 'c6ba8a67cc2707aa13ffe94c9606dc4e', sub: 'Nhanh · nhắm Lirien · 15 mana' },
+      pass: () => this.setState({ step: 'resolving', sel: null }),
+      reset: () => this.setState({ step: 'window', sel: null, played: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
