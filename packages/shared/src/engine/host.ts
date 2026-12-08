@@ -31,10 +31,22 @@ export type StatusLanding = { target: Unit; id: string; turns: number; sourceUid
 export type Restore = { source: Unit | null; target: Unit; amount: number };
 
 /** The game state together with the plugin host it runs on. Every engine function takes a world. */
-export type World = { host: PluginHost; state: GameState };
+export type World = {
+  host: PluginHost;
+  state: GameState;
+  /** Synchronous damage scope; nested casts restore their caller's scope when they finish. */
+  damageAction?: { id: string; hits: Map<string, number> };
+  /** The chain link resolving now (set by the engine around `resolveLink`), for `inFront`. */
+  resolving?: ChainLink;
+};
 
 /** Reactions a plugin may attach to a unit (a hero's passive) or to a status it carries. */
 export type UnitHooks = {
+  /** Once on the caster at resolution of a basic attack or single-target skill; a returned unit replaces its target. */
+  retargetLink?: (world: World, carrier: Unit, link: ChainLink) => Unit | undefined;
+  /** On every living unit of the OTHER side, at resolution of a basic attack or single-target skill by an enemy of the
+   *  carrier; a returned unit replaces its target (Velvette's passive turns enemy attacks onto their own allies). */
+  retargetOpponentLink?: (world: World, carrier: Unit, caster: Unit, link: ChainLink) => Unit | undefined;
   /** Called for every game event while the carrier is alive; filter on the carrier yourself. */
   onEvent?: (world: World, carrier: Unit, event: GameEvent) => void;
   /** Called before a hit lands on the carrier (the hit's target is the carrier). */
@@ -57,8 +69,8 @@ export type UnitHooks = {
   beforeShield?: (world: World, carrier: Unit, s: Restore) => void;
   /**
    * Attack speed added to `attacker`'s basic attacks (1 = +100%), summed over every living unit's hooks when the attack
-   * resolves, on top of `base.attackSpeed`. Filter yourself: a self bonus checks `attacker === carrier` (Pyrra's Rattler,
-   * Rinka's Essence), a team bonus checks the side (Zephyra's Tailwind on shielded allies).
+   * resolves, on top of `base.attackSpeed`. Filter yourself: a self bonus checks `attacker === carrier` (Pyrra's Rattler),
+   * a team bonus checks the side (Zephyra's Tailwind on shielded allies).
    */
   attackSpeedBonus?: (world: World, carrier: Unit, attacker: Unit) => number;
   /**
@@ -66,6 +78,13 @@ export type UnitHooks = {
    * that changes hits between other units (Frozen Heart, Abyssal Mask).
    */
   beforeAnyHit?: (world: World, carrier: Unit, hit: Hit) => void;
+  /**
+   * Called at resolution for every unit an enemy skill or basic-attack link is about to land on (its targets resolved from its
+   * spec, after redirects and partial dodges; not spells, not trigger links, not a link that fizzles): return true to take the
+   * carrier out of that link (the hook consumes whatever made it dodge). A link that loses every target this way does nothing.
+   * Ravessa's Shadow.
+   */
+  dodgeLink?: (world: World, carrier: Unit, link: ChainLink, caster: Unit) => boolean;
   /** Called before a status lands on the carrier; set `cancelled` to refuse it (Quicksilver Sash). */
   beforeStatusTaken?: (world: World, carrier: Unit, s: StatusLanding) => void;
 };
@@ -74,6 +93,10 @@ export type UnitHooks = {
 export type StatusDef = UnitHooks & {
   id: string;
   name: string;
+  /** Does not tick down at turn end; still removed by cleanse or death. */
+  permanent?: boolean;
+  /** No square on the board: a declared mark already shows this state with the same skill icon (Orrund's Q/R armour). */
+  hidden?: boolean;
   /** The carrier cannot play cards or attack (stun). */
   blocksActions?: boolean;
   /** The carrier cannot cast skills (silence). */
@@ -88,8 +111,12 @@ export type StatusDef = UnitHooks & {
   blocksAllyHelp?: boolean;
   /** The carrier cannot make basic attacks (root); skills still work. */
   blocksAttacks?: boolean;
+  /** The carrier cannot change lanes, including swaps, pulls and jumps. */
+  blocksMovement?: boolean;
   /** Enemies' single-target skills and basic attacks must pick the carrier while it is targetable (taunt). */
   taunts?: boolean;
+  /** The carrier's basic attacks must hit the unit that applied this status while it is alive and targetable (taunted by it). */
+  drawsAttacksToSource?: boolean;
   /** Damage never takes the carrier below 1 HP (undying). */
   cannotDie?: boolean;
   /** No harmful status can be applied to the carrier (stone form). */
@@ -164,6 +191,21 @@ export type HeroDef = {
   passive?: UnitHooks;
   actions?: HeroAction[];
   /**
+   * Replaces the hero's Draw Phase `skill` choice (Cinderclaw's Scrap Shell, owner 2026-12-05): when `options` lists anything,
+   * `chooseDraw({ kind: "skill", heroId, pick })` calls `take` with the chosen option (absent `pick` = the first option) in place
+   * of rolling a new skill card; the side still gets the usual lasting basic-attack card. An empty list falls back to the
+   * normal roll. `options` are ids the bot and the client offer as `pick`, best first (the bot takes the first).
+   */
+  drawPick?: {
+    options: (world: World, unit: Unit) => string[];
+    take: (world: World, unit: Unit, pick: string) => void;
+  };
+  /**
+   * The multiplier of every amount a `recycled` cast by this hero deals, heals or shields, read when the cast resolves
+   * (it multiplies the link's `amp`). Cinderclaw's Shell: 1 + p2 × Scrap (owner, 2026-12-05). Absent = 1.
+   */
+  recycledPower?: (world: World, caster: Unit) => number;
+  /**
    * Only the value 0 is read (through `cardSlots`): a slot set to 0 never comes as a card: no Draw-Phase skill card, no mage
    * temporary card, no support card, no item's free card (Aurelle's R is a cardless hero action, the Sunbeam button). Skill
    * cards are no longer put in the deck (owner, 2026-12-02), so other counts mean nothing.
@@ -192,7 +234,8 @@ export type ItemDef = UnitHooks & {
  * A counter shown to the players: a unit stack the client draws as the icon of `heroId`'s `slot` with the count. Stacks
  * not declared as marks are a plugin's own bookkeeping and stay hidden. The engine never reads marks.
  */
-export type MarkDef = { key: string; heroId: string; slot: "P" | "Q" | "E" | "R"; name: string };
+/** `plain`: the icon alone, no number (owner 2026-12-05 "icon first, a number only when it is really needed"); the amount goes in the tooltip. */
+export type MarkDef = { key: string; heroId: string; slot: "P" | "Q" | "E" | "R"; name: string; plain?: boolean };
 
 export type Plugin = {
   id: string;

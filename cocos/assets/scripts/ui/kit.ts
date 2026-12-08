@@ -2,6 +2,7 @@
 // Images load from assets/resources as ImageAsset and are cached, so a screen can be rebuilt on every state change
 // without flicker once an image has loaded.
 import { Color, Graphics, ImageAsset, Label, Node, Sprite, SpriteFrame, TTFFont, UITransform, resources } from "cc";
+import { KIT } from "./kit-slices";
 
 /** The palette of the board: dark night blue with gold and teal accents. */
 export const C = {
@@ -102,7 +103,10 @@ export const frameOf = (path: string): Promise<SpriteFrame | null> => {
   const load = new Promise<SpriteFrame | null>((resolve) => {
     resources.load(path, ImageAsset, (err, image) => {
       const frame = !err && image ? SpriteFrame.createWithImage(image) : null;
-      frames.set(path, frame);
+      // Cache only successes: a failed load under heavy load must not leave an empty square for the whole page session
+      // (dark status squares in VFX recordings, main 2026-12-05). A missing file is simply asked for again next render.
+      if (frame) frames.set(path, frame);
+      waiting.delete(path);
       resolve(frame);
     });
   });
@@ -190,15 +194,11 @@ export const onTap = (node: Node, fn: () => void): Node => {
 
 export type ButtonKind = "primary" | "gold" | "ghost" | "danger";
 
-const BUTTON_SKIN: Record<ButtonKind, string> = { primary: "btn-primary", gold: "btn-gold", ghost: "btn-pill", danger: "btn-danger" };
 
 /** A text button on the old skin; a disabled button is greyed and ignores taps. */
-export const button = (parent: Node, label: string, w: number, h: number, x: number, y: number, fn: () => void, kind: ButtonKind = "primary", enabled = true): Node => {
-  const node = skin(parent, enabled ? BUTTON_SKIN[kind] : "btn-disabled", w, h, x, y, kind === "ghost" ? 0.8 : 0.6);
-  text(node, label, 0, 2, { size: Math.min(26, h * 0.42), color: enabled ? C.text : C.muted, title: true });
-  if (enabled) onTap(node, fn);
-  return node;
-};
+export const button = (parent: Node, label: string, w: number, h: number, x: number, y: number, fn: () => void, kind: ButtonKind = "primary", enabled = true): Node =>
+  // match-v2 (2026-12-06): every screen's buttons use the painted kit (primary = teal, gold, danger = red, ghost = outline)
+  kitButton(parent, label, w, h, x, y, fn, kind === "primary" ? "teal" : kind === "danger" ? "red" : kind, enabled, Math.min(24, h * 0.4));
 
 /** A horizontal bar filled to `ratio` (0–1). */
 export const bar = (parent: Node, w: number, h: number, x: number, y: number, ratio: number, fill: Color): Node => {
@@ -217,4 +217,68 @@ export const bar = (parent: Node, w: number, h: number, x: number, y: number, ra
 export const clear = (node: Node): void => {
   for (const child of [...node.children]) child.destroy();
   node.removeAllChildren();
+};
+
+// ---------- match-v2 UI kit (art/ui/kit, 9-slice pieces in resources/skin/kit) ----------
+
+const kitFrames = new Map<string, SpriteFrame | null>();
+
+/**
+ * A piece of the match-v2 kit ("panels/panel", "buttons/btn-gold", "cards/hero-ally"...) at w×h. Sliced pieces keep their
+ * painted corners by 9-slice at `scale` of their painted size (the corners shrink with it); a `fixed` piece (round icon
+ * button, timer ring, toggles) is never sliced, only stretched to w×h. The returned holder is unscaled, so children added to
+ * it keep their size.
+ */
+export const kit = (parent: Node, name: string, w: number, h: number, x = 0, y = 0, scale = 0.5): Node => {
+  const holder = box(`kit-${name}`, parent, w, h, x, y);
+  const piece = KIT[name];
+  const sliced = !!piece && !piece.fixed;
+  const k = sliced ? scale : 1;
+  const node = box("sprite", holder, w / k, h / k);
+  node.setScale(k, k);
+  const sprite = node.addComponent(Sprite);
+  sprite.sizeMode = Sprite.SizeMode.CUSTOM;
+  if (sliced) sprite.type = Sprite.Type.SLICED;
+  const show = (frame: SpriteFrame | null): void => {
+    if (!frame || !node.isValid) return;
+    sprite.spriteFrame = frame;
+    node.getComponent(UITransform)?.setContentSize(w / k, h / k);
+  };
+  const cached = kitFrames.get(name);
+  if (cached !== undefined) show(cached);
+  else
+    resources.load(`skin/kit/${name}`, ImageAsset, (err, img) => {
+      let frame: SpriteFrame | null = null;
+      if (!err && img) {
+        frame = SpriteFrame.createWithImage(img);
+        if (sliced && piece) [frame.insetTop, frame.insetRight, frame.insetBottom, frame.insetLeft] = piece.i;
+      }
+      kitFrames.set(name, frame);
+      show(frame);
+    });
+  return holder;
+};
+
+export type KitButton = "gold" | "teal" | "red" | "ghost";
+
+/** A text button on the match-v2 kit; disabled uses the kind's disabled piece and ignores taps; ghost is an outlined box. */
+export const kitButton = (parent: Node, label: string, w: number, h: number, x: number, y: number, fn: () => void, kind: KitButton = "gold", enabled = true, size?: number): Node => {
+  const node =
+    kind === "ghost"
+      ? rect(parent, w, h, x, y, alpha(C.bg, 200), enabled ? new Color(58, 79, 117, 255) : new Color(34, 50, 79, 255), 10, 2)
+      : kit(parent, `buttons/btn-${kind}${enabled ? "" : "-disabled"}`, w, h, x, y, Math.min(0.6, h / 103));
+  const dark = kind === "gold" || kind === "teal";
+  text(node, label, 0, 1, { size: size ?? Math.min(22, h * 0.36), color: !enabled ? C.muted : dark ? new Color(26, 18, 4, 255) : C.text, title: true, width: w - 16 });
+  if (enabled) onTap(node, fn);
+  return node;
+};
+
+/** A kit bar: `frame` piece behind, `fill` piece clipped to `ratio` of the inner width (sliced, never squashed). */
+export const kitBar = (parent: Node, frame: string, fill: string, w: number, h: number, x: number, y: number, ratio: number, scale = 0.3): Node => {
+  const holder = kit(parent, frame, w, h, x, y, scale);
+  const pad = Math.round(h * 0.22);
+  const inner = w - pad * 2;
+  const r = Math.max(0, Math.min(1, ratio));
+  if (r > 0) kit(holder, fill, Math.max(h * 0.7, inner * r), h - pad * 2, -w / 2 + pad + Math.max(h * 0.7, inner * r) / 2, 0, scale);
+  return holder;
 };

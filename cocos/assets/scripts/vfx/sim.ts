@@ -57,6 +57,8 @@ const SPY = "vfx.spy";
 let spyHost: PluginHost | null = null;
 let heard: { source: Unit | null; target: Unit; amount: number }[] = [];
 let moved: { unit: Unit; from: number; to: number }[] = [];
+/** The scenario runner's listener (set once it is used), fed every engine event the spy hears. */
+let scenarioTap: ((world: World, event: Parameters<NonNullable<NonNullable<ReturnType<typeof getHero>["passive"]>["onEvent"]>>[2]) => void) | null = null;
 
 /** A host with every content plugin plus the spy status that records damage and moves. */
 const hostWithSpy = (): PluginHost => {
@@ -70,9 +72,10 @@ const hostWithSpy = (): PluginHost => {
       {
         id: SPY,
         name: "",
-        onEvent: (_world, _carrier, event) => {
+        onEvent: (world, _carrier, event) => {
           if (seen.has(event)) return;
           seen.add(event);
+          scenarioTap?.(world, event);
           if (event.type === "damageDealt" && event.amount > 0) heard.push({ source: event.source, target: event.target, amount: event.amount });
           if (event.type === "unitMoved") moved.push({ unit: event.unit, from: event.from, to: event.to });
         },
@@ -173,5 +176,215 @@ export const simulate = (o: SimOptions): SimResult => {
     return simulateInner(o);
   } catch (e) {
     return { ok: false, reason: (e as Error).message, hits: [], moves: [], statuses: [] };
+  }
+};
+
+// ---- Scenarios (vfx/scenarios.ts): several engine set-ups per skill, chains built for real ----
+
+/** One card played in a scenario: by `side`'s hero `hero`, its skill `key` (or a basic attack), aimed at `target`. */
+export interface ScenarioPlay {
+  side: Side;
+  hero: string;
+  key: SimKey;
+  /** The unit aimed at (side and lane); absent = the skill's own target rule picks (opposite, self, every enemy...). */
+  target?: { side: Side; lane: number };
+  /** Meta the effect reads (a form, ...) passed to the VFX of this link. */
+  meta?: Record<string, unknown>;
+}
+export interface ScenarioSetupApi {
+  world: World;
+  /** The unit of hero `heroId` on `side`. */
+  unit: (side: Side, heroId: string) => Unit;
+}
+export interface ScenarioDef {
+  /** Vietnamese name, shown in the gallery and used in `&scenario=<name>`. */
+  name: string;
+  /** The slot the scenario tests ("basic" | "p" | "q" | "e" | "r"). */
+  slot: string;
+  /** Heroes of side A and side B by lane 0..4 (A lane 2 is the gallery's caster slot). */
+  board: { A: string[]; B: string[] };
+  /** Arranges the board before the plays: stacks, statuses, stats. */
+  setup?: (api: ScenarioSetupApi) => void;
+  /**
+   * A Draw Phase skill choice played before the chains (the gallery match only): `side` chooses "rút chiêu" for `hero`
+   * (Cinderclaw's Scrap Shell takes a graveyard Q/E as a Shell; match-fx plays `<hero>_shell`). Optional, additive.
+   */
+  draw?: { side: Side; hero: string };
+  /**
+   * The plays, chain by chain: every inner list is one chain (its plays become links 1..N in order; a side may stack its own
+   * links, the other side then passes in between), resolved before the next chain starts. A chain whose first play is the
+   * other side's acts in that side's turn.
+   */
+  chains: ScenarioPlay[][];
+}
+/** One thing the engine did, with where it happened and who caused it. */
+export interface ScenarioEvent {
+  kind: "damage" | "heal" | "shield" | "status" | "move" | "summon" | "card";
+  side: Side;
+  lane: number;
+  heroId: string;
+  amount?: number;
+  /** Status id (status) or skill id of the cause (damage, status). */
+  id?: string;
+  skillId?: string;
+  /** The unit that caused it. */
+  by?: { side: Side; lane: number; heroId: string };
+  from?: number;
+}
+export interface ScenarioLink {
+  play: ScenarioPlay;
+  side: Side;
+  lane: number;
+  /** The engine accepted the play as this link (false: refused, the reason is in `note`). */
+  placed: boolean;
+  quick: boolean;
+  note?: string;
+  /** What this link did when it resolved (in engine order); empty when negated, dodged or fizzled. */
+  events: ScenarioEvent[];
+}
+export interface ScenarioChain {
+  links: ScenarioLink[];
+  /** What happened after the whole chain resolved (cards given, triggers). */
+  tail: ScenarioEvent[];
+}
+export interface ScenarioResult {
+  ok: boolean;
+  reason?: string;
+  chains: ScenarioChain[];
+  /** The engine log lines of the run (for the status line). */
+  log: string[];
+}
+
+let trace: { bucket: number | "tail"; e: ScenarioEvent }[] | null = null;
+let afterChain = false;
+let traceState: World["state"] | null = null;
+
+const evOf = (world: World, event: Parameters<NonNullable<NonNullable<ReturnType<typeof getHero>["passive"]>["onEvent"]>>[2]): ScenarioEvent | null => {
+  const at = (u: Unit) => ({ side: u.side, lane: u.lane, heroId: u.heroId });
+  const byUid = (uid?: string) => (uid ? world.state.units.find((u) => u.uid === uid) : undefined);
+  switch (event.type) {
+    case "damageDealt":
+      return event.amount > 0 ? { kind: "damage", ...at(event.target), amount: Math.round(event.amount), skillId: event.skillId ?? undefined, by: event.source ? at(event.source) : undefined } : null;
+    case "healed":
+      return event.amount > 0 ? { kind: "heal", ...at(event.target), amount: Math.round(event.amount), by: event.source ? at(event.source) : undefined } : null;
+    case "shielded":
+      return event.amount > 0 ? { kind: "shield", ...at(event.target), amount: Math.round(event.amount), by: event.source ? at(event.source) : undefined } : null;
+    case "statusApplied": {
+      if (event.id === SPY) return null;
+      const by = byUid(event.sourceUid);
+      return { kind: "status", ...at(event.target), id: event.id, skillId: event.skillId, by: by ? at(by) : undefined };
+    }
+    case "unitMoved":
+      return { kind: "move", ...at(event.unit), lane: event.to, from: event.from };
+    case "summoned":
+      return { kind: "summon", ...at(event.unit) };
+    default:
+      return null;
+  }
+};
+
+/** Hooks the spy (hostWithSpy) uses to feed the scenario trace. */
+const traceEvent = (world: World, event: Parameters<typeof evOf>[1]): void => {
+  // the bot's legal-move search plays actions on copies of the world: only the scenario's own world counts
+  if (!trace || world.state !== traceState) return;
+  if (event.type === "chainResolved") afterChain = true;
+  const e = evOf(world, event);
+  if (e) trace.push({ bucket: afterChain ? "tail" : world.state.chain.length, e });
+};
+
+const scenarioInner = (def: ScenarioDef): ScenarioResult => {
+  const fail = (reason: string): ScenarioResult => ({ ok: false, reason, chains: [], log: [] });
+  const host = hostWithSpy();
+  scenarioTap = traceEvent;
+  const world = createGame(host, { seed: 20261202, rosters: { A: def.board.A.slice(0, 5), B: def.board.B.slice(0, 5) } });
+  const { state } = world;
+  state.openLanes = [0, 1, 2, 3, 4];
+  state.units = [
+    ...def.board.A.slice(0, 5).map((h, i) => unitOf(world, "A", h, i as Lane)),
+    ...def.board.B.slice(0, 5).map((h, i) => unitOf(world, "B", h, i as Lane)),
+  ];
+  state.phase = "main";
+  state.step = "main";
+  state.pendingDiscard = null;
+  state.turn = "A";
+  state.round = 6;
+  for (const side of ["A", "B"] as const) {
+    const p = state.players[side];
+    p.hand = [];
+    p.mana = RULES.mana.max;
+    p.pendingSummon = undefined;
+    p.turnsTaken = 3;
+  }
+  const unit = (side: Side, heroId: string): Unit => {
+    const u = state.units.find((x) => x.side === side && x.heroId === heroId);
+    if (!u) throw new Error(`Kịch bản: không có ${heroId} ở phe ${side}`);
+    return u;
+  };
+  def.setup?.({ world, unit });
+  traceState = state;
+  const chains: ScenarioChain[] = [];
+  let n = 0;
+  for (const plays of def.chains) {
+    trace = [];
+    afterChain = false;
+    const links: ScenarioLink[] = [];
+    for (const play of plays) {
+      const caster = unit(play.side, play.hero);
+      if (state.chain.length > 0 && state.priority !== play.side) applyAction(world, state.priority ?? play.side, { type: "pass" });
+      if (state.chain.length === 0 && state.turn !== play.side) {
+        state.turn = play.side;
+        state.priority = null;
+      }
+      state.players[play.side].mana = RULES.mana.max;
+      const cid = `vfx-s${n++}`;
+      const aimed = play.target ? state.units.find((u) => u.side === play.target?.side && u.lane === play.target?.lane)?.uid : undefined;
+      let act: Action | undefined;
+      let quick = false;
+      if (play.key === "basic") {
+        state.players[play.side].hand.push({ cid, kind: "attack" });
+        const all = legalActions(world, play.side).filter((a) => a.type === "attack" && a.attackerUid === caster.uid && a.cardId === cid);
+        act = all.find((a) => a.type === "attack" && (!aimed || a.targetUid === aimed)) ?? all[0];
+      } else {
+        const skill = getHero(host, play.hero).skills[play.key];
+        quick = skill.speed === "quick";
+        state.players[play.side].hand.push({ cid, kind: "skill", skillId: skill.id, heroId: play.hero });
+        const all = legalActions(world, play.side).filter((a) => a.type === "skill" && a.cardId === cid);
+        act = all.find((a) => a.type === "skill" && (!aimed || a.targetUids.includes(aimed))) ?? (aimed ? undefined : all[0]);
+      }
+      const link: ScenarioLink = { play, side: play.side, lane: caster.lane, placed: !!act, quick, events: [] };
+      if (!act) link.note = `Engine không cho ${play.hero} ${play.key} ở đây`;
+      else applyAction(world, play.side, act);
+      links.push(link);
+    }
+    // place index of every link that went on the chain = its index among placed links
+    const placed = links.filter((l) => l.placed);
+    const handBefore = new Set((["A", "B"] as const).flatMap((sd) => state.players[sd].hand.map((c) => c.cid)));
+    for (let guard = 0; state.chain.length > 0 && guard < 12; guard++) applyAction(world, state.priority ?? "A", { type: "pass" });
+    const tail: ScenarioEvent[] = [];
+    for (const t of trace) {
+      if (t.bucket === "tail") tail.push(t.e);
+      else placed[t.bucket]?.events.push(t.e);
+    }
+    // cards a side received when the chain finished (a passive giving a card, Ravessa's Fallen Blades)
+    for (const sd of ["A", "B"] as const) {
+      for (const c of state.players[sd].hand) {
+        if (handBefore.has(c.cid) || c.kind !== "skill") continue;
+        const owner = state.units.find((u) => u.side === sd && u.heroId === c.heroId);
+        tail.push({ kind: "card", side: sd, lane: owner?.lane ?? 2, heroId: c.heroId, skillId: c.skillId });
+      }
+    }
+    chains.push({ links, tail });
+  }
+  trace = null;
+  return { ok: true, chains, log: state.log.slice(-12) };
+};
+
+/** Runs a scenario through the real engine; an engine error returns `ok: false` instead of breaking the gallery. */
+export const simulateScenario = (def: ScenarioDef): ScenarioResult => {
+  try {
+    return scenarioInner(def);
+  } catch (e) {
+    trace = null;
+    return { ok: false, reason: (e as Error).message, chains: [], log: [] };
   }
 };

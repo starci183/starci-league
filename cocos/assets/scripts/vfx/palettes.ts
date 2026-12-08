@@ -7,7 +7,7 @@ import type { Palette } from "./types";
 export const HERO_IDS = [
   "aurelle", "borvik", "clasp", "cinderclaw", "kaszhra", "krillmaw", "lirien", "malus", "mirri", "mordrek",
   "noctua", "pyrra", "ravessa", "rinka", "sangrath", "seluna", "solenne", "valbrand", "velothur", "zephyra", "brannoch", "tiffany",
-  "sylvaren",
+  "sylvaren", "orrund", "velvette",
 ] as const;
 export type HeroId = (typeof HERO_IDS)[number];
 
@@ -40,6 +40,10 @@ export const PALETTES: Record<HeroId, Palette> = {
   ravessa: { core: 0xeefffa, main: 0x2fbf9a, deep: 0x0a2d24, accent: 0xd6dde0, dust: [0xded2c7, 0x7acaa2, 0xffffff] },
   // Sylvaren: greenwood leaf green, living-wood brown, sunlight gold (no art yet: from docs/heroes/sylvaren.md).
   sylvaren: { core: 0xf4ffe6, main: 0x5fb04a, deep: 0x1c3a1a, accent: 0xe8c860, dust: [0x9fd47a, 0x8a6a3e, 0xffffff] },
+  // Orrund: sandstone, moss green, amber-gold glow (approved art art/orrund/final).
+  // Velvette: tavern crimson, gold, claret wine (approved art art/velvette/final).
+  velvette: { core: 0xfff0c0, main: 0xc8203a, deep: 0x3a0a14, accent: 0xffc84c, dust: [0xffc84c, 0xc8203a, 0xffe9b0] },
+  orrund: { core: 0xfff0c0, main: 0xffb02e, deep: 0x5a2a08, accent: 0xffe39a, dust: [0xe8c890, 0xffb02e, 0x8dae3a] },
   // Tiffany: turquoise and silver-white, as her approved art.
   tiffany: { core: 0xf0fffd, main: 0x2fd8c8, deep: 0x0a3b44, accent: 0xc6d6e8, dust: [0x8ff0e6, 0xe8f6ff, 0xffffff] },
   // Brannoch: forest green and ochre, red sap-blood accent.

@@ -1,123 +1,126 @@
-# Borvik, the Glacier Bear
+﻿# Borvik, the Glacier Bear
 
-Gấu trắng chiến binh, đỡ đòn thay đồng đội. Thay Braum của source cũ (`starci-league-2`, hero `braum`): giữ cơ chế và số của Braum,
-tên, hình và chiêu là của mình. Vũ khí: khiên sông băng khổng lồ.
+**Thầy duyệt 02/12/2026 — thuần bảo kê.** Gấu trắng chiến binh mang khiên sông băng khổng lồ, vai **Đỡ đòn**.
 
-**Lối chơi (bám kit cũ, cân bằng sau): "đứng sau tôi".** Borvik không giết ai; hắn làm cho đồng đội không chết và làm cho đòn của đồng
-đội thành khống chế. Q ném băng đặt **Dấu Băng**; đồng minh khác đánh trúng kẻ mang dấu là nó bị **Choáng**. Khi địch nhắm **đúng một**
-đồng minh khác, E kéo cả đòn đó sang Borvik: hắn chỉ chịu 60% và có Khiên. Mỗi đòn đánh thường địch đánh vào hắn cho thêm **Song Giáp**,
-không trần: càng bị đánh càng cứng, Khiên E càng dày. R đập khiên xuống đất, Choáng cả bàn địch.
+**USP: lá chắn của cả đội — tank duy nhất nhận đòn thay đồng minh ở bất kỳ đường nào; mỗi đòn nhận khiến hắn cứng hơn.**
+Borvik không gây Choáng, không đặt Dấu Băng, không tăng Giáp cho cả đội. Choáng thuộc Solenne; tăng Giáp đội thuộc tank đá.
 
-Vai: **Đỡ đòn** (đánh thường 100% Công, kẻ đối diện) · Máu 500 · Công 64 · Phép 0 · Giáp 35 · Kháng 34. Lá trong bộ: 8 Q, 8 E, 2 R.
-Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy; một lượt Choáng = một lượt của bên bị Choáng.
+## Lối chơi
+
+Ngay cả lượt không tung chiêu, **Song Giáp** nhận thay **20%** mỗi hit địch vào đồng minh ở hai đường kề Borvik.
+Phần nhận thay đi qua Giáp/Kháng và Khiên của hắn, rồi cho 1,0 Song Giáp; đồng minh đường xa không được nội tại bảo vệ.
+Dựng **Tường Băng** lên một đồng minh khác, ở bất kỳ đường nào, trước lượt địch: người đó nhận **Khiên Băng** dày theo số Song Giáp của Borvik,
+và mỗi hit địch Khiên Băng đỡ cũng cho Borvik Song Giáp như thể hắn tự nhận. Khi một đồng minh ở bất kỳ
+đường nào bị nhắm riêng, nối **Đứng Sau Tôi** để kéo cả mắt xích sang mình ở 60% và nhận Khiên trước đòn. **Pháo Đài Băng** bảo vệ
+mọi đồng minh khác trước mọi hit của địch, nhận thay ở 50% và giữ Borvik ít nhất 1 Máu tới lượt sau. Không chiêu nào gây sát thương.
+Mỗi hit thực sự tới Borvik, kể cả hit Khiên đỡ hết hay hit nhận thay, cho 1,0 Song Giáp. Đội cần giữ mana chung cho E;
+Q dựng sẵn một lá khiên cho một người, E cứu một người đúng lúc, R chống một lượt dồn lực.
+
+Máu 500 · Công 64 · Phép 0 · Giáp 35 · Kháng 34. Đặc quyền tank giữ nguyên: câu chiêu `oneEnemy` nhắm đồng minh đường kề
+một lần mỗi lượt, và xạ thủ địch phải đánh thường tank sống, nhắm được. Lá chiêu đến từ luật rút, không nằm sẵn trong bộ bài.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Frostmark · Twin Armor | | | Khi một tướng đồng minh **khác** người đặt gây sát thương cho tướng địch mang **Dấu Băng**: bỏ dấu đó, rồi nếu nó còn sống, nó bị **Choáng {p1} lượt**, rồi nếu người đặt là tướng này: đặt **{p2}** dấu Song Giáp lên tướng này (không giới hạn). Khi một đòn đánh thường của đối thủ trúng tướng này: đặt **{p3}** dấu Song Giáp lên tướng này (không giới hạn). Liên tục: mỗi dấu Song Giáp: tướng này **+{p4} Giáp và +{p4} Kháng**. Khi tướng này bị hạ: mất **{p5}** số dấu Song Giáp. |
-| Q | Glacier Toss | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Máu tối đa} sát thương phép cho nó, rồi nếu nó còn sống, đặt **Dấu Băng {q3} lượt** lên nó. |
-| E | Bulwark | **Quick khi đúng một đồng minh khác bị nhắm** (đòn đánh, hoặc chiêu 1 địch / kẻ đối diện) | {e0} | đòn đang nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn đúng 1 tướng làm mục tiêu và tướng đó là đồng minh khác tướng này: chuyển đòn đó sang tướng này và chỉ chịu **{e1}** sát thương của nó; đặt **{e5}** dấu Song Giáp lên tướng này (không giới hạn), rồi tướng này nhận {e2 + e3 × Máu tối đa + e4 × Giáp} Khiên (trước khi đòn tới). |
-| R | Avalanche | thường | {r0} | mọi địch | Mọi tướng địch; gây {r1 + r2 × Máu tối đa} sát thương phép cho từng tướng địch, rồi tướng đối diện tướng này bị **Choáng {r3} lượt**, các tướng địch khác bị **Choáng {r4} lượt**. |
+| Passive | Song Giáp · Twin Armor | liên tục | — | bản thân và đồng minh hai đường kề | Đồng minh ở hai đường kề chịu ít hơn **{p1}** từ mỗi hit địch; phần đó chuyển sang Borvik, qua phòng thủ và Khiên của hắn. Mỗi hit nhận, trực tiếp hoặc nhận thay: thêm **{p3} đơn vị Song Giáp**, không trần; mỗi đơn vị **+{p4} Giáp và +{p4} Kháng** cho riêng Borvik. Khi bị hạ, mất {p5} số tầng, làm tròn xuống phần mất; không nhận thay khi đang bị hạ. |
+| Q | Tường Băng | thường | {q0} | một đồng minh khác, mọi đường; không phải Borvik, không phải token | Đồng minh đó nhận **Khiên Băng {q1 + q2 × Song Giáp của người tung lúc tung}**, tới đầu lượt kế tiếp của người tung. Mỗi hit địch mà Khiên Băng đỡ, một phần hay trọn vẹn: người tung nhận thêm **{p3} Song Giáp**. Không sát thương, không khống chế. |
+| E | Đứng Sau Tôi · Bulwark | Quick khi địch chọn đúng một đồng minh khác | {e0} | bản thân, đáp mắt xích địch | Chuyển đòn đánh thường hoặc chiêu đơn mục tiêu đó sang người tung ở **{e1}** sát thương; trước khi đòn tới, nhận **{e2 + e3 × Máu tối đa + e4 × Giáp} Khiên**. Không thêm tầng khi chỉ tung E. |
+| R | Pháo Đài Băng | thường | {r0} | bản thân, bảo vệ đồng minh khác mọi đường | Tới đầu lượt kế tiếp của người tung, mọi hit địch vào đồng minh khác chuyển hoàn toàn sang người tung ở **{r1}** sát thương; sát thương không thể đưa người tung xuống dưới **1 Máu**. |
 
-**Dấu Băng** là trạng thái mới, nằm trên địch mang dấu và ghi **người đặt** (luật mượn 5): chỉ đồng minh của người đặt mới kích được,
-người đặt tự đánh thì dấu giữ nguyên. Dấu là khống chế chậm, nên lá tái chế (Vỏ của Cinderclaw) không đặt dấu.
+## Tham số
 
-**Bỏ "luôn chừa 25 mana cho E"** của kit cũ: mana là bể chung cả đội, nên giữ 25 mana trong bể cho lượt địch là lựa chọn của cả đội,
-không phải luật của chiêu.
-
-## Tham số (đề xuất)
+Mọi số cân bằng nằm trong `BALANCE.borvik`, `packages/shared/src/content/balance.ts`.
 
 | Tham số | Giá trị | Nghĩa |
 |---|---|---|
-| Máu / Công / Phép / Giáp / Kháng | 500 / 64 / 0 / 35 / 34 | Chỉ số gốc (Máu cũ 485, nâng lên đáy dải đỡ đòn) |
-| p1 | 1 | Số lượt Choáng khi Dấu Băng kích |
-| p2 | 2 | Song Giáp Borvik nhận khi dấu của hắn kích |
-| p3 | 1 | Song Giáp mỗi đòn đánh thường của địch trúng Borvik |
-| p4 | 1,5 | Giáp và Kháng mỗi Song Giáp |
-| p5 | 50% | Phần Song Giáp mất khi bị hạ |
-| q0 | 25 | Mana của Q |
-| q1, q2 | 65, 0,1 | Q: sát thương gốc, hệ số Máu tối đa (q1 60 → 65 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
-| q3 | 2 | Q: số lượt Dấu Băng |
-| e0 | 25 | Mana của E |
-| e1 | 60% | E: phần sát thương Borvik chịu thay |
-| e2, e3, e4 | 40, 0,06, 0,5 | E: Khiên gốc, hệ số Máu tối đa, hệ số Giáp |
-| e5 | 2 | E: Song Giáp nhận |
-| r0 | 55 | Mana của R |
-| r1, r2 | 50, 0,08 | R: sát thương gốc, hệ số Máu tối đa |
-| r3 | 2 | R: số lượt Choáng kẻ đối diện |
-| r4 | 1 | R: số lượt Choáng các địch khác |
+| p1 | 20% | Phần hit địch nhận thay đồng minh ở hai đường kề, luôn hoạt động khi Borvik còn sống |
+| p3 | 1,0 | Song Giáp mỗi hit tới Borvik; số đếm dùng X,Y |
+| p4 | 1,5 | Giáp và Kháng riêng Borvik mỗi tầng |
+| p5 | 50% | Tầng mất khi bị hạ, giữ luật cũ; không mất khi R giữ 1 Máu |
+| q0 | 25 | Mana Q |
+| q1, q2 | 100; 4 | Khiên Băng = q1 + q2 × số Song Giáp của người tung lúc tung (chụp một lần, lúc Q giải quyết) |
+| e0, e1 | 25; 60% | Mana E; sát thương mắt xích chuyển sang người tung |
+| e2, e3, e4 | 40; 0,06; 0,5 | Khiên E: gốc + hệ số Máu tối đa + hệ số Giáp |
+| r0, r1 | 55; 50% | Mana R; sát thương hit nhận thay |
 
-Khi code, các số này vào `BALANCE.borvik` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
-Số lấy theo `braum.data.ts` cũ. Đổi so với kit cũ: Máu 485 thành 500 (dải đỡ đòn); Choáng của dấu và R cũ là số lẻ theo Giáp
-(1 + 0,3% Giáp, 1 + 0,4% Giáp, 0,4 + 0,3% Giáp đơn vị), nay là số lượt tròn theo AUDIT (dấu 1, R kẻ đối diện 2, các địch khác 1).
-
-Q yếu hơn E: cùng 25 mana. Q 115 sát thương phép kèm một dấu. E xoá trọn một đòn khỏi đồng minh (cả sát thương lẫn khống chế), Borvik
-chỉ chịu 60% của nó sau Giáp và Khiên 89, thêm 2 Song Giáp.
+**Q/E ngang giá trị bảo vệ mục tiêu (Q = E, lượt cân bằng đầu, bắt đầu từ 1):** theo cách đo đáp trả của `docs/BALANCE.md`, E đáp một
+hit 140 chuẩn: cứu **140 Máu đồng minh** và còn **4 Khiên**, tổng **144** cho 25 mana. Q cũng 25 mana và cho Khiên Băng
+**100 + 4 × Song Giáp**. Giả định giữa trận Borvik có **10 Song Giáp** (khoảng 10 hit đã nhận, thấy được sau vài lượt): 100 + 4 × 10 = **140**,
+lệch E **2,8%**. Không tầng thì Khiên Băng chỉ 100; 25 tầng thì 200. Số tầng không trần nên Khiên Băng cũng không trần, đúng luật không đặt trần; mỗi tầng thêm 4 Khiên. Đây là giá trị cứu đồng minh,
+chưa tính Song Giáp Q cho thêm khi đỡ hit. Khiên Băng không xóa hit như E (E còn xóa 40% hit), nên một đòn to hơn Khiên Băng vẫn xuyên qua phần dư.
+Số này là lượt đầu, sẽ chỉnh qua `balance`; không đặt trần để ép bằng nhau.
 
 ## Ví dụ (chưa đồ)
 
-Borvik Máu 500, Giáp 35, chưa có Song Giáp.
+- **Không tung chiêu:** Borvik đứng đường 2, đồng minh ở đường 1 và 3 mỗi người bị đánh 140 vật lý. Mỗi đồng minh Giáp 32
+  nhận 112 trước Giáp, mất **85 Máu** thay vì 106. Borvik nhận hai phần 28 qua Giáp 35 rồi 36,5, mỗi phần mất **21 Máu**:
+  từ 500 còn **458 Máu**, được **2,0 Song Giáp**, thành Giáp **38**, Kháng **37**. Chỉ mất 8,4% Máu tối đa để che hai hit này;
+  không tăng chỉ số đội, không tốn mana, không cần lá chiêu. Đồng minh đường 0 và 4 chịu nguyên hit. Nội tại vẫn có thể khiến
+  Borvik bị hạ khi nhận quá nhiều hit; ngay sau đó các hit khác không còn được chia.
+- **Q:** Borvik có **10 Song Giáp**, tung Tường Băng lên đồng minh đường 4. Khiên Băng = 100 + 4 × 10 = **140**, mana 25. Địch đánh
+  đồng minh đó 100 chuẩn: Khiên đỡ hết, đồng minh **không mất Máu**, Khiên Băng còn **40**, Borvik nhận **1,0 Song Giáp** (11, Giáp +1,5 và Kháng +1,5).
+  Borvik không mất Máu, không nhận hit. Q không gây sát thương và không khống chế.
+- **Q, Khiên bị đòn lớn phá:** cùng Khiên Băng 140, địch đánh 200 vật lý vào đồng minh Giáp 32: 200 × 100/132 = 151,5, làm tròn **152**.
+  Khiên Băng đỡ **140**, 12 còn lại vào Máu: đồng minh mất **12 Máu**. Hit này được đỡ một phần nên vẫn cho Borvik **1,0 Song Giáp**.
+  Khiên Băng hết; hit sau không còn gì để đỡ nên không cho thêm Song Giáp.
+- **Q qua Kháng:** 140 phép vào đồng minh Kháng 32 còn 106 sau Kháng; Khiên Băng đỡ **106**, còn **34**. Khiên Băng đỡ sát thương sau phòng thủ của đồng minh, như mọi Khiên.
+- **Q, tung lại:** đồng minh còn Khiên Băng 34, Borvik đã có 12 Song Giáp, tung Q lên chính người đó: Khiên Băng cũ mất cả phần dư, Khiên mới
+  = 100 + 4 × 12 = **148**, không phải 34 + 148. Tung lên đồng minh khác thì người cũ giữ Khiên Băng của mình; mỗi đồng minh chỉ giữ một.
+- **E:** một hit 140 chuẩn nhắm đồng minh đường xa. Khiên tới trước: 40 + 0,06 × 500 + 0,5 × 35 = 87,5, làm tròn **88**.
+  Borvik chịu 140 × 60% = **84**, còn **4 Khiên**, không mất Máu; đồng minh không mất gì. Hit cho **1,0 Song Giáp** sau khi tới,
+  Giáp **36,5**, Kháng **35,5**. Hit bị vô hiệu trước khi tới không cho tầng.
+- **R:** Borvik còn 20 Máu, một đồng minh bị đánh 200 chuẩn: Borvik nhận 100 nhưng chỉ mất **19**, còn **1 Máu**. Hit tiếp theo
+  vẫn được nhận thay ở 50%, vẫn cho Song Giáp kể cả không mất thêm Máu. Đồng minh không mất Máu. Hết hiệu lực, hit sau có thể hạ hắn.
+- **Tích lũy:** 30,0 hit tới = 30,0 Song Giáp: Giáp **80**, Kháng **79**; không tăng phòng thủ đồng đội. Nếu bị hạ, mất 15,0 tầng,
+  còn Giáp **57,5**, Kháng **56,5**. R không gây sát thương, không đặt Choáng.
 
-- **Q** lên Valbrand (Kháng 30): 65 + 0,1 × 500 = 115 phép, sau Kháng 115 × 100 / 130 = 88,5, **88**. Valbrand mang Dấu Băng 2 lượt.
-  Pyrra phe Borvik bắn Valbrand một phát: Valbrand **Choáng 1 lượt**, dấu mất, Borvik +2 Song Giáp (Giáp 38, Kháng 37).
-- **E:** Mirri dùng Q Hex Palm (125 phép) vào Lirien. Borvik nối E: +2 Song Giáp trước (Giáp 38, Kháng 37), rồi Khiên
-  40 + 0,06 × 500 + 0,5 × 38 = **89**. Đòn chuyển sang Borvik: 125 × 60% = 75, qua Kháng 37: 75 × 100 / 137 = 54,7, **55**, Khiên đỡ
-  hết. Lirien không mất gì. Nếu đòn bị kéo có Choáng hay Câm Lặng, Borvik chịu thay (xem Code).
-- **E đỡ đòn đánh thường:** Valbrand chém Lirien (75 vật lý). Borvik chịu 75 × 60% = 45, qua Giáp 38 còn **33**, và đòn đánh thường
-  đó cũng cho +1 Song Giáp.
-- **Song Giáp cuối ván:** bị đánh thường 20 lần và kích dấu 5 lần = 30 Song Giáp: Giáp 35 + 45 = **80**, Kháng **79**. Khiên E thành
-  40 + 30 + 40 = 110, và đòn chuyển sang chỉ còn 60% × 100 / 180 = 33% sát thương gốc.
-- **R:** mọi địch 50 + 0,08 × 500 = 90 phép, qua Kháng 30 còn **69**. Kẻ đối diện Choáng 2 lượt, 4 địch còn lại Choáng 1 lượt.
+## Chain, Quick và câu chiêu tank
 
-## Khi bị copy hoặc bị cướp
+- Q/R là chiêu thường: tung ở Main Phase của mình khi chuỗi rỗng; đối thủ được đáp Quick trước khi hiệu lực bắt đầu.
+  Q chọn đúng một đồng minh khác còn sống (mọi đường, không chọn mình, không chọn token); chọn sai thì không tung được, không mất mana.
+  Hiệu lực R còn qua End Phase và lượt đối thủ, gỡ ở `turnStart` của chính người tung, trước Standby; Khiên Băng của Q cũng gỡ lúc đó, cùng phần Khiên Băng chưa dùng
+  (Khiên khác trên người đó giữ nguyên). R chết thì hiệu lực mất; Q thì Khiên Băng ở lại trên đồng minh nhưng không còn cho tầng.
+- E chỉ đáp mắt xích trên cùng của địch: đánh thường, `oneEnemy` hoặc `opposite`, chọn đúng một **tướng đồng minh khác**.
+  Không đáp spell, trigger, chiêu rải dù hiện chỉ còn một mục tiêu, hit nhắm mình, hit nhắm token hay mắt xích của phe mình.
+  Không kiểm khoảng cách đường; không tiêu hoặc khôi phục quyền câu chiêu tank.
+- Câu chiêu tank xảy ra ngay khi địch chơi lá `oneEnemy` vào đường kề. Nếu đã kéo sang Borvik, E không còn hợp lệ vì đòn đang
+  nhắm hắn. Nếu quyền câu đã dùng hoặc đồng minh ở xa, E vẫn hoạt động. Chiêu `opposite` đã được engine giữ mục tiêu chuyển hướng.
+- E đổi **cả mắt xích**: sát thương và trạng thái của nó tới người nhận thay; không xóa khống chế. Khiên giải trước hit do LIFO.
+  Nếu người nhận thay chết trước mắt xích địch, engine dùng mục tiêu gốc với hệ số của E còn trên mắt xích.
+- R chuyển **sát thương từng hit**, không đổi mục tiêu chiêu và không chuyển trạng thái. R nhận cả đánh thường,
+  chiêu, hit phụ có nguồn địch và sát thương spell địch không có tướng nguồn. Không bảo vệ token ở ô triệu hồi.
+- Khiên Băng là Khiên thường: nó đỡ mọi loại sát thương như Khiên khác, nhưng chỉ phần Khiên Băng chưa dùng mới cho tầng. Khiên khác trên đồng minh không cho tầng.
+  Mỗi hit được đỡ cho một lần X,Y tầng, kể cả hit đỡ một phần; hit tới sau khi Khiên Băng đã hết không cho tầng.
+- Nội tại nhận đánh thường, chiêu đơn/nhiều mục tiêu và hit spell địch như R, chỉ ở đường kề hiện tại (chênh chỉ số đường đúng 1).
+  Không nhận hit cùng phe, khoản trả Máu hay hit vào token ở ô triệu hồi. Không mở hay tìm đường trống; ở mép chỉ có một đường kề.
+- R ưu tiên hơn nội tại trên hit đồng minh: chỉ chia một lần, không cộng 20% vào 50%. Hết R, nội tại tiếp tục.
+  Hit đã nhận thay không chuyển tiếp giữa các lá chắn. Nếu nhiều người mượn cùng bảo vệ,
+  chọn người còn sống đầu tiên theo thứ tự đơn vị, ưu tiên R. Không có giới hạn số hit hoặc số tầng trong lượt.
+- Mù, né, vô hiệu trọn hit không cho tầng; Khiên hấp thụ hết vẫn cho tầng. Song Giáp tăng **sau hit**, giúp hit kế tiếp.
+  R bảo vệ trước sát thương; hiệu ứng hành quyết gọi thẳng `kill` không phải sát thương và không được chặn bởi sàn Máu.
 
-- **Mirri copy Avalanche:** kẻ đối diện **Mirri** bị Choáng {r3} lượt, các địch khác {r4} lượt; sát thương đọc Máu tối đa của Mirri,
-  nhân 1,2 của Copycat, thành sát thương phép (đã là phép).
-- **Clasp cướp Glacier Toss:** Dấu Băng ghi Clasp là người đặt, nên đồng minh của **Clasp** (trừ Clasp) kích Choáng. Không ai nhận
-  Song Giáp.
-- **Clasp cướp Bulwark:** Clasp kéo đòn nhắm một đồng minh của Clasp sang chính mình, chịu {e1}, Khiên theo Máu và Giáp của Clasp.
-  Không ai nhận Song Giáp.
-- **Cinderclaw dùng Vỏ:** không khống chế, nên Q tái chế chỉ gây sát thương (không đặt dấu), R tái chế chỉ gây sát thương. E tái
-  chế vẫn kéo đòn và có Khiên.
-- **Song Giáp là nội tại của Borvik:** chỉ Borvik tích, chỉ Borvik được cộng Giáp và Kháng.
+## Copy, cướp và tái chế
 
-## Vì sao chọn Borvik (why pick me)
+- **Mirri copy R:** chính Mirri nhận hit thay đồng minh phe Mirri ở 50%, giữ 1 Máu tới đầu lượt kế tiếp của Mirri;
+  không mượn Song Giáp. Bắt Chước giữ quy tắc Quick và giá R gốc + 20 = **75 mana**.
+- **Cướp Q:** người cướp tung Khiên Băng lên một đồng minh khác của mình, theo Song Giáp của chính hắn, tức 0 cho người không phải Borvik: chỉ **q1 = 100**,
+  và không ai nhận tầng khi Khiên Băng đỡ hit (Song Giáp chỉ thuộc nội tại Borvik). Bắt Chước, Vỏ tái chế giống vậy.
+- **Cướp E:** kéo đòn sang chính kẻ cướp ở 60%, Khiên theo Máu tối đa và Giáp của kẻ cướp; không có tầng miễn phí.
+- **Vỏ tái chế:** Q/E/R đều giữ bảo vệ vì không có khống chế. Giảm giá do luật Vỏ; các quy tắc nguồn, thời hạn và phe giống lá gốc.
+- Chỉ nội tại Borvik mới tích Song Giáp. Người mượn nhận trạng thái kỹ năng, không nhận nội tại.
 
-1. **Bảo kê carry.** Sát thủ dồn Lirien hay Pyrra là Borvik kéo cả đòn sang mình, kể cả Choáng, Câm Lặng của đòn đó.
-2. **Càng bị đánh càng cứng.** Song Giáp không trần; cuối ván Giáp và Kháng gấp đôi, Khiên E dày hơn.
-3. **Biến đòn đồng đội thành khống chế.** Một Q và một phát bắn của xạ thủ là địch mất lượt.
-4. **R Choáng cả bàn:** mở giao tranh hoặc cứu một pha thua.
+## Điểm yếu
 
-## Điểm yếu và cách khắc chế
+Q chỉ che **một** đồng minh, phải dựng trước lượt địch, nên đòn dồn lực to hơn Khiên Băng vẫn xuyên qua, và địch tránh người được che
+hoặc đánh người khác. Khiên Băng ban đầu mỏng khi chưa có Song Giáp. E cần đúng thời điểm và còn mana chung. Borvik bị Choáng/Câm Lặng thì không thể nối E;
+R đã dựng và nội tại vẫn hoạt động. Nội tại có thể khiến hắn chết do nhận quá nhiều hit, và cả kit không giúp kết liễu địch.
 
-- **E chỉ đỡ đòn nhắm đúng một người:** chiêu mọi địch (Lirien R, Cinderclaw R) hay nhiều địch không bị kéo.
-- **Borvik chịu cả khống chế của đòn bị kéo:** kéo một chiêu Choáng là Borvik bị Choáng, mất E cho đòn sau.
-- **Câm Lặng Borvik** (Valbrand Q) trước khi dồn carry: E không nối được.
-- **Sát thương thấp:** cả bộ chiêu theo Máu tối đa, cần đồ Máu và Giáp. Dấu Băng cần đồng đội đánh mới kích.
-- **Ăn bể chung:** E 25 mana mỗi lần đỡ; đội tiêu sạch bể trong lượt mình là Borvik không đỡ được.
+## Code và kiểm chứng
 
-## Code
-
-Đã code (29/11/2026) trong `packages/shared/src/content/heroes/borvik.ts`, mọi số đọc từ `BALANCE.borvik`, test ở
-`content/heroes/borvik.test.ts`.
-- **Dấu Băng** là trạng thái `borvik.frostmark` trên địch, `sourceUid` = người đặt. Hook `onEvent` của chính trạng thái nghe
-  `damageDealt` lên kẻ mang: nguồn cùng phe người đặt và không phải người đặt thì gỡ dấu, Choáng {p1} lượt (`stun`), và Song Giáp {p2}
-  chỉ khi người đặt là Borvik. Vì hook nằm trên kẻ mang, dấu vẫn kích khi Borvik đã bị hạ (như kit cũ). Trạng thái gắn cờ
-  `crowdControl`, nên Vỏ của Cinderclaw không đặt dấu.
-- **Song Giáp** là stack `borvik.twinArmor`, cộng thẳng vào Giáp và Kháng gốc (như Hồn của Mordrek); bị hạ thì trừ lại phần mất.
-  Đòn đánh thường bị E kéo sang Borvik cũng tính.
-- **Bulwark** chơi được khi mắt xích trên cùng là của địch, chọn đúng một tướng (`topLinkIsSingleTarget`) và tướng đó là đồng minh khác
-  của người tung (`aimedAtSide`). Module gọi `ctx.answer({ damageScale: e1, reflect: 0, redirect: true })`, rồi Song Giáp và Khiên
-  (Khiên tới trước đòn vì câu trả lời giải trước).
-- **Khác kit cũ (do engine):** `redirect` chuyển **cả** mắt xích sang Borvik, nên Choáng hay Câm Lặng của đòn đó rơi vào Borvik thay vì
-  bị huỷ hẳn như Braum cũ và AUDIT. Muốn huỷ khống chế thì engine cần cờ "redirect chỉ sát thương". Luật Khiêu khích của vai Đỡ đòn
-  (lá đánh thường của xạ thủ địch phải đánh đỡ đòn sống, nhắm được) nay có trong engine (`attackTargets`).
-- **Lỗi engine đang chặn một phần E:** với chiêu `opposite` (Valbrand Q, Mordrek Q/E/R, Mirri E...), `resolveLink` đổi `targetUids`
-  sang Borvik nhưng `resolveSkill` lại gọi `pickTargets` và chọn lại kẻ đối diện, nên đòn vẫn trúng đồng minh (chỉ còn 60%, Borvik vẫn
-  có Khiên). Đòn đánh thường và chiêu `oneEnemy` thì chuyển đúng (có test). Cần sửa trong `engine/` (không thuộc phần việc này): khi
-  mắt xích có `mod.redirect`, giữ nguyên mục tiêu là Borvik thay vì chọn lại theo `opposite`.
-- Test (`borvik.test.ts`): Q đặt dấu và đồng minh kích Choáng, Borvik tự đánh không kích; dấu của kẻ cướp giúp đồng minh kẻ cướp, Vỏ
-  không đặt dấu; E chuyển chiêu `oneEnemy` và đòn đánh thường sang Borvik ở 60% kèm Khiên 89; E không dùng được khi Borvik bị nhắm;
-  Song Giáp từ đòn đánh thường, bị hạ mất nửa; R Choáng kẻ đối diện 2 lượt, địch khác 1 lượt.
+`packages/shared/src/content/heroes/borvik.ts` sở hữu nội tại, Q/E/R và trạng thái Khiên Băng/Pháo Đài Băng. Engine chỉ thêm `shieldAbsorbed`
+vào sự kiện `damageDealt` (phần Khiên thường đã đỡ), để Khiên Băng biết hit nào được đỡ. `borvik.test.ts` kiểm hit trực tiếp,
+nhận thay không tung chiêu ở cả hai đường kề, đường xa không ảnh hưởng, dừng khi bị hạ, Khiên, miễn tử, thời hạn, ưu tiên R/nội tại,
+Khiên Băng (lượng theo Song Giáp, tầng cho hit đỡ trọn và một phần, hết lượt Borvik, tung lại thay thế, cướp chỉ q1, không sát thương),
+Q/E ngang giá trị, điều kiện Quick, đường xa, câu chiêu tank, copy/cướp/tái chế và không Choáng.
 
 ## Art
 

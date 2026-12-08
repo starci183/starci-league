@@ -1,132 +1,97 @@
 # Zephyra, the Gale Sylph
 
-Tinh linh gió, trợ thủ che Khiên và tăng Tốc Đánh cả đội. Thay Janna của source cũ (`starci-league-2`, hero `janna`): giữ cơ chế
-Gió Thuận, Q đổi Khiên thành sát thương, E Mắt Bão và R che cả đội; tên, hình và chiêu là của mình. Vũ khí: gậy lông vũ và gió.
+**Thầy duyệt 02/12/2026** (USP và bộ chiêu như dưới đây).
 
-**Lối chơi (bám kit cũ, cân bằng sau): gió nuôi Khiên, Khiên nuôi gió.** Mỗi Khiên phe Zephyra nhận (của nàng hay của đồng đội) đều
-góp vào **Gió Thuận** (không trần). Gió Thuận làm mọi Khiên sau **dày hơn**, và tướng mình nào còn Khiên thì **đánh nhanh hơn**. Zephyra
-không đánh mạnh: nàng giữ mana để **trả lời**. Địch nhắm một đồng minh thì E che Khiên cho người đó và gắn **Mắt Bão**, biến Khiên thành
-Công và Phép; địch dồn cả đội thì R che và hồi cả đội. Khi phe mình dày Khiên, Q **Gale Burst** gom tổng Khiên thành một cú gió đánh
-và Choáng một địch, mà không tiêu Khiên. Khác Malus (Khiên nổ) và Seluna (hồi lớn): Zephyra biến Khiên thành sức đánh của cả đội.
+Trợ thủ · sát thương phép · tinh linh gió, gậy lông vũ, chuyên che Khiên.
 
-Vai: **Trợ thủ** (đánh thường 100% Công, sát thương phép, đánh kẻ đối diện) · Máu 350 · Công 67 · Phép 0 · Giáp 28 · Kháng 29 ·
-Tốc Đánh 100%. Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung.
-Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm theo đơn vị X,Y. Một đơn vị Choáng = một lượt của bên bị Choáng.
+**bỏ cộng dồn, thầy 02/12/2026**
+
+**USP: chuyên Khiên; Khiên vỡ ở đường này truyền sang đồng minh ở đường kề.**
+Không còn bể Gió, tăng Khiên theo tài nguyên hay tiêu tài nguyên khi tung chiêu. Zephyra ra sân muộn vẫn có ngay
+đầy đủ sức mạnh. Bộ P/Q/E/R không gây sát thương, hồi Máu, Choáng hay cộng Công/Phép; đánh thường theo luật trợ thủ.
+
+## Lối chơi
+
+Mỗi Standby phe mình, che một lớp Khiên nhỏ cố định cho tướng còn sống có Máu hiện tại thấp nhất có thể nhận trợ giúp,
+kể cả bản thân. Tướng phe mình đang có bất kỳ loại Khiên nào được cộng Tốc Đánh cố định. Khi một lớp Khiên vỡ,
+truyền một phần kích thước lớp đó thành Khiên mới cho một đồng minh ở đường kề. Không cần tích lũy trước.
+
+Q chủ động che Khiên lớn. E có cùng lượng Khiên và giá mana, nhưng là Quick đáp Đánh thường hoặc chiêu đơn mục tiêu
+của địch đang nhắm đồng minh được chọn. R che toàn đội và tăng tỷ lệ truyền Khiên vỡ lên 100% trong 2,0 lượt phe mình.
+
+Máu 350 · Công 67 · Phép 0 · Giáp 28 · Kháng 29 · Tốc Đánh gốc 100%. Mana dùng chung cả đội.
+Số đếm theo X,Y. Không thêm trần tích lũy. Ô triệu hồi không phải đường, không có đối diện và không nhận các hiệu ứng này.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Tailwind | | | Liên tục: mỗi khi một tướng đồng minh nhận Khiên (kể cả phần Gió Thuận cộng thêm), cộng lượng đó vào bộ đếm; mỗi **{p1}** Khiên trong bộ đếm: đặt 1 dấu Gió Thuận lên tướng này (không giới hạn). Liên tục: mỗi dấu Gió Thuận: Khiên mới của tướng đồng minh **+{p2}**, và tướng đồng minh còn Khiên **+{p3} Tốc Đánh**. Khi tướng này bị hạ: mất **{p4}** số dấu Gió Thuận. |
-| Q | Gale Burst | thường | {q0} | 1 địch | Chọn 1 tướng địch; gây {q1 + q2 × Phép} + **{q3}** tổng Khiên của mọi tướng đồng minh còn sống sát thương phép cho nó, rồi nếu nó còn sống, nó bị **Choáng {q4 + q5 × Phép} lượt** (X,Y). **Không tiêu Khiên.** |
-| E | Eye of the Storm | **Quick khi đồng minh bị nhắm** | {e0} | đồng minh đang bị nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn một tướng đồng minh làm mục tiêu; chọn tướng đồng minh đó. Nó nhận {e1 + e2 × Phép} Khiên, rồi nếu còn Khiên, đặt **Mắt Bão** lên nó (đến khi Khiên vỡ). |
-| R | Sky Embrace | **Quick khi đồng minh bị nhắm** | {r0} | cả đội | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn ít nhất một tướng đồng minh làm mục tiêu: mọi tướng đồng minh nhận {r1 + r2 × Phép} Khiên, rồi hồi **{r3}** lượng Khiên gốc đó (trước Gió Thuận) Máu. |
+| Passive | Tailwind — Gió Thuận | liên tục / Standby | — | tướng phe mình | Mỗi Standby phe mình: {p5} Khiên cố định cho tướng thấp Máu nhất nhận được trợ giúp. Khiên vỡ truyền {p4} kích thước sang một đồng minh đường kề. Tướng còn Khiên được +{p3} Tốc Đánh cố định. |
+| Q | Gió Giật | thường | {q0} | 1,0 đồng minh, có thể tự chọn | Che {q1 + q2 × Phép} Khiên ngay, không cần tài nguyên tích lũy. |
+| E | Mắt Bão | Quick có điều kiện | {e0} | đồng minh đang bị nhắm | Đáp Đánh thường hoặc chiêu đơn mục tiêu địch nhắm đúng người được chọn: che {e1 + e2 × Phép} Khiên trước đòn địch. |
+| R | Bão Lốc | thường | {r0} | mọi tướng đồng minh còn sống | Mỗi người nhận {r1 + r2 × Phép} Khiên. Trong {r3} lượt phe mình, Khiên vỡ truyền 100% thay cho {p4}. |
 
-**Mắt Bão (`zephyra.eye`, trạng thái mới).** Nằm trên tướng nhận E. Trong khi còn Khiên, tướng mang **+Công và +Phép bằng {e3} Khiên
-đang có** (Khiên mòn thì phần cộng giảm theo, Khiên dày lên thì tăng theo). Khiên vỡ hoặc tướng mang bị hạ thì Mắt Bão hết. Không
-phải khống chế. Ai tung E cũng gắn được (Zephyra, kẻ cướp lá E).
+## Tham số và cân bằng Q ≈ E
 
-E và R không dùng chủ động được: chỉ nối vào chuỗi khi mắt xích trên cùng là của địch và nhắm tướng mình (bỏ "dùng chủ động" của kit
-cũ, theo luật V3 "Quick chỉ cho chiêu phản ứng"). Trợ thủ nhận Q và E khi ra sân lần đầu là luật vai (`rules.ts`), không ghi ở đây.
-
-## Tham số (đề xuất)
+Chủ số: BALANCE.zephyra trong packages/shared/src/content/balance.ts.
 
 | Tham số | Giá trị | Nghĩa |
 |---|---|---|
-| Máu / Công / Phép / Giáp / Kháng | 350 / 67 / 0 / 28 / 29 | Chỉ số gốc (Giáp cũ 26 nâng lên 28 cho đúng dải V3) |
-| Tốc Đánh | 100% | Tốc Đánh gốc |
-| p1 | 150 | Khiên phe nhận cho 1 Gió Thuận |
-| p2 | 6% | Mỗi Gió Thuận: Khiên mới của tướng mình dày thêm |
-| p3 | 8% | Mỗi Gió Thuận: Tốc Đánh cộng cho tướng mình còn Khiên |
-| p4 | 50% | Phần Gió Thuận mất khi Zephyra bị hạ |
-| q0 | 25 | Mana của Q |
-| q1, q2 | 40, 0,4 | Q: sát thương gốc, hệ số Phép |
-| q3 | 25% | Q: phần tổng Khiên của phe thành sát thương |
-| q4, q5 | 0,6, 0,002 | Q: số đơn vị Choáng (X,Y), hệ số Phép |
-| e0 | 25 | Mana của E |
-| e1, e2 | 90, 0,6 | E: Khiên gốc, hệ số Phép (e1 70 → 90 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
-| e3 | 30% | Mắt Bão: phần Khiên đang có thành Công và Phép |
-| r0 | 60 | Mana của R |
-| r1, r2 | 60, 0,6 | R: Khiên gốc mỗi tướng, hệ số Phép |
-| r3 | 50% | R: phần Khiên thành Máu hồi |
+| p3 | 8% | Tốc Đánh cộng cố định khi còn Khiên |
+| p4 | 25% | Phần kích thước lớp Khiên vỡ truyền sang đường kề |
+| p5 | 15 | Khiên Standby, không hệ số Phép |
+| q0 / e0 | 25 / 25 | Mana Q / E |
+| q1 / e1 | 120 / 120 | Khiên gốc Q / E |
+| q2 / e2 | 0,6 / 0,6 | Hệ số Phép Q / E |
+| r0 | 60 | Mana R |
+| r1 / r2 | 70 / 0,6 | Khiên mỗi người và hệ số Phép |
+| r3 | 2,0 lượt | Thời gian truyền 100%, đếm hai End Phase phe mình |
 
-Khi code, các số này vào `BALANCE.zephyra` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
-Mọi số lấy nguyên từ `janna.data.ts` (thầy dặn bám kit cũ, cân bằng sau), trừ e1 (70 lên 90 ở lượt cân bằng 29/11). Riêng p4 (mất một nửa khi bị hạ) là luật cũ viết cứng, nay
-thành tham số.
+Q/E cùng công thức, cùng mana: chênh lệch **0%** ở mọi Phép và hệ số lá.
+Phép 0 / 50 / 200 cho 120 / 150 / 240 Khiên. Lá 70% cho 84 / 105 / 168 Khiên, chỉ giảm một lần.
+120 là 28,6% mốc 420, gần lượng 121 của lần tung đầu ở bộ cũ; không còn chờ tích Gió để đủ sức bảo vệ.
+R ở 0 Phép cho ba tướng tổng 210 Khiên (50% mốc 420), cộng truyền 100% trong 2,0 lượt.
 
-Q yếu hơn E: đầu ván Q chỉ 40 sát thương (phe chưa có Khiên) và Choáng 60% cơ hội, E là 90 Khiên cộng Mắt Bão, cùng giá 25. Q lớn dần
-theo Khiên cả phe: phe có 300 Khiên thì Q 115, ngang một E. Cần xem lại khi cân bằng (xem cuối thẻ).
+## Quy tắc truyền Khiên
 
-## Ví dụ (Phép 0, chưa tính Giáp và Kháng)
+- P chỉ hoạt động khi Zephyra còn sống. Chết tắt P; trở lại có ngay toàn bộ giá trị cố định, không phải tích lại.
+- Engine gộp các lần che cùng loại thành một lớp. Kích thước lớp là tổng Khiên thực nhận từ khi dựng tới khi vỡ,
+  gồm phần bổ sung, không chỉ phần còn trước hit cuối. Đây là sổ theo dõi lớp Khiên hiện tại, được xóa khi vỡ;
+  không phải bể tài nguyên và không làm tăng hệ số Khiên, Tốc Đánh hay sức mạnh Q/E/R.
+- Khiên thường / vật lý / phép được theo dõi riêng. Một loại về 0 là vỡ dù còn loại khác. Hit chỉ mất Khiên vẫn kích hoạt.
+  Khiên 100 bị đánh 60 rồi 40 truyền 25; thêm 50 trước hit cuối thì lớp có kích thước 150, truyền round(37,5) = 38.
+  Lớp nhận 38 sau đó vỡ truyền round(9,5) = 10. Không truyền khi lớp chỉ bị mòn.
+- Khoảng cách đường đúng 1 tại lúc vỡ, kể cả sau đổi chỗ. Không quấn đường 0 sang 4, không nhảy qua tướng đã chết,
+  không vào ô triệu hồi. Hai người kề đều hợp lệ thì chọn Máu hiện tại thấp hơn, hòa chọn đường số nhỏ hơn.
+  Không có người hợp lệ thì không truyền; không tạo tài nguyên để giữ lại.
+- R đặt trạng thái zephyra.eye trên mọi người nhận. Chỉ một bộ xử lý truyền mỗi phe; không nhân theo số người mang R
+  và không cộng 100% với 25%. Hai tướng nhận 70 / 70; lớp 70 đầu vỡ khiến người kề tăng từ 70 lên 140.
+  Còn một tướng sống mang R thì hiệu ứng tiếp tục dù người tung chết. R mới làm mới thời hạn; hết hai End Phase phe mình
+  trở về 25% nếu Zephyra còn sống. Khiên đã nhận vẫn còn.
+- Khi cả P lẫn R đều tắt, bỏ sổ theo dõi lớp cũ. Khi hiệu ứng trở lại, chỉ theo dõi Khiên còn hiện hữu;
+  không truyền nhầm lớp đã vỡ trong lúc Zephyra chết. Sổ theo dõi được lưu trong trạng thái để nối lại trận đúng.
 
-**Gió Thuận tích thế nào.** Đội 3 tướng. Lượt 1, địch đánh xạ thủ phe mình: Zephyra E, xạ thủ nhận 90 Khiên (90 vào bộ đếm). Lượt 2,
-địch dồn cả đội: R, mỗi tướng 60 Khiên, 180 nữa: tổng 270, được **1 Gió Thuận**, dư 120. Mỗi lượt có một E hoặc R thì khoảng 1 Gió
-Thuận mỗi lượt.
+## Chuỗi, chiêu mượn và tương tác
 
-| Gió Thuận | E (Khiên / Mắt Bão) | R mỗi tướng (Khiên / hồi) | Tốc Đánh tướng còn Khiên | Một lá Đánh thường của xạ thủ Công 80 |
-|---|---|---|---|---|
-| 0 | 90 / +27 Công, +27 Phép | 60 / 30 | 100% | 1 phát × 120 = 120 |
-| 5 | 117 / +35 | 78 / 30 | 140%: 1 phát chắc + 40% phát 2 | trung bình 168 |
-| 10 | 144 / +43 | 96 / 30 | 180%: 1 phát chắc + 80% phát 2 | trung bình 216 (thêm Mắt Bão +43 Công: 185 mỗi phát, trung bình 333) |
+- Q/R tốc độ thường, mở Chuỗi trong Main Phase mình. E Quick trả mana lúc chơi và che Khiên lúc giải quyết,
+  trước đòn địch do thứ tự sau-vào-trước. Bị vô hiệu hoặc mất mục tiêu hợp lệ thì không che.
+- E không đáp vùng dù vùng chỉ còn một người, phép, trigger Standby, chiêu đồng minh hay Chuỗi trống.
+  Sau khi chơi hợp lệ, E giữ người được chọn nếu đòn địch đổi mục tiêu hoặc hụt. E không negate, phản đòn hay hứng thay.
+- Tank câu mục tiêu trước cửa Quick: E chỉ chọn tank đang thực sự bị nhắm. Q/R che đồng minh không bị tank địch câu.
+- Mirri copy R giữ Quick và giá 60 + 20 = 80 mana. Dùng max(Công, Phép) người copy: Công 62 cho mỗi người
+  round(70 + 0,6 × 62) = 107 Khiên. R vẫn truyền 100% khi không có Zephyra; không mượn aura Tốc Đánh.
+- Cướp/tái chế Q/E dùng sức mạnh thích ứng và đúng phe người tung, giữ điều kiện Quick. Có hay không có Zephyra đồng minh
+  đều cùng công thức Khiên; không đọc bể phe mình hoặc phe địch. Lá 70% nhân lượng Khiên đúng một lần.
+- Cô Lập chặn Khiên đồng minh, aura Tốc Đánh và truyền; tự che vẫn được. Standby chọn người thấp Máu nhất trong số
+  người nhận được trợ giúp. Vết Thương Sâu giảm Khiên thực nhận theo engine, nên giảm kích thước lớp đem truyền;
+  không giảm hồi tố lớp đang có. Ví dụ nhận 50 thay vì 100 thì khi vỡ truyền round(12,5) = 13 trước hệ số người nhận.
 
-R hồi theo Khiên gốc 60 (trước Gió Thuận), nên phần hồi không đổi.
+## Code và kiểm thử
 
-- **Gale Burst sau một lượt che:** phe mình còn 96 × 3 = 288 Khiên sau R ở 10 Gió Thuận. Q gây 40 + 0,25 × 288 = 112 sát thương phép
-  và 60% Choáng kẻ đó 1 lượt. Khiên vẫn còn nguyên để đỡ đòn và nuôi Tốc Đánh.
-- **Mắt Bão mòn dần:** xạ thủ có 144 Khiên (+43 Công). Địch đánh vào 50, còn 94 Khiên: phần cộng còn 28. Khiên vỡ thì hết.
-
-## Khi bị copy hoặc bị cướp
-
-- **Gió Thuận là nội tại của Zephyra:** chỉ đếm Khiên phe Zephyra nhận và chỉ cộng cho phe nàng. Chiêu mượn không làm dày Khiên phe
-  kẻ mượn, không cho Tốc Đánh.
-- **Mirri copy Sky Embrace** (Zephyra đứng đối diện Mirri): giá 60 + 20 = 80 mana, và chỉ dùng được đúng lúc R dùng được: khi địch
-  đang nhắm một tướng phe Mirri. Chiêu đọc max(Công, Phép) của Mirri (62): mỗi tướng phe Mirri nhận (60 + 0,6 × 62) × 1,2 = 117 Khiên
-  và hồi 58. Đây là một cú cứu cả đội cho phe Mirri.
-- **Clasp cướp Q:** Gale Burst đọc tổng Khiên **phe Clasp**, trả từ bể phe Clasp. **Clasp cướp E:** chỉ dùng được khi địch (phe
-  Zephyra) nhắm đồng minh của Clasp; người đó nhận Khiên và Mắt Bão (Mắt Bão chạy cho mọi người mang).
-- **Cinderclaw tái chế Q** (đồng đội): Gale Burst gây đủ sát thương nhưng **không Choáng**. E và R tái chế vẫn phải chờ địch nhắm tướng
-  mình; Mắt Bão không phải khống chế nên vẫn gắn.
-
-## Vì sao chọn Zephyra (why pick me)
-
-1. **Khiên thành sức đánh.** Mắt Bão cho Công và Phép theo Khiên; Gió Thuận cho tướng còn Khiên đánh nhanh dần, không trần. Ghép với
-   xạ thủ (Pyrra, Krillmaw) là thêm phát bắn mỗi lá Đánh thường.
-2. **Trả lời đúng lúc.** E chặn đòn dồn lên một đồng minh, R cứu cả đội khi địch tung chiêu lớn. Đối thủ luôn phải đoán Zephyra còn
-   giữ mana không.
-3. **Cả đội cùng tích.** Khiên của Malus, Aurelle hay bất kỳ ai phe mình cũng nuôi Gió Thuận: đội nhiều Khiên thì Zephyra càng mạnh.
-4. **Q không tốn Khiên:** che xong vẫn đánh và Choáng được bằng chính lớp Khiên đó.
-
-## Điểm yếu và cách khắc chế
-
-- **Sát thương thấp ngoài Q**, và Q yếu khi phe mình chưa có Khiên.
-- **Phải giữ mana:** E 25, R 60 chỉ dùng được khi địch nhắm tướng mình. Địch không đánh vào thì mana nằm im.
-- **Mất nửa Gió Thuận khi bị hạ**, Máu 350: dồn Zephyra trước khi Gió Thuận lớn.
-- **Vết Thương Sâu** làm Khiên nhận vào chỉ còn một nửa (Gió Thuận tích chậm hẳn). **Cô Lập** chặn Khiên từ đồng minh.
-- **Phá Khiên** là phá luôn Mắt Bão và Tốc Đánh: dồn sát thương lớn một lần thay vì rải. Clasp cướp R thì không được (chỉ cướp Q, E),
-  nhưng Mirri copy R thành cú cứu cho phe mình.
-
-## Code
-
-Đã code: `packages/shared/src/content/heroes/zephyra.ts`, số trong `BALANCE.zephyra`, test ở `zephyra.test.ts`.
-- **Gió Thuận** là stack `zephyra.tailwind` trên Zephyra, phần dư dưới {p1} ở `zephyra.shieldAcc`. Hook `beforeShield` của nội tại làm
-  dày **mọi** Khiên phe mình nhận thêm {p2} mỗi Gió Thuận (người cho nào cũng được); sự kiện `shielded` cộng lượng Khiên thật (đã gồm phần
-  dày thêm) vào bộ đếm. Không còn so Khiên ở mọi sự kiện: phần dày thêm vào ngay trong lúc chiêu chạy. Tướng mình đang Cô Lập chỉ nhận
-  Khiên của chính nó, không được dày thêm.
-- **Tốc Đánh {p3} mỗi Gió Thuận:** hook `attackSpeedBonus` của nội tại cộng vào Tốc Đánh của mọi đòn đánh thường của tướng phe mình còn
-  Khiên lúc đòn giải quyết; engine cộng với Tốc Đánh gốc và các nguồn khác (Pyrra, Rinka) rồi mới tung số phát, nên phần lẻ được gộp
-  (130% + 80% = 2 phát chắc + 10%).
-- Nội tại chỉ chạy khi Zephyra **còn sống** (engine chỉ gọi hook của tướng sống): Khiên nhận lúc nàng chờ hồi sinh không tính, Tốc Đánh
-  tạm tắt.
-- **Q** `oneEnemy`: cộng Khiên mọi tướng sống phe người tung, không tiêu. Choáng `rollCount(q4 + q5 × Phép)` lượt; ra 0 thì không Choáng.
-- **E** `oneAlly`, giá `null` (lá mờ) trừ khi đồng minh được chọn nằm trong `aimedAtSide`: mọi đòn đánh hoặc chiêu của địch nhắm nó
-  (kit cũ chỉ cho "nhắm đúng 1 tướng"; nay chiêu nhắm nhiều tướng cũng được, mỗi lần một người).
-- **Mắt Bão** là trạng thái `zephyra.eye` (đăng ký trong plugin `heroes`). Phần cộng Công/Phép = round({e3} × Khiên) nằm thẳng trên
-  `base.ad`/`base.ap` dưới dạng phần chênh có ghi lại (`zephyra.eyeBonus`, như Linh Hồn của Mordrek), tính lại ở mọi sự kiện bởi chính
-  Mắt Bão. Hết Khiên thì gỡ trạng thái (`removeStatus`); hook `onRemove` trả lại phần cộng, nên trạng thái rời tướng kiểu gì (Khiên vỡ,
-  tướng chết, bị gỡ) cũng không để Công thừa.
-- **R** `allAllies`, giá `null` trừ khi `aimedAtSide` có ít nhất một tướng phe người tung. Hồi = {r3} × Khiên gốc (trước Gió Thuận và
-  trước Vết Thương Sâu, như kit cũ). Mirri copy R cũng phải chờ điều kiện này (Copycat đọc giá R).
-- Lệch kit cũ: Giáp 26 thành 28 (dải V3); E và R bỏ "dùng chủ động"; R đổi điều kiện Quick từ "chiêu nhắm nhiều tướng" thành "địch
-  nhắm một đồng minh"; bỏ giới hạn 2 E mỗi lượt (V3 không có giới hạn lá). Không lệch số nào so với bảng.
+packages/shared/src/content/heroes/zephyra.ts giữ luật qua hook hiện có, không thêm luật vào engine.
+zephyra.test.ts phủ giá trị phẳng khi ra sân muộn, không tích Gió sau nhiều lần che/vỡ, cân bằng Q/E, Standby,
+Tốc Đánh, loại Khiên, kích thước lớp, kề/chết/đổi đường/token, Quick/Chuỗi/tank, vô hiệu, R hết hạn,
+copy/cướp/tái chế/70%, giảm/chặn Khiên và nối lại trạng thái. Không sửa VFX hay màn hình trong lane này.
+Mã TAILWIND chỉ còn là định danh tương thích với catalog dấu dùng chung; bộ chiêu không tạo, đọc hay tiêu giá trị đó.
 
 ## Art
 
-Màu: xanh trời, trắng, bạc. Tóc như mây, tai nhọn, váy lụa bay, gậy lông vũ. Card: `art/zephyra/final/card.jpg`.
+Xanh trời, trắng, bạc; tóc như mây, tai nhọn, váy lụa bay, gậy lông vũ. Card: art/zephyra/final/card.jpg.

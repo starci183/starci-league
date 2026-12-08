@@ -7,22 +7,22 @@ với kẹp nam châm tròn.
 
 **Lối chơi (bám kit cũ, cân bằng sau): thò tay vào bài địch.** Clasp không thắng bằng sát thương mà bằng **lá bài**: mỗi lá hắn cướp
 là một lá đối thủ mất và một lá phe mình có thêm. Lá chiêu cướp được **giữ chiêu gốc**, Clasp tự tung nó (thầy chốt Q4): cướp được Shard
-Bolt của Lirien thì Clasp bắn Shard Bolt. Q hút 1 lá ngẫu nhiên; trúng lá của chính tướng bị nhắm thì kéo luôn tướng đó về trước mặt
+Bolt của Lirien thì Clasp bắn Mũi Pha Lê. Q hút 1 lá ngẫu nhiên; trúng lá của chính tướng bị nhắm thì kéo luôn tướng đó về trước mặt
 Clasp. E là lá giữ trong tay chờ đối thủ xả chiêu lớn: kẹp quá tải giật đúng lá đó **giữa Chuỗi**, vô hiệu nó, đưa nó về tay Clasp và
 Choáng kẻ dùng. R phóng điện cả bàn: mọi địch Câm Lặng, đối thủ bỏ 2 lá. Mỗi lá cướp được gắn thêm một **Phụ Tùng** lên thân đồng, Clasp
 dày Giáp và Kháng mãi, nên càng cướp càng trâu và Q càng đau. Khác Solenne (E phản cả đòn đánh, gây sát thương): E của Clasp chỉ bắt
 **chiêu**, nhưng bắt được chiêu nhắm **bất kỳ ai**, kể cả R nhắm cả phe, và lấy luôn lá đó.
 
 Vai: **Đỡ đòn** · Máu 500 · Công 64 · Phép 0 · Giáp 34 · Kháng 33 · sát thương phép (như bản cũ). Lá trong bộ: 8 Q, 8 E, 2 R. Mana
-trả từ bể chung (không còn "luôn chừa 30 mana", AUDIT A1). Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm và thời gian
+trả từ bể chung (không còn "luôn chừa 30 mana", AUDIT A1). Luật chung: Q và E ngang sức (thầy, 02/12/2026; trước đó Q luôn yếu hơn E); không có trần tích lũy; số đếm và thời gian
 theo đơn vị X,Y. Choáng hay Câm Lặng N lượt = N lượt của bên bị dính (hết ở cuối lượt đó).
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Spare Parts | | | | Khi tướng này cướp một lá (bằng Q hay E): đặt 1 dấu Phụ Tùng lên tướng này (không giới hạn). Liên tục: mỗi dấu Phụ Tùng trên tướng này cho nó +{p1} Giáp và +{p1} Kháng gốc. Khi tướng này bị hạ: mất {p2} số dấu Phụ Tùng (làm tròn xuống) |
-| Q | Magnet Grab | thường | {q0} | 1 địch | Chỉ dùng khi đối thủ còn bài trên tay; chọn 1 tướng địch. Cướp 1 lá ngẫu nhiên trên tay đối thủ (thêm lá đó lên tay tướng này), rồi gây {q1 + q2 × Giáp + q3 × Kháng} sát thương phép cho tướng địch đã chọn. Nếu lá cướp là lá chiêu của chính tướng địch đó và nó còn sống: kéo nó về đường đối diện tướng này (đổi chỗ với kẻ đang đứng đó) |
-| E | Overload Clamp | **Quick khi địch dùng một lá chiêu** (kể cả R) | {e0} | kẻ dùng chiêu | Nhanh: khi đối thủ dùng một lá chiêu (không phải đòn đánh; kể cả R): vô hiệu mắt xích đó, rồi cướp chính lá đó từ Mộ của đối thủ (thêm lá đó lên tay tướng này; lá tạm, lá Vỏ hay lá đã cướp không có trong Mộ thì không cướp được gì), rồi kẻ dùng chiêu bị Choáng {e1 + e2 × Máu tối đa} lượt |
-| R | Static Burst | thường | {r0} | mọi địch | Với mỗi tướng địch: gây {r1 + r2 × Máu tối đa} sát thương phép cho nó, rồi nó bị Câm Lặng {r3 + r4 × Kháng} lượt. Sau đó đối thủ bỏ {r5} lá ngẫu nhiên trên tay (không tính lá tạm) xuống Mộ của họ |
+| Passive | Phụ Tùng | | | | Khi tướng này cướp một lá (bằng Q hay E): đặt 1 dấu Phụ Tùng lên tướng này (không giới hạn). Liên tục: mỗi dấu Phụ Tùng trên tướng này cho nó +{p1} Giáp và +{p1} Kháng gốc. Khi tướng này bị hạ: mất {p2} số dấu Phụ Tùng (làm tròn xuống) |
+| Q | Nam Châm Kẹp | thường | {q0} | 1 địch | Chỉ dùng khi đối thủ còn bài trên tay; chọn 1 tướng địch. Cướp 1 lá ngẫu nhiên trên tay đối thủ (thêm lá đó lên tay tướng này), rồi gây {q1 + q2 × Giáp + q3 × Kháng} sát thương phép cho tướng địch đã chọn. Nếu lá cướp là lá chiêu của chính tướng địch đó và nó còn sống: kéo nó về đường đối diện tướng này (đổi chỗ với kẻ đang đứng đó) |
+| E | Kẹp Quá Tải | **Quick khi địch dùng một lá chiêu** (kể cả R) | {e0} | kẻ dùng chiêu | Nhanh: khi đối thủ dùng một lá chiêu (không phải đòn đánh; kể cả R): vô hiệu mắt xích đó, rồi cướp chính lá đó từ Mộ của đối thủ (thêm lá đó lên tay tướng này; lá tạm, lá Vỏ hay lá đã cướp không có trong Mộ thì không cướp được gì), rồi kẻ dùng chiêu bị Choáng {e1 + e2 × Máu tối đa} lượt |
+| R | Xung Tĩnh Điện | thường | {r0} | mọi địch | Với mỗi tướng địch: gây {r1 + r2 × Máu tối đa} sát thương phép cho nó, rồi nó bị Câm Lặng {r3 + r4 × Kháng} lượt. Sau đó đối thủ bỏ {r5} lá ngẫu nhiên trên tay (không tính lá tạm) xuống Mộ của họ |
 
 **Lá cướp (thầy chốt Q4, AUDIT A12):**
 - Lá chiêu: vào tay Clasp, **giữ chiêu gốc**, Clasp tung nó (`origin: stolen`, luật mượn: Công/Phép đọc sức mạnh thích ứng của Clasp,
@@ -73,15 +73,15 @@ Q yếu hơn E: Q 83,5 sát thương phép và 1 lá **ngẫu nhiên**. E không
 - E: Choáng 1 + 0,0006 × 500 = **1,3 lượt** (1 lượt chắc, 30% thêm lượt thứ 2).
 - R: 40 + 0,1 × 500 = 90 phép, **69** lên Valbrand; Câm Lặng 1 + 0,003 × 33 = 1,099 lượt; đối thủ mất 2 lá.
 
-**Chuỗi điển hình (lượt địch).** Lirien tung Shardfall (R, 60 mana). Clasp trả lời E (30 mana): E giải quyết trước, mắt xích Shardfall
-bị vô hiệu, lá Shardfall từ mộ Lirien về tay Clasp, Lirien Choáng 1,3 lượt, Clasp +1 Phụ Tùng. Lượt sau Clasp tung Shardfall của
+**Chuỗi điển hình (lượt địch).** Lirien tung Mưa Pha Lê (R, 60 mana). Clasp trả lời E (30 mana): E giải quyết trước, mắt xích Mưa Pha Lê
+bị vô hiệu, lá Mưa Pha Lê từ mộ Lirien về tay Clasp, Lirien Choáng 1,3 lượt, Clasp +1 Phụ Tùng. Lượt sau Clasp tung Mưa Pha Lê của
 Lirien (trả 60 mana của bể mình), rồi Q hút thêm 1 lá.
 
 ## Khi bị copy hoặc bị cướp
 
 - **Phụ Tùng là nội tại của Clasp:** chỉ Clasp nhận khi chính Clasp cướp lá. Chiêu mượn vẫn cướp lá, nhưng không ai nhận Phụ Tùng.
-- **Lá cướp về tay người tung:** ai tung Magnet Grab hay Overload Clamp thì lá cướp vào tay người đó (lá đó chỉ người đó tung được).
-- **Mirri copy Static Burst:** trả {r0} + 20 = 80 mana; Câm Lặng mọi địch của Mirri (theo Kháng 34 của Mirri: 1,1 lượt), sát thương theo
+- **Lá cướp về tay người tung:** ai tung Nam Châm Kẹp hay Kẹp Quá Tải thì lá cướp vào tay người đó (lá đó chỉ người đó tung được).
+- **Mirri copy Xung Tĩnh Điện:** trả {r0} + 20 = 80 mana; Câm Lặng mọi địch của Mirri (theo Kháng 34 của Mirri: 1,1 lượt), sát thương theo
   Máu tối đa 340 của Mirri: 40 + 34 = 74 phép, đối thủ của Mirri bỏ 2 lá.
 - **Clasp cướp lá Clasp (gương):** chạy như mọi lá cướp; Clasp cướp nhận Phụ Tùng của chính hắn.
 - **Cinderclaw tung lại từ mộ:** không có khống chế, nên Q vẫn cướp và gây sát thương nhưng **không kéo**, E vẫn vô hiệu và cướp nhưng

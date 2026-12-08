@@ -27,6 +27,8 @@ import { canvas, col, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
 import { taper } from "../shape";
 import type { Hop, Palette, Pt, VfxCtx } from "../types";
+import "../variants/ravessa-v1";
+import { VARIANTS } from "../variants/index";
 
 type Layer = VfxCtx["layer"];
 
@@ -773,3 +775,7 @@ const install = (): void => {
 };
 
 install();
+
+// Default since 2026-12-02: variants/ravessa-v1.ts "Jade blades" (docs/VFX.md sections 13, 14) replaces the effects above;
+// they stay in this file as the earlier "Cinematic" set.
+VARIANTS.get("ravessa-v1")?.install();

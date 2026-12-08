@@ -29,7 +29,7 @@ const isAttackHit = (skillId: string | null): boolean => skillId === null || ski
  */
 export const torrent: StatusDef = {
   id: TORRENT,
-  name: "Torrent Barrage",
+  name: "Mưa Thác",
   harmful: false,
   beforeHitDealt: (_world, carrier, hit) => {
     if (isAttackHit(hit.skillId) && hit.target.side !== carrier.side) hit.amount += B.e2 * hit.target.base.maxHp;
@@ -38,7 +38,7 @@ export const torrent: StatusDef = {
     if (event.type !== "damageDealt" || event.source !== carrier || event.skillId !== null || event.target.side === carrier.side) return;
     const amount = B.e3 * carrier.base.ad * RULES.roleAttack[carrier.role];
     for (const other of world.state.units) {
-      if (other.side !== carrier.side && other !== event.target && isAlive(other)) {
+      if (!other.token && other.side !== carrier.side && other !== event.target && isAlive(other)) {
         dealDamage(world, carrier, other, amount, carrier.damageType, SPLASH);
       }
     }
@@ -75,7 +75,7 @@ export const krillmaw: HeroDef = {
     Q: {
       id: "krillmaw.q",
       slot: "Q",
-      name: "Corroding Bubble",
+      name: "Bọt Ăn Mòn",
       speed: "normal",
       cost: B.q0,
       target: { kind: "oneEnemy" },
@@ -89,19 +89,19 @@ export const krillmaw: HeroDef = {
     E: {
       id: "krillmaw.e",
       slot: "E",
-      name: "Torrent Barrage",
+      name: "Mưa Thác",
       speed: "normal",
       cost: B.e0,
       target: { kind: "self" },
       resolve: (ctx) => {
         ctx.status(ctx.caster, TORRENT, B.e1);
-        ctx.log(`Torrent Barrage: ${B.e1} lượt đòn đánh trúng mọi địch`);
+        ctx.log(`Mưa Thác: ${B.e1} lượt đòn đánh trúng mọi địch`);
       },
     },
     R: {
       id: "krillmaw.r",
       slot: "R",
-      name: "Depth Charge",
+      name: "Bom Đáy Sâu",
       speed: "normal",
       cost: B.r0,
       target: { kind: "oneEnemy" },

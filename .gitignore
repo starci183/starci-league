@@ -21,3 +21,12 @@ videos/
 
 # Local art workspace (reference images include third-party icons; large renders)
 art/style-test/
+
+# Work files that stay local (2026-12-09): browser profiles, render frames, backups
+**/_work/
+**/.chrome/
+art/*/vfx/clips/
+**/_old*/
+art/_old-icons/
+*-old.png
+tmp/

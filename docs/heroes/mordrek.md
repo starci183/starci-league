@@ -11,14 +11,14 @@ Khác Cinderclaw: Cinderclaw dùng lại mộ **phe mình**; Mordrek đào bộ 
 đối thủ là **nuôi Phế Liệu** cho Cinderclaw phe kia, nên đội có Cinderclaw là khắc chế mềm của Mordrek.
 
 Vai: **Đấu sĩ** (đánh thường 100% Công, nút Đánh không cần lá 66% mỗi lượt) · Máu 450 · Công 70 · Giáp 34 · Kháng 30 (chờ chốt).
-Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
+Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung. Luật chung: Q và E ngang sức (thầy, 02/12/2026; trước đó Q luôn yếu hơn E); không có trần tích lũy.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Grave Toll | | | | Liên tục: mọi chiêu của tướng này chỉ chọn tướng đối diện tướng này. Khi tướng này đánh thường gây sát thương cho một tướng địch: đốt {p1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ, rồi đặt dấu Hồn lên tướng này (không giới hạn): {p2} dấu cho mỗi lá đốt, {p3} dấu nếu lá đó là lá chiêu. Mỗi dấu Hồn trên tướng này: +{p4} Công và +{p5} Máu tối đa. Khi tướng này bị hạ: mất {p6} số dấu Hồn |
-| Q | Shovel Strike | thường | {q0} | kẻ đối diện | Chọn tướng đối diện tướng này; gây {q2 + q3 × Công} sát thương vật lý cho nó, rồi đốt {q1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn lên tướng này như nội tại. Tướng này hồi {q4} Máu cho mỗi dấu Hồn vừa nhận |
-| E | Bury | **Quick khi Mordrek bị nhắm** | {e0} | kẻ đối diện | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: chọn tướng đối diện tướng này; gây {e2 + e3 × Công} sát thương vật lý cho nó và nó bị Rã Giáp {e4} lượt, rồi đốt {e1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn như nội tại, rồi tướng này nhận {e5} + {e6} × số dấu Hồn Khiên |
-| R | Last Rites | thường | {r0} | kẻ đối diện | Chọn tướng đối diện tướng này; đốt {r1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn như nội tại, rồi gây {r2 + r3 × Công} sát thương vật lý cho nó; nếu nó còn sống và tướng này có dấu Hồn: gây thêm {r4} × số dấu Hồn sát thương chuẩn cho nó. Mỗi khi tổng dấu Hồn của tướng này đạt thêm một bội số của {r5}: thêm 1 lá Last Rites lên tay |
+| Passive | Thuế Mộ | | | | Liên tục: mọi chiêu của tướng này chỉ chọn tướng đối diện tướng này. Khi tướng này đánh thường gây sát thương cho một tướng địch: đốt {p1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ, rồi đặt dấu Hồn lên tướng này (không giới hạn): {p2} dấu cho mỗi lá đốt, {p3} dấu nếu lá đó là lá chiêu. Mỗi dấu Hồn trên tướng này: +{p4} Công và +{p5} Máu tối đa. Khi tướng này bị hạ: mất {p6} số dấu Hồn |
+| Q | Nhát Xẻng | thường | {q0} | kẻ đối diện | Chọn tướng đối diện tướng này; gây {q2 + q3 × Công} sát thương vật lý cho nó, rồi đốt {q1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn lên tướng này như nội tại. Tướng này hồi {q4} Máu cho mỗi dấu Hồn vừa nhận |
+| E | Chôn Vùi | **Quick khi Mordrek bị nhắm** | {e0} | kẻ đối diện | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: chọn tướng đối diện tướng này; gây {e2 + e3 × Công} sát thương vật lý cho nó và nó bị Rã Giáp {e4} lượt, rồi đốt {e1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn như nội tại, rồi tướng này nhận {e5} + {e6} × số dấu Hồn Khiên |
+| R | Lễ Tiễn Đưa | thường | {r0} | kẻ đối diện | Chọn tướng đối diện tướng này; đốt {r1} lá trên cùng Bộ bài của đối thủ xuống Mộ của họ và đặt dấu Hồn như nội tại, rồi gây {r2 + r3 × Công} sát thương vật lý cho nó; nếu nó còn sống và tướng này có dấu Hồn: gây thêm {r4} × số dấu Hồn sát thương chuẩn cho nó. Mỗi khi tổng dấu Hồn của tướng này đạt thêm một bội số của {r5}: thêm 1 lá Lễ Tiễn Đưa lên tay |
 
 **Đơn vị X,Y** (số lá đốt): phần nguyên chắc chắn, phần lẻ là xác suất đốt thêm 1 lá. Ví dụ 3,2 lá = 3 lá chắc chắn và 20% đốt lá thứ 4.
 Số lá của chiêu **đã tính** lá của nội tại (Q đốt đúng {q1} = 3,0 lá, không phải 3 + 1). Đòn đánh thường đốt {p1} = 1,0 lá.
@@ -89,7 +89,7 @@ quanh vòng 19, nên cạn bài là đường thắng thật: **cần bot tự �
 
 ## Điểm yếu và cách khắc chế
 
-- **Chỉ đánh kẻ đối diện:** đối thủ đặt tướng trâu trước mặt hoặc đổi chỗ (Rinka, Tốc Biến) là Mordrek hụt nhịp.
+- **Chỉ đánh kẻ đối diện:** đối thủ đặt tướng trâu trước mặt hoặc đổi chỗ (Rinka, Hoán Vị) là Mordrek hụt nhịp.
 - **Đầu ván yếu:** ít Hồn; dồn hạ sớm, hạ được thì mất nửa Hồn.
 - **Nuôi Cinderclaw phe kia:** lá đốt nằm trong mộ đối thủ, thành Phế Liệu của họ.
 - **Khống chế:** Choáng, Câm Lặng làm mất đòn, mất lá đốt.

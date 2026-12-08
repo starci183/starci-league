@@ -1,100 +1,101 @@
-import { hasStatus } from "../../engine/combat.ts";
-import type { CastContext } from "../../engine/skill.ts";
-import type { HeroDef, StatusDef } from "../../engine/host.ts";
-import { rollCount } from "../../engine/rng.ts";
-import type { Unit } from "../../engine/types.ts";
+import { applyStatus, hasStatus, isAlive } from "../../engine/combat.ts";
+import type { HeroDef, World } from "../../engine/host.ts";
+import { random, rollCount } from "../../engine/rng.ts";
 import { BALANCE } from "../balance.ts";
-import { targetedNow } from "../targeting.ts";
+import { targetedNow, topLinkIsSingleTarget } from "../targeting.ts";
 
 const B = BALANCE.solenne;
-/** Status and stack on the carrier of Dawn Riposte's armor: the status times it, the stack holds how much armor it gives. */
-export const DAWNGUARD = "solenne.dawnguard";
 
-/** The unit's armor with Dawn Riposte's temporary armor while it lasts (base armor already holds Dawnplate for Solenne). */
-export const armorOf = (unit: Unit): number => unit.base.armor + (hasStatus(unit, DAWNGUARD) ? (unit.stacks[DAWNGUARD] ?? 0) : 0);
-
-/** `base + ratio × armor` for the caster, counting Dawnguard armor too (the engine's `armor` term reads base armor only). */
-const byArmor = (ctx: CastContext, base: number, ratio: number): number =>
-  ctx.power({ base, terms: [{ stat: "armor", ratio }] }) + ratio * (armorOf(ctx.caster) - ctx.caster.base.armor);
-
-/** Stun turns in X,Y units: the whole part sure, the fraction a chance of one more turn. */
-const stun = (ctx: CastContext, target: Unit, turns: number): void => {
-  const rolled = rollCount(ctx.world.state, turns);
-  if (rolled > 0) ctx.status(target, "stun", rolled);
-};
-
-/** Dawn Riposte's armor: physical hits on the carrier land as if its armor were higher by the stored amount. */
-export const dawnguard: StatusDef = {
-  id: DAWNGUARD,
-  name: "Giáp Bình Minh",
-  harmful: false,
-  beforeHitTaken: (_world, carrier, hit) => {
-    if (hit.type !== "physical") return;
-    const armor = Math.max(0, carrier.base.armor);
-    hit.amount *= (100 + armor) / (100 + Math.max(0, armorOf(carrier)));
-  },
+/**
+ * The passive's budget counts PER TARGET within each cast or attack (owner 2026-12-05 rework): only the first p5 damaging hits on each
+ * enemy hero roll, so E's three stabs all roll and R rolls twice on every enemy (with a per-action count R's ten hits would get three).
+ */
+const hitsSeen = new WeakMap<World, Map<string, Map<string, number>>>();
+const hitIndexOn = (world: World, actionId: string, targetUid: string): number => {
+  // counts per action id, so a nested cast (its own action) never resets the outer cast's counts; only the last few actions are kept
+  let actions = hitsSeen.get(world);
+  if (!actions) hitsSeen.set(world, (actions = new Map()));
+  let counts = actions.get(actionId);
+  if (!counts) {
+    actions.set(actionId, (counts = new Map()));
+    if (actions.size > 8) actions.delete(actions.keys().next().value as string);
+  }
+  const n = (counts.get(targetUid) ?? 0) + 1;
+  counts.set(targetUid, n);
+  return n;
 };
 
 /**
- * Solenne, the Dawn Shield (docs/heroes/solenne.md). Every skill scales on armor. Q stuns the enemy opposite, E answers the
- * one targeting her (stunned, its link fizzles) and thickens her armor, R hits every enemy and stuns the one opposite long.
+ * Solenne, the Dawn Shield (owner rework 2026-12-05, "Thầy chốt lại"): every allied hit may stun, her own hits at twice the chance;
+ * Q is a Quick sure stun on the opposite enemy, E a Quick riposte of three stabs, R two dawn waves over the whole enemy board.
+ * Her damage and her passive's bonus scale with her max HP (tank rule: HP and Armor items, never Attack or Magic).
  */
 export const solenne: HeroDef = {
   id: "solenne",
   name: "Solenne",
   role: "tank",
   damageType: "physical",
-  // Dawnplate: +p1 of her base armor, always on.
-  stats: { ...B.stats, armor: B.stats.armor * (1 + B.p1) },
+  stats: { ...B.stats },
+  passive: {
+    onEvent: (world, carrier, event) => {
+      if (event.type !== "damageDealt" || !event.source || event.source.token || event.source.side !== carrier.side ||
+        event.target.token || event.target.side === carrier.side || event.amount <= 0) return;
+      if (hitIndexOn(world, event.actionId, event.target.uid) > B.p5) return;
+      // Solenne's own hits roll at p4 times the chance ("solenne dame dc x2 tỉ lệ choáng")
+      if (random(world.state) >= B.p1 * (event.source === carrier ? B.p4 : 1)) return;
+      const turns = rollCount(world.state, B.p2);
+      if (turns > 0 && isAlive(event.target)) applyStatus(world, event.target, "stun", turns, carrier.uid, "solenne.p");
+    },
+    beforeAnyHit: (_world, carrier, hit) => {
+      if (hit.target.token || hit.target.side === carrier.side || !hasStatus(hit.target, "stun")) return;
+      hit.amount += B.p3 * carrier.base.maxHp;
+    },
+  },
   skills: {
     Q: {
       id: "solenne.q",
       slot: "Q",
-      name: "Sunrise Bash",
-      speed: "normal",
+      name: "Đập Bình Minh",
+      speed: "quick",
       cost: B.q0,
       target: { kind: "opposite" },
+      // a sure stun, no roll and no damage
       resolve: (ctx) => {
         for (const target of ctx.targets) {
-          ctx.deal(target, byArmor(ctx, B.q1, B.q2), "physical");
-          stun(ctx, target, byArmor(ctx, B.q3, B.q4));
+          const turns = rollCount(ctx.world.state, B.q1);
+          if (turns > 0) ctx.status(target, "stun", turns);
         }
       },
     },
     E: {
       id: "solenne.e",
       slot: "E",
-      name: "Dawn Riposte",
+      name: "Phản Đòn Rạng Đông",
       speed: "quick",
-      cost: (world, caster) => (targetedNow(world, caster) ? B.e0 : null),
+      cost: (world, caster) => {
+        const top = world.state.chain.at(-1);
+        return top && !top.spell && !top.trigger && targetedNow(world, caster) && topLinkIsSingleTarget(world) ? B.e0 : null;
+      },
       target: { kind: "self" },
+      // three stabs on the caster of the answered link; each stab is a hit her passive may turn into a stun (a stunned caster's link
+      // then fails by the engine's rule)
       resolve: (ctx) => {
-        // The sword strikes the one whose link this answers; stunned at resolution, that link fizzles.
         const enemy = ctx.answered ? ctx.world.state.units.find((u) => u.uid === ctx.answered?.casterUid) : undefined;
-        const stunTurns = byArmor(ctx, B.e3, B.e4);
-        if (enemy && enemy.side !== ctx.caster.side) {
-          ctx.deal(enemy, byArmor(ctx, B.e1, B.e2), "magic");
-          stun(ctx, enemy, stunTurns);
-        }
-        const bonus = byArmor(ctx, B.e5, B.e6);
-        ctx.caster.stacks[DAWNGUARD] = bonus;
-        ctx.status(ctx.caster, DAWNGUARD, B.e7);
+        if (!enemy || enemy.side === ctx.caster.side) return;
+        for (let i = 0; i < B.e1 && isAlive(enemy); i++) ctx.deal(enemy, ctx.power({ base: 0, terms: [{ stat: "maxHp", ratio: B.e2 }] }), "physical");
       },
     },
     R: {
       id: "solenne.r",
       slot: "R",
-      name: "Daybreak",
+      name: "Rạng Đông",
       speed: "normal",
       cost: B.r0,
       target: { kind: "allEnemies" },
+      // r1 waves over the whole enemy board, each a hit on every living enemy hero; the stuns come only from her passive's rolls
       resolve: (ctx) => {
-        const damage = byArmor(ctx, B.r1, B.r2);
-        const stunTurns = byArmor(ctx, B.r3, B.r4);
-        const opposite = ctx.opposite(ctx.caster);
-        for (const target of ctx.targets) {
-          ctx.deal(target, damage, "magic");
-          if (target === opposite) stun(ctx, target, stunTurns);
+        for (let wave = 0; wave < B.r1; wave++) {
+          for (const target of ctx.targets) if (isAlive(target) && !target.token) ctx.deal(target, ctx.power({ base: 0, terms: [{ stat: "maxHp", ratio: B.r2 }] }), "magic");
         }
       },
     },

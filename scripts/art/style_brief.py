@@ -50,6 +50,7 @@ def brief(s: dict, slots: list[str]) -> str:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # briefs quote the owner in Vietnamese; the Windows console is cp1252
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     s = load(sys.argv[1])

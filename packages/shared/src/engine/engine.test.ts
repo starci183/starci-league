@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
 import { attack, attackTargets, chooseSummon, createGame, discardCards, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "./game.ts";
 import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost, type World } from "./host.ts";
-import { applyStatus, attackSpeedOf, dealDamage, hasStatus, healUnit, kill, removeStatus, shieldUnit, summonToken, tokenOf } from "./combat.ts";
+import { applyStatus, attackSpeedOf, dealDamage, detonateSlotMarks, hasStatus, healUnit, kill, removeStatus, shieldUnit, summonToken, tokenOf } from "./combat.ts";
 import { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
 import { RULES } from "./rules.ts";
 import { rollCount } from "./rng.ts";
@@ -13,6 +13,7 @@ import { scrapOf } from "../content/heroes/cinderclaw.ts";
 import { SOULS } from "../content/heroes/mordrek.ts";
 import { CANNON, FRENZY, GUN } from "../content/heroes/pyrra.ts";
 import { TOKEN_LANE, type Side, type Unit } from "./types.ts";
+import { chooseAction, legalActions } from "../bot/index.ts";
 
 
 /**
@@ -74,9 +75,8 @@ test("own cast: Valbrand Q reads his AD and deals physical damage", () => {
   const { world, ua, ub } = duel("valbrand", "mirri");
   const before = ub.hp;
   resolveSkill(world, ua, "valbrand.q", "own", [ub]);
-  // 35 + 0.9 × 75 = 102.5 physical, × 1.12 from Valbrand's Steadfast (4 enemy lanes without a hero) = 114.8, mitigated by
-  // Mirri's 30 armor: 114.8 × 100 / 130 = 88.3 → 88 (q1 20 → 35 in the balance pass, docs/BALANCE.md).
-  assert.equal(before - ub.hp, 88);
+  // 56 + 1.4 × (75 + 3 × 10 empty-slot AD) = 203 physical / 1.30 → 156.
+  assert.equal(before - ub.hp, 156);
 });
 
 test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and deals magic damage", () => {
@@ -84,41 +84,39 @@ test("borrowed cast AD to AP: Mirri casting Valbrand Q scales on max(AD, AP) and
   ua.base.ap = 90; // AP from items: adaptive power is now max(62, 90) = 90
   const before = ub.hp;
   resolveSkill(world, ua, "valbrand.q", "stolen", [ub]);
-  // 35 + 0.9 × 90 = 116, converted to Mirri's magic type, mitigated by Valbrand's 30 MR: 116 × 100 / 130 = 89.2 → 89
-  // (Valbrand q1 20 → 35 in the balance pass).
-  assert.equal(before - ub.hp, 89);
+  // 56 + 1.4 × max(62, 90) = 182 magic / 1.30 → 140; borrowing grants no Steadfast.
+  assert.equal(before - ub.hp, 140);
 });
 
-test("Copycat: Mirri casts the opposite R as a copy; true damage stays true", () => {
+test("Bắt Chước: Mirri casts the opposite R as a copy; true damage stays true", () => {
   const { world, ua, ub } = duel("mirri", "valbrand");
   const before = ub.hp;
   const cid = giveSkill(world, "A", "mirri.r", "mirri");
   playSkill(world, "A", cid, ua.uid, [], [ub.uid]);
   pass(world, "B");
   pass(world, "A");
-  // Vanguard's Verdict: 60 + 12% of 491 (450 + 9% from Steadfast) = 118.9 true damage, doubled in the same lane = 238
-  // (was 228 before the passive was coded).
-  assert.equal(before - ub.hp, 238);
-  // Copycat costs the copied R's cost (Verdict: 0) + 20, paid from A's shared pool.
+  // Verdict reads the caster's empty-slot bonuses. Mirri has none: 120 true, ignoring Valbrand's defenses.
+  assert.equal(before - ub.hp, 120);
+  // Bắt Chước costs the copied R's cost (Verdict: 0) + 20, paid from A's shared pool.
   assert.equal(world.state.players.A.mana, RULES.mana.start - 20);
 });
 
-test("passives listen to their own hero: Mirri copying Shardfall reads Prisms but adds none", () => {
+test("passives listen to their own hero: Mirri copying Mưa Pha Lê reads Prisms but adds none", () => {
   const { world, ua, ub } = duel("lirien", "valbrand");
   resolveSkill(world, ua, "lirien.q", "own", [ub]);
-  assert.equal(ub.stacks[PRISM], 3, "Shard Bolt hits three times: three Prisms");
+  assert.equal(ub.stacks[PRISM], 3, "Mũi Pha Lê hits three times: three Prisms");
   const { world: w2, ua: mirri, ub: target } = duel("mirri", "valbrand");
   target.stacks[PRISM] = 2;
   const before = target.hp;
   resolveSkill(w2, mirri, "lirien.r", "copied", []);
-  assert.equal(target.stacks[PRISM], 2, "no Prism added by a borrowed Shardfall");
-  // 95 + 15 × 2 + 0.6 × max(62, 0) = 162.2 magic, mitigated by 30 MR → 124.8 → 125; no % HP bonus (Lirien's passive).
+  assert.equal(target.stacks[PRISM], 2, "no Prism added by a borrowed Mưa Pha Lê");
+  // 95 + 15 × 2 + 0.6 × max(62, 0) = 162.2 magic, mitigated by 30 MR → 125; no flat Prism bonus.
   // Lirien r1 80 → 95 in the balance pass.
   assert.equal(before - target.hp, 125);
   assert.ok(world);
 });
 
-test("Crystal Ward: Valbrand's R on Lirien deals 30% less and Lirien reflects 60% of it, adding a Prism", () => {
+test("Khiên Pha Lê: Valbrand's R retains 67% damage and returns three Prism shards", () => {
   const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
   const verdict = giveSkill(world, "A", "valbrand.r", "valbrand");
   playSkill(world, "A", verdict, valbrand.uid, [lirien.uid]);
@@ -126,17 +124,16 @@ test("Crystal Ward: Valbrand's R on Lirien deals 30% less and Lirien reflects 60
   const lBefore = lirien.hp;
   const vBefore = valbrand.hp;
   playSkill(world, "B", ward, lirien.uid);
-  assert.equal(world.state.players.B.mana, RULES.mana.start - 80);
+  assert.equal(world.state.players.B.mana, RULES.mana.start - 25);
   pass(world, "A");
   pass(world, "B");
-  // Verdict on the lane: (60 + 12% of 330) × 2 = 199.2 true, × 0.7 = 139.4 → 139.
-  assert.equal(lBefore - lirien.hp, 139);
-  // Reflect: 139 / 0.7 × 0.6 = 119.1 → 119 magic, mitigated by Valbrand's 30 MR → 91.5 → 92.
-  assert.equal(vBefore - valbrand.hp, 92);
-  assert.equal(valbrand.stacks[PRISM], 1, "the reflect is a Lirien skill hit");
+  // Verdict: 246 true × .67 → 165. Blocked 81.18 / 3 / 1.3 → 21 per shard, plus 2 and 3 from Prism.
+  assert.equal(lBefore - lirien.hp, 165);
+  assert.equal(vBefore - valbrand.hp, 3 * 21 + 2 + 3);
+  assert.equal(valbrand.stacks[PRISM], 3, "each reflected shard is a Lirien skill hit");
 });
 
-test("Crystal Ward answers only a skill that selects one champion of Lirien's side", () => {
+test("Khiên Pha Lê answers only a skill that selects one champion of Lirien's side", () => {
   const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
   attack(world, "A", valbrand.uid, lirien.uid, null);
   const ward = giveSkill(world, "B", "lirien.e", "lirien");
@@ -147,15 +144,55 @@ test("Crystal Ward answers only a skill that selects one champion of Lirien's si
   assert.throws(() => playSkill(w2, "B", ward2, l2.uid), /chưa dùng được/, "nothing to answer on an empty chain");
 });
 
-test("Prisms: every skill hit adds one and each Prism adds 0.5% max HP to the next hits, with no cap", () => {
+test("Solenne damage budgets span a Ward shard volley and separate Sylvaren's delayed source waves", () => {
+  for (const hero of ["lirien", "sylvaren"]) {
+    const { world, ua, ub } = duel(hero, "valbrand");
+    const solenne = addUnit(world, "A", "solenne", 0);
+    addUnit(world, "B", "mirri", 0);
+    ub.hp = ub.base.maxHp = 10000;
+    const hits: { action: string; index: number; skill: string | null }[] = [];
+    world.host.statuses.set("test.damage-budget", {
+      id: "test.damage-budget", name: "Observe damage",
+      onEvent: (_w, _carrier, event) => {
+        if (event.type === "damageDealt" && event.source === ua) hits.push({ action: event.actionId, index: event.hitIndex, skill: event.skillId });
+      },
+    });
+    solenne.statuses.push({ id: "test.damage-budget", turns: 10 });
+    if (hero === "lirien") {
+      world.state.turn = "B";
+      playSkill(world, "B", giveSkill(world, "B", "valbrand.r", "valbrand"), ub.uid);
+      playSkill(world, "A", giveSkill(world, "A", "lirien.e", "lirien"), ua.uid);
+      pass(world, "B");
+      pass(world, "A");
+      assert.equal(hits.filter((hit) => hit.skill === "lirien.e").length, 3);
+      assert.equal(new Set(hits.map((hit) => hit.action)).size, 1, "shards and Prism reactions share one reflected cast budget");
+      assert.deepEqual(hits.map((hit) => hit.index).sort((a, b) => a - b), [1, 2, 3, 4, 5]);
+      assert.equal(ub.stacks[PRISM], 3);
+    } else {
+      world.state.players.A.hand.push({ cid: "wave-attack", kind: "attack" });
+      attack(world, "A", ua.uid, ub.uid, "wave-attack");
+      pass(world, "B");
+      pass(world, "A");
+      resolveSkill(world, ua, "sylvaren.q", "own", [ub]);
+      resolveSkill(world, ua, "sylvaren.r", "own", []);
+      assert.equal(hits.length, 0, "placing arrows is not damage");
+      detonateSlotMarks(world, "A");
+      assert.equal(hits.length, 3);
+      assert.equal(new Set(hits.map((hit) => hit.action)).size, 3, "each delayed wave is an independent hit action");
+      assert.deepEqual(hits.map((hit) => hit.index), [1, 1, 1]);
+    }
+    assert.equal(world.damageAction, undefined);
+  }
+});
+
+test("Prisms: every skill hit adds one and each Prism adds 2 flat magic damage to later hits, with no cap", () => {
   const { world, ua: lirien, ub: valbrand } = duel("lirien", "valbrand");
   valbrand.base.maxHp = valbrand.hp = 5000;
   valbrand.stacks[PRISM] = 30;
   const before = valbrand.hp;
   resolveSkill(world, lirien, "lirien.q", "own", [valbrand]);
-  // 3 shards of 36 magic (30 MR → 27.7 → 28 each; q2 20 → 36 in the balance pass) + bonuses 0.5% × 5000 × (30, 31, 32)
-  // = 750, 775, 800 → 577, 596, 615.
-  assert.equal(before - valbrand.hp, 3 * 28 + 577 + 596 + 615);
+  // 3 shards of 36 magic / 1.3 → 28 each, plus flat bonuses 60, 62, 64 / 1.3 → 46, 48, 49.
+  assert.equal(before - valbrand.hp, 3 * 28 + 46 + 48 + 49);
   assert.equal(valbrand.stacks[PRISM], 33);
 });
 
@@ -206,7 +243,7 @@ test("plugins load from source text (eval), server side", () => {
   assert.throws(() => playSkill(world, "B", bolt, ub.uid, [ua.uid]), /khống chế/);
 });
 
-test("Copycat cannot be played against another Copycat (recursion block)", () => {
+test("Bắt Chước cannot be played against another Bắt Chước (recursion block)", () => {
   const { world, ua } = duel("mirri", "mirri");
   const cid = giveSkill(world, "A", "mirri.r", "mirri");
   assert.throws(() => playSkill(world, "A", cid, ua.uid), /chưa dùng được/);
@@ -245,17 +282,23 @@ test("no limit of attacks per turn, and attack speed adds hits", () => {
   assert.equal(hits(), single * 2, "200% attack speed: two sure hits");
 });
 
-test("owner rule: Mirri's Q is weaker than her E, even on a low-HP target", () => {
+test("owner rule: Mirri Q damage matches E damage plus healing, without target-HP scaling", () => {
   for (const ap of [0, 300]) {
-    const dealt = (skillId: string): number => {
+    const value = (skillId: string, targetHp: number): number => {
       const { world, ua: mirri, ub: target } = duel("mirri", "valbrand");
-      target.base.maxHp = target.hp = 300;
+      target.base.maxHp = target.hp = targetHp;
       mirri.base.ap = ap;
+      mirri.hp = 100;
       const before = target.hp;
       resolveSkill(world, mirri, skillId, "own", [target]);
-      return before - target.hp;
+      return before - target.hp + mirri.hp - 100;
     };
-    assert.ok(dealt("mirri.q") < dealt("mirri.e"), `AP ${ap}`);
+    for (const hp of [300, 3000]) {
+      const q = value("mirri.q", hp);
+      const e = value("mirri.e", hp);
+      assert.ok(Math.abs(q - e) / q <= 0.1, `AP ${ap}, HP ${hp}: Q ${q}, E ${e}`);
+      assert.equal(e, value("mirri.e", 300), "E does not scale with target HP");
+    }
   }
 });
 
@@ -284,61 +327,149 @@ const toGrave = (world: World, side: Side, skillId: string, heroId: string, coun
     return cid;
   });
 
-test("Cinderclaw's Scrap: Flame Pipe adds 1 per skill card in his side's graveyard", () => {
+test("Cinderclaw's Scrap: Ống Lửa adds 1 per skill card in his side's graveyard", () => {
   const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
   toGrave(world, "A", "mirri.q", "mirri", 10);
   toGrave(world, "B", "valbrand.q", "valbrand", 50); // the enemy graveyard does not count
   assert.equal(scrapOf(world, "A"), 10);
   const before = valbrand.hp;
   resolveSkill(world, cinder, "cinderclaw.q", "own", [valbrand]);
-  // 40 + 10 = 50 magic vs 30 MR → 38.5 → 38 (q2 20 → 40 in the balance pass, docs/BALANCE.md).
-  assert.equal(before - valbrand.hp, 38);
+  // Ống Lửa first creates 1 skill card in his graveyard: 30 + 11 = 41 magic vs 30 MR → 31.5 → 32 (q2 40 → 30, owner 2026-12-05).
+  assert.equal(before - valbrand.hp, 32);
 });
 
-test("Shell: once a turn Cinderclaw trades a hand skill for a graveyard skill and recasts it cheaper without crowd control", () => {
-  const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
+/** Brings side A from its Main Phase to its next Draw Phase, where the turn waits for `chooseDraw`. */
+const toOwnDraw = (world: World): void => {
+  endTurnRaw(world, "A");
+  for (let guard = 0; !(world.state.turn === "A" && world.state.step === "draw"); guard++) {
+    assert.ok(guard < 20, "A's Draw Phase never came");
+    const side = world.state.turn;
+    const pending = world.state.pendingDiscard;
+    if (pending) discardCards(world, pending.side, world.state.players[pending.side].hand.filter((c) => !(c.kind === "skill" && c.temp)).slice(0, pending.count).map((c) => c.cid));
+    else if (world.state.step === "draw") chooseDraw(world, side, { kind: "deck" });
+    else endTurnRaw(world, side);
+  }
+};
+
+test("Scrap Shell: his Draw Phase skill choice takes a chosen graveyard Q/E as a Shell (never R), plus the attack card", () => {
+  const { world, ua: cinder } = duel("cinderclaw", "valbrand");
+  toOwnDraw(world);
   const player = world.state.players.A;
-  const junk = giveSkill(world, "A", "mirri.e", "mirri");
+  const [palm] = toGrave(world, "A", "mirri.q", "mirri");
+  const [feast] = toGrave(world, "A", "mirri.e", "mirri");
+  toGrave(world, "A", "mirri.q", "mirri"); // a second copy of the same skill is not a second option
+  const [ult] = toGrave(world, "A", "lirien.r", "lirien");
+  const options = world.host.heroes.get("cinderclaw")?.drawPick?.options(world, cinder);
+  // Best first: Tiệc Gương (10 mana) before Chưởng Bùa (5); the R is never offered (owner, 2026-11-30).
+  assert.deepEqual(options, [feast, palm]);
+  // The bot and the client read the same options: one draw choice per pick, and the bot takes the first (the most expensive).
+  const draws = legalActions(world, "A").filter((a) => a.type === "chooseDraw" && a.choice.kind === "skill");
+  assert.deepEqual(draws.map((a) => (a.type === "chooseDraw" && a.choice.kind === "skill" ? a.choice.pick : null)), [feast, palm]);
+  assert.deepEqual(chooseAction(world, "A", "normal"), { type: "chooseDraw", choice: { kind: "skill", heroId: "cinderclaw", pick: feast } });
+  assert.throws(() => chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: ult as string }), /Không chọn được/);
+  const ownCards = player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.shell && !c.temp).length;
+  const attacks = player.hand.filter((c) => c.kind === "attack" && !c.temp).length;
+  chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: palm as string });
+  const shell = player.hand.find((c) => c.kind === "skill" && c.shell);
+  assert.ok(shell && shell.kind === "skill" && shell.skillId === "mirri.q" && shell.heroId === "cinderclaw");
+  assert.equal(shell.discount, BALANCE.cinderclaw.p1);
+  assert.ok(!player.grave.some((c) => c.cid === palm), "the picked card left the graveyard");
+  assert.equal(player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.shell && !c.temp).length, ownCards, "no new card of his own");
+  assert.equal(player.hand.filter((c) => c.kind === "attack" && !c.temp).length, attacks + 1, "plus the lasting basic-attack card");
+});
+
+test("Scrap Shell with no Q/E in the graveyard falls back to the normal skill roll", () => {
+  const { world } = duel("cinderclaw", "valbrand");
+  toOwnDraw(world);
+  const player = world.state.players.A;
+  toGrave(world, "A", "lirien.r", "lirien"); // only an R: nothing to take
+  assert.throws(() => chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: "g-none" }), /Không chọn được/);
+  assert.deepEqual(legalActions(world, "A").filter((a) => a.type === "chooseDraw" && a.choice.kind === "skill"), [
+    { type: "chooseDraw", choice: { kind: "skill", heroId: "cinderclaw" } },
+  ]);
+  const before = player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.temp).length;
+  chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw" });
+  const own = player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.temp);
+  assert.equal(own.length, before + 1, "a new card of his own");
+  assert.ok(own.every((c) => c.kind === "skill" && !c.shell), "not a Shell");
+  assert.equal(player.grave.length, 1, "the graveyard is untouched");
+});
+
+test("Shell cast: cheaper by p1, × (1 + p2 × Scrap), no crowd control, and it vanishes instead of going to the graveyard", () => {
+  const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
+  toOwnDraw(world);
+  const player = world.state.players.A;
   const [strike] = toGrave(world, "A", "valbrand.q", "valbrand");
-  heroAction(world, "A", cinder.uid, "pickShell", [junk, strike as string]);
+  toGrave(world, "A", "lirien.r", "lirien", 10);
+  chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: strike as string });
   const shell = player.hand.find((c) => c.kind === "skill" && c.shell);
   assert.ok(shell && shell.kind === "skill" && shell.skillId === "valbrand.q");
-  assert.ok(player.grave.some((c) => c.cid === junk), "the discarded card went to the graveyard");
-  const again = giveSkill(world, "A", "mirri.e", "mirri");
-  assert.throws(() => heroAction(world, "A", cinder.uid, "pickShell", [again, junk]), /đã nhặt Vỏ/);
+  assert.equal(scrapOf(world, "A"), 10, "the picked card left: 10 Scrap");
   const mana = player.mana;
   const before = valbrand.hp;
   playSkill(world, "A", shell.cid, cinder.uid, [valbrand.uid]);
   pass(world, "B");
   pass(world, "A");
-  assert.equal(player.mana, mana, "Silencing Strike costs 0, minus 15, floored at 0");
-  // 35 + 0.9 × max(60, 0) = 89, magic (Cinderclaw's type) vs 30 MR → 68.5 → 68 (Valbrand q1 20 → 35 in the balance pass).
-  assert.equal(before - valbrand.hp, 68);
+  assert.equal(player.mana, mana, "Đòn Câm Lặng costs 0, minus 25, floored at 0");
+  // 56 + 1.4 × max(60, 0) = 140, × (1 + 0.02 × 10) = 168, converted to magic / 1.30 → 129.2 → 129.
+  assert.equal(before - valbrand.hp, 129);
   assert.equal(valbrand.statuses.length, 0, "a recycled cast applies no silence");
   assert.ok(!player.grave.some((c) => c.cid === shell.cid), "the Shell melts instead of going to the graveyard");
+  // 20 Scrap: × 1.4. A recycled cast by another hero is not scaled.
+  toGrave(world, "A", "lirien.r", "lirien", 10);
+  valbrand.hp = valbrand.base.maxHp;
+  resolveSkill(world, cinder, "valbrand.q", "recycled", [valbrand]);
+  assert.equal(valbrand.base.maxHp - valbrand.hp, Math.round((140 * 1.4) / 1.3));
 });
 
-test("Eruption mills 3 skill cards from his own deck, preferring skills the graveyard lacks, then hits on the new Scrap", () => {
+/** The skill ids in a side's graveyard, sorted. */
+const graveIds = (world: World, side: Side): string[] => world.state.players[side].grave.flatMap((c) => (c.kind === "skill" ? [c.skillId] : [])).sort();
+
+test("Ống Lửa and Vỏ Dung Nham each create 1 skill card of an own hero (dead ones too) in the graveyard, preferring missing pairs", () => {
   const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
-  const player = world.state.players.A;
+  const mirri = addUnit(world, "A", "mirri", 1);
+  kill(world, mirri, null); // a dead hero of the side still counts
+  const deck = world.state.players.A.deck.length;
+  for (const id of ["cinderclaw.q", "cinderclaw.e", "cinderclaw.r", "mirri.q", "mirri.e"]) toGrave(world, "A", id, id.split(".")[0] as string);
+  toGrave(world, "A", "lirien.q", "lirien", 5); // another team's card counts as Scrap but is never made
+  const before = valbrand.hp;
+  resolveSkill(world, cinder, "cinderclaw.q", "own", [valbrand]);
+  // Only Mirri's R was missing: that is the card made. Scrap counted after: 30 + 11 = 41 magic / 1.30 → 31.5 → 32.
+  assert.equal(graveIds(world, "A").filter((id) => id === "mirri.r").length, 1);
+  assert.equal(scrapOf(world, "A"), 11);
+  assert.equal(before - valbrand.hp, 32);
+  // Every pair is there now: Vỏ Dung Nham makes 1 card of any of the 6 pairs. 12 Scrap: shield 65 + 3 × 12 = 101.
+  resolveSkill(world, cinder, "cinderclaw.e", "own", []);
+  assert.equal(scrapOf(world, "A"), 12);
+  const made = world.state.players.A.grave.at(-1);
+  assert.ok(made?.kind === "skill" && ["cinderclaw", "mirri"].includes(made.heroId), "a card of an own hero");
+  assert.equal(cinder.shield, 101);
+  assert.equal(world.state.players.A.deck.length, deck, "the deck is never touched");
+});
+
+test("a copy of Ống Lửa (Mirri) fills the copier's graveyard with the copier's team's skills and reads the copier's Scrap", () => {
+  const { world, ua: mirri, ub: cinder } = duel("mirri", "cinderclaw");
+  resolveSkill(world, mirri, "cinderclaw.q", "copied", [cinder]);
+  const made = world.state.players.A.grave;
+  assert.equal(made.length, 1);
+  assert.ok(made[0]?.kind === "skill" && made[0].heroId === "mirri", "one of Mirri's own skills");
+  assert.equal(world.state.players.B.grave.length, 0, "Cinderclaw's graveyard untouched");
+  assert.equal(scrapOf(world, "A"), 1);
+});
+
+test("Phun Trào creates 3 skill cards of his side's heroes in the graveyard, preferring missing pairs, then hits on the new Scrap", () => {
+  const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
   toGrave(world, "A", "lirien.q", "lirien");
-  player.deck = [
-    { cid: "d1", kind: "skill", skillId: "lirien.q", heroId: "lirien" },
-    { cid: "d2", kind: "skill", skillId: "lirien.q", heroId: "lirien" },
-    { cid: "d3", kind: "skill", skillId: "mirri.q", heroId: "mirri" },
-    { cid: "d4", kind: "skill", skillId: "mirri.e", heroId: "mirri" },
-    { cid: "d5", kind: "skill", skillId: "valbrand.q", heroId: "valbrand" },
-    { cid: "d6", kind: "attack" },
-  ];
   const before = valbrand.hp;
   resolveSkill(world, cinder, "cinderclaw.r", "own", []);
-  assert.deepEqual(player.deck.map((c) => c.cid).sort(), ["d1", "d2", "d6"], "the three fresh skills were milled");
+  // His only hero+slot pairs are his Q, E and R: all three were missing, so one card of each.
+  assert.deepEqual(graveIds(world, "A"), ["cinderclaw.e", "cinderclaw.q", "cinderclaw.r", "lirien.q"]);
   assert.equal(scrapOf(world, "A"), 4);
-  // 80 + 4 × 4 = 96 magic vs 30 MR → 73.8 → 74.
-  assert.equal(before - valbrand.hp, 74);
+  // 60 + 3 × 4 = 72 magic vs 30 MR → 55.4 → 55 (r2 80 → 60, r4 4 → 3, owner 2026-12-05).
+  assert.equal(before - valbrand.hp, 55);
 });
 
-test("Magma Shell answers a skill aimed at Cinderclaw: shield on Scrap, and the attacker burns for 30% of the shield it breaks", () => {
+test("Vỏ Dung Nham answers a skill aimed at Cinderclaw: shield on Scrap, and the attacker burns for 30% of the shield it breaks", () => {
   const { world, ua: valbrand, ub: cinder } = duel("valbrand", "cinderclaw");
   const ward = giveSkill(world, "B", "cinderclaw.e", "cinderclaw");
   endTurn(world, "A");
@@ -350,11 +481,11 @@ test("Magma Shell answers a skill aimed at Cinderclaw: shield on Scrap, and the 
   const vBefore = v.hp;
   pass(w, "A");
   pass(w, "B");
-  // The played Magma Shell card is already in the graveyard: 1 Scrap, shield 85 + 4 = 89 (e1 60 → 85 in the balance pass).
-  // Verdict: (60 + 12% of 330) × 2 = 199.2 → 199 true; 89 absorbed by the shield, 110 HP lost.
-  assert.equal(cBefore - c.hp, 110);
-  // Burn: 30% of 89 = 26.7 magic vs Valbrand's 30 MR → 20.5 → 21.
-  assert.equal(vBefore - v.hp, 21);
+  // The played Vỏ Dung Nham card is already in the graveyard and E creates 1 more skill card there: 2 Scrap, shield
+  // 65 + 3 × 2 = 71 (e1 85 → 65, e3 4 → 3, owner 2026-12-05). Verdict: 120 + 0.8 × 45 + 3 × 30 = 246 true; 71 absorbed, 175 HP lost.
+  assert.equal(cBefore - c.hp, 175);
+  // Burn: 30% of 71 = 21.3 magic vs Valbrand's 30 MR → 16.4 → 16.
+  assert.equal(vBefore - v.hp, 16);
   assert.ok(valbrand && world);
 });
 
@@ -390,7 +521,7 @@ test("Mordrek Q burns q1 cards from the enemy deck into their graveyard and turn
   assert.equal(mordrek.base.maxHp, B.stats.maxHp + B.p5 * souls);
 });
 
-test("Mordrek: a basic attack burns p1 card; Last Rites adds r4 true damage per Soul and every r5 Souls gives one more R", () => {
+test("Mordrek: a basic attack burns p1 card; Lễ Tiễn Đưa adds r4 true damage per Soul and every r5 Souls gives one more R", () => {
   const { world, ua: mordrek, ub: valbrand } = duel("mordrek", "valbrand");
   const B = BALANCE.mordrek;
   const deckBefore = world.state.players.B.deck.length;
@@ -404,7 +535,7 @@ test("Mordrek: a basic attack burns p1 card; Last Rites adds r4 true damage per 
   resolveSkill(world, mordrek, "mordrek.r", "own", []);
   assert.equal(mordrek.stacks[SOULS], 24 + B.r1 * B.p2, "five attack cards burnt, one Soul each");
   const rAfter = world.state.players.A.hand.filter((c) => c.kind === "skill" && c.skillId === "mordrek.r").length;
-  assert.equal(rAfter - rBefore, 1, "crossing 25 Souls gives one more Last Rites");
+  assert.equal(rAfter - rBefore, 1, "crossing 25 Souls gives one more Lễ Tiễn Đưa");
 });
 
 test("Mordrek loses p6 of his Souls and their stats when he dies", () => {
@@ -425,11 +556,11 @@ test("Pyrra picks one of two guns at Standby; her Q changes form; Frenzy comes f
   // The gun's speed is an engine `attackSpeedBonus` now: her base stays 100%.
   assert.equal(pyrra.base.attackSpeed, 1);
   assert.equal(attackSpeedOf(world, pyrra), 1 + B.p1, "she enters with the Rattler");
-  assert.equal(q?.form?.(pyrra).name, "Rattle Burst");
+  assert.equal(q?.form?.(pyrra).name, "Liên Thanh");
   heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]);
   assert.equal(pyrra.stacks[GUN], CANNON);
   assert.equal(attackSpeedOf(world, pyrra), 1, "the Drum Cannon adds no speed");
-  assert.equal(q?.form?.(pyrra).name, "Drum Shell");
+  assert.equal(q?.form?.(pyrra).name, "Đạn Trống");
   assert.throws(() => heroAction(world, "A", pyrra.uid, "chooseGun", ["laser"]), /Súng Ráp hoặc Pháo Trống/);
   heroAction(world, "A", pyrra.uid, "chooseGun", ["rattler"]);
   pyrra.stacks[FRENZY] = 7;
@@ -467,7 +598,7 @@ test("Pyrra's Drum Cannon splashes a basic attack onto other enemies, and Q stay
   assert.ok(other.hp < before, "the splash hit the other enemy");
 });
 
-test("Pyrra E Double Barrel: Quick when she is shot, the hit deals e1 and she fires back e2 of it", () => {
+test("Pyrra E Nòng Đôi: Quick when she is shot, the hit deals e1 and she fires back e2 of it", () => {
   const { world, ua: valbrand, ub: pyrra } = duel("valbrand", "pyrra");
   const B = BALANCE.pyrra;
   attack(world, "A", valbrand.uid, pyrra.uid, null);
@@ -476,10 +607,10 @@ test("Pyrra E Double Barrel: Quick when she is shot, the hit deals e1 and she fi
   const vBefore = valbrand.hp;
   pass(world, "A");
   pass(world, "B");
-  // Cardless attack: 75 × 0.66 × e1 = 29.7 physical vs Pyrra's 28 armor → 23.2 → 23.
+  // Cardless attack uses 105 AD including the empty-slot bonus, then E's reduction and Pyrra's armor.
   const lost = pBefore - pyrra.hp;
-  assert.equal(lost, Math.round((75 * 0.66 * B.e1 * 100) / 128));
-  // Fire back: 23 / e1 × e2 = 19.2 → 19 physical vs Valbrand's 36 armor → 14.
+  assert.equal(lost, Math.round((105 * 0.66 * B.e1 * 100) / 128));
+  // Fire back keeps the legacy single-hit reflection, through Valbrand's own armor.
   assert.equal(vBefore - valbrand.hp, Math.round((Math.round((lost / B.e1) * B.e2) * 100) / 136));
 });
 
@@ -684,7 +815,7 @@ test("a support's first summon also brings 1 R card with RULES.supportRChance (o
   assert.ok(withR > games * 0.1 && withR < games * 0.3, `R in ${withR} of ${games}`);
 });
 
-test("summon slot: one token per side, hit by every role's basic attack and all-enemy skills, never by single-target skills; it expires and costs no life", () => {
+test("summon slot: one token per side, fighters cannot attack it; other roles and all-enemy skills can; expiry and death cost no life", () => {
   const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
   const first = summonToken(world, lirien, { kind: "test.wisp", maxHp: 50, expiresTurns: 2 });
   assert.equal(tokenOf(world, "B"), first);
@@ -692,7 +823,11 @@ test("summon slot: one token per side, hit by every role's basic attack and all-
   assert.equal(world.state.units.includes(first), false, "one slot: the new token replaces the old");
   assert.equal(token.lane, TOKEN_LANE);
   assert.equal(oppositeOf(world, valbrand), lirien, "a token stands in no lane");
-  assert.deepEqual(attackTargets(world, valbrand), [lirien, token], "a fighter may hit the token besides the enemy opposite");
+  assert.deepEqual(attackTargets(world, valbrand), [lirien], "fighters attack opposite only; the token has no opposite");
+  assert.throws(() => attack(world, "A", valbrand.uid, token.uid, null), /mục tiêu/);
+  for (const role of ["mage", "marksman", "support", "tank", "assassin"] as const) {
+    assert.ok(attackTargets(world, { ...valbrand, role }).includes(token), `${role} can attack a token`);
+  }
   assert.deepEqual(pickTargets(world, valbrand, { kind: "oneEnemy" }, [token]), []);
   assert.deepEqual(pickTargets(world, valbrand, { kind: "oneEnemy" }, [token], true), [token], "unless the skill targetsTokens");
   assert.deepEqual(pickTargets(world, valbrand, { kind: "allEnemies" }, []), [lirien, token]);
@@ -706,7 +841,8 @@ test("summon slot: one token per side, hit by every role's basic attack and all-
   // Killed: it leaves the board and no life is lost.
   const third = summonToken(world, lirien, { kind: "test.wisp", maxHp: 30 });
   const before = world.state.players.B.livesLost;
-  dealDamage(world, valbrand, third, 100, "true", null);
+  // A spell is a legal damage source for the token; a fighter's basic hit is not.
+  dealDamage(world, null, third, 100, "true", "test.spell");
   assert.equal(world.state.units.includes(third), false);
   assert.equal(world.state.players.B.livesLost, before);
 });
@@ -754,7 +890,7 @@ test("typed shields: a physical Shield only absorbs physical damage, a magic one
   assert.equal(unit.shieldMagic, 140);
 });
 
-test("mage temporary card: Q 60% / E 30% / R 10%, kept through the opponent's next turn, gone after it", () => {
+test("mage temporary card: Q/E only at the existing 2:1 weighting, kept through the opponent's next turn, gone after it", () => {
   const counts = { Q: 0, E: 0, R: 0 };
   for (let seed = 1; seed <= 400; seed++) {
     const world = createGame(contentHost(), { seed, rosters: { A: ["lirien"], B: ["valbrand"] } });
@@ -774,9 +910,9 @@ test("mage temporary card: Q 60% / E 30% / R 10%, kept through the opponent's ne
   }
   const total = counts.Q + counts.E + counts.R;
   assert.ok(total >= 390, `every game dealt a mage card (${total})`);
-  assert.ok(counts.Q / total > 0.5 && counts.Q / total < 0.7, `Q ${counts.Q}`);
-  assert.ok(counts.E / total > 0.2 && counts.E / total < 0.4, `E ${counts.E}`);
-  assert.ok(counts.R / total > 0.04 && counts.R / total < 0.16, `R ${counts.R}`);
+  assert.ok(counts.Q / total > 0.57 && counts.Q / total < 0.77, `Q ${counts.Q}`);
+  assert.ok(counts.E / total > 0.23 && counts.E / total < 0.43, `E ${counts.E}`);
+  assert.equal(counts.R, 0, "ultimates are never mage temporary cards");
 });
 
 test("summon rounds: only rounds 1, 5, 12, 21, 30 summon and open a lane; the others go straight to the card play", () => {
@@ -801,14 +937,6 @@ test("summon rounds: only rounds 1, 5, 12, 21, 30 summon and open a lane; the ot
   assert.equal(lanesAt[5], 2);
   assert.equal(lanesAt[11], 2);
   assert.equal(lanesAt[12], 3);
-});
-
-test("Cinderclaw cannot pick an ultimate (R) as a Shell (owner)", () => {
-  const { world, ua: cinder } = duel("cinderclaw", "valbrand");
-  const junk = giveSkill(world, "A", "mirri.e", "mirri");
-  const cid = `g-${world.state.nextId++}`;
-  world.state.players.A.grave.push({ cid, kind: "skill", skillId: "lirien.r", heroId: "lirien" });
-  assert.throws(() => heroAction(world, "A", cinder.uid, "pickShell", [junk, cid]), /chiêu cuối/);
 });
 
 test("hero actions list their valid arguments for the bot and client (Pyrra's guns)", () => {

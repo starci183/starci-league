@@ -32,7 +32,7 @@ const gainSouls = (world: World, unit: Unit, burnt: Card[]): number => {
   while ((unit.stacks[MILESTONES] ?? 0) < reached) {
     unit.stacks[MILESTONES] = (unit.stacks[MILESTONES] ?? 0) + 1;
     world.state.players[unit.side].hand.push({ cid: nextId(world.state, "c"), kind: "skill", skillId: "mordrek.r", heroId: "mordrek" });
-    world.state.log.push(`Mordrek đủ ${reached * B.r5} Hồn: thêm 1 lá Last Rites`);
+    world.state.log.push(`Mordrek đủ ${reached * B.r5} Hồn: thêm 1 lá Lễ Tiễn Đưa`);
   }
   return souls;
 };
@@ -70,7 +70,7 @@ export const mordrek: HeroDef = {
     Q: {
       id: "mordrek.q",
       slot: "Q",
-      name: "Shovel Strike",
+      name: "Nhát Xẻng",
       speed: "normal",
       cost: B.q0,
       target: { kind: "opposite" },
@@ -85,7 +85,7 @@ export const mordrek: HeroDef = {
     E: {
       id: "mordrek.e",
       slot: "E",
-      name: "Bury",
+      name: "Chôn Vùi",
       speed: "quick",
       cost: (world, caster) => (targetedNow(world, caster) ? B.e0 : null),
       target: { kind: "opposite" },
@@ -101,7 +101,7 @@ export const mordrek: HeroDef = {
     R: {
       id: "mordrek.r",
       slot: "R",
-      name: "Last Rites",
+      name: "Lễ Tiễn Đưa",
       speed: "normal",
       cost: B.r0,
       target: { kind: "opposite" },

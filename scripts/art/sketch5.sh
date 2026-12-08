@@ -9,6 +9,7 @@ cd "$WD"
 BASE=$(cd "$ROOT" && python scripts/art/style_brief.py "$HERO")
 REFS=$(echo "$BASE" | head -1 | sed "s#--image=#--image=$ROOT/#g")
 TEXT=$(echo "$BASE" | tail -n +3)
+[ -n "$TEXT" ] || { echo "style_brief.py gave no brief for $HERO: stop (no Codex run)"; exit 1; }
 FRAMES=""; FRAMENOTE=""
 for f in *-frame.png; do [ -e "$f" ] || continue; FRAMES="$FRAMES --image=$WD/$f"; FRAMENOTE="$FRAMENOTE ${f%%-frame.png}: follow the attached $f exactly (true shapes, positions; scale or move it for the camera but keep it true; grey guide lines and letters are construction only, never drawn as objects)."; done
 for n in "$@"; do

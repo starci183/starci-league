@@ -8,6 +8,7 @@ import { otherSide, type DeckCard, type Side } from "./shared/engine/index";
 import type { StartMessage } from "./shared/online";
 import { lastDeckId, rememberDeck } from "./net/identity";
 import { contentHost, randomStarterDeck, startLocalMatch, type MatchMode } from "./net/local-match";
+import { BOARD_SCENARIOS, startBoardScenario, type BoardScenario } from "./net/board-scenario";
 import { fetchDecks, joinOnline, type OnlineSession } from "./net/online-match";
 import { buildDeckPick, type PickableDeck } from "./screens/deck-pick";
 import { buildDraft, type Drafters } from "./screens/draft";
@@ -18,6 +19,7 @@ import { C, alpha, box, button, clear, image, loadFonts, rect, skin, text } from
 import "./vfx/all";
 import "./vfx/variants/all";
 import { VARIANTS } from "./vfx/variants/index";
+import { variantsToInstall } from "./vfx/variants/latest";
 
 const { ccclass } = _decorator;
 
@@ -33,13 +35,23 @@ export class App extends Component {
     // `?vfx` (optionally `&hero=<id>`) in the preview URL opens the VFX gallery directly; `?watch` (optionally
     // `&level=easy|normal|hard`) starts a bot-against-bot match at once, for recording.
     const query = typeof location === "undefined" ? null : new URLSearchParams(location.search);
-    // `?variant=<id>` installs a VFX variant under review over its hero's current effects.
-    const variant = query?.get("variant");
-    if (variant) VARIANTS.get(variant)?.install();
+    // `?variant=<id>` installs a VFX variant under review over its hero's current effects; several ids may be joined by commas
+    // (a copy check: "krillmaw,lirien-vc"). The gallery (`?vfx`) installs the newest variant of EVERY hero (variants/latest.ts);
+    // there `?variant=<id>` swaps only those heroes and `?variant=default` keeps every hero's default (owner 2026-12-05).
+    // One broken variant must not stop the others (nor the app): it is skipped with a warning.
+    variantsToInstall(query?.get("variant"), !!query?.has("vfx")).forEach((v) => {
+      try {
+        VARIANTS.get(v)?.install();
+      } catch (err) {
+        console.warn(`VFX variant ${v} failed to install:`, err);
+      }
+    });
     // Handle for the end-to-end test in the browser console: `__app.online(null)`, `__app.play({ kind: "bot", level: "easy" })`.
-    (globalThis as Record<string, unknown>).__app = { online: (vsBot: BotLevel | null) => this.online(vsBot), play: (mode: MatchMode) => this.play(mode), menu: () => this.showMenu() };
+    (globalThis as Record<string, unknown>).__app = { online: (vsBot: BotLevel | null) => this.online(vsBot), play: (mode: MatchMode) => this.play(mode), menu: () => this.showMenu(), scenario: (name: BoardScenario) => this.scenario(name) };
     void loadFonts().then(() => {
       if (query?.has("vfx")) this.showGallery(query.get("hero") ?? undefined);
+      // `?scenario=stress` (dev, net/board-scenario.ts): a match board arranged so every layer shows at once
+      else if (BOARD_SCENARIOS.includes(query?.get("scenario") as BoardScenario)) this.scenario(query?.get("scenario") as BoardScenario);
       else if (query?.has("watch")) this.draftLocal({ kind: "watch", level: (query.get("level") as "easy" | "normal" | "hard" | null) ?? "hard" }, { A: randomStarterDeck(), B: randomStarterDeck() });
       else this.showMenu();
     });
@@ -96,8 +108,15 @@ export class App extends Component {
     const drafters: Drafters = mode.kind === "watch" ? { A: "bot", B: "bot" } : mode.kind === "bot" ? { A: "person", B: "bot" } : { A: "person", B: "person" };
     buildDraft(root, contentHost(), drafters, (result) => {
       clear(root);
-      buildMatch(root, startLocalMatch(mode, result.rosters, decks), this.showMenu, result.hidden);
+      buildMatch(root, startLocalMatch(mode, result.rosters, decks), this.showMenu, result.hidden, () => this.play(mode));
     }, this.showMenu);
+  };
+
+  /** A dev board scenario (net/board-scenario.ts): a real local match against the bot, arranged so every layer shows. */
+  private scenario = (name: BoardScenario): void => {
+    const root = this.root as Node;
+    clear(root);
+    buildMatch(root, startBoardScenario(name), this.showMenu, undefined, () => this.scenario(name));
   };
 
   /** A full-screen message with one button (loading, waiting, an error). */

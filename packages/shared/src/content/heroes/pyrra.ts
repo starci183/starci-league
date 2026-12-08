@@ -88,12 +88,12 @@ export const pyrra: HeroDef = {
     Q: {
       id: "pyrra.q",
       slot: "Q",
-      name: "Loose Cannon",
+      name: "Pháo Ngông",
       speed: "normal",
       cost: B.q0,
       target: { kind: "oneEnemy" },
       form: (caster) =>
-        gunOf(caster) === CANNON ? { key: "pyrra.q.cannon", name: "Drum Shell" } : { key: "pyrra.q.rattler", name: "Rattle Burst" },
+        gunOf(caster) === CANNON ? { key: "pyrra.q.cannon", name: "Đạn Trống" } : { key: "pyrra.q.rattler", name: "Liên Thanh" },
       resolve: (ctx) => {
         const gun = gunOf(ctx.caster);
         for (const target of ctx.targets) {
@@ -115,20 +115,20 @@ export const pyrra: HeroDef = {
     E: {
       id: "pyrra.e",
       slot: "E",
-      name: "Double Barrel",
+      name: "Nòng Đôi",
       speed: "quick",
       // Owner, 2026-11-29: Quick when Pyrra is shot; the shot is weakened and she fires back.
       cost: (world, caster) => (targetedNow(world, caster) ? B.e0 : null),
       target: { kind: "self" },
       resolve: (ctx) => {
         ctx.answer({ damageScale: B.e1, reflect: B.e2 });
-        ctx.log(`Double Barrel: đòn còn ${Math.round(B.e1 * 100)}%, Pyrra bắn trả ${Math.round(B.e2 * 100)}%`);
+        ctx.log(`Nòng Đôi: đòn còn ${Math.round(B.e1 * 100)}%, Pyrra bắn trả ${Math.round(B.e2 * 100)}%`);
       },
     },
     R: {
       id: "pyrra.r",
       slot: "R",
-      name: "Grand Finale",
+      name: "Màn Kết Rực Rỡ",
       speed: "normal",
       cost: B.r0,
       target: { kind: "oneEnemy" },

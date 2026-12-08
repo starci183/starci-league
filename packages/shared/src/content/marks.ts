@@ -7,8 +7,8 @@ import { HUNGER } from "./heroes/krillmaw.ts";
 import { PRISM } from "./heroes/lirien.ts";
 import { APPLES } from "./heroes/malus.ts";
 import { SOULS } from "./heroes/mordrek.ts";
+import { SHOW_P as ORRUND_P, SHOW_Q as ORRUND_Q, SHOW_R as ORRUND_R } from "./heroes/orrund.ts";
 import { FRENZY, GUN } from "./heroes/pyrra.ts";
-import { ESSENCE } from "./heroes/rinka.ts";
 import { DEMON_AD } from "./heroes/sangrath.ts";
 import { LIGHT as SELUNA_LIGHT } from "./heroes/seluna.ts";
 import { UNRAVEL } from "./heroes/velothur.ts";
@@ -28,9 +28,12 @@ export const MARKS: MarkDef[] = [
   { key: PRISM, heroId: "lirien", slot: "P", name: "Lăng Kính" },
   { key: APPLES, heroId: "malus", slot: "P", name: "Táo" },
   { key: SOULS, heroId: "mordrek", slot: "P", name: "Linh Hồn" },
+  // the aura armour every ally gets (owner 2026-12-05: everyone who receives shows the icon, no number; the amount is in the tooltip)
+  { key: ORRUND_P, heroId: "orrund", slot: "P", name: "Lõi Núi · Giáp", plain: true },
+  { key: ORRUND_Q, heroId: "orrund", slot: "Q", name: "Núi Hút · Giáp", plain: true },
+  { key: ORRUND_R, heroId: "orrund", slot: "R", name: "Núi Lở · Giáp", plain: true },
   { key: FRENZY, heroId: "pyrra", slot: "P", name: "Điên" },
   { key: GUN, heroId: "pyrra", slot: "Q", name: "Súng" },
-  { key: ESSENCE, heroId: "rinka", slot: "P", name: "Tinh Hoa" },
   { key: DEMON_AD, heroId: "sangrath", slot: "R", name: "Công Quỷ" },
   { key: SELUNA_LIGHT, heroId: "seluna", slot: "P", name: "Ánh Sao" },
   { key: UNRAVEL, heroId: "velothur", slot: "P", name: "Tháo Gỡ" },

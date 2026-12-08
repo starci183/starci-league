@@ -10,14 +10,14 @@ duy nhất Velothur tự chọn người (gom tầng rồi châm nổ). Càng í
 Lăng Kính của Lirien nằm mãi và cộng % Máu mỗi lần trúng; Phân Rã thì **tiêu đi khi nổ**, gây sát thương **chuẩn**, và lây.
 
 Vai: **Pháp sư** · Máu 330 · Công 60 · Phép 0 · Giáp 28 · Kháng 30 (chờ chốt). Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung.
-Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm theo đơn vị X,Y.
+Luật chung: Q và E ngang sức (thầy, 02/12/2026; trước đó Q luôn yếu hơn E); không có trần tích lũy; số đếm theo đơn vị X,Y.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Unravel | | | Khi một tia chiêu của tướng này gây sát thương cho một tướng địch còn sống: đặt 1 dấu Phân Rã lên tướng đó (không giới hạn). Khi một tướng địch có từ {p1} dấu Phân Rã trở lên: bỏ {p1} dấu trên nó, gây {p2 + p3 × Phép + p4 × Máu tối đa của nó} sát thương chuẩn cho nó, rồi chọn ngẫu nhiên 1 tướng địch khác tướng đó và đặt {p5} dấu Phân Rã lên tướng được chọn (nó có thể nổ tiếp). Khi tướng mang dấu Phân Rã bị hạ: mất {p6} số dấu. |
-| Q | Splitting Ray | thường | {q0} | 1 địch, rồi ngẫu nhiên | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó (1 tia), rồi chọn ngẫu nhiên {q3} tướng địch khác nó (không trùng) và gây {q4 + q5 × Phép} sát thương phép cho mỗi tướng đó (mỗi tướng 1 tia). |
-| E | Abyss Rift | thường | {e0} | tối đa {e1} địch | Chọn tối đa {e1} tướng địch; gây {e2 + e3 × Phép} sát thương phép cho mỗi tướng đó (tia 1), rồi với mỗi tướng đó còn sống: gây {e4} × Máu đã mất của nó sát thương phép (tia 2). |
-| R | Gaze of the Deep | thường | {r0} | mọi địch (ngẫu nhiên từng tia) | Chọn ngẫu nhiên 1 tướng địch còn sống (được trùng) và gây {r2 + r3 × Phép} sát thương phép cho nó, lặp lại {r1} lần (mỗi lần 1 tia), dừng sớm nếu không còn tướng địch. |
+| Passive | Tháo Gỡ | | | Khi một tia chiêu của tướng này gây sát thương cho một tướng địch còn sống: đặt 1 dấu Phân Rã lên tướng đó (không giới hạn). Khi một tướng địch có từ {p1} dấu Phân Rã trở lên: bỏ {p1} dấu trên nó, gây {p2 + p3 × Phép + p4 × Máu tối đa của nó} sát thương chuẩn cho nó, rồi chọn ngẫu nhiên 1 tướng địch khác tướng đó và đặt {p5} dấu Phân Rã lên tướng được chọn (nó có thể nổ tiếp). Khi tướng mang dấu Phân Rã bị hạ: mất {p6} số dấu. |
+| Q | Tia Chẻ | thường | {q0} | 1 địch, rồi ngẫu nhiên | Chọn 1 tướng địch; gây {q1 + q2 × Phép} sát thương phép cho nó (1 tia), rồi chọn ngẫu nhiên {q3} tướng địch khác nó (không trùng) và gây {q4 + q5 × Phép} sát thương phép cho mỗi tướng đó (mỗi tướng 1 tia). |
+| E | Khe Vực Thẳm | thường | {e0} | tối đa {e1} địch | Chọn tối đa {e1} tướng địch; gây {e2 + e3 × Phép} sát thương phép cho mỗi tướng đó (tia 1), rồi với mỗi tướng đó còn sống: gây {e4} × Máu đã mất của nó sát thương phép (tia 2). |
+| R | Ánh Nhìn Vực Sâu | thường | {r0} | mọi địch (ngẫu nhiên từng tia) | Chọn ngẫu nhiên 1 tướng địch còn sống (được trùng) và gây {r2 + r3 × Phép} sát thương phép cho nó, lặp lại {r1} lần (mỗi lần 1 tia), dừng sớm nếu không còn tướng địch. |
 
 **Thứ tự:** mỗi tia gây sát thương, rồi gắn Phân Rã, rồi (nếu đủ {p1}) nổ và lây, rồi mới tới tia kế tiếp. Lây không phải tia: tầng lây
 không tính là trúng, không gây sát thương riêng. Vì mỗi lần nổ tiêu {p1} tầng mà chỉ lây {p5} tầng ({p5} < {p1}), chuỗi nổ luôn dừng.
@@ -78,7 +78,7 @@ lần nổ: R thành chiêu gieo tầng cho E kế tiếp.
 
 - **Phân Rã là nội tại của Velothur:** chỉ tia của chính Velothur gắn tầng, châm nổ và lây. Chiêu mượn vẫn bắn đủ số tia và gây đủ
   sát thương phép, nhưng không gắn tầng; tầng có sẵn trên mục tiêu vẫn nằm đó (luật mượn 4, 5), không nổ.
-- **Mirri copy Gaze of the Deep:** trả {r0} + 20 = 80 mana; mỗi tia đọc max(Công, Phép) của Mirri (Công 62: 25 + 0,2 × 62 = 37,4
+- **Mirri copy Ánh Nhìn Vực Sâu:** trả {r0} + 20 = 80 mana; mỗi tia đọc max(Công, Phép) của Mirri (Công 62: 25 + 0,2 × 62 = 37,4
   mỗi tia), vẫn ngẫu nhiên trên phe địch của Mirri.
 - **Clasp cướp Q/E:** Clasp tung đúng chiêu gốc, trả mana từ bể phe Clasp; tia đọc Công/Phép của Clasp theo luật mượn.
 - **Cinderclaw tung lại từ mộ:** chiêu của Velothur không có khống chế nên chạy đủ, chỉ không có Phân Rã.

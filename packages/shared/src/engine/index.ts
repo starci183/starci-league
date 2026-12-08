@@ -6,7 +6,7 @@ export { RULES, type Role } from "./rules.ts";
 export * from "./types.ts";
 export * from "./host.ts";
 export * from "./formula.ts";
-export type { GameEvent } from "./events.ts";
+export type { GameEvent, StatusEndReason } from "./events.ts";
 export type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
 export {
   addStack,

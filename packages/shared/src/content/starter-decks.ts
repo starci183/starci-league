@@ -30,7 +30,7 @@ const RECIPES: DeckRecipe[] = [
   {
     id: "cuong-phong",
     name: "Cuồng Phong",
-    theme: "Cuồng Nộ, Tăng Tốc và đồ công: mỗi lá Đánh thường rút được thành một đòn thật đau cho tướng chủ lực.",
+    theme: "Cuồng Nộ, Liên Kích và đồ công: mỗi lá Đánh thường rút được thành một đòn thật đau cho tướng chủ lực.",
     spells: { frenzy: 3, haste: 3, exhaust: 3, root: 3, smite: 3, "blood-moon": 3, flash: 3, ignite: 3, blind: 2, "true-sight": 2 },
     items: { "long-sword": 3, "recurve-bow": 3, glove: 3, "giants-belt": 3 },
   },
@@ -100,7 +100,7 @@ const RECIPES: DeckRecipe[] = [
   {
     id: "muu-si",
     name: "Mưu Sĩ",
-    theme: "Tốc Biến, Đánh Tráo và Dịch Chuyển: đổi đường, rút bài, luôn đi trước một bước.",
+    theme: "Hoán Vị, Đánh Tráo và Hồi Sinh: đổi đường, rút bài, luôn đi trước một bước.",
     spells: { flash: 3, switcheroo: 3, teleport: 3, foresight: 3, sacrifice: 3, "mana-spring": 3, counterspell: 3, "true-sight": 3, stealth: 3, silence: 3 },
     items: { "recurve-bow": 3, glove: 3, tear: 3, "oversized-rod": 1 },
   },

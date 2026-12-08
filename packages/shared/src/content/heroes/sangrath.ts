@@ -1,8 +1,9 @@
+import { inFront } from "../../engine/cast.ts";
 import { hasStatus, healUnit, log, removeStatus } from "../../engine/combat.ts";
 import type { HeroDef, Hit, StatusDef, World } from "../../engine/host.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
-import { targetedNow } from "../targeting.ts";
+import { targetedNow, topLinkIsSingleTarget } from "../targeting.ts";
 
 const B = BALANCE.sangrath;
 /** Status on whoever cast Demon Rebirth: the demon form (more AD, one escape from death). */
@@ -21,7 +22,7 @@ export const lifestealFrac = (unit: Unit): number => B.p3 + (B.p4 - B.p3) * miss
  * Returns the HP paid.
  */
 export const payHp = (unit: Unit, frac: number): number => {
-  const paid = Math.max(0, Math.min(unit.hp - 1, Math.round(unit.hp * frac)));
+  const paid = Math.max(0, Math.min(unit.hp - 1, Math.max(1, Math.round(unit.hp * frac))));
   unit.hp -= paid;
   return paid;
 };
@@ -43,10 +44,10 @@ const scaleBasic = (unit: Unit, hit: Hit): void => {
   if (unit.base.ad > 0) hit.amount *= (unit.base.ad + bonusAd(unit)) / unit.base.ad;
 };
 
-/** The enemy that the link this Quick answers comes from (the one targeting the caster), alive. */
-const answeredEnemy = (world: World, caster: Unit, casterUid: string | undefined): Unit | null => {
-  const unit = world.state.units.find((u) => u.uid === casterUid);
-  return unit && unit.side !== caster.side && unit.respawnRound === null ? unit : null;
+/** Blood Guard answers an enemy basic attack or single-target skill, never an area, spell or trigger link. */
+const canGuard = (world: World, caster: Unit): boolean => {
+  const top = world.state.chain.at(-1);
+  return !!top && !top.spell && !top.trigger && topLinkIsSingleTarget(world) && targetedNow(world, caster);
 };
 
 /**
@@ -66,7 +67,8 @@ export const demonForm: StatusDef = {
   },
   preventDeath: (world, carrier) => {
     carrier.hp = Math.max(1, Math.round(carrier.base.maxHp * B.r4));
-    removeStatus(world, carrier, DEMON);
+    // "consume": the form saved its carrier from death (match-fx plays sangrath_demon_consume on this reason).
+    removeStatus(world, carrier, DEMON, undefined, "consume");
     log(world, `${carrier.heroId} hồi sinh từ dạng quỷ với ${carrier.hp} Máu`);
     return true;
   },
@@ -84,8 +86,18 @@ export const sangrath: HeroDef = {
   stats: { ...B.stats },
   passive: {
     // A basic attack pays p2 of current HP first, then hits with the AD that HP loss gives (the demon form scales it instead).
-    beforeHitDealt: (_world, carrier, hit) => {
+    beforeHitDealt: (world, carrier, hit) => {
+      // Items and redirects cannot give this fighter an off-lane hit or a summon-slot target. The hero locked in front when the
+      // link was cast still counts after it moved (Khoá theo tướng, owner 2026-12-05).
+      if (hit.source === carrier && hit.target.side !== carrier.side && !inFront(world, carrier, hit.target)) {
+        hit.cancelled = true;
+        return;
+      }
       if (!ownBasicHit(carrier, hit)) return;
+      if (carrier.hp <= 1) {
+        hit.cancelled = true;
+        return;
+      }
       payHp(carrier, B.p2);
       if (!hasStatus(carrier, DEMON)) scaleBasic(carrier, hit);
     },
@@ -99,13 +111,13 @@ export const sangrath: HeroDef = {
     Q: {
       id: "sangrath.q",
       slot: "Q",
-      name: "Crimson Cleave",
+      name: "Chém Huyết",
       speed: "normal",
       cost: (_world, caster, targets) => (caster.hp > 1 && targets.length > 0 ? B.q0 : null),
       target: { kind: "opposite" },
       resolve: (ctx) => {
         const target = ctx.targets[0];
-        if (!target) return;
+        if (!target || !ctx.inFront(target) || ctx.caster.hp <= 1) return;
         const paid = payHp(ctx.caster, B.q1);
         const amount = ctx.power({ base: B.q2, terms: [{ stat: "ad", ratio: B.q3 }] }) + B.q3 * bonusAd(ctx.caster) + B.q4 * paid;
         const lost = ctx.deal(target, amount, "physical");
@@ -115,28 +127,27 @@ export const sangrath: HeroDef = {
     E: {
       id: "sangrath.e",
       slot: "E",
-      name: "Blood Guard",
+      name: "Huyết Thuẫn",
       speed: "quick",
-      cost: (world, caster) => (caster.hp > 1 && targetedNow(world, caster) ? B.e0 : null),
+      cost: (world, caster) => (caster.hp > 1 && canGuard(world, caster) ? B.e0 : null),
       target: { kind: "self" },
       resolve: (ctx) => {
-        // Strikes the one targeting the caster (AUDIT A6), or the enemy opposite when that one is gone.
-        const enemy = answeredEnemy(ctx.world, ctx.caster, ctx.answered?.casterUid) ?? ctx.opposite(ctx.caster);
-        if (!enemy) return;
+        if (ctx.caster.hp <= 1) return;
         const paid = payHp(ctx.caster, B.e1);
-        const amount = ctx.power({ base: B.e2, terms: [{ stat: "ad", ratio: B.e3 }] }) + B.e3 * bonusAd(ctx.caster) + B.e4 * paid;
-        const lost = ctx.deal(enemy, amount, "physical");
-        if (lost > 0) ctx.shield(ctx.caster, lost * B.e5);
+        // The same linear missing-HP curve as Blood Price, evaluated AFTER the payment; no hit or lifesteal.
+        const multiplier = B.e5 + (B.e6 - B.e5) * missingFrac(ctx.caster);
+        ctx.shield(ctx.caster, paid * multiplier);
       },
     },
     R: {
       id: "sangrath.r",
       slot: "R",
-      name: "Demon Rebirth",
+      name: "Quỷ Tái Sinh",
       speed: "normal",
       cost: (_world, caster) => (caster.hp > 1 && !hasStatus(caster, DEMON) ? B.r0 : null),
       target: { kind: "self" },
       resolve: (ctx) => {
+        if (ctx.caster.hp <= 1 || hasStatus(ctx.caster, DEMON)) return;
         payHp(ctx.caster, B.r1);
         // r3 of the AD right after paying (a borrowed cast reads adaptive power through ctx.power).
         const extra = ctx.power({ base: 0, terms: [{ stat: "ad", ratio: B.r3 }] }) + B.r3 * passiveAd(ctx.caster);

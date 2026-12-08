@@ -11,6 +11,9 @@
 // Timings (seconds, speed 1): basic ~1.0, P ~0.8, Q ~1.8 (beat ~1.4, the funnel unwinds behind), E ~2.0 (beat ~1.6), R ~3.0 (promise ~2.8).
 // onBeat fires on each landing / shield close / heal rise, in hop order.
 import type { Graphics } from "cc";
+import "../variants/zephyra";
+import "../scenarios/zephyra";
+import { defineVariant, VARIANTS } from "../variants/index";
 import { clamp, ease, emit, fly, flash, lerp, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, shards, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
@@ -818,4 +821,5 @@ const install = (): void => {
   registerSkillVfx(skillKey("zephyra", "r"), skyEmbrace);
 };
 
-install();
+defineVariant("zephyra-cinematic", "zephyra", "Bản cũ: lông vũ và gió điện ảnh", install);
+VARIANTS.get("zephyra")?.install();

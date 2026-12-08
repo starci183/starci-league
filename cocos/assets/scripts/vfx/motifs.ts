@@ -98,11 +98,23 @@ export type StatusMark = "stun" | "silence" | "shred" | "blind" | "lit" | "isola
 /** Point above a slot's portrait, where marks play. */
 const head = (at: Pt): Pt => shift(at, 0, 78);
 
+/**
+ * The APPLY moment of a status mark (owner 2026-12-05 "choáng ... vfx choáng là hiệu ứng chung"): a state change gets its VFX before
+ * its icon. Marks listed here open with a short apply flash of STATUS_APPLY seconds; match-fx waits that long before the status (its
+ * board look and icon) is put on the unit. Shared by every hero.
+ */
+export const STATUS_APPLY = 0.25;
+export const hasApply = (id: string): boolean => id === "stun";
+
 /** Plays the shared mark of a status on a slot. Unknown ids play a neutral glint. Resolves after `secs`. */
 export const statusMark = async (layer: Node, at: Pt, id: string, secs = 0.8): Promise<void> => {
   const top = head(at);
   switch (id) {
-    case "stun": // three gold stars circling over the head
+    case "stun": // the apply moment (a gold star flash and a ring at the head, stars flung out), then three gold stars circling
+      flash(layer, top, [0xfff6d0, 0xffd23a], 30, 110, STATUS_APPLY + 0.1, 1);
+      ring(layer, top, [0xffd23a, 0xfff2a0], 24, 120, STATUS_APPLY + 0.1, 0.9);
+      sparks(layer, top, 8, [0xfff2a0, 0xffd23a, 0xffffff], [120, 220], { life: [0.2, 0.32] });
+      await wait(layer, STATUS_APPLY);
       await over(layer, secs, (t) => {
         for (let i = 0; i < 3; i++) {
           const a = t * TAU * 1.6 + (i * TAU) / 3;

@@ -1,0 +1,54 @@
+{
+ "cell": 256,
+ "board": [
+  1280,
+  720
+ ],
+ "items": {
+  "link-a": {
+   "blend": "normal",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 2,
+     "y": 2,
+     "w": 43,
+     "h": 70
+    }
+   ]
+  },
+  "link-b": {
+   "blend": "normal",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 49,
+     "y": 2,
+     "w": 13,
+     "h": 70
+    }
+   ]
+  },
+  "e-spear": {
+   "blend": "normal",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 66,
+     "y": 2,
+     "w": 29,
+     "h": 76
+    }
+   ]
+  }
+ }
+}

@@ -7,51 +7,80 @@
  * Ratios are fractions: 0.6 = 60% of the stat.
  */
 export const BALANCE = {
+  orrund: {
+    stats: { maxHp: 500, ad: 64, ap: 0, armor: 35, mr: 34 },
+    /** Mountain Core (locked 2026-12-05): refreshed each own Standby and on entry, team armor p1 + p3 x Orrund's base armor
+     *  (stats + items, without his own aura bonus); his two neighbours at the refresh get p2 times it. */
+    p1: 10, p2: 2, p3: 0.3,
+    /** Núi Hút (locked 2026-12-05): q0 mana; for q1 enemy turn(s) the 3 enemies facing Orrund and his neighbours must basic-attack
+     *  him (shared Khiêu Khích); he gains q2 x his base armor meanwhile. Refreshes, never stacks. */
+    q0: 25, q1: 1, q2: 1,
+    /** Vách Đá: e0 mana, reduce one answered physical hit by e1 + e2 × Orrund's base armor before mitigation. */
+    e0: 25, e1: 80, e2: 1,
+    /** Núi Lở: r0 mana, r1 own turns (X,Y), passive Armor multiplied by r2 (Armor only, no MR: owner 2026-12-05); caster cannot be Stunned. */
+    r0: 60, r1: 2, r2: 3,
+  },
+  velvette: {
+    stats: { maxHp: 360, ad: 60, ap: 0, armor: 30, mr: 34 },
+    /** Lật Kèo: while alive, p1 chance each resolving enemy basic attack hits its own ally. */
+    p1: 0.15,
+    /** Đổi Vận: immediately spend up to q1 + q2 × AP enemy hand attack cards on their own allies (X,Y). */
+    q0: 25, q1: 1, q2: 0.001,
+    /** Đổi Hướng: redirect one enemy attack/single-target skill to one of its own allies. */
+    e0: 25,
+    /** Chầu Cuối: every enemy hero immediately makes r1 + r2 × AP basic attacks on its own allies (X,Y). */
+    r0: 60, r1: 1, r2: 0.01,
+  },
   mirri: {
     stats: { maxHp: 340, ad: 62, ap: 0, armor: 30, mr: 34 },
-    /** Passive Wishing Glass: p1 R cards (X,Y) each time Mirri finishes casting her own Q or E (owner, 2026-11-30). */
+    /** Passive Wishing Glass: p1 R cards (X,Y) each time Mirri finishes casting her own Q or E (owner, 2026-12-02). */
     p1: 0.25,
     /** Q Hex Palm: q0 mana, damage {q1 + q2 × AP}. Cheap and light: played to fish for R (owner, 2026-11-30). */
-    q0: 5, q1: 60, q2: 0.25,
-    /** E Mirror Feast: e0 mana, damage {e1 + e2 × AP} + e3 × target max HP, heals e4 of the damage dealt. Cheap and light too. */
-    e0: 10, e1: 70, e2: 0.3, e3: 0.04, e4: 0.4,
+    q0: 5, q1: 70, q2: 0.28,
+    /** E Mirror Feast: e0 mana, damage {e1 + e2 × AP}, heals e4 of HP actually lost. Damage + healing equals Q before rounding. */
+    e0: 10, e1: 50, e2: 0.2, e4: 0.4,
     /** R Copycat: costs the copied R's mana + r0. */
     r0: 20,
   },
   lirien: {
     stats: { maxHp: 330, ad: 60, ap: 0, armor: 29, mr: 36 },
-    /** p1: extra damage per Prism on each skill hit, as a share of the target's max HP. */
-    p1: 0.005,
+    /** p1: flat bonus magic damage per Prism on each damaging skill hit (no cap). */
+    p1: 2,
     /** Q Shard Bolt: q0 mana, q1 shards (X,Y), each {q2 + q3 × AP}. */
-    q0: 15, q1: 3, q2: 36, q3: 0.15,
-    /** E Crystal Ward: e0 mana, the answered skill deals e1 of its damage, Lirien reflects e2 of it. */
-    e0: 80, e1: 0.7, e2: 0.6,
+    q0: 25, q1: 3, q2: 36, q3: 0.15,
+    /** E Crystal Ward: e0 mana, retains e1 damage; the blocked amount returns in e2 shards (X,Y). */
+    e0: 25, e1: 0.67, e2: 3,
     /** R Shardfall: r0 mana, {r1 + r2 × AP} + r3 per Prism on each enemy. */
     r0: 60, r1: 95, r2: 0.6, r3: 15,
   },
   valbrand: {
     stats: { maxHp: 450, ad: 75, ap: 0, armor: 36, mr: 30 },
-    /** Passive Steadfast: +p1 max HP, +p2 more per empty item slot (p3 slots, no items yet); Q and E deal +p4 per enemy lane
-     *  without a living hero (all 5 lanes count, unopened and dead ones included). */
-    p1: 0.03, p2: 0.02, p3: 3, p4: 0.03,
+    /** Steadfast: each empty item slot grants p1 max HP and p2 AD; after a skill-free own turn,
+     *  the next basic attack deals +p3 damage. Flat, consumed by that attack, never accumulated. */
+    p1: 15, p2: 10, p3: 0.1,
     /** Q Silencing Strike: q0 mana, {q1 + q2 × AD}, Silence q3 turns; at most q4 casts per turn. */
-    q0: 0, q1: 35, q2: 0.9, q3: 1, q4: 2,
-    /** E Iron Whirl: e0 mana, Quick when Valbrand is targeted, {e1 + e2 × AD} on the enemy opposite and e5 of it on up to e4
-     *  other enemies, heals e3 of the total damage dealt; at most e6 casts per turn. */
-    e0: 0, e1: 40, e2: 0.95, e3: 0.4, e4: 2, e5: 0.3, e6: 1,
-    /** R Vanguard's Verdict: r0 mana, true {r1 + r2 × target max HP}, × r3 on the enemy opposite; at most r4 casts per turn. */
-    r0: 0, r1: 60, r2: 0.12, r3: 2, r4: 1,
+    q0: 0, q1: 56, q2: 1.4, q3: 1, q4: 2,
+    /** E Iron Whirl: e0 mana, Quick when targeted or on an empty own-turn chain; opposite only,
+     *  {e1 + e2 × AD}, heals e3 of HP lost; at most e6 casts per turn. Q damage = E damage + full healing before rounding. */
+    e0: 0, e1: 40, e2: 1, e3: 0.4, e6: 1,
+    /** R Vanguard's Verdict: r0 mana, opposite only, true {r1 + r2 × empty-slot HP bonus + r3 × empty-slot AD bonus};
+     *  at most r4 casts per turn. Borrowers without Steadfast get the base, not the original hero's bonuses. */
+    r0: 0, r1: 120, r2: 0.8, r3: 3, r4: 1,
   },
   cinderclaw: {
     stats: { maxHp: 330, ad: 60, ap: 0, armor: 30, mr: 32 },
-    /** Passive Scrap Shell: a Shell costs p1 less mana (floored at 0). */
-    p1: 15,
-    /** Q Flame Pipe: q0 mana, up to q1 enemies, each {q2 + q3 × AP} + q4 per Scrap. */
-    q0: 15, q1: 3, q2: 40, q3: 0.25, q4: 1,
-    /** E Magma Shell: e0 mana, shield {e1 + e2 × AP} + e3 per Scrap, burns e4 of the shield an attacker breaks. */
-    e0: 30, e1: 85, e2: 0.6, e3: 4, e4: 0.3,
-    /** R Eruption: r0 mana, mills r1 skill cards (X,Y), then {r2 + r3 × AP} + r4 per Scrap on every enemy. */
-    r0: 60, r1: 3, r2: 80, r3: 0.6, r4: 4,
+    /** Passive Scrap Shell (owner, 2026-12-05): his Draw Phase skill choice takes a Q/E skill card from his side's graveyard
+     *  as a Shell instead of a new card. A Shell costs p1 less mana (floored at 0) and deals, shields and heals
+     *  × (1 + p2 × Scrap). */
+    p1: 25, p2: 0.02,
+    /** Q Flame Pipe: q0 mana, creates q5 skill cards (X,Y) of his side's heroes in its graveyard first, then up to q1 enemies,
+     *  each {q2 + q3 × AP} + q4 per Scrap. */
+    q0: 15, q1: 3, q2: 30, q3: 0.25, q4: 1, q5: 1,
+    /** E Magma Shell: e0 mana, creates e5 skill cards (X,Y) in the graveyard first, then shield {e1 + e2 × AP} + e3 per Scrap, burns e4 of
+     *  the shield an attacker breaks. */
+    e0: 30, e1: 65, e2: 0.6, e3: 3, e4: 0.3, e5: 1,
+    /** R Eruption: r0 mana, creates r1 skill cards (X,Y) in the graveyard, then {r2 + r3 × AP} + r4 per Scrap on every enemy. */
+    r0: 60, r1: 3, r2: 60, r3: 0.6, r4: 3,
   },
   mordrek: {
     stats: { maxHp: 450, ad: 70, ap: 0, armor: 34, mr: 30 },
@@ -91,19 +120,23 @@ export const BALANCE = {
      */
     p1: 5, p2: 2,
     /**
-     * Q Light Bind, Quick at any time: q0 mana, {q1 + q2 × AP} magic on 1 enemy. Kept well under E (the price of answering
-     * in the opponent's turn): 50 at 0 AP, 95 at 90 AP; Rinka's normal-speed Q is 110 + 0.5 × AP for comparison.
+     * Q Light Bind (v2, owner 2026-12-02), Quick at any time: q0 mana, {q1 + q2 × AP} magic on 1 enemy, then Root (Xích Chân)
+     * q3 turns (X,Y) if it lives. Q and E are equal in power: Q 110 (83 after 32 MR, 20%) plus a Root that makes a pending
+     * basic attack of the target miss; E alone 115, after a 45-mana team turn 160.
      */
-    q0: 15, q1: 50, q2: 0.5,
-    /** E Lucent Orb: e0 mana, {e1 + e2 × AP} magic on 1 enemy: 135 at 0 AP, 189 at 90 AP (the mage E band, docs/BALANCE.md). */
-    e0: 30, e1: 135, e2: 0.6,
+    q0: 15, q1: 110, q2: 0.5, q3: 1,
     /**
-     * R Sunbeam, the cardless button, once per own turn: a fixed r0 mana (owner: 120), {r2 + r3 × AP} magic on 1 enemy:
-     * 300 at 0 AP, 343 at 48 AP (after her first Sunbeam), 381 at 90 AP. 120 mana is 1.5 starting pools or 24 turns of
-     * regen, twice a card R's price, so it hits a little above a card R (Rinka's 285 + 0.7 × AP for 60 mana): 300 magic
-     * through 32 MR is 227, inside the R band (54% of the 420-HP reference), never a full-HP kill alone.
+     * E Lucent Orb (v2): e0 mana, {e1 + e2 × AP + e3 × M} magic on 1 enemy, M = mana her side paid since its turn started
+     * (`Player.manaSpentThisTurn`, its own cost, Quick answers and Sunbeam included). The finisher of a turn the team pours mana
+     * into: 115 alone (e0 25 counts), 160 after 45 more; no cap, the pool refills only 5 a turn so big turns are rare.
      */
-    r0: 120, r2: 300, r3: 0.9,
+    e0: 25, e1: 90, e2: 0.5, e3: 1,
+    /**
+     * R Sunbeam, the cardless button, once per own turn: a fixed r0 mana (owner: 120), {r2 + r3 × AP} magic on 1 enemy.
+     * v2 (owner 2026-12-02): r2 300 → 260 so a mage stays under the marksmen: 303 at 48 AP (its own 120 mana teaches her 48
+     * AP first), 230 after 32 MR = 55% of the 420-HP reference.
+     */
+    r0: 120, r2: 260, r3: 0.9,
   },
   kaszhra: {
     stats: { maxHp: 320, ad: 80, ap: 0, armor: 28, mr: 28 },
@@ -120,9 +153,11 @@ export const BALANCE = {
   },
   rinka: {
     stats: { maxHp: 340, ad: 70, ap: 0, armor: 28, mr: 30 },
-    /** Passive Essence: +p1 Essence (X,Y) per basic attack card, per skill she casts and per lane change; every Essence +p2
-     *  damage on Q, E, R, +p3 magic damage on each basic hit and +p4 attack speed; dying loses p5 of it. */
-    p1: 1, p2: 2, p3: 1, p4: 0.03, p5: 0.5,
+    /** Passive Hồ Ly Lướt (owner, 2026-12-05; replaces the Essence stacks): a lane change gives one charge (never more than
+     *  one); her next Q, E or R spends it for +p1 damage. 35%: one charged skill a round (~125-150 raw) adds about what Essence
+     *  added to her two skills a round at rounds 3-6 (+36 → +72, mean ~54), and a charged R (285 → 385, 69% of the 420
+     *  reference after MR) stays inside the R band's 70% top edge (docs/heroes/rinka.md). */
+    p1: 0.35,
     /** Q Fan Gust: q0 mana, {q1 + q2 × AP} magic, then q3 × target missing HP as true damage. */
     q0: 15, q1: 110, q2: 0.5, q3: 0.05,
     /** E Spirit Swap: e0 mana, swaps lanes with another ally, then {e1 + e2 × AP} magic on the enemy opposite her new lane. */
@@ -149,63 +184,65 @@ export const BALANCE = {
      *  Hunger: every basic attack hit deals p3 × target max HP + p4 more; Hunger gained × (1 + p5 × crit); dying: +p6, none lost. */
     p1: 1, p2: 1, p3: 0.005, p4: 2, p5: 2, p6: 3,
     /** Q Corroding Bubble: q0 mana, {q1 + q2 × AD}, Armor Shred q3 turns. */
-    q0: 15, q1: 70, q2: 0.6, q3: 2,
+    q0: 25, q1: 150, q2: 0.6, q3: 2,
     /** E Torrent Barrage: e0 mana, e1 turns of his side: every attack hit also hits every other enemy for e3 of it; each hit
      *  adds e2 × that enemy's max HP. */
-    e0: 30, e1: 2, e2: 0.04, e3: 0.2,
+    e0: 30, e1: 2, e2: 0.01, e3: 0.1,
     /** R Depth Charge: r0 mana, {r1 + r2 × AD} + (r3 + r4 per Hunger) × target max HP; a kill gives r5 Hunger (X,Y). */
     r0: 60, r1: 175, r2: 0.8, r3: 0.1, r4: 0.005, r5: 3,
   },
   zephyra: {
     stats: { maxHp: 350, ad: 67, ap: 0, armor: 28, mr: 29 },
-    /** Passive Tailwind: every p1 Shield her side receives gives 1 Tailwind (no cap); each Tailwind: new Shields on her side
-     *  +p2, her allies that still have a Shield +p3 attack speed; dying loses p4 of it. */
-    p1: 150, p2: 0.06, p3: 0.08, p4: 0.5,
-    /** Q Gale Burst: q0 mana, {q1 + q2 × AP} + q3 × her side's total Shield (not spent) magic, Stun {q4 + q5 × AP} turns (X,Y). */
-    q0: 25, q1: 40, q2: 0.4, q3: 0.25, q4: 0.6, q5: 0.002,
-    /** E Eye of the Storm (Quick when an ally is targeted): {e1 + e2 × AP} Shield on it, and Eye of the Storm: +AD and +AP equal
-     *  to e3 × its current Shield while it has one. */
-    e0: 25, e1: 90, e2: 0.6, e3: 0.3,
-    /** R Sky Embrace (Quick when an ally is targeted): every ally gains {r1 + r2 × AP} Shield, then heals r3 of that Shield. */
-    r0: 60, r1: 60, r2: 0.6, r3: 0.5,
+    /** Tailwind has no pool: shielded allies gain flat p3 attack speed. Broken Shields pass p4 to an adjacent ally;
+     * each own Standby grants p5 flat Shield to the lowest-HP eligible ally. */
+    p3: 0.08, p4: 0.25, p5: 15,
+    /** Q Gale Burst: immediate q1 + q2 AP Shield, with no accumulated resource required. */
+    q0: 25, q1: 120, q2: 0.6,
+    /** E: same value as Q, Quick only against an enemy attack or single-target skill aimed at the chosen ally. */
+    e0: 25, e1: 120, e2: 0.6,
+    /** R Bao Loc: r1 + r2 AP Shield per ally; broken Shields pass 100% for r3 own turns. */
+    r0: 60, r1: 70, r2: 0.6, r3: 2,
   },
   seluna: {
     stats: { maxHp: 375, ad: 66, ap: 0, armor: 28, mr: 30 },
-    /** Passive Starlight Grace: 1 Holy Light per p1 HP she restores to her side; every Light +p2 on the heals she gives; her
-     *  side's basic attack, when the attacker still has more HP than its target, deals {p3 + p4 × AP} more; dying loses p5. */
-    p1: 150, p2: 0.03, p3: 12, p4: 0.12, p5: 0.5,
-    /** Q Falling Star: q0 mana, {q1 + q2 × AP} magic; if it dealt damage the caster heals {q3 + q4 × AP}. */
-    q0: 15, q1: 75, q2: 0.5, q3: 30, q4: 0.3,
-    /** E Life Exchange, Quick when an enemy targets exactly one other ally: e0 mana, the caster pays e1 HP (never below 1), the
-     *  ally heals {e2 + e3 × AP}. */
-    e0: 25, e1: 40, e2: 100, e3: 0.7,
-    /** R Constellation Wish: r0 mana, every ally heals {r1 + r2 × AP}, × r4 for those under r3 of their max HP. */
-    r0: 60, r1: 70, r2: 0.7, r3: 0.4, r4: 2,
+    /** Each own Standby heals the lowest-current-HP eligible ally for p3, with no accumulated resource. */
+    p3: 15,
+    /** Q: q0 mana, heal q1 + q2 × missing HP at full strength from summon onward. */
+    q0: 25, q1: 60, q2: 0.35,
+    /** E: same heal/cost as Q, Quick to rescue an ally below e3 HP or threatened below it by the pending enemy link. */
+    e0: 25, e1: 60, e2: 0.35, e3: 0.3,
+    /** Full Moon: heal each ally r1 + r2 × missing HP;
+     *  overhealing becomes uncapped Star Blood for r3 own-side turn ends. */
+    r0: 60, r1: 70, r2: 0.35, r3: 2,
   },
   solenne: {
     stats: { maxHp: 500, ad: 64, ap: 0, armor: 35, mr: 33 },
-    /** Passive Dawnplate: +p1 of her base armor; every skill scales on armor (Dawn Riposte's temporary armor included). */
-    p1: 0.25,
-    /** Q Sunrise Bash: q0 mana, {q1 + q2 × armor} physical on the enemy opposite, Stun {q3 + q4 × armor} turns (X,Y). */
-    q0: 20, q1: 20, q2: 0.8, q3: 1, q4: 0.004,
-    /** E Dawn Riposte, Quick when Solenne is targeted: e0 mana, {e1 + e2 × armor} magic on the one targeting her, Stun
-     *  {e3 + e4 × armor} turns (X,Y, so its link fizzles), and {e5 + e6 × armor} armor for e7 turns. */
-    e0: 25, e1: 35, e2: 0.6, e3: 1, e4: 0.003, e5: 10, e6: 0.4, e7: 2,
-    /** R Daybreak: r0 mana, {r1 + r2 × armor} magic on every enemy; only the enemy opposite is Stunned {r3 + r4 × armor} turns. */
-    r0: 60, r1: 70, r2: 0.9, r3: 2, r4: 0.005,
+    /** Passive Dawnlight (owner rework 2026-12-05): each allied hero hit on an enemy hero has p1 chance to Stun p2 turns, Solenne's
+     *  own hits p1 x p4; only the first p5 hits of each cast or attack roll (Solenne's own: per target). A Stunned enemy hero takes
+     *  +p3 x Solenne's max HP from every hit. */
+    p1: 0.15, p2: 1, p3: 0.02, p4: 2, p5: 3,
+    /** Q Sunrise Bash: Quick, q0 mana, a sure Stun of q1 turns (X,Y) on the opposite hero, no damage. */
+    q0: 25, q1: 1,
+    /** E Dawn Riposte: Quick against an attack/single-target skill aimed at the caster; e0 mana, e1 physical stabs on that link's
+     *  caster, each e2 x the caster's max HP (each stab may roll the passive). */
+    e0: 25, e1: 3, e2: 0.03,
+    /** R Daybreak: r0 mana, r1 magic waves over every enemy hero, each r2 x the caster's max HP; no sure Stun (the passive rolls). */
+    r0: 60, r1: 2, r2: 0.04,
   },
   borvik: {
     stats: { maxHp: 500, ad: 64, ap: 0, armor: 35, mr: 34 },
-    /** Passive Frostmark · Twin Armor: an ally (not the placer) hitting a Frostmarked enemy Stuns it p1 turns and gives Borvik p2
-     *  Twin Armor (his own mark); each enemy basic attack on Borvik +p3 Twin Armor; each Twin Armor +p4 armor and MR; dying loses p5. */
-    p1: 1, p2: 2, p3: 1, p4: 1.5, p5: 0.5,
-    /** Q Glacier Toss: q0 mana, {q1 + q2 × max HP} magic, Frostmark q3 turns. */
-    q0: 25, q1: 65, q2: 0.1, q3: 2,
+    /** Always carry p1 of enemy hits on allies in the two adjacent lanes; Q/R supersede this share. */
+    p1: 0.2,
+    /** Twin Armor: every landed hit grants p3 stacks, each +p4 armor and MR, uncapped; death loses p5 of the stacks. */
+    p3: 1, p4: 1.5, p5: 0.5,
+    /** Q Ice Wall (one other ally hero, any lane): q0 mana; shield {q1 + q2 × Borvik's Song Giáp now} on that ally until the next own
+     *  turn. Each enemy hit it absorbs gives Borvik p3 Song Giáp. First pass, Q = E: 100 + 4 × 10 stacks = 140 (E saves 144 for 25 mana). */
+    q0: 25, q1: 100, q2: 4,
     /** E Bulwark (Quick when exactly one other ally is targeted): e0 mana, the link moves onto Borvik at e1 of its damage,
-     *  shield {e2 + e3 × max HP + e4 × armor}, e5 Twin Armor. */
-    e0: 25, e1: 0.6, e2: 40, e3: 0.06, e4: 0.5, e5: 2,
-    /** R Avalanche: r0 mana, {r1 + r2 × max HP} magic on every enemy, Stun r3 turns on the enemy opposite, r4 on the others. */
-    r0: 55, r1: 50, r2: 0.08, r3: 2, r4: 1,
+     *  shield {e2 + e3 × max HP + e4 × armor} before the hit. No stacks just for casting. */
+    e0: 25, e1: 0.6, e2: 40, e3: 0.06, e4: 0.5,
+    /** R Ice Fortress: r0 mana; carry every enemy hit on another ally at r1 damage, HP floor 1 until next own turn. */
+    r0: 55, r1: 0.5,
   },
   sangrath: {
     stats: { maxHp: 420, ad: 74, ap: 0, armor: 30, mr: 29 },
@@ -214,49 +251,53 @@ export const BALANCE = {
     p1: 1, p2: 0.1, p3: 0.1, p4: 1,
     /** Q Crimson Cleave: q0 mana, pays q1 of current HP, {q2 + q3 × AD} + q4 × HP paid on the enemy opposite, drains p3 → p4. */
     q0: 0, q1: 0.2, q2: 20, q3: 0.9, q4: 1,
-    /** E Blood Guard, Quick when targeted: e0 mana, pays e1 of current HP, {e2 + e3 × AD} + e4 × HP paid on the one targeting
-     *  the caster, shield e5 of the damage dealt. */
-    e0: 0, e1: 0.2, e2: 30, e3: 1, e4: 1, e5: 0.5,
+    /** E Blood Guard, Quick when an enemy attack or single-target skill targets the caster: pays e1 of current HP,
+     *  shields HP paid × [e5 + (e6 - e5) × missing HP share after payment], the passive's linear curve. No damage.
+     *  Full HP: 138 Shield vs Q 139 through 32 armor; half HP: 123 vs 128. */
+    e0: 0, e1: 0.2, e5: 1, e6: 4.2,
     /** R Demon Rebirth: r0 mana, pays r1 of current HP, demon r2 turns with +r3 of AD; dying as a demon leaves r4 of max HP. */
     r0: 0, r1: 0.5, r2: 2, r3: 0.5, r4: 0.3,
   },
   noctua: {
     stats: { maxHp: 440, ad: 72, ap: 0, armor: 32, mr: 30 },
     /**
-     * Passive Owl Eyes (owner's kit of 2026-12-01, "phản công cầu may"): each enemy basic hit on Noctua misses with chance p1
-     * (seeded rng, provisional "tính sau"). Every miss counters the attacker for {p3 + p4 × AD} physical (20 + 0.3 × 72 = 42,
-     * about 30 through 36 Armor: a sting, under half a basic attack, since a 5-card R volley may roll many misses) and gives her
-     * side 1 temporary E card, at most 1 per turn. p2 enemy turns in a row with no enemy basic attack on her also give 1 E card.
+     * Passive Owl Eyes (owner's kit of 2026-12-02): each enemy basic attack on Noctua is rolled when it joins the chain: dodged with
+     * chance {p1 + p2 × AD} (no cap; 0.2 + 0.001 × 72 = 27%). A dodge counter-stabs the enemy opposite for {p3 + p4 × AD} physical
+     * (20 + 0.3 × 72 = 42, a sting, not an attack). Each roll gives 1 temporary Q with chance p5 and 1 temporary E with chance p6
+     * (X,Y units; start 1 = certain).
      */
-    p1: 0.2, p2: 2, p3: 20, p4: 0.3,
-    /** Q Needle Thrust: q0 mana, {q1 + q2 × AD} physical on one enemy (115 at AD 72; no bonus any more). */
-    q0: 15, q1: 65, q2: 0.7,
+    p1: 0.2, p2: 0.001, p3: 20, p4: 0.3, p5: 1, p6: 1,
     /**
-     * E Lantern Lure, Quick on an enemy basic attack aimed at another ally: e0 mana, the attack hits Noctua instead and each of
-     * its hits misses with p1 + e1 (20% + 40% = 60%). It saves an ally a whole attack and usually counters, so it costs like a
-     * strong answer (e0 20, Sylvaren's Leafstep 30 only weakens the hit); many of her E cards come free from the passive.
+     * Q Needle Thrust, Quick only after a dodge: q0 mana, the counter-stab gets {q1 + q2 × AD} more physical (50 + 0.9 × 72 = 115,
+     * about 87 through 32 Armor; the stab itself is 32). Measured as damage, like every Q.
      */
-    e0: 20, e1: 0.4,
+    q0: 20, q1: 50, q2: 0.9,
     /**
-     * R Moth Swarm: r0 mana, burns every basic-attack card in the enemy hand; each is one forced basic attack on Noctua by the enemy
-     * heroes in turn (each hit: p1 miss → counter). Card denial plus a counter storm, paid in her own HP: 50, the utility-R floor
-     * of docs/BALANCE.md (50-70).
+     * E Night Glide, Quick only when Owl Eyes failed against the enemy opposite: e0 mana, the dodge becomes certain (e1 = 1) and the
+     * counter-stab follows. Measured as damage prevented plus the stab: a 80-Attack hit is 61 through 32 Armor + the stab 32 = 93.
      */
-    r0: 50,
+    e0: 30, e1: 1,
+    /**
+     * R Moonlit Ball: r0 mana, the opposite enemy attacks her with every basic-attack card in its hand, one after another; each hit
+     * on her adds r1 to her dodge chance for the rest of the ball. Utility R floor 50 (docs/BALANCE.md band 50-70).
+     */
+    r0: 50, r1: 0.1,
   },
   malus: {
     stats: { maxHp: 380, ad: 62, ap: 0, armor: 32, mr: 33 },
-    /** Passive Harvest: p1 Apples (X,Y) at the start of each own turn, no cap; once per own turn give 1 to another ally: it heals
-     *  {p2 + p3 × its max HP} and loses one harmful status (crowd control first); dying loses p4 of the Apples. */
-    p1: 1, p2: 25, p3: 0.04, p4: 1,
-    /** Q Rootgrasp: q0 mana, {q1 + q2 × AP} magic, Stun {q3 + q4 × Apples held} turns (X,Y); the Apples are not spent. */
-    q0: 20, q1: 40, q2: 0.4, q3: 0.4, q4: 0.1,
-    /** E Blossom Ward (Quick when an ally is targeted): e0 mana, Bloom Shield {e1 + e2 × AP} on it; when it breaks, the one who
-     *  broke it takes {e3 + e4 × AP} magic. */
-    e0: 25, e1: 80, e2: 0.6, e3: 60, e4: 0.5,
-    /** R Orchard Guardian: r0 mana, a Guardian tree (a token in the summon slot, r4 HP, no armor or MR) strikes r1 times (X,Y),
-     *  once at the start of each own turn, {r2 + r3 × AP} magic on the enemy opposite Malus (else a random enemy), then withers. */
-    r0: 60, r1: 2, r2: 145, r3: 0.6, r4: 120,
+    /** Passive Harvest (no stockpile, owner 2026-12-02): reset to p1 = 1 Apple each own Standby; unused Apples expire at round end.
+     *  The first crowd control an ally hero (Malus included) receives in a turn, while Malus is alive with an Apple, is eaten: 1 Apple, the
+     *  status leaves, the ally heals {p2 + p3 × its max HP}; the enemy unit that applied it gets Pollen (Phấn Hoa) for p4 turns. */
+    p1: 1, p2: 25, p3: 0.04, p4: 2,
+    /** Q Bùng Phấn: q0 mana, {q1 + q2 × AP} magic on one enemy; a Pollen carrier loses the mark and is Silenced q3 turns (X,Y). */
+    q0: 20, q1: 120, q2: 1.3, q3: 1,
+    /** E Blossom Ward (Quick when an ally is targeted): e0 mana and 1 Apple, Bloom Shield {e1 + e2 × AP} on it; when it breaks, the one who
+     *  broke it takes {e3 + e4 × AP} magic. Shares the round's only Apple with Harvest. At 0/100 AP, net HP after the lost
+     *  43-HP Apple heal is about 92/190 versus Q's 91/189 against 32 MR (within 2%). */
+    e0: 25, e1: 90, e2: 0.6, e3: 60, e4: 0.5,
+    /** R Vườn Thiêng: r0 mana, a Guardian tree (a token in the summon slot, r2 HP, no armor or MR) for r1 own turns (X,Y): while
+     *  it stands each crowd control an Apple eats bounces back onto the enemy that cast it (a bounced one never bounces again). */
+    r0: 60, r1: 3, r2: 150,
   },
   clasp: {
     stats: { maxHp: 500, ad: 64, ap: 0, armor: 34, mr: 33 },
@@ -271,58 +312,60 @@ export const BALANCE = {
   },
   ravessa: {
     stats: { maxHp: 320, ad: 76, ap: 0, armor: 28, mr: 28 },
-    /** Passive Fallen Blades (owner, 2026-11-30): when she is summoned, one of her Q cards and one of her E cards move from her
-     *  side's deck to the hand, and with chance p1 (X,Y count) one of her R cards too; only cards still in the deck. */
-    p1: 0.3,
-    /** Q Blade Toss (Quick): q0 mana, {q1 + q2 × AD} physical on the enemy opposite her; as a Quick play (answering on the chain
-     *  or in the opponent's turn) her side also draws q3 cards (X,Y). */
-    q0: 20, q1: 35, q2: 0.55, q3: 0.5,
-    /** E Shadow Step (Quick): e0 mana, swaps lanes with another living ally; as a Quick play she also takes e1 less damage until
-     *  the end of the current turn (status Shadow Veil). */
-    e0: 25, e1: 0.3,
-    /** R Emerald Lotus (Quick): only as chain link r3 + 1 or later (the chain already holds r3 links); r0 mana, {r1 + r2 × AD}
-     *  physical on the enemy opposite her and on each enemy in the two lanes next to it. */
-    r0: 60, r1: 40, r2: 0.8, r3: 2,
+    /** Passive Fallen Blades: any chain reaching link p1 grants p4 Jade Edge marks (X,Y), once per chain, kept through death;
+     *  she holds at most p5 marks (owner 2026-12-05; gains beyond it are lost). Her next basic attack spends all marks for +p3
+     *  physical damage each. Resolving a chain where she played a card at link p1+ still grants p2 lasting skill cards (X,Y),
+     *  rolled with RULES.skillDrawOdds. */
+    p1: 3, p2: 1, p3: 30, p4: 1, p5: 2,
+    /** Q Blade Toss (Quick): q0 mana, {q1 + q3 × links below it on the chain + q2 × AD} physical on the enemy opposite her
+     *  (proposed: q1 35 → 60, q2 0.55 → 0.8, q3 = bonus per link below). */
+    q0: 20, q1: 60, q2: 0.8, q3: 30,
+    /** E Shadow Step (Quick): e0 mana (proposed 25 → 30), she swaps lanes with her living ally opposite the chosen enemy and
+     *  leaves a Shadow that negates the first enemy skill or attack landing on her before the end of the current turn. */
+    e0: 30,
+    /** R Emerald Lotus (Quick): only as chain link r3 or later; r0 mana, {r1 + r2 × AD} physical (2x on the enemy opposite her, owner 2026-12-03) on the enemy opposite her and
+     *  on each enemy in the two lanes next to it. */
+    r0: 60, r1: 40, r2: 0.8, r3: 3,
   },
   brannoch: {
     stats: { maxHp: 460, ad: 74, ap: 0, armor: 33, mr: 30 },
-    /** Passive Momentum (Đà): each basic attack or cast that damages an enemy hero gives him p1 Momentum (X,Y); each Momentum
-     *  makes all his damage +p2. No cap; dying loses p3 of it (rounded down). No bleeding (owner, 2026-11-30). */
-    p1: 1, p2: 0.03, p3: 0.5,
-    /** Q Felling Arc: q0 mana, the enemy opposite takes {q1 + q2 × AD}, he gains q3 more Momentum (X,Y) and heals q4 per Momentum. */
-    q0: 15, q1: 40, q2: 1, q3: 2, q4: 3,
-    /** E Timber Hook: e0 mana, one enemy is hooked opposite him, takes {e1 + e2 × AD} and is rooted e3 turns. */
-    e0: 30, e1: 60, e2: 1, e3: 1,
-    /** R Last Fell: r0 mana, true {r1 + r2 × AD + r3 × target max HP} + r4 per Momentum he has, × (1 + r5 × the target's missing
-     *  HP share); a kill sends the card back to the hand, otherwise it goes into the top r6 cards of the deck. */
-    r0: 60, r1: 120, r2: 0.8, r3: 0.06, r4: 6, r5: 0.5, r6: 5,
+    /** Momentum: each landed attack/skill hit on the same opposite hero adds p1 (X,Y), uncapped; all damage +p2 per stack.
+     *  Changing prey or being downed loses floor(p3 × Momentum). Owner-approved 2026-12-02; p1 1 -> 1.5 on 2026-12-03 (Momentum starts from round 2). */
+    p1: 1.5, p2: 0.03, p3: 0.5,
+    /** Q: opposite takes q1 + q2 × AD, then heal q4 per remaining Momentum (including this hit). */
+    q0: 25, q1: 76, q2: 1, q4: 1,
+    /** E: opposite takes e1 + e2 × AD, Root e3 turns and cannot change lanes for 1 turn. */
+    e0: 25, e1: 40, e2: 1, e3: 1,
+    /** R: opposite takes true r1 + r2 × AD + r4 × Momentum. An own kill returns the card; otherwise it stays in the grave. */
+    r0: 60, r1: 150, r2: 0.8, r4: 6,
   },
   tiffany: {
     stats: { maxHp: 340, ad: 60, ap: 0, armor: 28, mr: 32 },
-    /** Passive Fan Love: p1 of every damage she deals heals her lowest-HP ally; every other living hero gives p2 Fan points at
-     *  the start of each of her side's turns, plus p4 per turn of her current alive streak (no cap); dying loses p3 of them and
-     *  resets the streak. */
-    p1: 0.3, p2: 1, p3: 0.5, p4: 1,
+    /** Passive Fan Love: p1 of every damage she deals to an enemy heals her lowest-%HP damaged ally (owner, 2026-12-05: the
+     *  Fan stacks and the turn streak are gone; only the heal stays). */
+    p1: 0.3,
     /** Q Encore Note: q0 mana, {q1 + q2 × AP} on one enemy, then it bounces to another enemy for q3 of it. */
     q0: 15, q1: 70, q2: 0.5, q3: 0.6,
     /** E Healing Ballad: e0 mana, {e1 + e2 × AP} on every enemy. */
     e0: 30, e1: 75, e2: 0.5,
-    /** R Grand Concert: r0 mana, {r1 + r2 × AP} + r3 per Fan point on every enemy. */
-    r0: 60, r1: 110, r2: 0.6, r3: 3,
+    /** R Grand Concert: r0 mana, {r1 + r2 × AP + r3 × her OTHER living allies, counted when it resolves} on every enemy
+     *  (owner, 2026-12-05; was r1 110 + 3 per Fan point). r1 110 → 140, r3 3/Fan → 45/ally: with 1 ally (the 2v2 rounds 5-11)
+     *  it is 185, between the old round-5 and round-6 values (176, 203); alone 140, a full side of 4 allies 320. */
+    r0: 60, r1: 140, r2: 0.6, r3: 45,
   },
   sylvaren: {
     /** A marksman like Pyrra and Krillmaw, a little more AD (his damage is late and dodgeable), a little less HP. */
     stats: { maxHp: 330, ad: 82, ap: 0, armor: 28, mr: 30 },
-    /** Passive Seedling Arrows: every mark HE places (basic attack, Q, R) carries p1 × its damage (owner, 2026-11-30: "bắn chậm
+    /** Passive Seedling Arrows: every mark HE places (basic attack, Q, E, R) carries p1 × its damage (owner, 2026-11-30: "bắn chậm
      *  nhưng sát thương tăng 30%"): the price of a shot that lands a turn late and can be dodged. */
     p1: 1.3,
     /** Q Thornshot: q0 mana, a mark of {q1 + q2 × AD} on the slot of one enemy hero. Bigger than Pyrra's Q (65 + 0.6 × AD): it lands a
      *  turn late and moving out of the slot dodges it. */
-    q0: 15, q1: 80, q2: 0.8,
-    /** E Leafstep, Quick when an enemy attack or single-target skill aims at him: e0 mana, the link hits another ally he picks
-     *  for e1 of its damage. */
-    e0: 30, e1: 0.6,
-    /** R Verdant Volley: r0 mana, a mark of {r1 + r2 × AD} on each of the three enemy slots in front of him (edge lanes: two). */
+    q0: 25, q1: 115, q2: 0.8,
+    /** E Leafstep: swap with a chosen ally, who receives e1 of the answered hit; trap the attacker's slot with one passive arrow.
+     *  At 82 AD / 32 armor, Q = 178 HP; E = 121 trap + 56 saved against the standard 140 true hit (within 1%). */
+    e0: 25, e1: 0.6,
+    /** R Verdant Volley: r0 mana, one {r1 + r2 × AD} R-source mark in each opposite/adjacent slot; no control effects. */
     r0: 60, r1: 120, r2: 0.7,
   },
 } as const;

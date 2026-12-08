@@ -1,0 +1,278 @@
+CCEffect %{
+  techniques:
+  - name: normal
+    passes:
+    - vert: sprite-vs:vert
+      frag: fire-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties: &props
+        c0: { value: [0.35, 0.05, 0.02, 1.0], editor: { type: color } }
+        c1: { value: [0.85, 0.22, 0.04, 1.0], editor: { type: color } }
+        c2: { value: [1.0, 0.55, 0.1, 1.0], editor: { type: color } }
+        c3: { value: [1.0, 0.85, 0.4, 1.0], editor: { type: color } }
+        c4: { value: [1.0, 0.98, 0.85, 1.0], editor: { type: color } }
+        p0: { value: [0.0, 0.0, 0.0, 0.0] }
+        p1: { value: [300.0, 80.0, 40.0, 0.0] }
+        p2: { value: [1.0, 0.0, 1.0, 1.0] }
+        p3: { value: [1.0, 1.0, 1.0, 1.0] }
+        p4: { value: [3.0, 0.0, 0.0, 0.0] }
+  - name: add
+    passes:
+    - vert: sprite-vs:vert
+      frag: fire-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendDstAlpha: one
+      rasterizerState:
+        cullMode: none
+      properties: *props
+}%
+
+CCProgram sprite-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec4 color;
+  out vec2 uv0;
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram sprite-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec4 color;
+  out vec2 uv0;
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram fire-fs %{
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+  in vec4 color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  // c0..c4: ramp ember dark -> body red -> orange -> yellow -> white-hot (any hero ramp, dark -> light).
+  // p0: x = mode (0 burst, 1 trail, 2 lick), y = progress 0..1 (burst), z = seed, w = flow clock (seconds * speed).
+  // p1: trail = (length px, strip height px, width px, _); lick = (quad width, quad height, flame width, _); burst = unused.
+  // p2: trail = (reveal, cut, heat, _); lick = (rise, fade, heat, _); burst = (_, _, heat, _).
+  // p3: turbulence, embers (count 0..6), _, _.
+  uniform Fire {
+    vec4 c0;
+    vec4 c1;
+    vec4 c2;
+    vec4 c3;
+    vec4 c4;
+    vec4 p0;
+    vec4 p1;
+    vec4 p2;
+    vec4 p3;
+    vec4 p4;
+  };
+  float hash21 (vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise (vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  float fbm3 (vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 3; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+    return v / 0.875;
+  }
+  vec3 rampOf (float v) {
+    float x = clamp(v, 0.0, 1.0) * 4.0;
+    vec3 a = mix(c0.rgb, c1.rgb, clamp(x, 0.0, 1.0));
+    a = mix(a, c2.rgb, clamp(x - 1.0, 0.0, 1.0));
+    a = mix(a, c3.rgb, clamp(x - 2.0, 0.0, 1.0));
+    return mix(a, c4.rgb, clamp(x - 3.0, 0.0, 1.0));
+  }
+  // temperature (0..1+) to colour and alpha: cool edge = dark translucent ember, hot core = ramp top
+  vec4 flameColor (float T, float heat) {
+    float a = smoothstep(0.1, 0.32, T);
+    float v = clamp((T - 0.1) * 1.25 * heat, 0.0, 1.0);
+    return vec4(rampOf(v), a);
+  }
+
+  // small embers: `count` specks that fly a short way out from the origin and rise; pw is in flame widths (origin 0,0)
+  float emberDots (vec2 pw, float P, float count, float seed, float reach) {
+    float d = 0.0;
+    for (int i = 0; i < 6; i++) {
+      float fi = float(i);
+      float on = step(fi + 0.5, count);
+      float ra = hash21(vec2(fi, seed)) * 6.28318;
+      float sp = 0.5 + 0.5 * hash21(vec2(fi * 1.7, seed + 2.0));
+      vec2 pos = vec2(cos(ra), sin(ra)) * reach * sp * (0.25 + 0.75 * P) + vec2(0.0, 0.18 * P * reach);
+      float sz = 0.045 * (0.6 + hash21(vec2(fi, seed + 5.0))) * (1.0 - 0.7 * P);
+      d += on * (1.0 - smoothstep(sz * 0.4, sz, length(pw - pos))) * (1.0 - smoothstep(0.5, 0.95, P));
+    }
+    return clamp(d, 0.0, 1.0);
+  }
+
+  vec4 burst () {
+    vec2 q = (uv0 - 0.5) * 2.0;
+    q.y = -q.y;
+    float P = p0.y;
+    float seed = p0.z;
+    float t = p0.w;
+    float turb = p3.x;
+    float heat = p2.z;
+    float ep = 1.0 - pow(1.0 - P, 3.0);
+    // the ball of fire swells fast, then shrinks while it rises and cools
+    float reach = (0.34 + 0.46 * ep) * (1.0 - 0.45 * smoothstep(0.35, 1.0, P));
+    vec2 c = vec2(0.0, 0.16 * P);
+    vec2 d = q - c;
+    // taller than wide: flames lick upward
+    d.y *= 0.82;
+    float r = length(d);
+    float n = fbm3(vec2(q.x * 2.7, q.y * 2.7 - t * 2.6) + seed);
+    float n2 = vnoise(vec2(q.x * 6.0, q.y * 6.0 - t * 5.0) + seed * 1.3);
+    float lick = 1.0 + 0.45 * turb * smoothstep(-0.2, 0.9, q.y) * (n - 0.45);
+    float body = 1.0 - r / (reach * lick);
+    float T = body * 1.25 + (n - 0.5) * 0.55 * turb + (n2 - 0.5) * 0.18 * turb;
+    // cooling with the progress and a white-hot flash at the start
+    T -= 0.75 * smoothstep(0.3, 1.0, P);
+    T += 0.55 * (1.0 - smoothstep(0.0, 0.3, P)) * smoothstep(0.7, 0.0, r);
+    vec4 f = flameColor(T, heat);
+    f.a *= 1.0 - smoothstep(0.88, 1.0, length(q));
+    vec3 col = f.rgb;
+    float a = f.a;
+    // embers: a few specks, kept close
+    float em = emberDots(q * 1.0, P, p3.y, seed, 0.62);
+    col = mix(col, mix(c3.rgb, c4.rgb, 0.5), em);
+    a = max(a, em);
+    return vec4(col, a * color.a);
+  }
+
+  vec4 trail () {
+    float L = p1.x;
+    float H = p1.y;
+    float W = p1.z;
+    float s = uv0.x;
+    float t = p0.w;
+    float seed = p0.z;
+    float reveal = p2.x;
+    float cut = p2.y;
+    float heat = p2.z;
+    float turb = p3.x;
+    float xpx = s * L;
+    float y = (0.5 - uv0.y) * H;
+    float span = max(reveal - cut, 0.04);
+    float tf = clamp((s - cut) / span, 0.0, 1.0);
+    float dh = (reveal - s) * L;
+    // round hot head, a tapering tail behind it
+    float cap = sqrt(clamp(1.0 - pow(1.0 - clamp(dh / (0.6 * W), 0.0, 1.0), 2.0), 0.0, 1.0));
+    float taper = mix(0.3, 1.0, smoothstep(0.0, 0.85, tf));
+    float hw = 0.5 * W * cap * taper;
+    vec2 pn = vec2(xpx / W, y / W);
+    // flames stream backwards from the head: the noise slides toward the tail
+    float n = fbm3(vec2(pn.x * 1.5 + t * 3.2, pn.y * 2.2) + seed);
+    float n2 = vnoise(vec2(pn.x * 4.0 + t * 6.0, pn.y * 4.0) + seed);
+    float lat = abs(y) / max(hw, 0.5);
+    float T = (1.0 - lat * lat) * 1.3 + (n - 0.5) * 0.95 * turb + (n2 - 0.5) * 0.3 * turb;
+    T -= (1.0 - smoothstep(0.0, 0.7, tf)) * 0.55;
+    T += 0.45 * smoothstep(1.0 * W, 0.0, dh) * (1.0 - lat);
+    float inside = step(0.0, dh) * smoothstep(0.0, 0.05, tf + 0.04);
+    vec4 f = flameColor(T, heat);
+    // sparks peeling off the tail
+    float sp = smoothstep(0.82, 0.92, vnoise(pn * 7.0 + vec2(t * 8.0, 0.0) + seed)) * (1.0 - smoothstep(0.0, 0.5, tf)) * step(0.5, p3.y) * smoothstep(0.1, 0.4, tf + 0.3);
+    vec3 col = mix(f.rgb, c3.rgb, sp);
+    float a = max(f.a * inside, sp * 0.8 * inside);
+    return vec4(col, a * color.a);
+  }
+
+  vec4 lick () {
+    float W = p1.z;
+    float QW = p1.x;
+    float QH = p1.y;
+    float t = p0.w;
+    float seed = p0.z;
+    float head = p2.x * QH;
+    float fade = p2.y;
+    float heat = p2.z;
+    float turb = p3.x;
+    float x = (uv0.x - 0.5) * QW;
+    float yb = (1.0 - uv0.y) * QH - 0.12 * W;
+    // the tongue sways more toward its tip
+    float rel = clamp(yb / max(head, 1.0), 0.0, 1.0);
+    float sway = W * 0.28 * turb * (fbm3(vec2(t * 1.3, seed)) - 0.5) * rel * rel * 2.0;
+    float cx = sway + W * 0.06 * sin(yb / W * 2.0 - t * 4.0) * rel;
+    // wide belly low down, narrowing to a pointed tip
+    float belly = smoothstep(0.0, 0.18 * max(head, 1.0), yb) * (1.0 - pow(rel, 1.6));
+    float hw = 0.5 * W * (0.25 + 0.95 * belly) * smoothstep(0.0, 1.0, p2.x * 3.0);
+    vec2 pn = vec2((x - cx) / W, yb / W);
+    float n = fbm3(vec2(pn.x * 3.0, pn.y * 1.9 - t * 3.0) + seed);
+    float n2 = vnoise(vec2(pn.x * 5.0, pn.y * 4.0 - t * 6.0) + seed);
+    float lat = abs(x - cx) / max(hw, 0.5);
+    float T = (1.0 - lat * lat) * 1.3 + (n - 0.5) * 1.0 * turb + (n2 - 0.5) * 0.35 * turb;
+    T -= rel * 0.45;
+    T += 0.5 * (1.0 - smoothstep(0.0, 0.5, rel)) * (1.0 - lat);
+    T -= fade * 0.8 + fade * rel * 0.5;
+    float inside = step(0.0, yb) * step(yb, head);
+    vec4 f = flameColor(T, heat);
+    vec3 col = f.rgb;
+    float a = f.a * inside;
+    // embers rise off the tip
+    float em = emberDots(vec2(x - cx, yb - head) / W, clamp(p2.x * 0.6 + fade * 0.6, 0.0, 1.0), p3.y, seed, 0.9) * step(0.02, p2.x);
+    col = mix(col, mix(c3.rgb, c4.rgb, 0.5), em);
+    a = max(a, em * (1.0 - fade));
+    return vec4(col, a * color.a);
+  }
+
+  vec4 frag () {
+    vec4 tex = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    vec4 o;
+    if (p0.x < 0.5) o = burst();
+    else if (p0.x < 1.5) o = trail();
+    else o = lick();
+    o.a *= 0.0001 * tex.a + 1.0;
+    return o;
+  }
+}%

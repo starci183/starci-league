@@ -2,7 +2,7 @@ import { pickTargets } from "../../engine/cast.ts";
 import { isAlive, statusFlag } from "../../engine/combat.ts";
 import { playSkill, RuleError } from "../../engine/game.ts";
 import type { HeroAction, HeroDef, World } from "../../engine/host.ts";
-import { nextId } from "../../engine/rng.ts";
+import { nextId, rollCount } from "../../engine/rng.ts";
 import { otherSide, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 
@@ -44,12 +44,12 @@ export const sunbeamTargets = (world: World, unit: Unit): Unit[] =>
 const sunbeamBlock = (world: World, unit: Unit): string | null => {
   const { state } = world;
   const player = state.players[unit.side];
-  if (unit.heroId !== "aurelle") return "Chỉ Aurelle có nút Sunbeam";
-  if (state.phase !== "main" || state.turn !== unit.side || state.chain.length > 0) return "Sunbeam: chỉ dùng trong Main Phase của bạn";
-  if (state.step !== "standby" && state.step !== "main") return "Sunbeam: chỉ dùng trong Main Phase của bạn";
+  if (unit.heroId !== "aurelle") return "Chỉ Aurelle có nút Tia Nắng";
+  if (state.phase !== "main" || state.turn !== unit.side || state.chain.length > 0) return "Tia Nắng: chỉ dùng trong Main Phase của bạn";
+  if (state.step !== "standby" && state.step !== "main") return "Tia Nắng: chỉ dùng trong Main Phase của bạn";
   if (!isAlive(unit)) return "Tướng đang chờ hồi sinh";
   if (statusFlag(world, unit, "blocksActions") || statusFlag(world, unit, "blocksSkills")) return "Tướng đang bị khống chế";
-  if (unit.stacks[SUNBEAM_TURN] === player.turnsTaken) return "Lượt này đã dùng Sunbeam";
+  if (unit.stacks[SUNBEAM_TURN] === player.turnsTaken) return "Lượt này đã dùng Tia Nắng";
   if (player.mana < B.r0) return `Thiếu mana (cần ${B.r0}, còn ${player.mana})`;
   return null;
 };
@@ -62,7 +62,7 @@ const sunbeamBlock = (world: World, unit: Unit): string | null => {
  */
 const sunbeamAction: HeroAction = {
   id: "sunbeam",
-  name: "Sunbeam",
+  name: "Tia Nắng",
   step: "main",
   // Every [enemy uid] Sunbeam may hit now; empty when the button is not usable this moment.
   options: (world, unit) => (sunbeamBlock(world, unit) ? [] : sunbeamTargets(world, unit).map((u) => [u.uid])),
@@ -70,7 +70,7 @@ const sunbeamAction: HeroAction = {
   run: (world, unit, [targetUid]) => {
     const block = sunbeamBlock(world, unit);
     if (block) throw new RuleError(block);
-    if (!targetUid || !sunbeamTargets(world, unit).some((u) => u.uid === targetUid)) throw new RuleError("Sunbeam: chọn 1 tướng địch");
+    if (!targetUid || !sunbeamTargets(world, unit).some((u) => u.uid === targetUid)) throw new RuleError("Tia Nắng: chọn 1 tướng địch");
     const player = world.state.players[unit.side];
     const card = { cid: nextId(world.state, "c"), kind: "skill" as const, skillId: SUNBEAM, heroId: unit.heroId, temp: true, tempUntil: unit.side };
     player.hand.push(card);
@@ -85,9 +85,16 @@ const sunbeamAction: HeroAction = {
 };
 
 /**
- * Aurelle, the Light Scholar (docs/heroes/aurelle.md; owner's kit of 2026-12-01). A mage who studies the shared mana pool: every
- * mana her side spends gives her Ability Power for good. Q is a small Quick bolt she can fire at any time, E the main bolt,
- * and R Sunbeam needs no card: a button, once per turn, for a fixed 120 mana.
+ * Mana her (the caster's) side has paid since its current turn started: M of Lucent Orb. The engine keeps it per side
+ * (`Player.manaSpentThisTurn`): skills, spells, Quick answers and the Sunbeam button, the card being resolved included.
+ */
+export const manaThisTurn = (world: World, unit: Unit): number => world.state.players[unit.side].manaSpentThisTurn;
+
+/**
+ * Aurelle, the Light Scholar (docs/heroes/aurelle.md, v2 approved by the owner 2026-12-02). A mage who studies the shared mana
+ * pool: every mana her side spends gives her Ability Power for good. Q Light Bind is a Quick bolt at any time that Roots its
+ * target (a pending basic attack of a Rooted attacker misses); E Lucent Orb is the turn's finisher, heavier by every mana her
+ * side paid this turn; R Sunbeam needs no card: a button, once per turn, for a fixed 120 mana.
  */
 export const aurelle: HeroDef = {
   id: "aurelle",
@@ -110,30 +117,37 @@ export const aurelle: HeroDef = {
     Q: {
       id: "aurelle.q",
       slot: "Q",
-      name: "Light Bind",
+      name: "Xích Ánh Sáng",
       // Quick at any time: in the opponent's turn too, or as an answer to any link (not only when she is targeted).
       speed: "quick",
       cost: B.q0,
       target: { kind: "oneEnemy" },
       resolve: (ctx) => {
-        for (const target of ctx.targets) ctx.deal(target, ctx.power({ base: B.q1, terms: [{ stat: "ap", ratio: B.q2 }] }), "magic");
+        for (const target of ctx.targets) {
+          ctx.deal(target, ctx.power({ base: B.q1, terms: [{ stat: "ap", ratio: B.q2 }] }), "magic");
+          // Root (Xích Chân, the shared status): crowd control, so a recycled Shell drops it and Malus's Apples eat it.
+          const turns = rollCount(ctx.world.state, B.q3);
+          if (isAlive(target) && turns > 0) ctx.status(target, "root", turns);
+        }
       },
     },
     E: {
       id: "aurelle.e",
       slot: "E",
-      name: "Lucent Orb",
+      name: "Cầu Quang Minh",
       speed: "normal",
       cost: B.e0,
       target: { kind: "oneEnemy" },
       resolve: (ctx) => {
-        for (const target of ctx.targets) ctx.deal(target, ctx.power({ base: B.e1, terms: [{ stat: "ap", ratio: B.e2 }] }), "magic");
+        // M is read when the orb resolves, from the caster's side (a stolen or copied orb reads the thief's side).
+        const base = B.e1 + B.e3 * manaThisTurn(ctx.world, ctx.caster);
+        for (const target of ctx.targets) ctx.deal(target, ctx.power({ base, terms: [{ stat: "ap", ratio: B.e2 }] }), "magic");
       },
     },
     R: {
       id: SUNBEAM,
       slot: "R",
-      name: "Sunbeam",
+      name: "Tia Nắng",
       speed: "normal",
       // A fixed r0 (owner: 120 mana); Aurelle casts it from the button, a copy (Mirri) pays it as any R.
       cost: B.r0,

@@ -41,6 +41,9 @@ const recording = (): ReturnType<typeof recordingHost> => (shared ??= recordingH
 /** The client's content host (the draft, the deck pick and every match read it). */
 export const contentHost = (): PluginHost => recording().host;
 
+/** Runs `fn` on a world of the content host and returns the engine events it caused (the VFX gallery's scenarios). */
+export const recordEvents = (fn: () => void): GameEvent[] => recording().record(fn);
+
 /** A random starter deck (a bot's deck). */
 export const randomStarterDeck = (): DeckCard[] => (STARTER_DECKS[Math.floor(Math.random() * STARTER_DECKS.length)] ?? STARTER_DECKS[0])?.cards ?? [];
 
@@ -48,9 +51,10 @@ export const randomStarterDeck = (): DeckCard[] => (STARTER_DECKS[Math.floor(Mat
 const BOT_PACE_MS = 650;
 
 /** Starts a local match with the rosters the draft produced and each side's deck (a starter deck: see deck-pick.ts). */
-export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>, decks: Record<Side, DeckCard[]>): LocalMatch => {
+export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>, decks: Record<Side, DeckCard[]>, seed?: number): LocalMatch => {
   const { host, record } = recording();
-  const world = createGame(host, { seed: Math.floor(Math.random() * 2 ** 31), rosters, deck: decks });
+  // A fixed seed (the dev board scenarios) replays the same shuffles, crits and dodges on every load.
+  const world = createGame(host, { seed: seed ?? Math.floor(Math.random() * 2 ** 31), rosters, deck: decks });
   const listeners: ((change: Change) => void)[] = [];
   let timer: ReturnType<typeof setTimeout> | null = null;
   let stopped = false;

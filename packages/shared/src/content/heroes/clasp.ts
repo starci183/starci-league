@@ -67,7 +67,7 @@ export const clasp: HeroDef = {
     Q: {
       id: "clasp.q",
       slot: "Q",
-      name: "Magnet Grab",
+      name: "Nam Châm Kẹp",
       speed: "normal",
       // Only while the opponent still holds cards.
       cost: (world, caster) => (world.state.players[otherSide(caster.side)].hand.length > 0 ? B.q0 : null),
@@ -93,7 +93,7 @@ export const clasp: HeroDef = {
     E: {
       id: "clasp.e",
       slot: "E",
-      name: "Overload Clamp",
+      name: "Kẹp Quá Tải",
       speed: "quick",
       // Quick only as an answer to an enemy skill card on top of the chain (an R included; never a basic attack).
       cost: (world, caster) => {
@@ -119,7 +119,7 @@ export const clasp: HeroDef = {
     R: {
       id: "clasp.r",
       slot: "R",
-      name: "Static Burst",
+      name: "Xung Tĩnh Điện",
       speed: "normal",
       cost: B.r0,
       target: { kind: "allEnemies" },
@@ -142,7 +142,7 @@ export const clasp: HeroDef = {
           foe.grave.push(card);
           dropped++;
         }
-        log(world, `Static Burst: đối thủ bỏ ${dropped} lá`);
+        log(world, `Xung Tĩnh Điện: đối thủ bỏ ${dropped} lá`);
       },
     },
   },

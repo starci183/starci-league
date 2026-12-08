@@ -1,120 +1,89 @@
 # Sangrath, the Blood Blade
 
-Quỷ máu kinh dị, đấu sĩ. Thay Aatrox của source cũ (`starci-league-2`, hero `aatrox`): giữ cơ chế, tên, hình và chiêu là của mình.
-Vũ khí: đại kiếm sống màu đỏ thẫm.
+**thầy duyệt 02/12/2026** · Đấu sĩ, quỷ kiếm máu (Aatrox của StarCi). Đại kiếm sống màu đỏ thẫm.
 
-**Lối chơi (bám kit cũ, cân bằng sau): đổi máu lấy máu.** Sangrath không tiêu mana: mọi chiêu và mọi đòn đánh **trả bằng Máu hiện
-tại** của chính hắn. Máu càng thấp, Công càng cao và hút máu càng nhiều. Người chơi tự hạ Máu mình xuống vùng nguy hiểm, rồi sống
-bằng hút máu: mỗi lượt là một ván cược giữa "chém thêm một nhát" và "bị dồn chết". R hoá quỷ cho thêm Công và một lần thoát chết.
-Khác Seluna (cắt Máu để hồi đồng minh): Sangrath trả Máu để gây sát thương, và cái giá tự lớn nhỏ theo Máu đang có.
+**USP — đổi máu lấy máu:** Sangrath là tướng duy nhất trả mọi chiêu và mỗi phát đánh thường bằng **Máu hiện tại của chính mình**, không tiêu mana. Máu càng thấp, Công và hút máu càng cao. Đấu sĩ chỉ đánh **tướng địch đối diện**; E và R không gây sát thương.
 
-Vai: **Đấu sĩ** (đánh thường 100% Công, nút Đánh không cần lá 66% mỗi lượt, đánh kẻ đối diện) · Máu 420 · Công 74 · Phép 0 · Giáp 30 ·
-Kháng 29. Lá trong bộ: 8 Q, 8 E, 2 R. Mọi chiêu giá **0 mana** (bể chung để đồng đội dùng). Luật chung: Q luôn yếu hơn E; không có
-trần tích lũy; số đếm theo đơn vị X,Y.
+## Lối chơi
 
-**Trả Máu** là một phần hiệu ứng, không phải giá: ai tung chiêu thì người đó trả Máu của mình (kể cả Mirri copy, Clasp cướp). Trả
-theo % **Máu hiện tại**, làm tròn, không bao giờ xuống dưới **1 Máu**; còn 1 Máu thì lá mờ. Trả Máu không phải sát thương: không
-qua Khiên, không kích hoạt hiệu ứng "khi chịu sát thương".
+Dùng Q hoặc đánh thường để trả Máu trước, tăng Công ngay rồi hút lại Máu từ kẻ đối diện. Khi bị nhắm, E đổi Máu thành Khiên: vẫn hạ Máu thật để nuôi nội tại, nhưng tạo lớp đệm cho đòn sắp tới. E không đánh trả, không hút máu và không cần kẻ đối diện còn sống. R trả nửa Máu để vào Dạng Quỷ, thêm Công và thoát một lần sát thương chí tử.
+
+Chọn Q để gây áp lực và hồi Máu; chọn E để sống qua một đòn nhắm đơn. Đừng chờ sát 1 Máu mới dùng E: hệ số Khiên tăng khi mất Máu, nhưng lượng Máu có thể trả giảm. Bể mana chung dành cho đồng đội.
+
+Vai: **Đấu sĩ** · đánh thường 100% Công, nút Đánh không cần lá 66% Công một lần mỗi lượt · Máu 420 · Công 74 · Phép 0 · Giáp 30 · Kháng 29. Q/E/R đều **0 mana**. Lá chiêu được tạo theo luật rút bài hiện hành, không nằm trong bộ bài. Q và E ngang giá trị chính ở chuẩn cân bằng; không có trần tích lũy, số đếm theo đơn vị X,Y.
+
+**Trả Máu** là hiệu ứng lúc giải quyết mắt xích, không phải giá mana lúc đặt lá. Người tung trả % **Máu hiện tại của mình**, làm tròn, tối thiểu 1 Máu nếu còn trên 1; luôn chừa ít nhất **1 Máu**. Không qua Khiên, không phát sự kiện sát thương, không kích hoạt hứng đòn hoặc thoát chết. Còn 1 Máu thì Q/E/R không chơi được; một mắt xích đã chờ mà người tung xuống 1 Máu cũng không thực hiện hiệu ứng. Đánh thường ở 1 Máu không gây hit miễn phí.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Blood Price | | | | Liên tục: Công của tướng này tăng thêm {p1} × Công gốc × tỉ lệ Máu đã mất (tới +100%). Khi tướng này đánh thường một tướng địch: trả {p2} Máu hiện tại, rồi đòn đó dùng Công đã tăng; sau khi gây sát thương, tướng này hồi Máu bằng {p3} → {p4} sát thương đã gây (tăng dần theo Máu đã mất) |
-| Q | Crimson Cleave | thường | {q0} | kẻ đối diện | Chọn tướng đối diện tướng này; trả {q1} Máu hiện tại, rồi gây {q2 + q3 × Công} + {q4} × số Máu vừa trả sát thương vật lý cho nó, rồi tướng này hồi Máu bằng {p3} → {p4} sát thương đã gây như nội tại |
-| E | Blood Guard | **Quick khi bị nhắm** | {e0} | kẻ đang nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: chọn tướng địch đó (nếu nó không còn thì chọn tướng đối diện tướng này); trả {e1} Máu hiện tại, rồi gây {e2 + e3 × Công} + {e4} × số Máu vừa trả sát thương vật lý cho nó, rồi tướng này nhận Khiên bằng {e5} sát thương đã gây |
-| R | Demon Rebirth | thường | {r0} | bản thân | Không dùng được khi tướng này đang ở Dạng Quỷ. Trả {r1} Máu hiện tại, rồi tướng này vào Dạng Quỷ {r2} lượt: +{r3} Công (tính theo Công ngay sau khi trả Máu, giữ nguyên tới hết dạng). Khi tướng này sắp bị hạ lúc đang ở Dạng Quỷ: thay vào đó nó còn {r4} Máu tối đa và hết Dạng Quỷ (không mất mạng, đối thủ không được tính hạ) |
+| Passive | Giá Máu | liên tục | 0 | bản thân / kẻ đối diện | +{p1} × Công gốc × tỉ lệ Máu đã mất (tới +100%). Mỗi phát đánh thường trả {p2} Máu hiện tại trước khi tính Công; hút {p3} → {p4} phần Máu địch thực mất, tuyến tính theo Máu đã mất của mình |
+| Q | Chém Huyết | thường | {q0} | tướng địch đối diện | Trả {q1} Máu hiện tại; gây {q2 + q3 × Công} + {q4} × Máu vừa trả sát thương vật lý; hút máu theo đường cong nội tại |
+| E | Huyết Thuẫn | **Quick khi bị nhắm bởi đánh thường hoặc chiêu đơn mục tiêu của địch** | {e0} | bản thân | Trả {e1} Máu hiện tại; nhận Khiên = Máu vừa trả × hệ số e5 hiệu lực. Hệ số tăng tuyến tính từ {e5} tới {e6} theo Máu đã mất **sau khi trả**, cùng đường cong nội tại hút máu. Không sát thương, không đánh trả |
+| R | Quỷ Tái Sinh | thường | {r0} | bản thân | Chưa ở Dạng Quỷ: trả {r1} Máu hiện tại, vào Dạng Quỷ {r2} lượt; +{r3} Công theo Công ngay sau trả Máu, cố định tới hết dạng. Lần đầu sắp chết trong dạng: còn {r4} Máu tối đa, kết thúc dạng; không chết, không mất mạng, không tính hạ gục |
 
-"Lượt" là lượt của phe Sangrath: R tung trong lượt mình thì quỷ hết ở cuối lượt kế tiếp của phe mình. Sangrath đang là quỷ thì
-không tung R được nữa.
+R kéo dài **2,0 lượt của phe người tung**, giảm ở cuối lượt phe đó. R tung trong lượt mình hết ở cuối lượt kế tiếp của phe mình. Không chồng R khi còn dạng; hết hạn hoặc bị gỡ đều xoá Công quỷ.
 
-## Tham số (đề xuất)
+## Tham số
+
+Nguồn số duy nhất: `BALANCE.sangrath` trong `packages/shared/src/content/balance.ts`.
 
 | Tham số | Giá trị | Nghĩa |
 |---|---|---|
 | Máu / Công / Phép / Giáp / Kháng | 420 / 74 / 0 / 30 / 29 | Chỉ số gốc |
-| p1 | 1,0 | Công thêm = p1 × Công gốc × tỉ lệ Máu đã mất |
-| p2 | 10% | Máu hiện tại mỗi đòn đánh thường trả |
-| p3 | 10% | Hút máu khi đầy Máu |
-| p4 | 100% | Hút máu khi cạn Máu (tuyến tính theo Máu đã mất) |
-| q0 | 0 | Mana của Q |
-| q1 | 20% | Q: Máu hiện tại phải trả |
-| q2, q3 | 20, 0,9 | Q: sát thương gốc, hệ số Công |
-| q4 | 1,0 | Q: hệ số Máu vừa trả |
-| e0 | 0 | Mana của E |
-| e1 | 20% | E: Máu hiện tại phải trả |
-| e2, e3 | 30, 1,0 | E: sát thương gốc, hệ số Công |
-| e4 | 1,0 | E: hệ số Máu vừa trả |
-| e5 | 50% | E: Khiên theo sát thương gây ra |
-| r0 | 0 | Mana của R |
-| r1 | 50% | R: Máu hiện tại phải trả |
-| r2 | 2 | R: số lượt dạng quỷ |
-| r3 | 50% | R: Công thêm theo Công lúc tung |
-| r4 | 30% | R: Máu tối đa còn lại khi thoát chết |
+| p1 | 1,0 | Công thêm = Công gốc × tỉ lệ Máu đã mất |
+| p2 | 10% | Máu hiện tại trả mỗi phát đánh thường |
+| p3 → p4 | 10% → 100% | Hút máu tuyến tính theo Máu đã mất |
+| q0 / e0 / r0 | 0 / 0 / 0 | Mana |
+| q1 | 20% | Máu hiện tại trả cho Q |
+| q2 / q3 / q4 | 20 / 0,9 / 1,0 | Q: gốc / hệ số Công / hệ số Máu vừa trả |
+| e1 | 20% | Máu hiện tại trả cho E |
+| e5 → e6 | 1,0 → 4,2 | Hai đầu đường cong hệ số Khiên; e5 hiệu lực = e5 + (e6 − e5) × tỉ lệ Máu đã mất sau trả |
+| r1 | 50% | Máu hiện tại trả cho R |
+| r2 | 2,0 | Số lượt Dạng Quỷ |
+| r3 | 50% | Công thêm theo Công ngay sau trả Máu |
+| r4 | 30% | Máu tối đa còn lại khi thoát chết |
 
-Khi code, các số này vào `BALANCE.sangrath` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
-Số đầu lấy theo `aatrox.data.ts` (bản thầy chốt 16/11) và V3 của `LUAT_THE_BAI.md`: nội tại hút gốc 10% ({p3}), Q **×1,0 Máu đã
-trả** ({q4}). Q cũ ăn 8% Máu tối đa, E cũ 5% Máu tối đa; cả hai đổi thành "× Máu vừa trả" để Q không vượt E.
+E bỏ các tham số sát thương e2/e3/e4. Cùng đường cong tuyến tính: với m = tỉ lệ Máu đã mất sau trả, hút máu = 0,1 + 0,9 × m; hệ số Khiên = 1 + 3,2 × m. E không đọc Công hay Phép.
 
-Q yếu hơn E: cùng trả 20% Máu ({q1} = {e1}), nên E − Q = ({e2} − {q2}) + ({e3} − {q3}) × Công = 10 + 0,1 × Công, luôn dương, và E còn
-cho Khiên. Buff Q thì giữ q1 ≤ e1, q2 ≤ e2, q3 ≤ e3, q4 ≤ e4.
+## Ví dụ và cân bằng (chưa đồ)
 
-## Ví dụ (chưa đồ, chưa tính Giáp)
+Q tính Công sau trả Máu; sát thương làm tròn **sau** Giáp, Khiên làm tròn lúc nhận. Mục tiêu chuẩn Giáp 32 như `docs/BALANCE.md`. So **Khiên E với sát thương Q**; không cộng hút máu Q vào chuẩn này. Cả hai trả cùng lượng Máu.
 
-Công trong bảng là Công **sau khi trả Máu** (nội tại đọc Máu ngay sau khi trả).
+| Máu trước | Máu trả Q/E | Máu sau trả | Công / hút máu sau trả | Q thô → sau Giáp 32 | Hệ số E → Khiên | Lệch E so Q |
+|---|---|---|---|---|---|---|
+| 420 | 84 | 336 | 88,8 / 28% | 183,92 → **139** | 1,64 → **138** | −0,7% |
+| 315 | 63 | 252 | 103,6 / 46% | 176,24 → **134** | 2,28 → **144** | +7,5% |
+| 210 | 42 | 168 | 118,4 / 64% | 168,56 → **128** | 2,92 → **123** | −3,9% |
+| 84 | 17 | 67 | 136,2 / 85,6% | 159,58 → **121** | 3,6895 → **63** | −47,9% |
 
-| Máu trước | Đòn đánh thường | Q (trả 20%) | E (trả 20%) |
-|---|---|---|---|
-| 420 (đầy) | trả 42, Công 81,4, hút 19% | trả 84, Công 88,8: 20 + 79,9 + 84 = **184**, hút 28% | trả 84: 30 + 88,8 + 84 = **203**, Khiên ~100 |
-| 210 (nửa) | trả 21, Công 114,7, hút 60% | trả 42, Công 118,4: 20 + 106,6 + 42 = **169**, hút 64% | 30 + 118,4 + 42 = **190** |
-| 84 (thấp) | trả 8, Công 134,6, hút 84% | trả 17, Công 136,2: 20 + 122,6 + 17 = **160**, hút 86% | 30 + 136,2 + 17 = **183** |
+Test kiểm mọi mức Máu nguyên từ **210 tới 420**: Q/E lệch dưới 10%. Không tuyên bố ngang nhau ở mọi Máu/đồ/Giáp/Dạng Quỷ: E nhân Máu hiện tại đã trả với hệ số hữu hạn nên nhỏ dần sát chết, trong khi Q còn sát thương gốc và Công. Ở 84 Máu, Q hồi khoảng 104 sau khi gây 121, từ 67 lên 171; E chỉ đưa 63 Khiên lên 67 Máu. Đây là điểm yếu của việc trả Máu hiện tại, không bù bằng sát thương phụ hay % Máu tối đa của địch.
 
-Sát thương Q và E gần như đứng yên: Máu thấp thì phần "Máu vừa trả" nhỏ đi nhưng Công tăng bù. Thứ thay đổi là **hút máu**: ở 84 Máu,
-một Q gây 160 (khoảng 123 sau 30 Giáp) hồi lại khoảng 105 Máu.
+- **Đánh thường ở 420 Máu:** trả 42, còn 378; Công 81,4, hút 19%. Địch Giáp 32 mất 62, hồi 12, Sangrath còn 390 Máu.
+- **E đáp chiêu 140 chuẩn ở đầy Máu:** trả 84, còn 336, nhận 138 Khiên; chiêu tới phá hết Khiên và mất thêm 2, còn **334 Máu**. Địch không mất Máu.
+- **R ở 420 Máu:** trả 210, Công sau trả 111; thêm cố định **55,5 Công**. Q tiếp theo trả 42, Công 173,9, gây 218,51 thô → **166** qua Giáp 32. Chịu hit chí tử khi còn dạng: còn **126 Máu**, mất dạng nhưng không mất mạng.
 
-R ở 420 Máu: trả 210, còn 210 (Công 111). Công quỷ +50% × 111 = **+55,5**, giữ nguyên tới hết dạng quỷ; ở 210 Máu Công thành 166,5.
-Q kế tiếp (trả 42, còn 168): Công 74 + 44,4 + 55,5 = 173,9, Q = 20 + 156,5 + 42 = **219**. Bị dồn chết trong 2 lượt đó: còn 126 Máu
-(30% của 420), không mất mạng.
+## Chuỗi, Quick, copy, cướp và câu chiêu
 
-## Khi bị copy hoặc bị cướp
-
-- **Trả Máu là hiệu ứng:** Mirri copy R thì **Mirri trả 50% Máu của Mirri**, hoá quỷ và được thoát chết với 30% Máu tối đa của Mirri.
-  Clasp cướp Q/E thì Clasp trả Máu của Clasp. Cinderclaw dùng lại Q/E/R từ mộ cũng trả Máu của Cinderclaw.
-- **Công quỷ khi mượn:** +{r3} đọc **sức mạnh thích ứng** max(Công, Phép) của người tung (luật mượn 1). Công thêm này cộng vào đòn
-  đánh thường của người đó và vào phần Công của chiêu Sangrath; không cộng vào chiêu riêng của người khác.
-- **Nội tại chỉ của Sangrath:** Công theo Máu đã mất và việc trả Máu, hút máu của đòn đánh thường không theo chiêu mượn. Phần hút
-  máu nằm trong chữ của Q thì theo Q: Clasp tung Q cướp được vẫn hút {p3} → {p4} theo Máu đã mất **của Clasp**.
-- Copycat (R giá 0) tốn 20 mana theo luật Mirri.
-
-## Vì sao chọn Sangrath (why pick me)
-
-1. **Không đụng bể mana.** Cả đội dùng hết 200 mana; Sangrath vẫn chém mọi lượt.
-2. **Càng gần chết càng nguy hiểm.** Ở vùng Máu thấp, mỗi đòn hút gần hết sát thương gây ra: đối thủ không dồn đủ trong một lượt là
-   hắn hồi lại.
-3. **Hai mạng trong một.** R cho thêm Công và một lần thoát chết không mất mạng: đối thủ phải hạ hắn hai lần.
-4. **E đánh trả bất kỳ ai nhắm mình**, kể cả xạ thủ ở đường khác, và nhận Khiên lớn.
+- **Chuỗi:** E chỉ trả lời mắt xích trên cùng đang nhắm mình: đánh thường hoặc chiêu có kiểu `oneEnemy` / `opposite` của địch. Không trả lời đồng minh, chiêu vùng/kể cả vùng chỉ còn một mục tiêu, phép bổ trợ, hay trigger Standby. E không tự mở Chuỗi khi chưa bị nhắm.
+- **Quick:** đặt E chưa trừ Máu. Khi giải quyết từ cuối Chuỗi lên, E trả Máu rồi cấp Khiên trước mắt xích địch. Nếu người tung chết/Choáng/Câm Lặng, E hụt và không trả Máu. Địch đã chết sau khi E được đặt thì E vẫn tạo Khiên, không cần nguồn địch hay kẻ đối diện sống. E không vô hiệu, không chuyển hướng, không phản sát thương.
+- **Đấu sĩ:** đánh thường và Q chỉ hit tướng đối diện lúc giải quyết; không hit thêm ngẫu nhiên, không đánh ô triệu hồi (ô này không có đối diện). **Khoá theo tướng (chủ game, 05/12/2026):** mục tiêu đánh thường hay Q là tướng đứng đối diện lúc đặt lá; nó đổi sang đường khác thì vẫn ăn đòn ở đường mới (vẫn trả Máu như thường). Một redirect Q sang người không đối diện vẫn không được biến thành hit ở đó. Kẻ đối diện gục vẫn nằm trên đường, không phải đường trống; Q không có mục tiêu hợp lệ thì không trả Máu.
+- **Tank pull:** chỉ kéo chiêu `oneEnemy`, nên Q `opposite` không bị tank cạnh bên câu. Chiêu địch nhắm Sangrath đã bị tank đồng minh câu thì mắt xích nhắm tank: Sangrath không dùng E đáp nó. E `self` không bị câu. Borvik hứng sát thương ở hook nhận đòn vẫn theo luật riêng của Borvik; Sangrath không chọn thêm mục tiêu.
+- **Copy R:** Mirri trả **Máu của Mirri**; Bắt Chước giá 0 + 20 = **20 mana**. Công quỷ dùng max(Công, Phép) của Mirri, không có Công theo Máu đã mất của nội tại Sangrath; thoát chết còn 30% Máu tối đa **của Mirri**. Không mượn được R khi bản thân còn Dạng Quỷ.
+- **Cướp Q/E:** người cướp trả Máu của mình, lá vẫn giá 0 mana và giữ điều kiện Quick/đối diện. Q mượn dùng sức mạnh thích ứng và loại sát thương của người tung, hút máu theo Máu đã mất của họ. E chỉ dùng Máu của người tung; không đọc Công/Phép, không mang nội tại Sangrath sang. Cinderclaw tái chế chiêu cũng trả Máu của Cinderclaw.
+- **Sức mạnh 70%:** E mượn/tạm có `amp = 0,7` vẫn trả đầy đủ Máu, Khiên nhân 70% đúng một lần. Ví dụ người tung 340 Máu trả 68, còn 272: 68 × 1,64 × 0,7 → **78 Khiên**. E mượn không tạo hit để kích nội tại gây sát thương.
+- **Hồi/Khiên:** Q và đánh thường hút theo Máu địch thực mất, không theo phần Khiên hấp thụ. E không hồi Máu. Vết Thương Sâu giảm hút máu và Khiên theo engine (còn 50%); không giảm Máu phải trả. Khiên cộng vào Khiên sẵn có, không có trần.
 
 ## Điểm yếu và cách khắc chế
 
-- **Tự trừ Máu mọi lúc:** bị dồn sát thương lớn một lượt (Pyrra R, Kaszhra) là chết trước khi kịp hút.
-- **Vết Thương Sâu** giảm nửa hút máu và Khiên: cả lối chơi sụp.
-- **Khống chế:** Choáng, Câm Lặng giữ hắn ở Máu thấp mà không cho hút lại.
-- **Chỉ chém kẻ đối diện** (đòn đánh và Q): đối thủ đổi chỗ (Rinka) là hụt nhịp. Đường đối diện trống thì Q mờ.
-- R đã dùng thì chờ hết 2 lượt dạng quỷ rồi hạ: thoát chết chỉ có trong dạng quỷ.
+Dồn sát thương trước khi hắn hút lại, dùng Vết Thương Sâu, hoặc ngăn hành động ở vùng Máu thấp. E không đáp chiêu vùng và không trừng phạt xạ thủ đường khác. Q mạnh hơn E khi Công cao hoặc đã gần chết; E mạnh hơn Q khi đối diện nhiều Giáp. Chờ hết 2,0 lượt Dạng Quỷ sẽ mất bảo hiểm thoát chết.
 
-## Code
+## Code và kiểm chứng
 
-Đã code (29/11/2026) trong `packages/shared/src/content/heroes/sangrath.ts`, mọi số đọc từ `BALANCE.sangrath`; test trong
-`sangrath.test.ts`.
+`packages/shared/src/content/heroes/sangrath.ts` giữ P/Q/R, thay E bằng tự Khiên và chặn hit sai đối diện trong hook nguồn. `payHp` trừ trực tiếp Máu, không qua `dealDamage`; Công nội tại/Quỷ được cộng khi tính hit/Q. Dạng Quỷ dùng `preventDeath`, gỡ bằng `removeStatus`; `onRemove` xoá Công đã lưu.
 
-- **Trả Máu** trừ thẳng Máu (không qua `dealDamage`, nên không qua Khiên, không có sự kiện sát thương), làm tròn, giữ ít nhất 1 Máu.
-  Giá Q/E/R là hàm: còn 1 Máu thì `null` (lá mờ); Q cần có kẻ đối diện; R mờ khi đang là quỷ; E chỉ khi `targetedNow`.
-- **Công thêm** (nội tại và quỷ): engine chưa có chỉ số Công tạm, nên đòn đánh thường được nhân theo Công hiệu lực / Công gốc trong
-  `beforeHitDealt`, còn Q/E cộng thẳng hệ số Công × Công thêm vào công thức.
-- **Đòn đánh thường** trả Máu ở `beforeHitDealt` (mỗi phát trúng trả một lần: với Tốc Đánh 100% là một lần mỗi đòn) và hút máu ở
-  sự kiện `damageDealt` có `skillId === null`. Hút máu tính trên Máu mất của mục tiêu, không tính phần Khiên đỡ.
-- **Dạng quỷ** là trạng thái `sangrath.demon` (2 lượt) trên người tung, Công thêm lưu ở stack `sangrath.demonAd`; thoát chết dùng
-  `preventDeath`, đặt Máu {r4} Máu tối đa và gỡ trạng thái (`removeStatus`). Trạng thái rời đi kiểu gì (hết hạn, thoát chết, bị gỡ)
-  thì `onRemove` cũng xoá stack Công thêm.
-- **E** chém kẻ của mắt xích nó trả lời (`ctx.answered`), không có thì kẻ đối diện (theo AUDIT A6, thay "kẻ đối diện" của kit cũ).
+`sangrath.test.ts` kiểm tiền Máu, đường cong sau trả, Q/E toàn dải 50–100% Máu, Quick/Chuỗi, không đánh trả kể cả khác đường, copy/cướp/tái chế/70%, tank pull, mục tiêu di chuyển/redirect/token, Vết Thương Sâu, 1–2 Máu, và R hết hạn/thoát chết.
+
+- Khoá theo tướng (05/12/2026): đánh thường và Q khoá tướng đối diện lúc đặt lá; hook `beforeHitDealt` và Q dùng `inFront` / `ctx.inFront`, nên mục tiêu bị đổi chỗ vẫn ăn đòn ở đường mới, còn redirect sang đường khác vẫn hụt. Test trong `sangrath.test.ts`.
 
 ## Art
 

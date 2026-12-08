@@ -5,7 +5,8 @@ import type { Node } from "cc";
 import { bolt, impact } from "./kit";
 import { paletteOf } from "./palettes";
 import { powerOf } from "./tone";
-import type { Hop, Rows, SkillEffect, VfxCtx, VfxMeta } from "./types";
+import { anchorsFor } from "./types";
+import type { Hop, Pt, Rows, SkillEffect, VfxCtx, VfxMeta } from "./types";
 
 export type { Hop, Pt, Rows, SkillEffect, VfxCtx, VfxMeta } from "./types";
 
@@ -15,6 +16,14 @@ export type Slot = "p" | "q" | "e" | "r";
 export const skillKey = (hero: string, slot: string): string => `${hero}_${slot.toLowerCase()}`;
 /** The key of a hero's basic attack: "basic_<hero>". */
 export const basicKey = (hero: string): string => `basic_${hero}`;
+
+/**
+ * Skill keys whose effect plays the link's lane change ITSELF (Brannoch's Timber Hook drags the hooked card to the opposite slot as
+ * part of the hit). The board then applies that link's moves silently (no second swap animation) when the first beat lands.
+ */
+export const SELF_MOVING = new Set<string>();
+/** Heroes whose own VFX shows their dodge (owner 2026-12-03): the shared negate motif is skipped when they dodge. */
+export const OWN_DODGE = new Set<string>(["noctua", "ravessa", "kaszhra"]);
 
 const REGISTRY = new Map<string, SkillEffect>();
 const LABELS = new Map<string, string>();
@@ -69,6 +78,7 @@ export const playSkill = async (layer: Node, key: string, from: VfxCtx["from"], 
     to,
     hero,
     rows,
+    anchors: anchorsFor((rows.ally[0]?.y ?? 0) <= (rows.foe[0]?.y ?? 0)),
     palette: paletteOf(hero, opts.meta?.form),
     power: powerOf(slotOf(key)),
     hops: opts.hops,
@@ -85,3 +95,39 @@ export const playSkill = async (layer: Node, key: string, from: VfxCtx["from"], 
   }
   for (let i = reported + 1; i < beats; i++) opts.onBeat?.(i);
 };
+
+/**
+ * Hooks played BEFORE a basic attack aimed at a hero (owner 2026-12-03, Noctua R: one discarded card burns before each forced attack).
+ * match-fx.ts awaits the target hero's hook with the attacker's slot and the target's slot, then plays the attack itself.
+ */
+const ATTACKED_HOOKS = new Map<string, (layer: Node, attacker: Pt, target: Pt) => Promise<void>>();
+export const setAttackedHook = (hero: string, hook: (layer: Node, attacker: Pt, target: Pt) => Promise<void>): void => {
+  ATTACKED_HOOKS.set(hero, hook);
+};
+export const attackedHook = (hero: string): ((layer: Node, attacker: Pt, target: Pt) => Promise<void>) | undefined => ATTACKED_HOOKS.get(hero);
+/**
+ * A hero's own dodge (OWN_DODGE, owner 2026-12-05): match-fx awaits it when a link aimed at that hero resolves dodged/negated, with
+ * the link's caster slot and the hero's slot now, instead of the shared negate motif.
+ */
+const DODGE_HOOKS = new Map<string, (layer: Node, attacker: Pt, target: Pt) => Promise<void>>();
+export const setDodgeHook = (hero: string, hook: (layer: Node, attacker: Pt, target: Pt) => Promise<void>): void => {
+  DODGE_HOOKS.set(hero, hook);
+};
+export const dodgeHook = (hero: string): ((layer: Node, attacker: Pt, target: Pt) => Promise<void>) | undefined => DODGE_HOOKS.get(hero);
+
+/**
+ * Skills that make enemies basic-attack their OWN allies inside their resolve (Velvette Q/R, owner 2026-12-05): the engine emits those
+ * forced attacks before the skill's own skillResolved, so match-fx moves the skill in front of them (cause first), passes their hops as
+ * `meta.forced`, then plays each forced attack as the attacker's own basic on the target the engine named.
+ */
+export const LEADS_FORCED = new Set<string>(["velvette_q", "velvette_r"]);
+/**
+ * Redirect hooks (Velvette P, owner 2026-12-05): match-fx awaits a living hero's hook BEFORE an enemy basic attack that lands on the
+ * attacker's own ally with no Quick answer and no forcing skill behind it (a passive turned it), with the attacker's slot, the slot of
+ * the unit the engine really hit, and the hook owner's slot.
+ */
+const REDIRECT_HOOKS = new Map<string, (layer: Node, attacker: Pt, target: Pt, owner: Pt) => Promise<void>>();
+export const setRedirectHook = (hero: string, hook: (layer: Node, attacker: Pt, target: Pt, owner: Pt) => Promise<void>): void => {
+  REDIRECT_HOOKS.set(hero, hook);
+};
+export const redirectHook = (hero: string): ((layer: Node, attacker: Pt, target: Pt, owner: Pt) => Promise<void>) | undefined => REDIRECT_HOOKS.get(hero);

@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
-import { dealDamage, hasStatus, mitigate } from "../../engine/combat.ts";
+import { dealDamage, mitigate } from "../../engine/combat.ts";
 import { attack, chooseSummon, createGame, endTurn as endTurnRaw, pass, playSkill, skillCost, chooseDraw, discardCards } from "../../engine/game.ts";
 import { createHost, getSkill, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import type { Side, Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 import { allPlugins } from "../index.ts";
-import { LANTERN, LANTERN_LURE, noctua } from "./noctua.ts";
+import { dodgeChance, NEEDLE_THRUST, NIGHT_GLIDE, ROLL } from "./noctua.ts";
 
 
 /**
@@ -33,30 +33,6 @@ type LaneNo = 0 | 1 | 2 | 3 | 4;
 const contentHost = (): PluginHost => {
   const host = createHost();
   for (const plugin of allPlugins) loadPlugin(host, plugin);
-  return host;
-};
-
-/** A host where Owl Eyes never rolls a miss (the rest of the passive stays), so a test is not decided by its dice. */
-const hostNoRoll = (): PluginHost => {
-  const host = contentHost();
-  host.heroes.set("noctua", { ...noctua, passive: { ...noctua.passive, beforeHitTaken: undefined } });
-  return host;
-};
-
-/** A host where every enemy basic hit on Noctua misses (as a real Owl Eyes miss), to test what a miss does. */
-const hostAlwaysMiss = (): PluginHost => {
-  const host = contentHost();
-  host.heroes.set("noctua", {
-    ...noctua,
-    passive: {
-      ...noctua.passive,
-      beforeHitTaken: (_world, carrier, hit) => {
-        if (hit.skillId !== null || !hit.source || hit.source.side === carrier.side) return;
-        hit.cancelled = true;
-        hit.missed = true;
-      },
-    },
-  });
   return host;
 };
 
@@ -101,141 +77,207 @@ const resolveChain = (world: World, first: Side): void => {
   pass(world, first);
 };
 
-/** The temporary Lantern Lure cards the passive has handed to `side`. */
-const lanternCards = (world: World, side: Side): number =>
-  world.state.players[side].hand.filter((c) => c.kind === "skill" && c.skillId === LANTERN_LURE && c.temp).length;
+/** The temporary cards of one skill the passive handed to `side`. */
+const tempCards = (world: World, side: Side, skillId: string) =>
+  world.state.players[side].hand.filter((c) => c.kind === "skill" && c.skillId === skillId && c.temp);
 
 /** Physical damage of `amount` on `target` after its Armor. */
 const physical = (target: Unit, amount: number): number => Math.round(mitigate(target, amount, "physical"));
 
-test("Noctua Q Needle Thrust: {q1 + q2 × AD} physical, 85 on Valbrand (36 armor)", () => {
-  const { world, ua, ub } = duel("noctua", "valbrand");
-  const before = ub.hp;
-  resolveSkill(world, ua, "noctua.q", "own", [ub]);
-  // 65 + 0.7 × 72 = 115.4 → 115.4 × 100 / 136 = 84.9 → 85.
-  assert.equal(before - ub.hp, 85);
-});
+const COUNTER = B.p3 + B.p4 * B.stats.ad;
 
-test("Noctua Owl Eyes: a miss counters the attacker and gives 1 temp E card; a second miss in the same turn counters, no card", () => {
-  const { world, ua, ub } = duel("noctua", "valbrand", hostAlwaysMiss());
+/** B's turn: `attacker` attacks Noctua `ua` with a card; Owl Eyes' roll is then forced to `roll` (1 dodge, 2 no dodge). The chain stays open. */
+const openAttack = (world: World, attacker: Unit, ua: Unit, roll: 1 | 2): void => {
   endTurn(world, "A");
-  // 20 + 0.3 × 72 = 41.6 physical through Valbrand's 36 Armor: 31.
-  const counter = physical(ub, B.p3 + B.p4 * B.stats.ad);
-  assert.equal(counter, 31);
-  let before = ub.hp;
-  attack(world, "B", ub.uid, ua.uid, giveAttack(world, "B"));
-  resolveChain(world, "B");
-  assert.equal(ua.hp, ua.base.maxHp, "the hit missed");
-  assert.equal(before - ub.hp, counter);
-  assert.equal(lanternCards(world, "A"), 1);
-  const card = world.state.players.A.hand.find((c) => c.kind === "skill" && c.skillId === LANTERN_LURE && c.temp);
-  assert.equal(card?.kind === "skill" && card.tempUntil, "B", "it lasts to the end of the enemy turn");
-  before = ub.hp;
-  attack(world, "B", ub.uid, ua.uid, giveAttack(world, "B"));
-  resolveChain(world, "B");
-  assert.equal(before - ub.hp, counter, "still counters");
-  assert.equal(lanternCards(world, "A"), 1, "cap: 1 card per turn");
-});
+  attack(world, "B", attacker.uid, ua.uid, giveAttack(world, "B"));
+  assert.ok(ua.stacks[ROLL], "Owl Eyes rolled when the attack joined the chain");
+  ua.stacks[ROLL] = roll;
+};
 
-test("Noctua Owl Eyes: about p1 of enemy basic hits miss her, about p1 + e1 under Đèn Dụ; skill hits never miss", () => {
+const nq = (world: World, ua: Unit, id: string): number | null => skillCost(world, getSkill(world.host, id), ua, [ua]);
+
+test("Noctua Owl Eyes: dodge chance is p1 + p2 x Attack, no cap, and the rolls follow it", () => {
   const { world, ua, ub } = duel("noctua", "valbrand");
+  assert.ok(Math.abs(dodgeChance(ua) - (B.p1 + B.p2 * 72)) < 1e-9);
   const rate = (): number => {
-    const tries = 500;
+    const tries = 600;
     let missed = 0;
     for (let i = 0; i < tries; i++) {
       ua.hp = ua.base.maxHp;
-      ub.hp = ub.base.maxHp;
       if (dealDamage(world, ub, ua, 50, "physical", null) === 0) missed++;
     }
     return missed / tries;
   };
-  const plain = rate();
-  assert.ok(plain > B.p1 * 0.7 && plain < B.p1 * 1.3, `plain ${plain}`);
-  ua.statuses.push({ id: LANTERN, turns: 1 });
-  const lit = rate();
-  assert.ok(lit > (B.p1 + B.e1) * 0.85 && lit < (B.p1 + B.e1) * 1.15, `lantern ${lit}`);
+  const low = rate();
+  assert.ok(Math.abs(low - dodgeChance(ua)) < 0.07, `low ${low}`);
+  ua.base.ad = 472;
+  assert.ok(Math.abs(dodgeChance(ua) - (B.p1 + B.p2 * 472)) < 1e-9);
+  const high = rate();
+  assert.ok(high > low + 0.25, `Attack raises the dodge: ${low} -> ${high}`);
   for (let i = 0; i < 100; i++) {
     ua.hp = ua.base.maxHp;
-    assert.ok(dealDamage(world, ub, ua, 50, "physical", "valbrand.q") > 0);
+    assert.ok(dealDamage(world, ub, ua, 50, "physical", "valbrand.q") > 0, "skills never miss");
   }
 });
 
-test("Noctua Owl Eyes: p2 enemy turns in a row with no basic attack on her give 1 E card at the start of her turn", () => {
-  const { world } = duel("noctua", "valbrand", hostNoRoll());
-  world.state.players.A.hand = [];
-  endTurn(world, "A");
-  endTurn(world, "B"); // 1 quiet enemy turn; round 2 starts with B
-  endTurn(world, "B"); // 2 quiet enemy turns; A's turn starts
-  assert.equal(world.state.turn, "A");
-  assert.equal(lanternCards(world, "A"), 1);
-});
-
-test("Noctua Owl Eyes: an enemy basic attack on her resets the quiet count", () => {
-  const { world, ua, ub } = duel("noctua", "valbrand", hostNoRoll());
-  world.state.players.A.hand = [];
-  endTurn(world, "A");
-  endTurn(world, "B"); // 1 quiet
-  attack(world, "B", ub.uid, ua.uid, giveAttack(world, "B"));
-  resolveChain(world, "B");
-  endTurn(world, "B"); // attacked: back to 0
-  assert.equal(lanternCards(world, "A"), 0);
-});
-
-test("Noctua E Lantern Lure: Quick only on an enemy basic attack on another ally; the attack hits Noctua instead", () => {
-  // Noctua moved to lane 1, Valbrand in lane 2 facing Lirien.
-  const { world, ua, ub } = duel("noctua", "valbrand", hostNoRoll());
-  ua.lane = 1;
-  const lirien = addUnit(world, "A", "lirien", 2);
-  const e = getSkill(world.host, LANTERN_LURE);
-  assert.equal(e.speed, "quick");
-  assert.equal(skillCost(world, e, ua, [ua]), null, "nothing on the chain");
-  endTurn(world, "A");
-  attack(world, "B", ub.uid, lirien.uid, giveAttack(world, "B"));
-  assert.equal(skillCost(world, e, ua, [ua]), B.e0);
-  playSkill(world, "A", giveSkill(world, "A", LANTERN_LURE, "noctua"), ua.uid, [ua.uid]);
-  assert.ok(!hasStatus(ua, LANTERN), "not yet: the E link has not resolved");
-  resolveChain(world, "A");
-  assert.equal(lirien.hp, lirien.base.maxHp, "Lirien is not hit");
-  // Valbrand's card attack: 75 × 100 / 132 = 56.8 → 57 on Noctua.
-  assert.equal(ua.base.maxHp - ua.hp, 57);
-  assert.ok(!hasStatus(ua, LANTERN), "Đèn Dụ leaves after the attack it pulled");
-});
-
-test("Noctua E is not playable on an attack aimed at Noctua herself", () => {
+test("Noctua Owl Eyes: a dodge counter-stabs the opposite attacker for p3 + p4 x Attack, once, and the attack misses", () => {
   const { world, ua, ub } = duel("noctua", "valbrand");
-  endTurn(world, "A");
-  attack(world, "B", ub.uid, ua.uid, giveAttack(world, "B"));
-  assert.equal(skillCost(world, getSkill(world.host, LANTERN_LURE), ua, [ua]), null);
+  openAttack(world, ub, ua, 1);
+  const before = ub.hp;
+  resolveChain(world, "B");
+  assert.equal(ua.hp, ua.base.maxHp, "the hit missed");
+  assert.equal(before - ub.hp, physical(ub, COUNTER));
 });
 
-test("Noctua R Moth Swarm: burns every enemy attack card; each is a forced attack on her by the enemies in turn; 1 E card per turn", () => {
-  const { world, ua, ub } = duel("noctua", "valbrand", hostAlwaysMiss());
-  const lirien = addUnit(world, "B", "lirien", 0);
+test("Noctua Owl Eyes: no counter-stab on an attacker who is not opposite; her Q and E are closed to it", () => {
+  const { world, ua, ub } = duel("noctua", "valbrand");
+  ua.lane = 1;
+  const pyrra = addUnit(world, "B", "pyrra", 2);
+  endTurn(world, "A");
+  attack(world, "B", pyrra.uid, ua.uid, giveAttack(world, "B"));
+  for (const roll of [1, 2] as const) {
+    ua.stacks[ROLL] = roll;
+    assert.equal(nq(world, ua, NEEDLE_THRUST), null);
+    assert.equal(nq(world, ua, NIGHT_GLIDE), null);
+  }
+  ua.stacks[ROLL] = 1;
+  const hpPyrra = pyrra.hp;
+  const hpValbrand = ub.hp;
+  resolveChain(world, "B");
+  assert.equal(ua.hp, ua.base.maxHp);
+  assert.equal(pyrra.hp, hpPyrra, "Pyrra is not opposite: no counter");
+  assert.equal(ub.hp, hpValbrand);
+});
+
+test("Noctua Owl Eyes: each rolled hit gives temporary Q and E cards with chance p5 / p6 (start certain); they last through the enemy's next turn", () => {
+  const { world, ua, ub } = duel("noctua", "valbrand");
+  world.state.players.A.hand = [];
+  openAttack(world, ub, ua, 2);
+  const q = tempCards(world, "A", NEEDLE_THRUST);
+  const e = tempCards(world, "A", NIGHT_GLIDE);
+  assert.equal(q.length, B.p5);
+  assert.equal(e.length, B.p6);
+  const card = q[0];
+  assert.ok(card?.kind === "skill" && card.tempUntil === "B");
+  // The chance is X,Y: with p5 = 0.5 about half of the rolls give a Q card.
+  const stats = BALANCE.noctua as { p5: number };
+  const saved = stats.p5;
+  stats.p5 = 0.5;
+  try {
+    let got = 0;
+    for (let i = 0; i < 200; i++) {
+      world.state.players.A.hand = [];
+      ua.stacks[ROLL] = 0;
+      ua.hp = ua.base.maxHp;
+      dealDamage(world, ub, ua, 1, "physical", null);
+      got += tempCards(world, "A", NEEDLE_THRUST).length;
+    }
+    assert.ok(got > 70 && got < 130, `about half: ${got}`);
+  } finally {
+    stats.p5 = saved;
+  }
+});
+
+test("Noctua Q Needle Thrust: Quick, playable only after a dodge; adds q1 + q2 x Attack to the counter-stab", () => {
+  const { world, ua, ub } = duel("noctua", "valbrand");
+  assert.equal(getSkill(world.host, NEEDLE_THRUST).speed, "quick");
+  assert.equal(nq(world, ua, NEEDLE_THRUST), null, "no chain");
+  openAttack(world, ub, ua, 2);
+  assert.equal(nq(world, ua, NEEDLE_THRUST), null, "Owl Eyes failed to dodge");
+  ua.stacks[ROLL] = 1;
+  assert.equal(nq(world, ua, NEEDLE_THRUST), B.q0);
+  const card = tempCards(world, "A", NEEDLE_THRUST)[0];
+  assert.ok(card);
+  playSkill(world, "A", card.cid, ua.uid, [ua.uid]);
+  assert.equal(nq(world, ua, NEEDLE_THRUST), null, "once per attack");
+  const before = ub.hp;
+  resolveChain(world, "A");
+  assert.equal(ua.hp, ua.base.maxHp);
+  assert.equal(before - ub.hp, physical(ub, COUNTER + B.q1 + B.q2 * B.stats.ad));
+  assert.equal(nq(world, ua, NEEDLE_THRUST), null, "the window is closed");
+});
+
+test("Noctua E Night Glide: Quick, playable only when Owl Eyes failed; the hit then misses and the counter-stab follows", () => {
+  const { world, ua, ub } = duel("noctua", "valbrand");
+  assert.equal(getSkill(world.host, NIGHT_GLIDE).speed, "quick");
+  assert.equal(nq(world, ua, NIGHT_GLIDE), null, "no chain");
+  openAttack(world, ub, ua, 1);
+  assert.equal(nq(world, ua, NIGHT_GLIDE), null, "already dodged");
+  ua.stacks[ROLL] = 2;
+  assert.equal(nq(world, ua, NIGHT_GLIDE), B.e0);
+  const card = tempCards(world, "A", NIGHT_GLIDE)[0];
+  assert.ok(card);
+  playSkill(world, "A", card.cid, ua.uid, [ua.uid]);
+  const before = ub.hp;
+  resolveChain(world, "A");
+  assert.equal(ua.hp, ua.base.maxHp, "the hit missed");
+  assert.equal(before - ub.hp, physical(ub, COUNTER));
+});
+
+test("Noctua without E: a failed roll lands the full hit and no counter-stab", () => {
+  const { world, ua, ub } = duel("noctua", "valbrand");
+  openAttack(world, ub, ua, 2);
+  const before = ub.hp;
+  resolveChain(world, "B");
+  assert.ok(ua.hp < ua.base.maxHp);
+  assert.equal(ub.hp, before);
+});
+
+test("Noctua R Moonlit Ball: the opposite enemy attacks with every attack card; each hit that lands adds r1 to her dodge", () => {
+  const { world, ua, ub } = duel("noctua", "valbrand");
   const foe = world.state.players.B;
   foe.hand = [];
-  for (let i = 0; i < 4; i++) giveAttack(world, "B");
+  for (let i = 0; i < 3; i++) giveAttack(world, "B");
   const spell = giveSkill(world, "B", "lirien.q", "lirien");
+  world.state.players.A.hand = [];
+  const base = dodgeChance(ua);
+  playSkill(world, "A", giveSkill(world, "A", "noctua.r", "noctua"), ua.uid, []);
+  resolveChain(world, "A");
+  assert.deepEqual(foe.hand.map((c) => c.cid), [spell], "only the attack cards are spent");
+  assert.equal(foe.grave.filter((c) => c.kind === "attack").length, 3);
+  // Attack 1: the hit lands (no dodge) -> ramp r1; Q/E windows open on each attack.
+  assert.equal(world.state.chain.length, 1);
+  assert.equal(world.state.chain[0]?.attack ? 1 : 0, 1, "a real attack link");
+  assert.ok(ua.stacks[ROLL], "Owl Eyes rolled");
+  ua.stacks[ROLL] = 2;
+  const hp0 = ua.hp;
+  pass(world, "A");
+  pass(world, "B");
+  assert.ok(ua.hp < hp0, "hit 1 lands");
+  assert.ok(Math.abs(dodgeChance(ua) - (base + B.r1)) < 1e-9);
+  // Attack 2: dodged -> counter, no ramp.
+  assert.equal(world.state.chain.length, 1, "the second attack is on the chain");
+  ua.stacks[ROLL] = 1;
+  const hpFoe = ub.hp;
+  const hp1 = ua.hp;
+  pass(world, "A");
+  pass(world, "B");
+  assert.equal(ua.hp, hp1);
+  assert.equal(hpFoe - ub.hp, physical(ub, COUNTER));
+  assert.ok(Math.abs(dodgeChance(ua) - (base + B.r1)) < 1e-9, "a dodge adds nothing");
+  // Attack 3: lands -> ramp 2 x r1 while it runs the roll used base + r1; afterwards the ball is over and the ramp gone.
+  ua.stacks[ROLL] = 2;
+  pass(world, "A");
+  pass(world, "B");
+  assert.equal(world.state.chain.length, 0);
+  assert.equal(world.state.priority, null);
+  assert.equal(dodgeChance(ua), base);
+});
+
+test("Noctua R Moonlit Ball: Q and E answer each forced attack; if she is gone the cards are just burned", () => {
+  const { world, ua, ub } = duel("noctua", "valbrand");
+  world.state.players.B.hand = [];
+  giveAttack(world, "B");
   world.state.players.A.hand = [];
   playSkill(world, "A", giveSkill(world, "A", "noctua.r", "noctua"), ua.uid, []);
   resolveChain(world, "A");
-  assert.deepEqual(foe.hand.map((c) => c.cid), [spell], "only the attack cards burn");
-  assert.equal(foe.grave.filter((c) => c.kind === "attack").length, 4);
-  // 4 attacks, all missed: Lirien (lane 0) and Valbrand take turns, 2 counters each; only 1 E card this turn.
-  assert.equal(ua.hp, ua.base.maxHp);
-  assert.equal(ub.base.maxHp - ub.hp, 2 * physical(ub, B.p3 + B.p4 * B.stats.ad));
-  assert.equal(lirien.base.maxHp - lirien.hp, 2 * physical(lirien, B.p3 + B.p4 * B.stats.ad));
-  assert.equal(lanternCards(world, "A"), 1);
-});
-
-test("Noctua R Moth Swarm: with no misses the volley lands on her; if she is gone the cards are just burned", () => {
-  const { world, ua } = duel("noctua", "valbrand", hostNoRoll());
-  world.state.players.B.hand = [];
-  giveAttack(world, "B");
-  giveAttack(world, "B");
-  playSkill(world, "A", giveSkill(world, "A", "noctua.r", "noctua"), ua.uid, []);
+  ua.stacks[ROLL] = 2;
+  assert.equal(nq(world, ua, NIGHT_GLIDE), B.e0, "E opens on a forced attack too");
+  playSkill(world, "A", tempCards(world, "A", NIGHT_GLIDE)[0]?.cid as string, ua.uid, [ua.uid]);
+  const before = ub.hp;
   resolveChain(world, "A");
-  // Two of Valbrand's attacks: 57 each.
-  assert.equal(ua.base.maxHp - ua.hp, 2 * 57);
+  assert.equal(ua.hp, ua.base.maxHp);
+  assert.equal(before - ub.hp, physical(ub, COUNTER));
   // Recast with Noctua dead (resolved directly): the cards burn, nobody attacks.
   giveAttack(world, "B");
   ua.respawnRound = 9;
@@ -243,4 +285,5 @@ test("Noctua R Moth Swarm: with no misses the volley lands on her; if she is gon
   resolveSkill(world, ua, "noctua.r", "own", []);
   assert.equal(world.state.players.B.hand.filter((c) => c.kind === "attack").length, 0);
   assert.equal(ua.hp, hp);
+  assert.equal(world.state.chain.length, 0);
 });

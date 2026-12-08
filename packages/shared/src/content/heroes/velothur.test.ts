@@ -39,7 +39,7 @@ const addUnit = (world: World, side: Side, heroId: string, lane: 0 | 1 | 3 | 4):
 
 const burstOn = (unit: Unit): number => Math.round(B.p2 + B.p4 * unit.base.maxHp); // Velothur's AP is 0
 
-test("Velothur R on a lone enemy: all 10 rays land on it and it bursts every p1 = 3 Unravel for true damage", () => {
+test("Velothur R on a lone enemy: all 10 rays land on it and it bursts every p1 = 3 Tháo Gỡ for true damage", () => {
   const { world, ua, ub } = duel("velothur", "valbrand");
   resolveSkill(world, ua, "velothur.r", "own", []);
   const rayHit = Math.round(mitigate(ub, B.r2, "magic")); // 25 magic into 30 MR = 19
@@ -48,7 +48,7 @@ test("Velothur R on a lone enemy: all 10 rays land on it and it bursts every p1 
   assert.equal(ub.base.maxHp - ub.hp, B.r1 * rayHit + bursts * burstOn(ub));
   // Valbrand max HP 491 (Steadfast): bursts 40 + 5% × 491 = 64.55 → 65 true each → 385.
   assert.equal(ub.base.maxHp - ub.hp, 385);
-  assert.equal(ub.stacks[UNRAVEL], B.r1 - bursts * B.p1, "one Unravel left after three bursts");
+  assert.equal(ub.stacks[UNRAVEL], B.r1 - bursts * B.p1, "one Tháo Gỡ left after three bursts");
 });
 
 test("Velothur E: a burst spreads to another enemy, which bursts too and spreads back, before ray 2", () => {
@@ -59,7 +59,7 @@ test("Velothur E: a burst spreads to another enemy, which bursts too and spreads
   resolveSkill(world, ua, "velothur.e", "own", [ub]);
   // Mirri only took the chain burst: 40 + 5% × 340 = 57 true, her MR does not reduce it.
   assert.equal(mirri.base.maxHp - mirri.hp, 57);
-  assert.equal(mirri.stacks[UNRAVEL], 0, "Mirri spent her 3 Unravel and spread 1 back");
+  assert.equal(mirri.stacks[UNRAVEL], 0, "Mirri spent her 3 Tháo Gỡ and spread 1 back");
   // Valbrand: ray 1 (3 Unravel, burst), spread back (1), ray 2 (2).
   assert.equal(ub.stacks[UNRAVEL], 2);
   const ray1 = Math.round(mitigate(ub, B.e2, "magic"));
@@ -67,7 +67,7 @@ test("Velothur E: a burst spreads to another enemy, which bursts too and spreads
   assert.equal(ub.base.maxHp - ub.hp, ray1 + burstOn(ub) + ray2, "ray 2 reads missing HP after ray 1 and its burst");
 });
 
-test("Velothur Q: the split rays go to q3 = 2 other enemies, no repeat, each takes 1 Unravel", () => {
+test("Velothur Q: the split rays go to q3 = 2 other enemies, no repeat, each takes 1 Tháo Gỡ", () => {
   const { world, ua, ub } = duel("velothur", "valbrand");
   const mirri = addUnit(world, "B", "mirri", 1);
   const lirien = addUnit(world, "B", "lirien", 3);
@@ -80,25 +80,25 @@ test("Velothur Q: the split rays go to q3 = 2 other enemies, no repeat, each tak
   assert.ok(B.p5 < B.p1);
 });
 
-test("R into 5 enemies: every ray adds 1 Unravel and every burst spends p1 and spreads p5, so the chain stops", () => {
+test("R into 5 enemies: every ray adds 1 Tháo Gỡ and every burst spends p1 and spreads p5, so the chain stops", () => {
   const { world, ua, ub } = duel("velothur", "valbrand");
   const others = ([0, 1, 3, 4] as const).map((lane) => addUnit(world, "B", "mirri", lane));
   for (const unit of [ub, ...others]) unit.stacks[UNRAVEL] = 2;
   const logBefore = world.state.log.length;
   resolveSkill(world, ua, "velothur.r", "own", []);
-  const bursts = world.state.log.slice(logBefore).filter((line) => line.startsWith("Unravel nổ")).length;
+  const bursts = world.state.log.slice(logBefore).filter((line) => line.startsWith("Tháo Gỡ nổ")).length;
   const total = [ub, ...others].reduce((n, u) => n + (u.stacks[UNRAVEL] ?? 0), 0);
   assert.ok(bursts > 0);
   assert.equal(total, 5 * 2 + B.r1 + bursts * (B.p5 - B.p1));
 });
 
-test("borrowed casts add no Unravel, and a carrier that dies loses its Unravel", () => {
+test("borrowed casts add no Tháo Gỡ, and a carrier that dies loses its Tháo Gỡ", () => {
   const { world, ua: mirri, ub } = duel("mirri", "valbrand");
   ub.stacks[UNRAVEL] = 2;
   const before = ub.hp;
   resolveSkill(world, mirri, "velothur.e", "stolen", [ub]);
   assert.ok(ub.hp < before, "the stolen rays still deal damage");
-  assert.equal(ub.stacks[UNRAVEL], 2, "no Unravel added, no burst");
+  assert.equal(ub.stacks[UNRAVEL], 2, "no Tháo Gỡ added, no burst");
 
   const { world: w2, ua: velothur, ub: target } = duel("velothur", "valbrand");
   target.stacks[UNRAVEL] = 2;

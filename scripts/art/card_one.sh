@@ -1,0 +1,11 @@
+#!/bin/bash
+# One fresh hero card per Codex run, verbatim prompt of .claude/concepts/art/card.md. Usage: card_one.sh <hero>
+# Reads hero name/colour/art dir from $JOBS (jobs.tsv: col4 art dir, col7 "Name, title", col8 colour); writes $OUT/<hero>/card-new.png
+R=D:/Repositories/starci-league
+h=$1; J=${JOBS:-$R/art/style-test/redraw/jobs.tsv}
+line=$(awk -F'\t' -v h=$h '$1==h' "$J" | head -1); art=$(echo "$line" | cut -f4); NAME=$(echo "$line" | cut -f7); c=$(echo "$line" | cut -f8)
+d=${OUT:-$R/art/style-test/redraw}/$h; mkdir -p "$d"; cd "$d"
+cp -n $R/art/$art/final/card.jpg card.jpg 2>/dev/null
+refs=""; for k in q r; do [ -f $k.png ] && refs="$refs --image=$k.png"; done
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write --image=card.jpg $refs --image=$R/art/refs/icon-concept/malus-p.png -C . "With the built-in \$imagegen repaint the hero card art for $NAME (card.jpg = identity), 1024x1024. Keep the same character, face, outfit, palette, props and pose idea as card.jpg. LOOK (copy the paint handling of the attached skill icons exactly): a soft STYLIZED PAINTERLY fantasy illustration: SFUMATO blending (colours and light melt softly into each other, no hard lines), soft PLANAR RENDERING (forms built from a few large soft planes), CHIAROSCURO (the lit hero against a dark background), LUMINOUS ATMOSPHERIC GLOW (a $c haze, the whole picture lit from within); NO impasto, NO grainy or gritty texture. SOFT, gentle oil painting: large soft colour planes that blend smoothly into each other (soft facets, never coarse), delicate soft brushwork, smooth light gradients, soft lost-and-found edges, a dreamy soft-focus glow; NOT grainy, NOT coarse impasto, NOT sharp chiselled patches, NOT gritty texture, NOT anime cel shading; ribbons of $c light swirling around the hero; a soft $c haze glowing on a DARK near-black background that fades at the corners, no scenery; unified light, $c rim light on the hero; a few $c motes drifting. Framing like the other hero cards: a TIGHT PORTRAIT, the FACE fills most of the square (head, neck and the top of the shoulders only), body small or out of frame. ${CARDNOTE} If the hero is female she is genuinely beautiful. Save as card-new.png. Reply with the path only." < /dev/null > run-card.log 2>&1
+[ -f card-new.png ] && echo "CARD OK $h" || echo "CARD FAIL $h"

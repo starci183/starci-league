@@ -1,3 +1,4 @@
+// Preserved brannoch-cinematic effects below; the hunter kit brannoch-v1 is installed as default at the end.
 // VFX of Brannoch, the Woodcutter. Owner 2026-11-30: hybrid VFX (docs/ART.md 1 + 7): hand-painted PNG sprites (Codex, from
 // art/style-test/heroes/brannoch/common/ and the v2 icons) performed by code, like variants/lirien-paint.ts. Material: a forest:
 // forged steel and ash wood, green-gold light, ochre wood chips, red-amber sap. No circles: hits are cuts, not blasts.
@@ -25,6 +26,9 @@ import { canvas, col } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
 import { polyline } from "../shape";
 import type { Hop, Palette, Pt, VfxCtx } from "../types";
+import { defineVariant, VARIANTS } from "../variants/index";
+import "../variants/brannoch-v1";
+import "../scenarios/brannoch";
 
 type Layer = VfxCtx["layer"];
 
@@ -280,7 +284,7 @@ const drawSap = async (layer: Layer, src: Pt | undefined, dst: Pt, p: Palette): 
 
 // ---- basic: a short chop ----
 
-registerSkillVfx(basicKey("brannoch"), async (ctx) => {
+const legacyBasic = async (ctx: VfxCtx): Promise<void> => {
   const p = ctx.palette;
   const hops = hopsOf(ctx);
   for (let i = 0; i < hops.length; i++) {
@@ -293,7 +297,7 @@ registerSkillVfx(basicKey("brannoch"), async (ctx) => {
     ctx.onBeat?.(i);
   }
   await settle(ctx.layer, 0.3);
-});
+};
 
 // ---- painted pieces (owner 2026-11-30: hybrid VFX) ----
 
@@ -381,7 +385,7 @@ const notchCut = async (layer: Layer, at: Pt, size: number, p: Palette, hold = 0
 
 // ---- P: Deep Notch ----
 
-registerSkillVfx(skillKey("brannoch", "p"), async (ctx) => {
+const legacyPassive = async (ctx: VfxCtx): Promise<void> => {
   const p = ctx.palette;
   const hops = hopsOf(ctx);
   for (let i = 0; i < hops.length; i++) {
@@ -390,7 +394,7 @@ registerSkillVfx(skillKey("brannoch", "p"), async (ctx) => {
     ctx.onBeat?.(i);
   }
   await settle(ctx.layer, 0.35);
-});
+};
 
 // ---- Q: Felling Arc ----
 
@@ -433,7 +437,7 @@ const flatSweep = async (layer: Layer, at: Pt, rx: number, secs: number): Promis
   return contact;
 };
 
-registerSkillVfx(skillKey("brannoch", "q"), async (ctx) => {
+const legacyQ = async (ctx: VfxCtx): Promise<void> => {
   const p = ctx.palette;
   const layer = ctx.layer;
   const hops = hopsOf(ctx);
@@ -462,7 +466,7 @@ registerSkillVfx(skillKey("brannoch", "q"), async (ctx) => {
     lastFoe = h.to;
   }
   await settle(layer, 0.3);
-});
+};
 
 // ---- E: Timber Hook ----
 
@@ -480,7 +484,7 @@ const layChain = (links: Sp[], layer: Layer, a: Pt, b: Pt, alpha: number): void 
   }
 };
 
-registerSkillVfx(skillKey("brannoch", "e"), async (ctx) => {
+const legacyE = async (ctx: VfxCtx): Promise<void> => {
   const p = ctx.palette;
   const layer = ctx.layer;
   const hops = hopsOf(ctx);
@@ -526,11 +530,11 @@ registerSkillVfx(skillKey("brannoch", "e"), async (ctx) => {
     drop(hook, ...links);
   }
   await settle(layer, 0.3);
-});
+};
 
 // ---- R: Last Fell ----
 
-registerSkillVfx(skillKey("brannoch", "r"), async (ctx) => {
+const legacyR = async (ctx: VfxCtx): Promise<void> => {
   const p = ctx.palette;
   const layer = ctx.layer;
   const hops = hopsOf(ctx);
@@ -575,4 +579,13 @@ registerSkillVfx(skillKey("brannoch", "r"), async (ctx) => {
     drop(tree, glow);
   }
   await settle(layer, 0.3);
+};
+
+defineVariant("brannoch-cinematic", "brannoch", "Bản cũ: vết khía, móc kéo và cây đổ", () => {
+  registerSkillVfx(basicKey("brannoch"), legacyBasic);
+  registerSkillVfx(skillKey("brannoch", "p"), legacyPassive);
+  registerSkillVfx(skillKey("brannoch", "q"), legacyQ);
+  registerSkillVfx(skillKey("brannoch", "e"), legacyE);
+  registerSkillVfx(skillKey("brannoch", "r"), legacyR);
 });
+VARIANTS.get("brannoch-v1")?.install();

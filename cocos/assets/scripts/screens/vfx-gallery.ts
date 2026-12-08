@@ -1,194 +1,266 @@
-// The VFX gallery for developers (ported in a minimal form from the old game's VfxGalleryScreen): pick a hero, then play its
-// basic attack, P, Q, E, R and extra keys on a board laid out exactly like the match (screens/match.ts). Q, E, R and the
-// basic attack run through the real engine first (vfx/sim.ts), so the effect gets the engine's targets and hops and the
-// damage numbers pop on each beat; status marks and moves play after the effect. Open it from the menu, or with
-// `?vfx&hero=<id>` in the preview URL; `window.__vfxPlay(key, lane)` plays a key from a script.
+// The VFX gallery (owner 2026-12-02): it looks exactly like the REAL match screen, because it IS the match screen
+// (screens/match.ts) showing a scripted match: a scenario (vfx/scenarios.ts) sets the board up, then its cards are played one
+// by one through the shared engine (net/scenario-match.ts), so the owner sees what a player sees: cards going to the chain
+// with the ring and link numbers, the effects, the numbers, the shared crowd-control looks and the status icons.
+// All controls sit in ONE small collapsible panel in the top-right corner: hero, variant, scenario, play/replay, speed, and a
+// short caption. URLs: `?vfx&hero=<id>&variant=<id>&scenario=<name>` (`&autoplay` plays every scenario of the hero once and sets
+// window.__vfxDone). Scripts: `window.__vfxScenario(name)` and `window.__vfxPlay(key, lane)` resolve when the screen is idle,
+// `window.__vfxSetSpeed(s)` sets the speed;
+// `window.__vfxIdle` is true between runs.
 import type { Node } from "cc";
 import { contentHost } from "../net/local-match";
-import { C, alpha, box, button, clear, image, rect, skin, text } from "../ui/kit";
-import { heroKeys, hasCustom, type VfxKeyInfo } from "../vfx/keys";
-import { quickRing, statusMark } from "../vfx/motifs";
-import { HERO_IDS, paletteOf } from "../vfx/palettes";
+import { scenarioMatch, type ScenarioMatch } from "../net/scenario-match";
+import { C, alpha, box, button, clear, rect, text } from "../ui/kit";
+import { HERO_IDS } from "../vfx/palettes";
 import { engineOf, type Pt } from "../vfx/particles";
 import { playSkill } from "../vfx/registry";
-import { simulate, type SimKey, type SimResult } from "../vfx/sim";
-import { moveUnit } from "../vfx/swap";
-import type { Hop, Rows, VfxMeta } from "../vfx/types";
-import { laneX, ROW_Y, SLOT_H, SLOT_W } from "./match";
+import { scenariosOf } from "../vfx/scenarios";
+import "../vfx/scenarios/all";
+import type { ScenarioDef, SimKey } from "../vfx/sim";
+import { VARIANTS } from "../vfx/variants/index";
+import { galleryVariantOf, LATEST } from "../vfx/variants/latest";
+import { buildMatch, laneX, ROW_Y } from "./match";
 
-/** A special form of a hero to preview (docs/VFX.md, "Dạng đặc biệt"): the meta the effect reads, and the engine setup. */
-type FormOption = { label: string; meta?: VfxMeta; stacks?: Record<string, number>; spend?: number };
+const SPEEDS = [0.6, 1, 0.25];
+const PANEL = { w: 380, x: 960 - 190 - 12, top: 540 - 12 };
 
-const FORMS: Record<string, FormOption[]> = {
-  pyrra: [
-    { label: "Súng Ráp", meta: { form: "rattler" }, stacks: { "pyrra.gun": 0 } },
-    { label: "Pháo Trống", meta: { form: "cannon" }, stacks: { "pyrra.gun": 1 } },
-  ],
-  sangrath: [{ label: "Thường" }, { label: "Dạng Quỷ", meta: { form: "demon" } }],
-  mordrek: [{ label: "Đốt 1 lá", meta: { count: 1 } }, { label: "Đốt 3 lá", meta: { count: 3 } }],
-};
-
-/** Status ids of the engine mapped to the shared marks of motifs.ts. */
-// Noctua's Lantern (Đèn Dụ, on herself while she takes a redirected attack) keeps the lantern mote of the old Lit mark.
-const MARK: Record<string, string> = { "borvik.frostmark": "frostmark", "noctua.lantern": "lit" };
-
-const pt = (side: "A" | "B", lane: number): Pt => ({ x: laneX(lane), y: side === "A" ? ROW_Y.bottom : ROW_Y.top });
-const ROWS: Rows = { ally: [0, 1, 2, 3, 4].map((l) => pt("A", l)), foe: [0, 1, 2, 3, 4].map((l) => pt("B", l)) };
-const CASTER = pt("A", 2);
+const pt = (side: "A" | "B", lane: number): Pt => ({ x: lane < 0 ? laneX(0) - 150 : laneX(lane), y: side === "A" ? ROW_Y.bottom : ROW_Y.top });
 
 /** Builds the gallery under `root`; returns the cleanup to call when leaving. */
 export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: string): (() => void) => {
   const host = contentHost();
   const heroes = HERO_IDS.filter((h) => host.heroes.has(h));
+  const query = typeof location === "undefined" ? null : new URLSearchParams(location.search);
   let hero: string = startHero && heroes.includes(startHero as never) ? startHero : (heroes[0] ?? "lirien");
-  let lane = 2;
-  let formIndex = 0;
-  let slow = false;
+  const variant = query?.get("variant") ?? "";
+  let speed = SPEEDS[0];
+  let scenarioIndex = 0;
+  let collapsed = false;
+  let open: "hero" | "variant" | "scenario" | null = null;
+  let caption = "";
   let alive = true;
-  let token = 0;
-  let status = "Chọn một ô để phát";
+  let current: ScenarioMatch | null = null;
+  let runId = 0;
 
   clear(root);
-  const ui = box("GalleryUi", root, 1920, 1080);
-  const fx = box("GalleryFx", root, 1920, 1080);
+  const stage = box("GalleryMatch", root, 1920, 1080);
+  /** Effects without an engine action (a hero's extra key) play here, above the match screen. */
+  const direct = box("GalleryDirect", root, 1920, 1080);
+  const panel = box("GalleryPanel", root, 1920, 1080);
+  const g = globalThis as Record<string, unknown>;
+  g.__vfxIdle = true;
 
-  const team = (): { mates: string[]; foes: string[] } => {
-    const others = heroes.filter((h) => h !== hero);
-    return { mates: others.slice(0, 4), foes: others.slice(4, 9) };
+  /** The default board of a hero: four other heroes beside it (it stands in lane 2), five enemies. */
+  const boardOf = (h: string): ScenarioDef["board"] => {
+    const others = heroes.filter((x) => x !== h);
+    const mates = others.slice(0, 4);
+    return { A: [mates[0], mates[1], h, mates[2], mates[3]], B: others.slice(4, 9) };
   };
 
-  /** Form options of the hero: its special forms, plus the mana choices of a chosen-cost skill. */
-  const formsOf = (): FormOption[] => {
-    const own = FORMS[hero] ?? [{ label: "Thường" }];
-    const def = host.heroes.get(hero);
-    const spend = def ? Object.values(def.skills).find((s) => s.spend)?.spend : undefined;
-    if (!spend) return own;
-    const mid = spend.min + Math.round((spend.max - spend.min) / 2 / spend.step) * spend.step;
-    return [...new Set([spend.min, mid, spend.max])].map((n) => ({ label: `Chi ${n} mana`, meta: { spend: n }, spend: n }));
+  /** A plain scenario for a slot with no scenario of its own: the hero plays the card at the enemy (or ally) of `lane`. */
+  const autoScenario = (h: string, key: SimKey, lane = 2): ScenarioDef => {
+    const board = boardOf(h);
+    const name = key === "basic" ? "Đánh thường" : `${key} · ${host.heroes.get(h)?.skills[key].name ?? key}`;
+    const quick = key !== "basic" && host.heroes.get(h)?.skills[key].speed === "quick";
+    const own = { side: "A" as const, hero: h, key, target: { side: "B" as const, lane } };
+    // a Quick skill answers an enemy basic attack on the hero (most Quick skills need a link aimed at their side)
+    const chains = quick ? [[{ side: "B" as const, hero: board.B[2], key: "basic" as const, target: { side: "A" as const, lane: 2 } }, { ...own, target: undefined }]] : [[own]];
+    return { name, slot: key === "basic" ? "basic" : key.toLowerCase(), board, chains };
   };
 
-  const floatNumber = (at: Pt, value: string, color = C.text): void => {
-    const node = text(fx, value, at.x, at.y + 40, { size: 34, title: true, color });
-    void engineOf(fx).after(0.8, (t) => {
-      if (node.isValid) node.setPosition(at.x, at.y + 40 + 60 * t);
-      if (t >= 1 && node.isValid) node.destroy();
-    });
+  /** The hero's scenarios: its own first, then a plain one for each slot it has none for. */
+  const listOf = (h: string): ScenarioDef[] => {
+    const own = scenariosOf(h);
+    const auto = (["basic", "Q", "E", "R"] as SimKey[]).filter((k) => !own.some((s) => s.slot === (k === "basic" ? "basic" : k.toLowerCase()))).map((k) => autoScenario(h, k));
+    return [...own, ...auto];
   };
 
-  const play = async (info: VfxKeyInfo): Promise<void> => {
-    const id = ++token;
-    // drop what the previous play left (particles, Graphics canvases, numbers) before starting
-    engineOf(fx).clearAll();
-    clear(fx);
-    const form = formsOf()[formIndex] ?? { label: "Thường" };
-    const simKey: SimKey | null = info.slot === "basic" ? "basic" : info.slot === "q" || info.slot === "e" || info.slot === "r" ? (info.slot.toUpperCase() as SimKey) : null;
-    const sim: SimResult | null = simKey ? simulate({ hero, key: simKey, ...team(), lane, spend: form.spend, stacks: form.stacks }) : null;
-    let to: Pt[] = [ROWS.foe[lane]];
-    let hops: Hop[] | undefined;
-    if (sim?.ok && sim.hits.length) {
-      hops = sim.hits.map((h) => ({ from: h.via ? pt(h.via.side, h.via.lane) : CASTER, to: pt(h.side, h.lane), kind: h.kind }));
-      const seen = new Set<string>();
-      to = sim.hits.filter((h) => !seen.has(`${h.side}${h.lane}`) && seen.add(`${h.side}${h.lane}`)).map((h) => pt(h.side, h.lane));
+  const runScenario = async (def: ScenarioDef): Promise<void> => {
+    const id = ++runId;
+    current?.stop();
+    engineOf(direct).clearAll();
+    clear(direct);
+    clear(stage);
+    g.__vfxIdle = false;
+    caption = def.name;
+    drawPanel();
+    let match: ScenarioMatch;
+    try {
+      match = scenarioMatch(def);
+    } catch (err) {
+      caption = `${def.name} · không dựng được: ${(err as Error).message}`;
+      g.__vfxIdle = true;
+      drawPanel();
+      return;
     }
-    const custom = hasCustom(info.key) ? "hiệu ứng riêng" : "hiệu ứng mặc định";
-    const engine = sim ? (sim.ok ? `engine: ${sim.hits.length} nhịp` : `engine không chạy: ${sim.reason ?? ""}`) : "không qua engine";
-    status = `${info.label} [${info.key}] · ${form.label} · ${custom} · ${engine}`;
-    render();
-    // A Quick skill resolves as an answer on the chain: the caller plays the shared chain ring first (docs/VFX.md).
-    const slot = info.slot.toUpperCase();
-    const quick = (slot === "Q" || slot === "E" || slot === "R") && host.heroes.get(hero)?.skills[slot].speed === "quick";
-    if (quick) await quickRing(fx, CASTER, paletteOf(hero, form.meta?.form));
-    if (!alive || id !== token) return;
-    await playSkill(fx, info.key, CASTER, to, ROWS, {
-      hops,
-      meta: quick ? { ...form.meta, answer: true } : form.meta,
-      onBeat: (i) => {
-        const hit = sim?.ok ? sim.hits[i] : undefined;
-        const at = hops?.[i]?.to ?? to[i] ?? to[0];
-        if (!at || !alive || id !== token) return;
-        const color = !hit || hit.kind === "damage" ? C.enemy : hit.kind === "heal" ? C.hp : C.shield;
-        floatNumber(at, hit ? `${hit.kind === "damage" ? "-" : "+"}${hit.amount}` : `nhịp ${i + 1}`, color);
-      },
-    });
-    if (!alive || id !== token || !sim?.ok) return;
-    const p = paletteOf(hero, form.meta?.form);
-    await Promise.all([
-      ...sim.statuses.map((s) => statusMark(fx, pt(s.side, s.lane), MARK[s.id] ?? s.id)),
-      ...sim.moves.map((m) => moveUnit(fx, m.heroId, pt(m.side, m.from), pt(m.side, m.to), p)),
-    ]);
+    current = match;
+    buildMatch(stage, match, () => onBack());
+    g.__vfxScale = speed;
+    await match.run();
+    if (id !== runId || !alive) return;
+    if (match.refused.length) caption = `${def.name} · engine không cho: ${match.refused.join(", ")}`;
+    g.__vfxIdle = true;
+    drawPanel();
   };
 
-  const playAll = async (): Promise<void> => {
-    for (const info of heroKeys(host, hero)) {
-      if (!alive) return;
-      await play(info);
-    }
+  /** Plays a key with no engine action (an extra key) directly on the board, from the hero's slot at the aimed lane. */
+  const playDirect = async (key: string, lane: number): Promise<void> => {
+    if (!current) await runScenario({ ...autoScenario(hero, "basic", lane), chains: [] });
+    g.__vfxIdle = false;
+    g.__vfxScale = speed;
+    const rows = { ally: [0, 1, 2, 3, 4].map((l) => pt("A", l)), foe: [0, 1, 2, 3, 4].map((l) => pt("B", l)) };
+    await playSkill(direct, key, pt("A", 2), [pt("B", lane)], rows, { onBeat: () => undefined }).catch(() => undefined);
+    g.__vfxIdle = true;
   };
 
-  const drawSlot = (heroId: string, at: Pt, mine: boolean, caster: boolean): void => {
-    const card = skin(ui, caster ? "slot-gold" : mine ? "slot-ally" : "slot-enemy", SLOT_W, SLOT_H, at.x, at.y, 0.5);
-    image(card, `art/heroes/${heroId}/card`, SLOT_W - 26, SLOT_H - 74, 0, 22);
-    text(card, host.heroes.get(heroId)?.name ?? heroId, 0, -SLOT_H / 2 + 30, { size: 20, title: true });
-  };
-
-  const render = (): void => {
+  /** A spell key (no caster): plays on its targets, allies for heal / barrier / flash (two allies), a foe otherwise. */
+  const playSpell = async (key: string, lane: number): Promise<void> => {
     if (!alive) return;
-    clear(ui);
-    rect(ui, 1920, 1080, 0, 0, C.bg);
-    image(ui, "bg/board", 1920, 1080, 0, 0);
-    rect(ui, 1920, 1080, 0, 0, alpha(C.bg, 150));
-    text(ui, "Xem thử VFX", -800, 505, { size: 34, title: true, color: C.gold });
-    // hero tabs: two rows of ten
-    heroes.forEach((h, i) => {
-      const name = host.heroes.get(h)?.name ?? h;
-      button(ui, name, 160, 40, -720 + (i % 10) * 166, 450 - Math.floor(i / 10) * 48, () => ((hero = h), (formIndex = 0), (status = "Chọn một ô để phát"), render()), h === hero ? "gold" : "ghost");
+    if (!current) await runScenario({ ...autoScenario(hero, "basic", lane), chains: [] });
+    g.__vfxIdle = false;
+    g.__vfxScale = speed;
+    const rows = { ally: [0, 1, 2, 3, 4].map((l) => pt("A", l)), foe: [0, 1, 2, 3, 4].map((l) => pt("B", l)) };
+    const to = key === "spell_holy-light" || key === "spell_sanctuary" ? rows.ally : key === "spell_blood-moon" ? rows.foe : key === "spell_switcheroo" ? [pt("B", 1), pt("B", 3)] : key === "spell_flash" ? [pt("A", 1), pt("A", 3)] : ["spell_heal", "spell_barrier", "spell_cleanse", "spell_stealth", "spell_shroud", "spell_teleport", "spell_taunt", "spell_stone-form", "spell_undying", "spell_frenzy", "spell_haste", "spell_sacrifice"].includes(key) ? [pt("A", lane)] : [pt("B", lane)];
+    await playSkill(direct, key, to[0], to, rows, { onBeat: () => undefined }).catch(() => undefined);
+    g.__vfxIdle = true;
+  };
+
+  const reload = (params: Record<string, string>): void => {
+    if (typeof location === "undefined") return;
+    const q = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(params)) {
+      if (v) q.set(k, v);
+      else q.delete(k);
+    }
+    location.search = q.toString();
+  };
+
+  /** One dropdown row: the current value; when open, the choices listed under it. */
+  const dropdown = (label: string, value: string, y: number, which: typeof open, choices: { label: string; pick: () => void }[]): number => {
+    text(panel, label, PANEL.x - PANEL.w / 2 + 14, y, { size: 16, color: C.muted, width: 90, align: "left" });
+    button(panel, `${value} ▾`, 260, 38, PANEL.x + 50, y, () => ((open = open === which ? null : which), drawPanel()), "ghost");
+    if (open !== which) return y - 46;
+    let yy = y - 42;
+    const cols = choices.length > 10 ? 2 : 1;
+    const w = cols === 2 ? 180 : PANEL.w - 30;
+    choices.forEach((c, i) => {
+      const cx = cols === 2 ? PANEL.x - 92 + (i % 2) * 186 : PANEL.x;
+      const cy = yy - Math.floor(i / cols) * 34;
+      button(panel, c.label, w, 32, cx, cy, () => ((open = null), c.pick()), "primary");
     });
-    // the board, laid out like the match
-    const { mates, foes } = team();
-    foes.forEach((h, l) => drawSlot(h, pt("B", l), false, false));
-    drawSlot(hero, CASTER, true, true);
-    mates.forEach((h, i) => drawSlot(h, pt("A", [0, 1, 3, 4][i]), true, false));
-    // aimed lane
-    rect(ui, SLOT_W + 16, 10, laneX(lane), ROW_Y.top + SLOT_H / 2 + 14, C.pick, undefined, 4);
-    // keys
-    heroKeys(host, hero).forEach((info, i) => {
-      const label = `${hasCustom(info.key) ? "★ " : ""}${info.label}`;
-      button(ui, label, 300, 50, -700 + (i % 5) * 310, -330 - Math.floor(i / 5) * 60, () => void play(info), hasCustom(info.key) ? "gold" : "primary");
-    });
-    // controls
-    const x = 860;
-    const forms = formsOf();
-    button(ui, `Nhắm đường ${lane + 1}`, 280, 50, x, 150, () => ((lane = (lane + 1) % 5), render()), "ghost");
-    if (forms.length > 1) button(ui, forms[formIndex]?.label ?? "", 280, 50, x, 90, () => ((formIndex = (formIndex + 1) % forms.length), render()), "ghost");
-    button(ui, "Phát tất cả", 280, 50, x, 30, () => void playAll(), "gold");
-    button(ui, slow ? "Tốc độ ×0,25" : "Tốc độ ×1", 280, 50, x, -30, () => {
-      slow = !slow;
-      (globalThis as unknown as { __vfxScale?: number }).__vfxScale = slow ? 0.25 : 1;
-      render();
+    yy -= Math.ceil(choices.length / cols) * 34;
+    return yy - 10;
+  };
+
+  const drawPanel = (): void => {
+    if (!alive) return;
+    clear(panel);
+    if (collapsed) {
+      button(panel, "VFX ▸", 120, 40, 960 - 72, 540 - 32, () => ((collapsed = false), drawPanel()), "gold");
+      return;
+    }
+    const list = listOf(hero);
+    const sc = list[scenarioIndex];
+    const variants = [...VARIANTS].filter(([, v]) => v.hero === hero);
+    // measure first: the panel grows with an open dropdown
+    const rows = 5 + (open === "hero" ? Math.ceil(heroes.length / 2) : open === "variant" ? variants.length + 2 : open === "scenario" ? list.length : 0);
+    const h = 70 + rows * 40 + 70;
+    rect(panel, PANEL.w, h, PANEL.x, PANEL.top - h / 2, alpha(C.bg, 235), C.gold, 10, 1.5);
+    let y = PANEL.top - 24;
+    text(panel, "Xem thử VFX", PANEL.x - 60, y, { size: 22, title: true, color: C.gold });
+    button(panel, "▾ thu gọn", 110, 30, PANEL.x + 120, y, () => ((collapsed = true), (open = null), drawPanel()), "ghost");
+    y -= 46;
+    y = dropdown("Tướng", host.heroes.get(hero)?.name ?? hero, y, "hero", heroes.map((x) => ({ label: host.heroes.get(x)?.name ?? x, pick: () => reload({ hero: x, variant: "", scenario: "" }) })));
+    // every hero plays its newest variant (variants/latest.ts); picking one here swaps only this hero, "Mặc định cũ" turns every
+    // hero back to its default (`?variant=default`)
+    const shown = galleryVariantOf(hero, variant);
+    const others = variant.split(",").filter((v) => v && v !== "default" && VARIANTS.get(v)?.hero !== hero);
+    y = dropdown("Bản VFX", shown ? `${shown}${shown === LATEST[hero] ? " (mới)" : ""}` : "Mặc định", y, "variant", [
+      { label: `Mới nhất (${LATEST[hero] ?? "mặc định"})`, pick: () => reload({ variant: others.join(",") }) },
+      ...variants.map(([id]) => ({ label: id, pick: () => reload({ variant: [...others, id].join(",") }) })),
+      { label: "Mặc định cũ (mọi tướng)", pick: () => reload({ variant: "default" }) },
+    ]);
+    y = dropdown("Kịch bản", sc ? `${scenarioIndex + 1}. ${sc.name.slice(0, 22)}` : "-", y, "scenario", list.map((s, i) => ({ label: `${i + 1}. ${s.name}`, pick: () => ((scenarioIndex = i), void runScenario(s)) })));
+    button(panel, g.__vfxIdle === false ? "Phát lại" : "Phát", 170, 40, PANEL.x - 95, y, () => sc && void runScenario(sc), "gold");
+    button(panel, `Tốc độ ×${String(speed).replace(".", ",")}`, 170, 40, PANEL.x + 95, y, () => {
+      speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length];
+      g.__vfxScale = speed;
+      drawPanel();
     }, "ghost");
-    button(ui, "Về menu", 280, 50, x, -90, () => onBack(), "danger");
-    text(ui, status, 0, -250, { size: 20, color: C.muted, width: 1500 });
-    text(ui, "★ = hero đã có hiệu ứng riêng · số bật lên đúng lúc onBeat", 0, -480, { size: 18, color: C.muted });
+    y -= 46;
+    text(panel, caption || (sc?.name ?? ""), PANEL.x, y - 10, { size: 15, color: C.text, width: PANEL.w - 24 });
+    button(panel, "Về menu", 120, 30, PANEL.x - PANEL.w / 2 + 70, PANEL.top - h + 22, () => onBack(), "danger");
   };
 
-  (globalThis as unknown as { __vfxPlay?: (key: string, lane?: number) => Promise<void> }).__vfxPlay = async (key, aim) => {
-    const info = heroKeys(host, key.startsWith("basic_") ? key.slice(6) : key.slice(0, key.lastIndexOf("_"))).find((k) => k.key === key);
-    if (!info || !alive) return;
-    hero = info.hero;
-    if (aim !== undefined) lane = aim;
-    await play(info);
+  const findScenario = (name: string): { h: string; i: number } | null => {
+    for (const h of [hero, ...heroes]) {
+      const list = listOf(h);
+      const i = list.findIndex((s) => s.name === name);
+      const j = i >= 0 ? i : list.findIndex((s) => s.name.includes(name));
+      if (j >= 0) return { h, i: j };
+    }
+    return null;
   };
 
-  render();
-  // `&autoplay` in the URL plays every key of the hero once (for recording a review video); sets __vfxDone when finished.
-  if (typeof location !== "undefined" && new URLSearchParams(location.search).has("autoplay")) {
-    void playAll().then(() => ((globalThis as Record<string, unknown>).__vfxDone = true));
+  g.__vfxScenario = async (name: string): Promise<void> => {
+    const hit = findScenario(name);
+    if (!hit || !alive) return;
+    hero = hit.h;
+    scenarioIndex = hit.i;
+    await runScenario(listOf(hero)[hit.i]);
+  };
+  g.__vfxPlay = async (key: string, lane = 2): Promise<void> => {
+    if (key.startsWith("spell_")) return playSpell(key, lane);
+    const h = key.startsWith("basic_") ? key.slice(6) : key.slice(0, key.indexOf("_"));
+    if (!heroes.includes(h as never) || !alive) return;
+    hero = h;
+    const slot = key.startsWith("basic_") ? "basic" : key.slice(h.length + 1);
+    const list = listOf(h);
+    if (slot === "basic" || slot === "q" || slot === "e" || slot === "r") {
+      const own = scenariosOf(h).find((s) => s.slot === slot);
+      const def = own ?? autoScenario(h, slot === "basic" ? "basic" : (slot.toUpperCase() as SimKey), lane);
+      scenarioIndex = Math.max(0, list.findIndex((s) => s.name === def.name));
+      return runScenario(def);
+    }
+    if (slot === "p") {
+      const i = list.findIndex((s) => s.slot === "p");
+      if (i >= 0) {
+        scenarioIndex = i;
+        return runScenario(list[i]);
+      }
+    }
+    return playDirect(key, lane);
+  };
+  g.__vfxKeys = (): string[] => listOf(hero).map((s) => s.name);
+  /** Sets the effect speed of the following runs (the recorder's speed). */
+  g.__vfxSetSpeed = (v: number): void => {
+    speed = v;
+    g.__vfxScale = v;
+    drawPanel();
+  };
+
+  drawPanel();
+  const wanted = query?.get("scenario");
+  if (query?.has("autoplay")) {
+    void (async () => {
+      for (const s of listOf(hero)) {
+        if (!alive) return;
+        await runScenario(s);
+      }
+      g.__vfxDone = true;
+    })();
+  } else if (wanted) void (g.__vfxScenario as (n: string) => Promise<void>)(wanted);
+  else {
+    const first = listOf(hero)[0];
+    if (first) void runScenario(first);
   }
+
   return () => {
     alive = false;
-    token++;
-    engineOf(fx).clearAll();
-    (globalThis as unknown as { __vfxScale?: number }).__vfxScale = 1;
+    runId++;
+    current?.stop();
+    engineOf(direct).clearAll();
+    g.__vfxScale = 1;
     clear(root);
   };
 };

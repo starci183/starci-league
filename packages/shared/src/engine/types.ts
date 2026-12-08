@@ -135,6 +135,11 @@ export type Player = {
   turnsTaken: number;
   /** Cards, attacks and item equips this side has played in its current turn (a counter only: the step is `GameState.step`). */
   actsThisTurn: number;
+  /**
+   * Mana this side has paid from its pool (skills, spells, Quick answers, hero actions) since its current turn started; reset
+   * at its turn start, and payments in the opponent's turn are not counted (Aurelle's Lucent Orb reads it, owner 2026-12-02).
+   */
+  manaSpentThisTurn: number;
   /** The hidden summon choice for this round, revealed when both sides have chosen. */
   pendingSummon: { heroId: string; lane: Lane } | null | undefined;
 };
@@ -151,7 +156,16 @@ export type ChainLink = {
   casterUid: string;
   skillId: string;
   origin: Origin;
+  /**
+   * The units the link aims at, locked when it was put on the chain (owner 2026-12-05, "Khoá theo tướng"): a unit-target skill
+   * (self, opposite, oneEnemy, upToEnemies, oneAlly) and an attack keep these units even after they move; area skills re-read.
+   */
   targetUids: string[];
+  /**
+   * The enemy hero standing opposite the caster when the link was put on the chain (skills and attacks with a caster). It stays
+   * "the hero in front" for this link after it moves (`inFront`), so a fighter's lane rule still lets the hit land.
+   */
+  frontUid?: string;
   /** Targets for a skill cast through this one (a copy skill picks the copied skill's targets when played). */
   innerTargetUids?: string[];
   /** Set when the link is a basic attack instead of a skill; `cardless` is a fighter's attack without a card. */
@@ -173,6 +187,11 @@ export type ChainLink = {
    * (a Standby trigger aimed at an enemy). `skillId` is the `TriggerDef` id, `casterUid` the unit whose effect it is.
    */
   trigger?: boolean;
+  /**
+   * A link pushed by content while the chain is resolving (`pushForcedAttack`): when it is on top after a link resolved, `pass`
+   * stops resolving and gives both sides priority on it, so Quick answers fit (Noctua's Moonlit Ball).
+   */
+  window?: boolean;
 };
 
 /**
@@ -182,6 +201,8 @@ export type ChainLink = {
 export type LinkMod = {
   damageScale: number;
   reflect: number;
+  /** Opt-in: split damage removed before mitigation/Shield into this many skill hits instead of legacy reflect. Already rolled. */
+  reflectShards?: number;
   byUid: string;
   bySkillId: string;
   /** The link is dodged: it does nothing. */
@@ -193,6 +214,8 @@ export type LinkMod = {
    * another ally). When it is no longer alive at resolution the link keeps its own targets, as for a fallen guard.
    */
   redirectUid?: string;
+  /** Choose a living, targetable ally of the attacker at resolution; no ally leaves the original target unchanged. */
+  redirectToOwnAlly?: boolean;
   /**
    * A partial dodge: these units are taken out of the link's targets (resolved from its target spec at resolution, so an
    * all-enemy skill still hits everyone else); the rest of the link resolves normally.
@@ -200,11 +223,14 @@ export type LinkMod = {
   excludeUids?: string[];
 };
 
+/** Source stacks resolve in this order: passive/basic attacks, Q, then R. */
+export type SlotMarkSource = "passive" | "Q" | "R";
+
 /**
  * A delayed hit waiting on an enemy SLOT (a lane of the enemy side), not on a unit (Sylvaren's arrows, `placeSlotMark`). At the
  * start of the Standby Phase of its owner's side (`detonateSlotMarks`) it hits whoever then stands in that slot (the living enemy
- * hero in `lane`; an empty slot or a dead one: nothing) and is removed. Marks on one slot stack: all of them detonate. Its owner
- * dying does not remove it. Public: both players see every mark.
+ * hero in `lane`; a downed occupant: nothing) and is removed. Marks with the same source, owner, skill and damage type on a slot
+ * sum into one wave; untagged marks keep their individual hits. Its owner dying does not remove it. Public: both players see it.
  */
 export type SlotMark = {
   id: string;
@@ -218,6 +244,8 @@ export type SlotMark = {
   type: DamageType;
   /** The skill (or passive) id the detonation is tagged with (client icon, VFX key). */
   skillId: string;
+  /** Opts into source stacks; absent preserves independent detonation for existing callers. */
+  source?: SlotMarkSource;
 };
 
 /** The phase of the game flow: the hidden summon of a round, the sides' turns, or the end of the game. */

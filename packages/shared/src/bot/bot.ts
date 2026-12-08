@@ -96,7 +96,8 @@ const FEW_SKILL_CARDS = 2;
 /**
  * The bot's Draw Phase choice (a forced move, the same at every level): the `skill` choice for the own living hero holding
  * the fewest lasting skill cards when it holds fewer than `FEW_SKILL_CARDS` (or when the deck could not cover the draw),
- * else the `deck`.
+ * else the `deck`. A hero with several `pick` choices (Cinderclaw's Shell) is listed best first, and a strict `<` keeps the
+ * first one seen, so the bot takes its best pick (the most expensive graveyard Q/E).
  */
 const drawPick = (world: World, side: Side, options: Expanded[]): Action | null => {
   const player = world.state.players[side];

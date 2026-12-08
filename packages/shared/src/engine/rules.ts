@@ -40,10 +40,11 @@ export const RULES = {
   // No skill cards in the deck any more (owner, 2026-12-02; was `skillCopies` Q 8, E 8, R 2 per hero): skill cards are
   // created by the Draw Phase choice, the mage's temporary card and the support's summon cards.
   /**
-   * Owner, 2026-11-30: each living mage gets one temporary skill card at the start of its side's turn, Q 60%, E 30%, R 10%;
+   * Owner, 2026-12-02: each living mage gets one temporary Q/E card at the start of its side's turn (no R).
+   * Preserve the previous Q:E weighting of 2:1;
    * it lasts until the end of the opponent's next turn (so it can also answer on the chain there).
    */
-  mageTempOdds: { Q: 0.6, E: 0.3, R: 0.1 } as const,
+  mageTempOdds: { Q: 2 / 3, E: 1 / 3, R: 0 } as const,
   /**
    * Owner, 2026-12-02: the mage's temporary card costs this much mana instead of its skill's cost (a skill that is not
    * playable now, cost function null, stays unplayable) ...

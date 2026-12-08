@@ -1,0 +1,1 @@
+{"cell": 256, "items": {"r-vcol": {"kind": "strip", "blend": "add", "scale": 1.0, "w": 1.4, "frames": [{"i": 0, "x": 3, "y": 3, "w": 345, "h": 418}, {"i": 1, "x": 351, "y": 3, "w": 358, "h": 426}]}, "r-curtain": {"kind": "piece", "blend": "add", "scale": 1.0, "w": 5.5, "frames": [{"i": 0, "x": 3, "y": 432, "w": 1408, "h": 184}]}}}

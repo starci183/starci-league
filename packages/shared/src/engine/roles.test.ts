@@ -134,7 +134,10 @@ test("tank pull (owner, 2026-12-02): an enemy single-target skill on an ally in 
   const { world, mirri, valbrand, borvik, q } = pullSetup(1);
   playSkill(world, "A", q(), mirri.uid, [valbrand.uid]);
   assert.deepEqual(world.state.chain.at(-1)?.targetUids, [borvik.uid], "the chain shows the tank as the target");
-  assert.ok(world.state.log.some((l) => l.includes("câu chiêu Hex Palm về mình")));
+  assert.ok(world.state.log.some((l) => l.includes("câu chiêu Chưởng Bùa về mình")));
+  const castAt = world.state.log.findIndex((l) => l.includes("dùng Chưởng Bùa"));
+  const pullAt = world.state.log.findIndex((l) => l.includes("câu chiêu Chưởng Bùa"));
+  assert.ok(castAt >= 0 && pullAt > castAt, "the log tells the cast first, then the pull that answers it");
   resolveAll(world);
   assert.equal(valbrand.hp, valbrand.base.maxHp);
   assert.ok(borvik.hp < borvik.base.maxHp);

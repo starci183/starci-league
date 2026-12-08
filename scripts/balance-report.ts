@@ -16,9 +16,8 @@ import { HUNGER } from "../packages/shared/src/content/heroes/krillmaw.ts";
 import { PRISM } from "../packages/shared/src/content/heroes/lirien.ts";
 import { SOULS } from "../packages/shared/src/content/heroes/mordrek.ts";
 import { CANNON, FRENZY, GUN } from "../packages/shared/src/content/heroes/pyrra.ts";
-import { ESSENCE } from "../packages/shared/src/content/heroes/rinka.ts";
+import { FOX_DASH, FOX_DASH_ICON } from "../packages/shared/src/content/heroes/rinka.ts";
 import { isolated } from "../packages/shared/src/content/heroes/kaszhra.ts";
-import { LIT } from "../packages/shared/src/content/heroes/noctua.ts";
 import { UNRAVEL } from "../packages/shared/src/content/heroes/velothur.ts";
 import { emit } from "../packages/shared/src/engine/combat.ts";
 import { chooseSummon, createGame, pass } from "../packages/shared/src/engine/game.ts";
@@ -31,7 +30,7 @@ const SEEDS = 60;
 const HP = REF.maxHp;
 
 /** The mid-game stack counts used for the scaling heroes (stated in docs/BALANCE.md). */
-export const MID = { mordrekSouls: 25, lirienPrisms: 6, cinderclawScrap: 12, aurelleStudied: 150, krillmawHunger: 8, pyrraFrenzy: 10, velothurUnravel: 1, rinkaEssence: 10 };
+export const MID = { mordrekSouls: 25, lirienPrisms: 6, cinderclawScrap: 12, aurelleStudied: 150, krillmawHunger: 8, pyrraFrenzy: 10, velothurUnravel: 1 };
 
 // The recorder: the ally test hero listens to every heal and Shield of the run.
 let recorderUid = "";
@@ -127,7 +126,8 @@ const midStacks = (s: Scene): void => {
       for (const f of foes) f.stacks[UNRAVEL] = MID.velothurUnravel;
       break;
     case "rinka":
-      me.stacks[ESSENCE] = MID.rinkaEssence;
+      // Hồ Ly Lướt is one charge, not a count: the mid-game row casts with it held.
+      me.statuses.push({ id: FOX_DASH, turns: 1, sourceUid: me.uid, skillId: FOX_DASH_ICON });
       break;
   }
 };
@@ -358,7 +358,7 @@ const KITS: Record<string, { scaling?: string; casts: Cast[]; extras?: { label: 
     ],
   },
   rinka: {
-    scaling: `Tinh Hoa ${MID.rinkaEssence} (ngoài danh sách, để tham khảo)`,
+    scaling: "có 1 Hồ Ly Lướt (ngoài danh sách, để tham khảo)",
     casts: [{ slot: "Q", value: "damage" }, { slot: "E", value: "damage", aim: "ally" }, { slot: "R", value: "damage" }],
   },
   velothur: {
@@ -420,13 +420,12 @@ const KITS: Record<string, { scaling?: string; casts: Cast[]; extras?: { label: 
       { slot: "E", value: "follow", follow: [{ kind: "skill", id: "noctua.q" }, { kind: "attack" }, { kind: "attack" }], note: "E rồi Q + 2 đòn đánh" },
       { slot: "R", value: "utility", aoe: true, note: "Mù mọi địch" },
     ],
-    extras: [{ label: "Q lên kẻ Bị Chiếu", cast: { slot: "Q", value: "damage", prep: (s) => { (s.foes[0] as Unit).statuses.push({ id: LIT, turns: 2, sourceUid: "other" }); } } }],
   },
   malus: {
     casts: [
-      { slot: "Q", value: "utility", note: "Choáng 0,4 + 0,1 × Táo lượt (X,Y)" },
+      { slot: "Q", value: "damage", note: "kẻ mang Phấn Hoa: bỏ dấu, Câm Lặng q3 lượt (X,Y)" },
       { slot: "E", value: "shield", answer: "ally", aim: "ally", note: "Khiên hoa, nổ khi vỡ" },
-      { slot: "R", value: "follow", follow: [{ kind: "turnStart" }, { kind: "turnStart" }, { kind: "turnStart" }], note: "cây đánh đầu các lượt sau, có thể bị chặt" },
+      { slot: "R", value: "utility", note: "cây r2 Máu, r1 lượt: khống chế bị Táo ăn dội về kẻ tung" },
     ],
   },
   clasp: {
@@ -438,8 +437,8 @@ const KITS: Record<string, { scaling?: string; casts: Cast[]; extras?: { label: 
   },
   ravessa: {
     casts: [
-      { slot: "Q", value: "damage", note: "Quick: rút thêm q3 lá" },
-      { slot: "E", value: "utility", answer: "me", aim: "ally", note: "đổi chỗ; Quick: giảm e1 sát thương nhận đến hết lượt" },
+      { slot: "Q", value: "damage", note: "đo ở mắt xích 1; +q3 sát thương gốc mỗi mắt xích bên dưới" },
+      { slot: "E", value: "utility", note: "đổi chỗ với đồng minh đối diện địch chọn; Bóng vô hiệu chiêu/đòn đánh đầu tiên của địch nhắm nàng tới hết lượt" },
       { slot: "R", value: "damage", aim: "all3", aoe: true, note: "chỉ ở mắt xích 3 trở đi" },
     ],
   },
@@ -475,6 +474,7 @@ const JUDGED: Record<string, string> = {
   "solenne.E": "phản đòn khống chế: Choáng làm mắt xích địch hụt trọn; giá trị theo cỡ đòn địch",
   "borvik.R": "chiêu cuối khống chế: Choáng mọi địch (kẻ đối diện 2 lượt); sát thương là phụ",
   "clasp.R": "chiêu cuối khống chế: Câm Lặng mọi địch + bỏ 2 lá; sát thương là phụ",
+  "malus.Q": "Q tiện ích (v4): Câm Lặng kẻ mang Phấn Hoa; phải yếu hơn E (Khiên 80 + nổ 60)",
 };
 
 const costText = (heroId: string, slot: "Q" | "E" | "R"): { text: string; value: number | null } => {

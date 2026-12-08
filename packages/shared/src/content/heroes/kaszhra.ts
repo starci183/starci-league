@@ -45,7 +45,7 @@ export const ISOLATED_PREY = "kaszhra.isolatedPrey";
  */
 export const isolatedPrey: TriggerDef = {
   id: ISOLATED_PREY,
-  name: "Isolated Prey",
+  name: "Con Mồi Lạc Đàn",
   resolve: ({ world, carrier, targets }) => {
     const prey = targets[0];
     if (!prey) return;
@@ -59,7 +59,7 @@ export const isolatedPrey: TriggerDef = {
     const chance = B.p1 + (prey.shield <= 0 && !buffed ? B.p2 : 0) + (debuffed ? B.p3 : 0);
     if (random(world.state) < chance) {
       applyStatus(world, prey, isolated.id, B.p6, carrier.uid);
-      world.state.log.push(`Isolated Prey: ${prey.heroId} bị Cô Lập`);
+      world.state.log.push(`Con Mồi Lạc Đàn: ${prey.heroId} bị Cô Lập`);
     }
   },
 };
@@ -87,7 +87,7 @@ export const kaszhra: HeroDef = {
     Q: {
       id: LEAF_REAP,
       slot: "Q",
-      name: "Leaf Reap",
+      name: "Lá Gặt",
       speed: "normal",
       cost: B.q0,
       target: { kind: "opposite" },
@@ -102,7 +102,7 @@ export const kaszhra: HeroDef = {
     E: {
       id: "kaszhra.e",
       slot: "E",
-      name: "Pounce",
+      name: "Vồ Mồi",
       speed: "normal",
       // At most e4 Pounces per turn for each caster.
       cost: (world, caster) => {
@@ -124,7 +124,7 @@ export const kaszhra: HeroDef = {
     R: {
       id: "kaszhra.r",
       slot: "R",
-      name: "Leaf Veil",
+      name: "Màn Lá",
       speed: "quick",
       // Kaszhra plays it only when she is targeted; a borrowed caster (Mirri's Copycat) may cast it anytime.
       cost: (world, caster) => (caster.heroId === "kaszhra" && !targetedNow(world, caster) ? null : B.r0),
@@ -145,7 +145,7 @@ export const kaszhra: HeroDef = {
           temp: true,
           discount: B.q0 - B.r3,
         });
-        ctx.log(`Leaf Veil: ${caster.heroId} lặn vào lá`);
+        ctx.log(`Màn Lá: ${caster.heroId} lặn vào lá`);
         // Her own R card skips the graveyard and goes back into the top r4 cards of her deck.
         if (ctx.origin !== "own" || caster.heroId !== "kaszhra") return;
         const card = [...player.grave].reverse().find((c) => c.kind === "skill" && c.skillId === ctx.skillId && !c.temp && !c.shell);

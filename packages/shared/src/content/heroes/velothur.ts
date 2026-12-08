@@ -25,7 +25,7 @@ const unravel = (world: World, velothur: Unit, target: Unit, amount: number): vo
   target.stacks[UNRAVEL] = stacks - B.p1;
   const burst = evaluate({ base: B.p2, terms: [{ stat: "ap", ratio: B.p3 }, { stat: "targetMaxHp", ratio: B.p4 }] }, velothur, target, "own");
   dealDamage(world, velothur, target, burst, "true", BURST);
-  world.state.log.push(`Unravel nổ trên ${target.heroId}`);
+  world.state.log.push(`Tháo Gỡ nổ trên ${target.heroId}`);
   for (const other of otherEnemies(world, velothur, target, 1)) unravel(world, velothur, other, rollCount(world.state, B.p5));
 };
 
@@ -62,7 +62,7 @@ export const velothur: HeroDef = {
     Q: {
       id: "velothur.q",
       slot: "Q",
-      name: "Splitting Ray",
+      name: "Tia Chẻ",
       speed: "normal",
       cost: B.q0,
       target: { kind: "oneEnemy" },
@@ -79,7 +79,7 @@ export const velothur: HeroDef = {
     E: {
       id: "velothur.e",
       slot: "E",
-      name: "Abyss Rift",
+      name: "Khe Vực Thẳm",
       speed: "normal",
       cost: B.e0,
       target: { kind: "upToEnemies", count: B.e1 },
@@ -94,7 +94,7 @@ export const velothur: HeroDef = {
     R: {
       id: "velothur.r",
       slot: "R",
-      name: "Gaze of the Deep",
+      name: "Ánh Nhìn Vực Sâu",
       speed: "normal",
       cost: B.r0,
       target: { kind: "allEnemies" },

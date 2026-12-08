@@ -1,8 +1,8 @@
-import type { GameEvent } from "./events.ts";
+import type { GameEvent, StatusEndReason } from "./events.ts";
 import { getHero, getStatus, type Hit, type Restore, type StatusDef, type StatusLanding, type UnitHooks, type World } from "./host.ts";
 import { nextId } from "./rng.ts";
 import { RULES } from "./rules.ts";
-import { otherSide, TOKEN_LANE, type DamageType, type SlotMark, type Status, type StatusId, type Unit } from "./types.ts";
+import { otherSide, TOKEN_LANE, type DamageType, type SlotMark, type SlotMarkSource, type Status, type StatusId, type Unit } from "./types.ts";
 
 /** Whether a unit is on the board and alive. Dead units stay in their lane but are never targeted. */
 export const isAlive = (unit: Unit): boolean => unit.respawnRound === null;
@@ -12,7 +12,7 @@ export const hasStatus = (unit: Unit, id: StatusId): boolean => unit.statuses.so
 
 /** Whether any status on the unit sets a flag (blocksActions, blocksSkills). */
 /** The boolean flags a status can carry (see `StatusDef`). */
-export type StatusFlag = "blocksActions" | "blocksSkills" | "untargetable" | "blocksAllyHelp" | "blocksAttacks" | "taunts" | "cannotDie" | "blocksStatuses";
+export type StatusFlag = "blocksActions" | "blocksSkills" | "untargetable" | "blocksAllyHelp" | "blocksAttacks" | "blocksMovement" | "taunts" | "cannotDie" | "blocksStatuses";
 
 export const statusFlag = (world: World, unit: Unit, flag: StatusFlag): boolean =>
   unit.statuses.some((s) => getStatus(world.host, s.id)[flag] === true);
@@ -55,20 +55,24 @@ const livingHooks = (world: World): [Unit, UnitHooks][] =>
   world.state.units.filter(isAlive).flatMap((unit) => hooksOf(world, unit).map((hooks): [Unit, UnitHooks] => [unit, hooks]));
 
 /**
- * Takes the status entries matching `match` off a unit, then calls each removed entry's `onRemove`. Every removal of the
- * engine and the content goes through here (or `removeStatus`). Returns how many entries left.
+ * Takes the status entries matching `match` off a unit, then calls each removed entry's `onRemove` and emits `statusRemoved`
+ * with `reason` (why it ends, for the client's end VFX). Every removal of the engine and the content goes through here (or
+ * `removeStatus`). Returns how many entries left.
  */
-export const removeStatusWhere = (world: World, unit: Unit, match: (status: Status) => boolean): number => {
+export const removeStatusWhere = (world: World, unit: Unit, match: (status: Status) => boolean, reason: StatusEndReason = "removed"): number => {
   const removed = unit.statuses.filter(match);
   if (removed.length === 0) return 0;
   unit.statuses = unit.statuses.filter((s) => !removed.includes(s));
-  for (const status of removed) getStatus(world.host, status.id).onRemove?.(world, unit, status);
+  for (const status of removed) {
+    getStatus(world.host, status.id).onRemove?.(world, unit, status);
+    emit(world, { type: "statusRemoved", target: unit, id: status.id, reason });
+  }
   return removed.length;
 };
 
 /** Removes a status from a unit (only the entry of `sourceUid` when given), calling its `onRemove`. Returns how many left. */
-export const removeStatus = (world: World, unit: Unit, id: StatusId, sourceUid?: string): number =>
-  removeStatusWhere(world, unit, (s) => s.id === id && (sourceUid === undefined || s.sourceUid === sourceUid));
+export const removeStatus = (world: World, unit: Unit, id: StatusId, sourceUid?: string, reason: StatusEndReason = "removed"): number =>
+  removeStatusWhere(world, unit, (s) => s.id === id && (sourceUid === undefined || s.sourceUid === sourceUid), reason);
 
 /** Attack speed of a unit's basic attacks now: its base (RULES.baseAttackSpeed when missing) plus every `attackSpeedBonus`. */
 export const attackSpeedOf = (world: World, attacker: Unit): number =>
@@ -99,7 +103,7 @@ export const tokenOf = (world: World, side: Unit["side"]): Unit | null =>
 /** Takes a token off the board (killed, expired or replaced): its statuses leave first, then `tokenGone`. */
 export const removeToken = (world: World, token: Unit, killer: Unit | null): void => {
   if (!world.state.units.includes(token)) return;
-  removeStatusWhere(world, token, () => true);
+  removeStatusWhere(world, token, () => true, "death");
   token.hp = 0;
   token.shield = 0;
   token.shieldPhysical = 0;
@@ -170,7 +174,7 @@ export const kill = (world: World, unit: Unit, killer: Unit | null): void => {
   unit.shieldPhysical = 0;
   unit.shieldMagic = 0;
   unit.respawnRound = state.round + RULES.respawnRounds;
-  removeStatusWhere(world, unit, () => true);
+  removeStatusWhere(world, unit, () => true, "death");
   for (const hooks of hooksOf(world, unit)) hooks.onDeath?.(world, unit);
   const player = state.players[unit.side];
   player.livesLost++;
@@ -188,9 +192,21 @@ const missedHit = (world: World, hit: Hit): number => {
   return 0;
 };
 
+/** Scopes hit ordinals to one action, restoring the caller's budget after a nested cast or attack, even on failure. */
+export const withDamageAction = <T>(world: World, run: () => T): T => {
+  const previous = world.damageAction;
+  world.damageAction = { id: nextId(world.state, "hit"), hits: new Map() };
+  try {
+    return run();
+  } finally {
+    world.damageAction = previous;
+  }
+};
+
 /**
- * Deals damage: the source's `beforeHitDealt` hooks and the target's `beforeHitTaken` hooks may change or cancel the hit,
- * then mitigation, shield and HP. Returns the HP the target lost.
+ * Deals damage through source/target hooks, mitigation, Shield and HP; returns HP lost.
+ * Carried damage disables source hooks because its amount already includes those adjustments.
+ * An unscoped direct hit opens its own action; reactions inherit the current action's per-source hit counts.
  */
 export const dealDamage = (
   world: World,
@@ -200,10 +216,12 @@ export const dealDamage = (
   type: DamageType,
   skillId: string | null,
   crit = false,
+  applySourceHooks = true,
 ): number => {
+  if (!world.damageAction) return withDamageAction(world, () => dealDamage(world, source, target, amount, type, skillId, crit, applySourceHooks));
   if (!isAlive(target) || amount <= 0) return 0;
   const hit: Hit = { source, target, amount, type, skillId, cancelled: false, crit };
-  if (source) for (const hooks of hooksOf(world, source)) hooks.beforeHitDealt?.(world, source, hit);
+  if (source && applySourceHooks) for (const hooks of hooksOf(world, source)) hooks.beforeHitDealt?.(world, source, hit);
   // A hit its source cancelled (Blind's miss, Sylvaren's Slow Arrow turning it into a slot mark) never reaches the target's hooks.
   if (hit.cancelled) return missedHit(world, hit);
   for (const hooks of hooksOf(world, target)) hooks.beforeHitTaken?.(world, target, hit);
@@ -225,7 +243,11 @@ export const dealDamage = (
   const floor = statusFlag(world, target, "cannotDie") ? 1 : 0;
   const lost = Math.max(0, Math.min(target.hp - floor, damage));
   target.hp -= lost;
-  emit(world, { type: "damageDealt", source, target, amount: lost, skillId });
+  const action = world.damageAction;
+  const eligible = source && !source.token && !target.token && source.side !== target.side && lost > 0;
+  const hitIndex = eligible ? (action.hits.get(source.uid) ?? 0) + 1 : 0;
+  if (eligible) action.hits.set(source.uid, hitIndex);
+  emit(world, { type: "damageDealt", source, target, amount: lost, skillId, actionId: action.id, hitIndex, shieldAbsorbed: absorbed });
   if (hit.crit && source) emit(world, { type: "crit", source, target, skillId });
   if (target.hp <= 0) kill(world, target, source);
   return lost;
@@ -233,7 +255,8 @@ export const dealDamage = (
 
 /**
  * Puts a delayed hit on an enemy slot (see `SlotMark`): `owner`'s side's Standby Phase detonates it on whoever stands in `lane`
- * of the other side then. `amount` is the damage before mitigation, fixed now. Lanes outside 0..4 are ignored. Returns the mark.
+ * of the other side then. `amount` is the damage before mitigation, fixed now. `source` opts into summed source waves;
+ * omitted marks retain independent hits. Lanes outside 0..4 are ignored. Returns the mark.
  */
 export const placeSlotMark = (
   world: World,
@@ -242,33 +265,45 @@ export const placeSlotMark = (
   amount: number,
   type: DamageType,
   skillId: string,
+  source?: SlotMarkSource,
 ): SlotMark | null => {
   if (!Number.isInteger(lane) || lane < 0 || lane > 4 || amount <= 0) return null;
-  const mark: SlotMark = { id: nextId(world.state, "m"), ownerUid: owner.uid, side: owner.side, lane, amount, type, skillId };
+  const mark: SlotMark = { id: nextId(world.state, "m"), ownerUid: owner.uid, side: owner.side, lane, amount, type, skillId, ...(source === undefined ? {} : { source }) };
   (world.state.slotMarks ??= []).push(mark);
   log(world, `${owner.heroId} đặt dấu tên ${Math.round(amount)} lên ô đường ${lane} của phe ${otherSide(owner.side)}`);
   return mark;
 };
 
 /**
- * Detonates every slot mark `side` owns (engine, at the start of `side`'s Standby Phase): each hits the living enemy hero standing
- * in its slot now (looked up mark by mark, so a hero killed by the first mark leaves the rest on an empty slot), dealt from its
- * owner even when the owner is dead (null when the owner left the board), then every one of them is removed.
+ * Detonates `side`'s pending marks at its Standby: sums each source stack, then resolves passive -> Q -> R as separate hits.
+ * Owner, skill and damage type stay distinct for borrowed casts. Untagged marks retain individual hits after tagged waves.
+ * Each wave re-reads its slot's living occupant; a downed occupant makes it fizzle. The owner may be dead (or absent: null).
+ * Remove pending marks first so marks created by reactions wait for the next Standby.
  */
 export const detonateSlotMarks = (world: World, side: Unit["side"]): void => {
   const { state } = world;
   const marks = (state.slotMarks ?? []).filter((m) => m.side === side);
   if (marks.length === 0) return;
   state.slotMarks = (state.slotMarks ?? []).filter((m) => m.side !== side);
+  const waves = new Map<string, SlotMark>();
   for (const mark of marks) {
+    const key = mark.source === undefined ? mark.id : JSON.stringify([mark.lane, mark.ownerUid, mark.skillId, mark.type, mark.source]);
+    const wave = waves.get(key);
+    if (wave) wave.amount += mark.amount;
+    else waves.set(key, { ...mark });
+  }
+  const order: Record<SlotMarkSource, number> = { passive: 0, Q: 1, R: 2 };
+  const ordered = [...waves.values()].sort((a, b) => (a.source === undefined ? 3 : order[a.source]) - (b.source === undefined ? 3 : order[b.source]));
+  for (const mark of ordered) {
     if (state.winner) return;
-    const target = state.units.find((u) => !u.token && u.side !== side && u.lane === mark.lane && isAlive(u));
-    if (!target) {
-      log(world, `Dấu tên ở đường ${mark.lane} nổ vào ô trống`);
-      continue;
-    }
+    const target = state.units.find((u) => !u.token && u.side !== side && u.lane === mark.lane && isAlive(u)) ?? null;
     const owner = state.units.find((u) => u.uid === mark.ownerUid) ?? null;
-    dealDamage(world, owner, target, mark.amount, mark.type, mark.skillId);
+    const damageDealt = target ? withDamageAction(world, () => dealDamage(world, owner, target, mark.amount, mark.type, mark.skillId)) : 0;
+    if (!target) log(world, `Đợt dấu tên ở đường ${mark.lane} tan vì không có tướng còn sống`);
+    emit(world, {
+      type: "slotMarkDetonated", source: owner, markSource: mark.source ?? null, side, lane: mark.lane,
+      target, amount: mark.amount, damageType: mark.type, skillId: mark.skillId, damageDealt,
+    });
   }
 };
 
@@ -319,21 +354,34 @@ export const shieldUnit = (world: World, source: Unit | null, target: Unit, amou
 
 /**
  * Puts a status on a unit, refreshing its duration if it is already there (for a `perSource` status: already there from the
- * same source). The status must be registered.
+ * same source), then emits `statusApplied`. The status must be registered.
  */
-export const applyStatus = (world: World, target: Unit, id: StatusId, turns: number, sourceUid?: string, skillId?: string): void => {
-  if (!isAlive(target)) return;
+export const applyStatus = (world: World, target: Unit, id: StatusId, turns: number, sourceUid?: string, skillId?: string): boolean => {
+  if (!isAlive(target)) return false;
   const def = getStatus(world.host, id);
   // Stone form: no harmful status lands on the carrier.
-  if (def.harmful && statusFlag(world, target, "blocksStatuses")) return;
+  if (def.harmful && statusFlag(world, target, "blocksStatuses")) return false;
   const landing: StatusLanding = { target, id, turns, sourceUid, skillId, cancelled: false };
   for (const hooks of hooksOf(world, target)) hooks.beforeStatusTaken?.(world, target, landing);
-  if (landing.cancelled) return;
+  if (landing.cancelled) return false;
   const existing = target.statuses.find((s) => s.id === id && (!def.perSource || s.sourceUid === sourceUid));
+  let landed = existing;
   if (existing) {
     existing.turns = Math.max(existing.turns, turns);
     if (skillId) existing.skillId = skillId;
-  } else target.statuses.push(skillId ? { id, turns, sourceUid, skillId } : { id, turns, sourceUid });
+  } else {
+    landed = skillId ? { id, turns, sourceUid, skillId } : { id, turns, sourceUid };
+    target.statuses.push(landed);
+  }
+  emit(world, {
+    type: "statusApplied",
+    target,
+    id,
+    turns: landed?.turns ?? turns,
+    ...(sourceUid === undefined ? {} : { sourceUid }),
+    ...(skillId === undefined ? {} : { skillId }),
+  });
+  return !!landed && target.statuses.includes(landed);
 };
 
 /** Adds to a counter on a unit and returns the new value. */
@@ -346,6 +394,7 @@ export const addStack = (target: Unit, key: string, amount: number, skillId?: st
 /** Swaps the lanes of two living units of the same side (Rinka's Spirit Swap). Returns false when the swap is not allowed. */
 export const swapLanes = (world: World, a: Unit, b: Unit): boolean => {
   if (a === b || a.side !== b.side || !isAlive(a) || !isAlive(b) || a.token || b.token) return false;
+  if (statusFlag(world, a, "blocksMovement") || statusFlag(world, b, "blocksMovement")) return false;
   const [la, lb] = [a.lane, b.lane];
   a.lane = lb;
   b.lane = la;
@@ -360,6 +409,7 @@ export const swapLanes = (world: World, a: Unit, b: Unit): boolean => {
  */
 export const pullToLane = (world: World, unit: Unit, lane: Unit["lane"]): boolean => {
   if (!isAlive(unit) || unit.token || lane === TOKEN_LANE || unit.lane === lane) return false;
+  if (statusFlag(world, unit, "blocksMovement")) return false;
   const occupant = world.state.units.find((u) => u.side === unit.side && u.lane === lane);
   if (occupant && !isAlive(occupant)) return false;
   if (occupant) return swapLanes(world, unit, occupant);

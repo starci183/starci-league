@@ -94,6 +94,8 @@ export const SPELL_STATUS = {
   shroud: "shroud",
   root: "root",
   taunt: "taunt",
+  /** The other side of a taunt: the carrier's basic attacks must hit the unit that applied it (shared Khiêu Khích look). */
+  taunted: "taunted",
   chill: "chill",
   stone: "spell.stone",
   undying: "spell.undying",
@@ -139,6 +141,18 @@ export const spellStatuses: StatusDef[] = [
   { id: S.root, name: "Xích Chân", blocksAttacks: true, crowdControl: true, harmful: true },
   { id: S.taunt, name: "Khiêu Khích", taunts: true, harmful: false },
   {
+    id: S.taunted,
+    name: "Khiêu Khích",
+    drawsAttacksToSource: true,
+    harmful: true,
+    // the pull ends with its source: a dead taunter leaves no icon behind
+    onEvent: (world, carrier) => {
+      const status = carrier.statuses.find((s) => s.id === S.taunted);
+      const source = status?.sourceUid ? world.state.units.find((u) => u.uid === status.sourceUid) : undefined;
+      if (status && (!source || !isAlive(source))) removeStatus(world, carrier, S.taunted, undefined, "expire");
+    },
+  },
+  {
     id: S.chill,
     name: "Buốt",
     harmful: true,
@@ -170,7 +184,7 @@ export const spellStatuses: StatusDef[] = [
   }),
   endsThisTurn({
     id: S.haste,
-    name: "Tăng Tốc",
+    name: "Liên Kích",
     harmful: false,
     attackSpeedBonus: (_world, carrier, attacker) => (attacker === carrier ? B.haste.attackSpeed : 0),
   }),
@@ -236,7 +250,7 @@ export const spells: SpellDef[] = [
   },
   {
     id: "flash",
-    name: "Tốc Biến",
+    name: "Hoán Vị",
     speed: "normal",
     cost: B.flash.cost,
     target: "twoAllies",
@@ -281,7 +295,7 @@ export const spells: SpellDef[] = [
     cost: B.cleanse.cost,
     target: "oneAlly",
     resolve: (ctx) => {
-      for (const u of ctx.targets) removeStatusWhere(ctx.world, u, (s) => ctx.world.host.statuses.get(s.id)?.harmful === true);
+      for (const u of ctx.targets) removeStatusWhere(ctx.world, u, (s) => ctx.world.host.statuses.get(s.id)?.harmful === true, "dispel");
     },
   },
   {
@@ -294,7 +308,7 @@ export const spells: SpellDef[] = [
   },
   {
     id: "teleport",
-    name: "Dịch Chuyển",
+    name: "Hồi Sinh",
     speed: "normal",
     cost: B.teleport.cost,
     target: "deadAlly",
@@ -332,7 +346,7 @@ export const spells: SpellDef[] = [
       const foe = ctx.side === "A" ? "B" : "A";
       for (const u of ctx.world.state.units) {
         if (u.side !== foe) continue;
-        removeStatusWhere(ctx.world, u, (s) => ctx.world.host.statuses.get(s.id)?.untargetable === true);
+        removeStatusWhere(ctx.world, u, (s) => ctx.world.host.statuses.get(s.id)?.untargetable === true, "dispel");
       }
     },
   },
@@ -411,7 +425,7 @@ export const spells: SpellDef[] = [
   },
   {
     id: "haste",
-    name: "Tăng Tốc",
+    name: "Liên Kích",
     speed: "normal",
     cost: B.haste.cost,
     target: "oneAlly",

@@ -1,0 +1,99 @@
+// VFX dissolve (docs/VFX.md section 11): the sprite erodes along procedural fbm noise with a thin bright burning edge.
+// params: x = amount 0..1 (0 whole, 1 gone), y = edge width (noise units), z = noise scale, w = noise seed offset.
+CCEffect %{
+  techniques:
+  - name: normal
+    passes:
+    - vert: sprite-vs:vert
+      frag: dissolve-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties: &props
+        edgeColor: { value: [1.0, 0.85, 0.45, 1.0], editor: { type: color } }
+        params: { value: [0.0, 0.08, 5.0, 0.0] }
+  - name: add
+    passes:
+    - vert: sprite-vs:vert
+      frag: dissolve-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendDstAlpha: one
+      rasterizerState:
+        cullMode: none
+      properties: *props
+}%
+
+CCProgram sprite-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec4 color;
+  out vec2 uv0;
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram dissolve-fs %{
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+  in vec4 color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  uniform Dissolve {
+    vec4 edgeColor;
+    vec4 params;
+  };
+  float hash21 (vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise (vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  float fbm (vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+    return v / 0.9375;
+  }
+  vec4 frag () {
+    vec4 o = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    o *= color;
+    float n = fbm(uv0 * params.z + vec2(params.w, params.w * 1.37));
+    float th = mix(-params.y, 1.0, params.x);
+    float keep = smoothstep(th, th + 0.015, n);
+    float burn = 1.0 - smoothstep(th, th + params.y, n);
+    o.rgb = mix(o.rgb, edgeColor.rgb * 1.6, burn * step(0.001, params.x));
+    o.a *= keep;
+    return o;
+  }
+}%

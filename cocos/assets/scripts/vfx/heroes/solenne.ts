@@ -11,6 +11,9 @@
 // Timings (seconds, speed 1): basic ~1.0, P ~0.8, Q ~1.8, E ~2.0 (blade ~1.3 + wall ~0.65), R ~3.0 (promise ~2.7).
 // onBeat fires on each landing / shield close / heal rise, in hop order.
 import type { Graphics } from "cc";
+import "../variants/solenne-v1";
+import "../scenarios/solenne";
+import { defineVariant, VARIANTS } from "../variants/index";
 import { clamp, ease, emit, fly, flash, laneOf, lerp, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, shards, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
@@ -786,4 +789,5 @@ const install = (): void => {
   registerSkillVfx(skillKey("solenne", "r"), daybreak);
 };
 
-install();
+defineVariant("solenne-cinematic", "solenne", "Bản cũ: bình minh điện ảnh", install);
+VARIANTS.get("solenne-v1")?.install();

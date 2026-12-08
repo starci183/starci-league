@@ -16,6 +16,8 @@ import { basicKey, registerSkillVfx, skillKey } from "../registry";
 import { angleOf, dist, mix } from "../particles";
 import { seeded, taper } from "../shape";
 import type { Hop, Palette, Pt, VfxCtx } from "../types";
+import "../variants/aurelle-v2";
+import { defineVariant, VARIANTS } from "../variants/index";
 
 // ---- shared craft (copied into each hero file, in the style of lirien.ts) ----
 
@@ -882,6 +884,9 @@ const install = (): void => {
   registerSkillVfx(skillKey("aurelle", "q"), lightBind);
   registerSkillVfx(skillKey("aurelle", "e"), lucent);
   registerSkillVfx(skillKey("aurelle", "r"), sunbeam);
+  registerSkillVfx("aurelle_study", passive, "Học ánh sáng · mana đồng đội");
 };
 
-install();
+// Preserve the previous painted set for comparison; only v2 consumes the newly sealed icons and current kit.
+defineVariant("aurelle-v1", "aurelle", "Bản cũ · ánh sáng điện ảnh, icon trước niêm phong", install);
+VARIANTS.get("aurelle-v2")?.install();

@@ -1,0 +1,216 @@
+CCEffect %{
+  techniques:
+  - name: normal
+    passes:
+    - vert: sprite-vs:vert
+      frag: wind-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties: &props
+        c0: { value: [0.1, 0.4, 0.4, 1.0], editor: { type: color } }
+        c1: { value: [0.3, 0.75, 0.7, 1.0], editor: { type: color } }
+        c2: { value: [0.62, 0.95, 0.88, 1.0], editor: { type: color } }
+        c3: { value: [0.88, 1.0, 0.97, 1.0], editor: { type: color } }
+        c4: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
+        p0: { value: [0.0, 0.0, 0.0, 0.0] }
+        p1: { value: [300.0, 80.0, 40.0, 0.0] }
+        p2: { value: [1.0, 0.0, 1.0, 0.0] }
+        p3: { value: [1.0, 1.0, 8.0, 1.0] }
+        p4: { value: [4.0, 0.35, 1.0, 0.0] }
+  - name: add
+    passes:
+    - vert: sprite-vs:vert
+      frag: wind-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendDstAlpha: one
+      rasterizerState:
+        cullMode: none
+      properties: *props
+}%
+
+CCProgram sprite-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec4 color;
+  out vec2 uv0;
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram wind-fs %{
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+  in vec4 color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  // c0..c4: ramp dark -> light (faint haze = c1, streak body = c2..c3, white-hot head = c4).
+  // p0: x = mode (0 streaks, 1 swirl, 2 warp), y = progress 0..1 (swirl: closing), z = seed, w = wind clock (seconds * speed).
+  // p1: streaks = (length px, strip height px, width px, bow px); swirl = (quad width px, quad height px, _, _).
+  // p2: streaks = (reveal, cut, strength, _); swirl = (_, _, strength, _); warp = (amount, _, strength, tint 0/1).
+  // p3: streaks = (length factor, _, lane count 1..10, _); swirl = (length factor, twist, _, _); warp = (noise scale, gain, _, _).
+  // p4: swirl = (arms 2..8, hole 0..0.8, _, _).
+  uniform Wind {
+    vec4 c0;
+    vec4 c1;
+    vec4 c2;
+    vec4 c3;
+    vec4 c4;
+    vec4 p0;
+    vec4 p1;
+    vec4 p2;
+    vec4 p3;
+    vec4 p4;
+  };
+  float hash21 (vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise (vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  float fbm3 (vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 3; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+    return v / 0.875;
+  }
+  vec3 rampOf (float v) {
+    float x = clamp(v, 0.0, 1.0) * 4.0;
+    vec3 a = mix(c0.rgb, c1.rgb, clamp(x, 0.0, 1.0));
+    a = mix(a, c2.rgb, clamp(x - 1.0, 0.0, 1.0));
+    a = mix(a, c3.rgb, clamp(x - 2.0, 0.0, 1.0));
+    return mix(a, c4.rgb, clamp(x - 3.0, 0.0, 1.0));
+  }
+
+  // thin streaks of wind drifting along a (bowed) strip, tapered tails, white-hot heads
+  vec4 streaks () {
+    float L = p1.x;
+    float H = p1.y;
+    float W = p1.z;
+    float s = uv0.x;
+    float t = p0.w;
+    float seed = p0.z;
+    float x = s * L;
+    float y = (0.5 - uv0.y) * H;
+    float cy = p1.w * sin(3.14159 * s);
+    float hw = 0.5 * W * (0.3 + 0.7 * sin(3.14159 * clamp(s, 0.0, 1.0)));
+    float dy0 = y - cy;
+    float k = 0.0;
+    float hot = 0.0;
+    for (int i = 0; i < 10; i++) {
+      float fi = float(i);
+      float on = step(fi + 0.5, p3.z);
+      float ln = (hash21(vec2(fi, seed)) - 0.5) * 1.7;
+      float sp = 0.75 + 0.9 * hash21(vec2(fi * 1.7, seed + 2.0));
+      float ld = (0.2 + 0.32 * hash21(vec2(fi * 2.3, seed + 4.0))) * p3.x;
+      float ph = hash21(vec2(fi * 3.1, seed + 6.0));
+      float head = fract(t * sp * 0.7 + ph) * (1.0 + ld);
+      float ds = (head - s) * L;
+      float tk = ds / max(ld * L, 1.0);
+      float body = smoothstep(0.0, 5.0, ds) * (1.0 - smoothstep(0.0, 1.0, tk));
+      float th = 1.8 + 2.4 * hash21(vec2(fi, seed + 9.0));
+      float wig = 0.035 * W * sin(x * 0.045 + t * 3.5 + fi * 2.0) * (0.4 + tk);
+      float dy = dy0 - ln * hw - wig;
+      float line = 1.0 - smoothstep(th * 0.35, th * 1.25, abs(dy));
+      float glow = (1.0 - smoothstep(th, th * 4.5, abs(dy))) * 0.25;
+      float v = (line + glow) * body * on;
+      k = max(k, v);
+      hot = max(hot, v * (1.0 - smoothstep(0.0, 0.35, tk)) * line);
+    }
+    // faint haze body so the gust reads as one mass of moving air
+    float hz = fbm3(vec2(x * 0.018 - t * 1.4, dy0 * 0.05 + seed)) ;
+    float haze = (1.0 - smoothstep(0.3, 1.0, abs(dy0) / max(hw, 1.0))) * smoothstep(0.3, 0.75, hz) * 0.42;
+    float m = smoothstep(p2.y - 0.02, p2.y + 0.05, s) * (1.0 - smoothstep(p2.x - 0.06, p2.x, s));
+    m *= smoothstep(0.0, 0.1, s) * (1.0 - smoothstep(0.9, 1.0, s));
+    float a = clamp(k + haze, 0.0, 1.0) * m * p2.z;
+    vec3 col = rampOf(0.3 + 0.45 * k + 0.25 * hot + haze);
+    col = mix(col, c4.rgb, hot * 0.8);
+    return vec4(col, a * color.a);
+  }
+
+  // a spiral of thin wind ribbons around a centre (a canopy of air round a card), closing in with progress
+  vec4 swirl () {
+    vec2 q = (uv0 - 0.5) * 2.0;
+    q.y = -q.y;
+    float P = p0.y;
+    float t = p0.w;
+    float seed = p0.z;
+    float r = length(q);
+    float ang = atan(q.y, q.x);
+    float arms = p4.x;
+    float hole = p4.y;
+    float scale = mix(1.0, 0.76, P);
+    float rr = r / scale;
+    float twist = p3.y * (1.2 + 1.4 * P);
+    float ph = ang + twist * rr - t * 2.2;
+    float wave = 0.5 + 0.5 * cos(ph * arms);
+    float thick = mix(3.0, 1.1, smoothstep(0.1, 0.9, rr)) / max(p3.x, 0.2);
+    float rib = pow(wave, thick);
+    // a second, finer family of ribbons turning the other way
+    float ph2 = ang - twist * 0.7 * rr + t * 1.5 + 1.9;
+    float rib2 = pow(0.5 + 0.5 * cos(ph2 * (arms + 1.0)), thick * 1.6) * 0.65;
+    float breakup = 0.55 + 0.9 * fbm3(vec2(ph * 0.9 + seed, rr * 3.0 - t * 1.1));
+    float env = smoothstep(hole, hole + 0.2, rr) * (1.0 - smoothstep(0.78, 1.0, rr));
+    float k = clamp((rib + rib2) * breakup + 0.22 * wave * breakup, 0.0, 1.0) * env;
+    float edge = pow(wave, thick * 2.5) * env;
+    float a = clamp(k, 0.0, 1.0) * p2.z;
+    vec3 col = rampOf(0.25 + 0.5 * k + 0.35 * edge);
+    col = mix(col, c4.rgb, clamp(edge * 0.7, 0.0, 1.0));
+    return vec4(col, a * color.a);
+  }
+
+  // the sprite's own picture rippled by moving wind (UV distortion); optional gradient-map tint by value
+  vec4 warp (vec4 tex) {
+    float t = p0.w;
+    float ns = p3.x;
+    float amt = p2.x * 0.035 * p2.z;
+    vec2 n = vec2(fbm3(uv0 * 3.0 * ns + vec2(t * 0.9, t * 0.4)), fbm3(uv0 * 3.0 * ns + vec2(7.1, 2.3) - vec2(t * 0.5, t * 0.8))) - 0.5;
+    vec2 d = n * amt * 2.2 + vec2(sin(uv0.y * 7.0 * ns + t * 4.0) * amt * 0.5, cos(uv0.x * 5.0 * ns + t * 3.0) * amt * 0.25);
+    vec2 uvw = clamp(uv0 + d, vec2(0.001), vec2(0.999));
+    vec4 w = CCSampleWithAlphaSeparated(cc_spriteTexture, uvw);
+    vec3 col = w.rgb;
+    if (p2.w > 0.5) col = rampOf(max(w.r, max(w.g, w.b)) * p3.y);
+    return vec4(col, w.a * color.a);
+  }
+
+  vec4 frag () {
+    vec4 tex = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    vec4 o;
+    if (p0.x < 0.5) o = streaks();
+    else if (p0.x < 1.5) o = swirl();
+    else o = warp(tex);
+    if (p0.x < 1.9) o.a *= 0.0001 * tex.a + 1.0;
+    return o;
+  }
+}%

@@ -1,0 +1,113 @@
+// VFX HSL adjust (docs/VFX.md section 11): the sprite colour (texture x vertex colour) is moved in HSL, like a hue/saturation
+// layer: hue += shift, optionally pulled toward a target hue, saturation and lightness scaled. Shape, alpha and motion stay.
+// hsl: x = hue shift (degrees), y = saturation multiplier, z = lightness multiplier, w unused.
+// pull: x = target hue (degrees), y = pull strength 0..1 (0 = a plain shift), z, w unused.
+CCEffect %{
+  techniques:
+  - name: normal
+    passes:
+    - vert: sprite-vs:vert
+      frag: hsl-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties: &props
+        hsl: { value: [0.0, 1.0, 1.0, 0.0] }
+        pull: { value: [0.0, 0.0, 0.0, 0.0] }
+  - name: add
+    passes:
+    - vert: sprite-vs:vert
+      frag: hsl-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendDstAlpha: one
+      rasterizerState:
+        cullMode: none
+      properties: *props
+}%
+
+CCProgram sprite-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec4 color;
+  out vec2 uv0;
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram hsl-fs %{
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+  in vec4 color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  uniform Hsl {
+    vec4 hsl;
+    vec4 pull;
+  };
+  vec3 toHsl (vec3 c) {
+    float mx = max(c.r, max(c.g, c.b));
+    float mn = min(c.r, min(c.g, c.b));
+    float l = (mx + mn) * 0.5;
+    float d = mx - mn;
+    if (d < 1e-5) return vec3(0.0, 0.0, l);
+    float s = l > 0.5 ? d / (2.0 - mx - mn) : d / (mx + mn);
+    float h;
+    if (mx == c.r) h = (c.g - c.b) / d + (c.g < c.b ? 6.0 : 0.0);
+    else if (mx == c.g) h = (c.b - c.r) / d + 2.0;
+    else h = (c.r - c.g) / d + 4.0;
+    return vec3(h / 6.0, s, l);
+  }
+  float hue2 (float p, float q, float t) {
+    t = fract(t);
+    if (t < 1.0 / 6.0) return p + (q - p) * 6.0 * t;
+    if (t < 0.5) return q;
+    if (t < 2.0 / 3.0) return p + (q - p) * (2.0 / 3.0 - t) * 6.0;
+    return p;
+  }
+  vec3 toRgb (vec3 c) {
+    if (c.y < 1e-5) return vec3(c.z);
+    float q = c.z < 0.5 ? c.z * (1.0 + c.y) : c.z + c.y - c.z * c.y;
+    float p = 2.0 * c.z - q;
+    return vec3(hue2(p, q, c.x + 1.0 / 3.0), hue2(p, q, c.x), hue2(p, q, c.x - 1.0 / 3.0));
+  }
+  vec4 frag () {
+    vec4 o = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0) * color;
+    vec3 c = toHsl(o.rgb);
+    float h = c.x + hsl.x / 360.0;
+    // pull toward the target hue along the short way round the wheel
+    float dh = fract(pull.x / 360.0 - h + 0.5) - 0.5;
+    h += dh * clamp(pull.y, 0.0, 1.0);
+    c = vec3(fract(h), clamp(c.y * hsl.y, 0.0, 1.0), clamp(c.z * hsl.z, 0.0, 1.0));
+    return vec4(toRgb(c), o.a);
+  }
+}%

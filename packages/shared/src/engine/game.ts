@@ -1,13 +1,14 @@
 import type { Lane } from "../index.ts";
 import { aliveOf, oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
-import { applyStatus, attackSpeedOf, dealDamage, detonateSlotMarks, emit, healUnit, isAlive, log, removeStatusWhere, removeToken, shieldUnit, statusFlag, tokenOf } from "./combat.ts";
+import { applyStatus, attackSpeedOf, dealDamage, detonateSlotMarks, emit, healUnit, hooksOf, isAlive, log, removeStatusWhere, removeToken, shieldUnit, statusFlag, tokenOf, withDamageAction } from "./combat.ts";
 import type { DeckCard } from "./deck.ts";
-import { getHero, getSkill, getSpell, getTrigger, type HeroDef, type ItemDef, type PluginHost, type World } from "./host.ts";
+import { getHero, getSkill, getSpell, getStatus, getTrigger, type HeroDef, type ItemDef, type PluginHost, type World } from "./host.ts";
 import { addItemStats, critChanceOf, wearsAnyTarget } from "./items.ts";
 import type { SpellDef, SpellTarget } from "./spell.ts";
 import type { SkillModule } from "./skill.ts";
 import { nextId, random, shuffle } from "./rng.ts";
 import { RULES } from "./rules.ts";
+import { isSingleTargetLink, randomOwnAlly } from "./retarget.ts";
 import { isTempCard, otherSide, type Card, type ChainLink, type GameState, type Player, type Side, type Slot, type Unit } from "./types.ts";
 
 /** A rule a player broke; the server turns it into a message for that player. */
@@ -48,6 +49,18 @@ const rollSlot = (world: World, hero: HeroDef, odds: Record<Slot, number>): Slot
 
 /** A new lasting skill card of a hero's slot. */
 const newSkillCard = (world: World, hero: HeroDef, slot: Slot): Card => ({ cid: nextId(world.state, "c"), kind: "skill", skillId: hero.skills[slot].id, heroId: hero.id });
+
+/**
+ * Gives a side 1 new lasting skill card of a hero, its slot rolled with `RULES.skillDrawOdds` among the hero's card slots, as
+ * the Draw Phase `skill` choice does (without its attack card). Content effects that hand out "1 lá chiêu" call it (Ravessa's
+ * Fallen Blades). Returns the slot given, or null when the hero has no card slot.
+ */
+export const grantSkillCard = (world: World, side: Side, heroId: string): Slot | null => {
+  const hero = getHero(world.host, heroId);
+  const slot = rollSlot(world, hero, RULES.skillDrawOdds);
+  if (slot) giveCard(world, world.state.players[side], newSkillCard(world, hero, slot));
+  return slot;
+};
 
 /** A deck card as a game card with its own id (only the fields of its kind are copied). */
 const deckCardToCard = (state: GameState, card: DeckCard): Card => {
@@ -90,6 +103,7 @@ export const createGame = (host: PluginHost, setup: GameSetup): World => {
     mana: RULES.mana.start,
     turnsTaken: 0,
     actsThisTurn: 0,
+    manaSpentThisTurn: 0,
     pendingSummon: undefined,
   });
   const state: GameState = {
@@ -248,17 +262,23 @@ const startTurn = (world: World, side: Side): void => {
     delete unit.pullUsed;
   }
   player.actsThisTurn = 0;
+  player.manaSpentThisTurn = 0;
   if (player.turnsTaken > 0) return;
   finishDraw(world, side);
 };
 
-/** The Draw Phase choice of a side (owner, 2026-12-02, see `RULES.deckDraw`): a skill card and an attack for a hero, or 2 cards. */
-export type DrawChoice = { kind: "deck" } | { kind: "skill"; heroId: string };
+/**
+ * The Draw Phase choice of a side (owner, 2026-12-02, see `RULES.deckDraw`): a skill card and an attack for a hero, or 2 cards.
+ * `pick` is for a hero with `HeroDef.drawPick` (Cinderclaw's Scrap Shell): one of its `options` (a graveyard card id); absent =
+ * its first (best) option.
+ */
+export type DrawChoice = { kind: "deck" } | { kind: "skill"; heroId: string; pick?: string };
 
 /**
  * The side's Draw Phase choice, every turn except its first (owner, 2026-12-02, replacing "draw 1 per turn"):
  * `{ kind: "skill", heroId }` gives 1 lasting skill card of that own living hero on the board, its slot rolled with
- * `RULES.skillDrawOdds` (among its card slots), plus 1 lasting basic-attack card, both created; `{ kind: "deck" }` draws
+ * `RULES.skillDrawOdds` (among its card slots), plus 1 lasting basic-attack card, both created (a hero with `drawPick` and
+ * options takes `take(pick)` in place of the rolled skill card: Cinderclaw's Shell); `{ kind: "deck" }` draws
  * `RULES.deckDraw` cards (an empty deck loses, as before). Then the turn goes on (`finishDraw`).
  */
 export const chooseDraw = (world: World, side: Side, choice: DrawChoice): void => {
@@ -273,8 +293,16 @@ export const chooseDraw = (world: World, side: Side, choice: DrawChoice): void =
     if (!unit) return;
     if (!isAlive(unit)) fail("Tướng đang chờ hồi sinh");
     const hero = getHero(world.host, unit.heroId);
-    const slot = rollSlot(world, hero, RULES.skillDrawOdds) ?? fail("Tướng này không có lá chiêu");
-    giveCard(world, player, newSkillCard(world, hero, slot));
+    // A hero with its own draw rule (Cinderclaw takes a graveyard Q/E as a Shell) uses it while it has options; an empty list
+    // (nothing to take) falls back to the normal roll. A `pick` that is not an option now is refused.
+    const picks = hero.drawPick?.options(world, unit) ?? [];
+    if (choice.pick !== undefined && !picks.includes(choice.pick)) fail("Không chọn được lá này");
+    if (hero.drawPick && picks.length > 0) {
+      hero.drawPick.take(world, unit, choice.pick ?? (picks[0] as string));
+    } else {
+      const slot = rollSlot(world, hero, RULES.skillDrawOdds) ?? fail("Tướng này không có lá chiêu");
+      giveCard(world, player, newSkillCard(world, hero, slot));
+    }
     giveCard(world, player, { cid: nextId(state, "c"), kind: "attack" });
     log(world, `${side} rút 1 lá chiêu của ${unit.heroId} và 1 lá Đánh thường`);
   } else if (choice?.kind === "deck") {
@@ -395,6 +423,7 @@ const pushLink = (world: World, link: ChainLink): void => {
   world.state.chain.push(link);
   world.state.priority = otherSide(link.side);
   world.state.passes = 0;
+  emit(world, { type: "chainLinkAdded", link, length: world.state.chain.length });
 };
 
 /** A skill's mana cost for this caster now; null when the skill cannot be played (a computed cost found no valid use). */
@@ -438,6 +467,7 @@ export const playSkill = (
     const paid = card.fixedCost !== undefined ? card.fixedCost : Math.max(0, cost + spent - (card.discount ?? 0));
     if (player.mana < paid) fail(`Thiếu mana (cần ${paid}, còn ${player.mana})`);
     player.mana -= paid;
+    if (world.state.turn === side) player.manaSpentThisTurn += paid;
     if (paid > 0) emit(world, { type: "manaSpent", side, amount: paid });
   }
   player.hand = player.hand.filter((c) => c !== card);
@@ -446,11 +476,12 @@ export const playSkill = (
   const origin = card.shell ? "recycled" : card.stolen ? "stolen" : "own";
   if (world.state.turn === side) player.actsThisTurn++;
   if (skill.speed !== "quick") enterMain(world);
-  let finalTargets = targetUids;
+  // Khoá theo tướng (owner 2026-12-05): an "opposite" skill locks the hero opposite the caster now; it keeps that unit even if a
+  // swap, pull or dodge moves it before the link resolves. Other unit kinds already carry their chosen units.
+  let finalTargets = skill.target.kind === "opposite" ? pickTargets(world, caster, skill.target, [], skill.targetsTokens).map((u) => u.uid) : targetUids;
   if (puller) {
     puller.pullUsed = true;
     finalTargets = [puller.uid];
-    log(world, `${getHero(world.host, puller.heroId).name} câu chiêu ${skill.name} về mình`);
   }
   pushLink(world, {
     side,
@@ -458,12 +489,21 @@ export const playSkill = (
     skillId: skill.id,
     origin,
     targetUids: finalTargets,
+    ...frontOf(world, caster),
     innerTargetUids,
     spent,
     cardCid: card.cid,
     ...(card.power !== undefined && card.power !== 1 ? { amp: card.power } : {}),
   });
   log(world, `${side}: ${caster.heroId} dùng ${skill.name}`);
+  // The pull is told after the cast it answers (the log reads cause, then effect).
+  if (puller) log(world, `${getHero(world.host, puller.heroId).name} câu chiêu ${skill.name} về mình`);
+};
+
+/** The `frontUid` of a link `caster` puts on the chain now: the enemy hero opposite it (none for a token or an empty lane). */
+const frontOf = (world: World, caster: Unit): { frontUid?: string } => {
+  const front = oppositeOf(world, caster);
+  return front ? { frontUid: front.uid } : {};
 };
 
 /**
@@ -572,6 +612,7 @@ export const playSpell = (world: World, side: Side, cardId: string, targetUids: 
   if (cost === null) return fail(`${spell.name} chưa dùng được lúc này`);
   if (player.mana < cost) fail(`Thiếu mana (cần ${cost}, còn ${player.mana})`);
   player.mana -= cost;
+  if (world.state.turn === side) player.manaSpentThisTurn += cost;
   if (cost > 0) emit(world, { type: "manaSpent", side, amount: cost });
   player.hand = player.hand.filter((c) => c !== card);
   player.grave.push(card);
@@ -724,7 +765,7 @@ export const equipItem = (world: World, side: Side, cardId: string, unitUid: str
 
 /**
  * Who a basic attack may hit, by role: marksmen any enemy, everyone else the enemy opposite; every role may also hit the enemy
- * token in the summon slot. Taunt (law V2, tank row): while the enemy has a living, targetable tank, a marksman's basic attack
+ * token in the summon slot, except fighters who only attack opposite. Taunt (law V2, tank row): while the enemy has a living, targetable tank, a marksman's basic attack
  * must hit a tank.
  */
 export const attackTargets = (world: World, attacker: Unit): Unit[] => {
@@ -733,8 +774,18 @@ export const attackTargets = (world: World, attacker: Unit): Unit[] => {
   const enemies = aliveOf(world, foeSide).filter(targetable);
   const token = tokenOf(world, foeSide);
   const tokens = token && targetable(token) ? [token] : [];
+  // Taunted by a unit (Orrund's Q, shared "taunted"): every basic attack goes to that unit while it is alive and targetable.
+  const drawer = attacker.statuses
+    .filter((s) => getStatus(world.host, s.id).drawsAttacksToSource && s.sourceUid)
+    .map((s) => enemies.find((u) => u.uid === s.sourceUid))
+    .find((u) => u !== undefined);
+  if (drawer) return [drawer];
   // A taunting enemy (the Taunt spell) takes every basic attack while it is targetable.
   const taunting = enemies.filter((u) => statusFlag(world, u, "taunts"));
+  if (attacker.role === "fighter") {
+    const opposite = oppositeOf(world, attacker);
+    return opposite && enemies.includes(opposite) && (taunting.length === 0 || taunting.includes(opposite)) ? [opposite] : [];
+  }
   if (taunting.length > 0) return taunting;
   if (attacker.role === "marksman" || wearsAnyTarget(world, attacker)) {
     const tanks = enemies.filter((u) => u.role === "tank");
@@ -769,7 +820,7 @@ export const attack = (world: World, side: Side, attackerUid: string, targetUid:
   }
   player.actsThisTurn++;
   enterMain(world);
-  pushLink(world, { side, casterUid: attackerUid, skillId: "attack", origin: "own", targetUids: [targetUid], attack: { cardless: cardId === null } });
+  pushLink(world, { side, casterUid: attackerUid, skillId: "attack", origin: "own", targetUids: [targetUid], ...frontOf(world, attacker), attack: { cardless: cardId === null } });
 };
 
 /**
@@ -788,7 +839,7 @@ export const hitCount = (world: World, attackSpeed: number): number => {
  * a hero perform (Noctua's Moth Swarm), so every hit runs the same hooks (misses, crits, passives). `cardless` takes the
  * fighter's cardless share; `scale` multiplies every hit (an answer's damage scale). Returns the HP the target lost.
  */
-export const strike = (world: World, caster: Unit, target: Unit, opts: { cardless?: boolean; scale?: number } = {}): number => {
+export const strike = (world: World, caster: Unit, target: Unit, opts: { cardless?: boolean; scale?: number } = {}): number => withDamageAction(world, () => {
   const mult = RULES.roleAttack[caster.role] * (opts.cardless ? RULES.fighterCardlessMult : 1);
   const hits = hitCount(world, attackSpeedOf(world, caster));
   let lost = 0;
@@ -802,19 +853,66 @@ export const strike = (world: World, caster: Unit, target: Unit, opts: { cardles
   }
   emit(world, { type: "basicAttack", attacker: caster, target, damageDealt: lost });
   return lost;
+});
+
+/**
+ * A compelled basic attack as a real chain link (Noctua's Moonlit Ball): `attacker` attacks `target` once, spending nothing (the
+ * caller already burned the card), and both sides get priority on it like on any attack, so Quick cards answer it. Meant for
+ * content running while the chain resolves: `pass` then stops and waits for the two passes before resolving it. It fizzles as
+ * any attack link does (attacker stunned or Rooted, target gone). Returns false when nobody can attack or be attacked.
+ */
+export const pushForcedAttack = (world: World, attacker: Unit, target: Unit): boolean => {
+  if (!isAlive(attacker) || attacker.token || !isAlive(target) || world.state.winner) return false;
+  if (statusFlag(world, target, "untargetable")) return false;
+  log(world, `${attacker.heroId} bị buộc đánh thường ${target.heroId}`);
+  pushLink(world, { side: attacker.side, casterUid: attacker.uid, skillId: "attack", origin: "own", targetUids: [target.uid], ...frontOf(world, attacker), attack: { cardless: false }, window: true });
+  return true;
 };
 
-/** A reflect put on a link by its answer: the answering unit deals back a share of what the link would have dealt unscaled. */
-const reflectBack = (world: World, link: ChainLink, caster: Unit, dealt: number): void => {
+/** One compelled basic attack: no action checks, cards, mana or cardless allowance; all ordinary attack hooks still run. */
+export const forceAttackOwnAlly = (world: World, attacker: Unit): boolean => {
+  if (!isAlive(attacker) || attacker.token || world.state.winner) return false;
+  const target = randomOwnAlly(world, attacker, true);
+  if (!target) return false;
+  log(world, `${attacker.heroId} buộc đánh đồng minh ${target.heroId}`);
+  strike(world, attacker, target);
+  return true;
+};
+
+/** Returns an answer's blocked budget as skill shards, or preserves the legacy single-hit percentage reflection. */
+const reflectBack = (world: World, link: ChainLink, caster: Unit, dealt: number, blocked = 0): void => {
   const mod = link.mod;
   const reflector = mod ? world.state.units.find((u) => u.uid === mod.byUid) : undefined;
-  if (!mod || !reflector || !isAlive(reflector) || dealt <= 0 || mod.damageScale <= 0 || mod.reflect <= 0) return;
+  if (!mod || !reflector || !isAlive(reflector)) return;
+  if (mod.reflectShards !== undefined) {
+    if (blocked <= 0 || mod.reflectShards <= 0) return;
+    // Keep the original caster object: movement never changes who receives the shards.
+    const shards = mod.reflectShards;
+    withDamageAction(world, () => {
+      for (let shard = 0; shard < shards && isAlive(caster) && isAlive(reflector); shard++) {
+        dealDamage(world, reflector, caster, blocked / shards, reflector.damageType, mod.bySkillId);
+      }
+    });
+    return;
+  }
+  if (dealt <= 0 || mod.damageScale <= 0 || mod.reflect <= 0) return;
   const back = Math.round((dealt / mod.damageScale) * mod.reflect);
   log(world, `${reflector.heroId} phản ${back} về ${caster.heroId}`);
   dealDamage(world, reflector, caster, back, reflector.damageType, mod.bySkillId);
 };
 
+/** Resolves one link with `world.resolving` set to it, so `inFront` knows the hero the link locked as "in front". */
 const resolveLink = (world: World, link: ChainLink): void => {
+  const outer = world.resolving;
+  world.resolving = link;
+  try {
+    resolveLinkNow(world, link);
+  } finally {
+    world.resolving = outer;
+  }
+};
+
+const resolveLinkNow = (world: World, link: ChainLink): void => {
   if (link.mod?.negate) {
     log(world, link.spell ? `Một phép bị vô hiệu` : `Một mắt xích bị né`);
     return;
@@ -843,37 +941,89 @@ const resolveLink = (world: World, link: ChainLink): void => {
     const guard = world.state.units.find((u) => u.uid === (link.mod?.redirectUid ?? link.mod?.byUid));
     if (guard && isAlive(guard)) targets = [guard];
   }
-  // A partial dodge: the skill's targets are resolved from its spec now, the dodgers are taken out, the rest stay fixed.
-  const excluded = link.mod?.excludeUids ?? [];
+  if (!link.attack && statusFlag(world, caster, "blocksSkills")) {
+    log(world, `Một mắt xích bị hụt: người dùng bị Câm Lặng`);
+    return;
+  }
+  // Root (owner, 2026-12-02, with Aurelle's Light Bind): a basic attack whose attacker is Rooted when it resolves misses,
+  // as a Silence stops a skill link.
+  if (link.attack && statusFlag(world, caster, "blocksAttacks")) {
+    log(world, `Một mắt xích bị hụt: người đánh bị Xích Chân`);
+    return;
+  }
   let fixedTargets = !!link.mod?.redirect;
-  if (excluded.length > 0) {
-    if (!link.attack && !fixedTargets) {
-      const skill = getSkill(world.host, link.skillId);
-      targets = pickTargets(world, caster, skill.target, targets, skill.targetsTokens);
+  if (isSingleTargetLink(world, link)) {
+    // An explicit hostile redirect wins over passive retargeting: never roll twice or bounce the link back.
+    let replacement = link.mod?.redirectToOwnAlly ? randomOwnAlly(world, caster, !!link.attack) : undefined;
+    if (!link.mod?.redirectToOwnAlly) {
+      for (const hooks of hooksOf(world, caster)) {
+        replacement = hooks.retargetLink?.(world, caster, link);
+        if (replacement) break;
+      }
+      if (!replacement) {
+        for (const other of world.state.units.filter((u) => u.side !== caster.side && isAlive(u))) {
+          for (const hooks of hooksOf(world, other)) {
+            replacement = hooks.retargetOpponentLink?.(world, other, caster, link);
+            if (replacement) break;
+          }
+          if (replacement) break;
+        }
+      }
     }
-    targets = targets.filter((u) => !excluded.includes(u.uid));
+    if (replacement && isAlive(replacement) && !statusFlag(world, replacement, "untargetable")) {
+      targets = [replacement];
+      fixedTargets = true;
+      log(world, `${caster.heroId} đổi mục tiêu sang ${replacement.heroId}`);
+    }
+  }
+  // The units the link lands on now: a unit skill's locked targets, an area skill's spec re-read (unless redirected), an
+  // attack's own target. A locked unit that moved is still hit in its new lane (Khoá theo tướng, owner 2026-12-05).
+  const skill = link.attack ? null : getSkill(world.host, link.skillId);
+  const landing = skill && !fixedTargets ? pickTargets(world, caster, skill.target, targets, skill.targetsTokens, true) : targets;
+  // Partial dodges put on the link by an answer, then every unit a `dodgeLink` hook takes out (Ravessa's Shadow).
+  const excluded = [...(link.mod?.excludeUids ?? [])];
+  const dodgers = linkDodgers(world, link, caster, landing.filter((u) => !excluded.includes(u.uid)));
+  if (dodgers.length > 0 && landing.every((u) => excluded.includes(u.uid) || dodgers.includes(u.uid))) {
+    log(world, `Mắt xích bị né trọn`);
+    return;
+  }
+  excluded.push(...dodgers);
+  // A partial dodge: the skill's targets are resolved from its spec now, the dodgers are taken out, the rest stay fixed.
+  if (excluded.length > 0) {
+    targets = landing.filter((u) => !excluded.includes(u.uid));
     fixedTargets = true;
     log(world, `Mắt xích bỏ qua ${excluded.length} mục tiêu đã né`);
   }
   if (link.attack) {
     const target = targets[0];
-    if (!target) return;
+    if (!target || statusFlag(world, target, "untargetable")) return;
     const lost = strike(world, caster, target, { cardless: link.attack.cardless, scale: link.mod?.damageScale ?? 1 });
     reflectBack(world, link, caster, lost);
-    return;
-  }
-  if (statusFlag(world, caster, "blocksSkills")) {
-    log(world, `Một mắt xích bị hụt: người dùng bị Câm Lặng`);
     return;
   }
   const inner = (link.innerTargetUids ?? []).map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u);
   const answered = link.answers === undefined ? null : (world.state.chain[link.answers] ?? null);
   const damageScale = link.mod?.damageScale ?? 1;
-  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, link.amp ?? 1, { damageScale, answered, spent: link.spent, fixedTargets });
-  reflectBack(world, link, caster, dealt);
+  let blocked = 0;
+  const onDamageBlocked = link.mod?.reflectShards === undefined ? undefined : (amount: number): void => { blocked += amount; };
+  const dealt = resolveSkill(world, caster, link.skillId, link.origin, targets, inner, link.amp ?? 1, { damageScale, answered, spent: link.spent, fixedTargets, locked: true, frontUid: link.frontUid ?? null, onDamageBlocked });
+  reflectBack(world, link, caster, dealt, blocked);
 };
 
-/** Passes priority on the open chain. Two passes in a row resolve the whole chain, last link first. */
+/**
+ * The units of the other side among `landing` that dodge this skill or attack link through a `dodgeLink` hook (each hook decides
+ * and consumes its own reason, e.g. Ravessa's Shadow). Asked unit by unit, once per unit.
+ */
+const linkDodgers = (world: World, link: ChainLink, caster: Unit, landing: Unit[]): string[] =>
+  landing
+    .filter((u) => u.side !== link.side && isAlive(u) && hooksOf(world, u).some((h) => h.dodgeLink?.(world, u, link, caster) === true))
+    .map((u) => u.uid);
+
+/**
+ * Passes priority on the open chain. Two passes in a row resolve the whole chain, last link first, then the `chainResolved`
+ * event carries the links. One pass hands priority back to the side that added the top link, which may add another link of its
+ * own (a side may chain onto its own links: owner, 2026-12-02) or pass too.
+ */
 export const pass = (world: World, side: Side): void => {
   const { state } = world;
   if (state.chain.length === 0) fail("Không có chuỗi nào đang mở");
@@ -883,10 +1033,17 @@ export const pass = (world: World, side: Side): void => {
     state.priority = otherSide(side);
     return;
   }
-  while (state.chain.length > 0 && !state.winner) resolveLink(world, state.chain.pop() as ChainLink);
+  const links = [...state.chain];
+  while (state.chain.length > 0 && !state.winner) {
+    const below = state.chain.length - 1;
+    resolveLink(world, state.chain.pop() as ChainLink);
+    // A link that opened a window (`pushForcedAttack`) waits for its own two passes; the rest of the chain stays under it.
+    if (!state.winner && state.chain.length > below && state.chain.at(-1)?.window) return;
+  }
   state.chain = [];
   state.priority = null;
   state.passes = 0;
+  if (!state.winner) emit(world, { type: "chainResolved", links });
   // A chain opened in the Standby (a Standby trigger, a Quick card) has resolved: the Standby ends unless a choice is left.
   settleStandby(world);
 };
@@ -904,8 +1061,8 @@ export const endTurn = (world: World, side: Side): void => {
   emit(world, { type: "turnEnd", side });
   for (const unit of [...state.units]) {
     if (unit.side !== side) continue;
-    for (const status of unit.statuses) status.turns--;
-    removeStatusWhere(world, unit, (s) => s.turns <= 0);
+    for (const status of unit.statuses) if (!getStatus(world.host, status.id).permanent) status.turns--;
+    removeStatusWhere(world, unit, (s) => !getStatus(world.host, s.id).permanent && s.turns <= 0, "expire");
     if (unit.token && unit.expiresTurns !== undefined && --unit.expiresTurns <= 0) removeToken(world, unit, null);
   }
   // Temporary cards vanish: this side's own ones, and any side's card that was to last until the end of this turn.

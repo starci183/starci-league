@@ -5,9 +5,9 @@
 // forms facet by facet, a held beat of tension (quiver, light running along the rim), a clean release, a big payoff, slow embers.
 // No fan or tails are drawn, only their traces.
 //
-// basic_rinka  one flame per shot (hops = the 1 to 3 shots Essence gives): it forms at her paw, quivers, flies with a silk trail,
-//              lands in a flame burst; one beat per hit. ~1.0 s for one shot (several shots play faster).
-// rinka_p      Essence gained (icon p-essence): a small flame forms, rises, and turns into a gold star glint and rising embers.
+// basic_rinka  one flame, one shot: it forms at her paw, quivers, flies with a silk trail,
+//              lands in a flame burst; one beat per hit. ~1.0 s.
+// rinka_p      Hồ Ly Lướt gained (the fox-dash charge after a lane change): a small flame forms, rises, and turns into a gold star glint and rising embers.
 //              No target, no hit, no beat. ~0.8 s.
 // rinka_q      Fan Gust (icon q-fan-gust): three wind crescents draw themselves in a fan at her, quiver while light runs along them,
 //              sweep out to the opposite foe and cut across it in flame; hop 0 beat. A second hop (missing-HP true damage) pulls pale
@@ -533,9 +533,9 @@ const basic = async (ctx: VfxCtx): Promise<void> => {
   }
 };
 
-// ---- P: Essence gained ----
+// ---- P: Hồ Ly Lướt gained ----
 
-const essence = async (ctx: VfxCtx): Promise<void> => {
+const foxDash = async (ctx: VfxCtx): Promise<void> => {
   const p = ctx.palette;
   const base = shift(ctx.from, 0, 10);
   const top = shift(ctx.from, 0, 80);
@@ -753,7 +753,7 @@ const enthrall = async (ctx: VfxCtx): Promise<void> => {
 
 const install = (): void => {
   registerSkillVfx(basicKey("rinka"), basic);
-  registerSkillVfx(skillKey("rinka", "p"), essence);
+  registerSkillVfx(skillKey("rinka", "p"), foxDash);
   registerSkillVfx(skillKey("rinka", "q"), fanGust);
   registerSkillVfx(skillKey("rinka", "e"), spiritSwap);
   registerSkillVfx(skillKey("rinka", "r"), enthrall);

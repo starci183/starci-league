@@ -15,7 +15,8 @@ export const targetedNow = (world: World, unit: Unit): boolean => {
   const skill = world.host.skills.get(top.skillId);
   if (!enemy || !skill) return false;
   const chosen = top.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
-  return pickTargets(world, enemy, skill.target, chosen).includes(unit);
+  // Unit kinds read the units locked at cast (a moved target is still aimed at); area kinds re-read the board.
+  return pickTargets(world, enemy, skill.target, chosen, skill.targetsTokens, true).includes(unit);
 };
 
 /** Up to `count` living enemies of `caster` other than `except`, picked at random with the game's seeded generator. */
@@ -39,7 +40,7 @@ export const aimedAtSide = (world: World, side: Unit["side"]): Unit[] => {
   const skill = world.host.skills.get(top.skillId);
   if (!enemy || !skill) return [];
   const chosen = top.targetUids.map(resolveUnit).filter((u): u is Unit => !!u && isAlive(u));
-  return pickTargets(world, enemy, skill.target, chosen).filter((u) => u.side === side);
+  return pickTargets(world, enemy, skill.target, chosen, skill.targetsTokens, true).filter((u) => u.side === side);
 };
 
 /** Whether the enemy link on top of the chain selects exactly one champion (a basic attack, or a oneEnemy / opposite skill). */

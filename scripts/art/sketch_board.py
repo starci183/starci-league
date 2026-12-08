@@ -66,6 +66,7 @@ def tiles(sheet: Path) -> list[Image.Image]:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # style.json quotes the owner in Vietnamese; the Windows console is cp1252
     args = sys.argv[1:]
     out, scores = None, []
     if "--scores" in args:

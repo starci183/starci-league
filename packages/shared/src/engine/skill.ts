@@ -1,9 +1,13 @@
 import type { Formula } from "./formula.ts";
 import type { ShieldKind } from "./combat.ts";
 import type { World } from "./host.ts";
-import type { ChainLink, DamageType, LinkMod, Origin, Slot, StatusId, Unit } from "./types.ts";
+import type { ChainLink, DamageType, LinkMod, Origin, Slot, SlotMarkSource, StatusId, Unit } from "./types.ts";
 
-/** Who a skill may be aimed at, Yu-Gi-Oh style: by count and side, not by lane (except "opposite"). */
+/**
+ * Who a skill may be aimed at, Yu-Gi-Oh style: by count and side, not by lane (except "opposite"). Unit kinds (self, opposite,
+ * oneEnemy, upToEnemies, oneAlly) lock their units when the link is put on the chain; area kinds (oppositeAndAdjacent, allEnemies,
+ * allAllies) are re-read at resolution (owner 2026-12-05, "Khoá theo tướng": see docs/ENGINE.md, Targeting).
+ */
 export type TargetSpec =
   | { kind: "self" }
   | { kind: "opposite" }
@@ -41,6 +45,14 @@ export type CastContext = {
   /** Units on the board, for skills that look around (the enemy opposite, allies...). */
   opposite: (unit: Unit) => Unit | null;
   /**
+   * "The hero in front" this cast locked (owner 2026-12-05, "Khoá theo tướng"): the enemy hero that stood opposite the caster when
+   * the link was put on the chain, still alive, wherever it stands now; for a copied cast (no link of its own) the one opposite
+   * now. null when none.
+   */
+  front: Unit | null;
+  /** Whether `target` is `front` or the hero opposite the caster now: a fighter's "only the hero in front" rule. */
+  inFront: (target: Unit) => boolean;
+  /**
    * Casts another skill from inside this one as a copied cast. `amp` scales every amount
    * the copy deals, heals or shields (1 = unchanged), for copy skills that strengthen what they copy.
    */
@@ -50,19 +62,20 @@ export type CastContext = {
   /** The chain link this cast answers (a Quick answer), or null. */
   answered: ChainLink | null;
   /**
-   * Puts a modifier on the answered link: scale its damage, reflect a share back at its caster, negate it, redirect it, or
+   * Puts a modifier on the answered link: scale damage, reflect a share (or blocked damage as `reflectShards` hits), negate, redirect, or
    * `exclude` some units from its targets (a partial dodge: the rest of the link still lands). No-op without one.
    */
   answer: (
-    mod: Pick<LinkMod, "damageScale" | "reflect"> & { negate?: boolean; redirect?: boolean; redirectTo?: string; exclude?: string[] },
+    mod: Pick<LinkMod, "damageScale" | "reflect" | "reflectShards" | "redirectToOwnAlly"> & { negate?: boolean; redirect?: boolean; redirectTo?: string; exclude?: string[] },
   ) => void;
   /**
    * Puts a delayed hit on the slot of `lane` on the caster's enemy side (`placeSlotMark`, Sylvaren's arrows): it detonates in the
    * caster's side's next Standby on whoever stands there then. The amount gets the same scales as `deal` (a copy's `amp`, an
-   * answer's `damageScale`) and a borrowed cast's damage type. `redirectTo` on `answer` (with `redirect`) names the unit the
+   * answer's `damageScale`) and a borrowed cast's damage type. `source` opts into a summed passive/Q/R stack; omitted marks
+   * keep individual hits. `redirectTo` on `answer` (with `redirect`) names the unit the
    * answered link is pushed onto instead of the answering unit.
    */
-  markSlot: (lane: number, amount: number, type: DamageType) => void;
+  markSlot: (lane: number, amount: number, type: DamageType, source?: SlotMarkSource) => void;
   log: (text: string) => void;
 };
 

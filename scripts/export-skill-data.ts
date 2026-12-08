@@ -1,13 +1,16 @@
 /**
  * Exports every hero's kit for the skill gallery: stats, skills (slot, name, speed, cost, target, forms, chosen spend), the
  * BALANCE parameters, the Vietnamese effect text and parameter meanings from docs/heroes/<id>.md, and the art paths; and every
- * item (component flag, recipe, stats, ITEM_BALANCE parameters, effect text and meanings from docs/ITEMS.md, art path).
+ * item (component flag, recipe, stats, ITEM_BALANCE parameters, effect text and meanings from docs/ITEMS.md, art path); and every
+ * spell (name, speed, mana cost, target, SPELL_BALANCE numbers from the game code, effect text from art/spells/BRIEF.md, art path),
+ * also written as the readable list docs/SPELLS.md.
  * Run: npx tsx scripts/export-skill-data.ts  →  art/gallery/skills.json
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { BALANCE, ITEM_BALANCE } from "../packages/shared/src/content/balance.ts";
 import { allPlugins } from "../packages/shared/src/content/index.ts";
+import { SPELL_BALANCE } from "../packages/shared/src/content/spells.ts";
 import { createHost, loadPlugin } from "../packages/shared/src/engine/host.ts";
 
 const host = createHost();
@@ -112,6 +115,69 @@ const items = [...host.items.values()].map((item) => {
   };
 });
 
+/** art/spells/BRIEF.md: `| # | id | Tên | Loại | Hiệu ứng | Ý tưởng hình |` → effect text per spell id. */
+const spellEffects = () => {
+  const effects: Record<string, string> = {};
+  const path = join("art", "spells", "BRIEF.md");
+  if (!existsSync(path)) return effects;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    const cells = line.split("|").map((c) => c.trim());
+    if (/^\d+$/.test(cells[1] ?? "") && cells[2]) effects[cells[2]] = cells[5] ?? "";
+  }
+  return effects;
+};
+
+/** Vietnamese words for a spell's target kind. */
+const TARGET_VI: Record<string, string> = {
+  oneAlly: "1 tướng mình",
+  twoAllies: "2 tướng mình",
+  allAllies: "mọi tướng mình",
+  oneEnemy: "1 tướng địch",
+  twoEnemies: "2 tướng địch",
+  allEnemies: "mọi tướng địch",
+  deadAlly: "1 tướng mình đã chết",
+  enemyToken: "1 vật triệu hồi địch",
+  ownToken: "1 vật triệu hồi mình",
+  none: "không chọn",
+};
+
+const spellText = spellEffects();
+const spells = [...host.spells.values()].map((spell) => {
+  // SPELL_BALANCE keys are camelCase (`true-sight` → `trueSight`)
+  const key = spell.id.replace(/-(\w)/g, (_m, c: string) => c.toUpperCase());
+  const { cost: _cost, ...balance } = ((SPELL_BALANCE as Record<string, { cost: number }>)[key] ?? { cost: 0 }) as { cost: number };
+  const target = String(spell.target ?? "none");
+  return {
+    id: spell.id,
+    name: spell.name,
+    speed: spell.speed,
+    kind: spell.speed === "quick" ? "Nhanh" : "Thường",
+    cost: spell.cost,
+    target,
+    targetVi: TARGET_VI[target] ?? target,
+    balance,
+    effect: spellText[spell.id] ?? null,
+    art: `art/spells/${spell.id}.png`,
+  };
+});
+
+/** docs/SPELLS.md: the readable list of every spell in the game, rebuilt on each export. */
+const spellList = [
+  "# Phép (danh sách xuất từ code game)",
+  "",
+  `Tự sinh bởi \`npx tsx scripts/export-skill-data.ts\` từ \`packages/shared/src/content/spells.ts\` (tên, loại, mana, mục tiêu, số) và \`art/spells/BRIEF.md\` (hiệu ứng). Đừng sửa tay.`,
+  "",
+  `Tổng: ${spells.length} phép (${spells.filter((s) => s.speed === "quick").length} Nhanh, ${spells.filter((s) => s.speed !== "quick").length} Thường).`,
+  "",
+  "| # | id | Tên | Loại | Mana | Mục tiêu | Hiệu ứng | Số (SPELL_BALANCE) | Hình |",
+  "|---|---|---|---|---|---|---|---|---|",
+  ...spells.map((s, i) =>
+    `| ${i + 1} | ${s.id} | ${s.name} | ${s.kind} | ${s.cost} | ${s.targetVi} | ${s.effect ?? "(chưa có mô tả)"} | ${Object.entries(s.balance).map(([k, v]) => `${k} ${v}`).join(", ") || "-"} | ${existsSync(s.art) ? "có" : "THIẾU"} |`,
+  ),
+  "",
+];
+writeFileSync(join("docs", "SPELLS.md"), spellList.join("\n"));
+
 mkdirSync(join("art", "gallery"), { recursive: true });
-writeFileSync(join("art", "gallery", "skills.json"), JSON.stringify({ generated: new Date().toISOString(), heroes, items }, null, 2));
-console.log(`exported ${heroes.length} heroes and ${items.length} items to art/gallery/skills.json`);
+writeFileSync(join("art", "gallery", "skills.json"), JSON.stringify({ generated: new Date().toISOString(), heroes, items, spells }, null, 2));
+console.log(`exported ${heroes.length} heroes, ${items.length} items and ${spells.length} spells to art/gallery/skills.json (+ docs/SPELLS.md)`);

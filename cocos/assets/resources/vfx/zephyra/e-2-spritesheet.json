@@ -1,0 +1,1 @@
+{"cell": 256, "items": {"ribbon": {"kind": "piece", "blend": "add", "scale": 1.0, "w": 4.0, "frames": [{"i": 0, "x": 3, "y": 3, "w": 1024, "h": 172}]}, "ribbon2": {"kind": "piece", "blend": "add", "scale": 1.0, "w": 3.0, "frames": [{"i": 0, "x": 1030, "y": 3, "w": 768, "h": 92}]}}}

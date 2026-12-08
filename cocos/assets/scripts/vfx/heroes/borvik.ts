@@ -1,3 +1,4 @@
+// Preserved borvik-cinematic variant; the protector kit borvik-v1 is installed as the default below.
 // VFX of Borvik, the Glacier Bear: "Cinematic Crystal" in the material of heavy glacier ice (docs/VFX.md, "Phong cách chốt"). Every
 // skill plays four readable phases: ice gathers and forms facet by facet (anticipation), a held beat of tension (quiver, edge light
 // running along the block), a heavy release, a big payoff of shattering ice and snow spray, then slow-settling snow (aftermath).
@@ -11,6 +12,9 @@
 // Timings (seconds, speed 1): basic ~1.0, P ~0.8, Q ~1.8, E ~2.0 (promise ~1.45, the wall holds and dissolves behind it),
 // redirect ~1.2, R ~3.0 (promise ~3.0). onBeat fires on each landing / when the wall closes.
 import type { Graphics } from "cc";
+import "../variants/borvik-v1";
+import "../scenarios/borvik";
+import { defineVariant, VARIANTS } from "../variants/index";
 import { burst, clamp, dist, ease, emit, fly, flash, lerp, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, shards, softBeam } from "../kit";
 import { reflectBack } from "../motifs";
@@ -819,4 +823,5 @@ const install = (): void => {
   registerSkillVfx(skillKey("borvik", "r"), avalanche);
 };
 
-install();
+defineVariant("borvik-cinematic", "borvik", "Bản cũ: ném băng và tuyết lở", install);
+VARIANTS.get("borvik-v1")?.install();

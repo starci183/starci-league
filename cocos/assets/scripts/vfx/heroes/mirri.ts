@@ -15,6 +15,9 @@
 //              comes out and is released at the foe. No onBeat (the copied skill is played by the caller under the owner's key).
 import { gfx, Sprite, UIOpacity, type Graphics, type Node } from "cc";
 import { image } from "../../ui/kit";
+import "../variants/mirri-v1";
+import "../scenarios/mirri";
+import { defineVariant, VARIANTS } from "../variants/index";
 import { clamp, ease, emit, fly, flash, lerp, oppositeOf, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
@@ -791,4 +794,5 @@ const install = (): void => {
   registerSkillVfx(skillKey("mirri", "r"), copycat, "Copycat (R)");
 };
 
-install();
+defineVariant("mirri-cinematic", "mirri", "Bản cũ: gương và phép tím vẽ tay", install);
+VARIANTS.get("mirri-v1")?.install();

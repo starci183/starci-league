@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { applyStatus } from "../engine/combat.ts";
 import { attack, chooseSummon, createGame, endTurn, pass, playSkill, playSpell } from "../engine/game.ts";
 import { createHost, loadPlugin, type World } from "../engine/host.ts";
 import type { Side, Unit } from "../engine/types.ts";
@@ -70,6 +71,17 @@ test("spells: Root blocks the target's basic attacks until the end of its next t
   endTurn(world, "A");
   world.state.players.B.hand.push({ cid: "atk", kind: "attack" });
   assert.throws(() => attack(world, "B", ub.uid, ua.uid, "atk"), /Xích Chân/);
+});
+
+test("engine rule: a basic-attack link whose attacker is Rooted when it resolves misses (owner, 2026-12-02)", () => {
+  const { world, ua, ub } = duel();
+  // Valbrand (fighter) attacks without a card; Root lands on him before the link resolves.
+  attack(world, "A", ua.uid, ub.uid, null);
+  applyStatus(world, ua, SPELL_STATUS.root, 1);
+  const hp = ub.hp;
+  resolve(world);
+  assert.equal(ub.hp, hp);
+  assert.ok(world.state.log.some((l) => String(l).includes("người đánh bị Xích Chân")));
 });
 
 test("spells: Stealth answers an enemy single-target skill aimed at our hero and negates it", () => {

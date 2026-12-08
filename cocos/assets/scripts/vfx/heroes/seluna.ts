@@ -10,6 +10,9 @@
 // Timings (seconds, speed 1): basic ~1.0, P ~0.8, Q ~1.8 (star ~1.35 + wisp and self heal), E ~2.0 (beat ~1.6), R ~3.0 (promise ~2.9).
 // onBeat fires on each landing / shield close / heal rise, in hop order.
 import type { Graphics } from "cc";
+import "../variants/seluna-v1";
+import "../scenarios/seluna";
+import { defineVariant, VARIANTS } from "../variants/index";
 import { clamp, ease, emit, fly, flash, lerp, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, shards, softBeam } from "../kit";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
@@ -862,4 +865,5 @@ const install = (): void => {
   registerSkillVfx(skillKey("seluna", "r"), wish);
 };
 
-install();
+defineVariant("seluna-cinematic", "seluna", "Bản cũ: sao rơi và trao đổi sinh lực", install);
+VARIANTS.get("seluna-v1")?.install();

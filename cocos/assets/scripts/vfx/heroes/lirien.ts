@@ -1,4 +1,5 @@
-// VFX of Lirien, the Crystal Queen: the hybrid look (owner, 2026-11-30): painted PNG sprites performed by code. The pieces
+// Default: lirien-v2, the sealed violet/lilac icon set. The implementation below remains selectable as lirien-ivory.
+// Legacy VFX of Lirien, the Crystal Queen: the hybrid look (owner, 2026-11-30): painted PNG sprites performed by code. The pieces
 // are hand-painted with Codex imagegen on Claude's computed frames (the keyframe sheets (deleted 2026-12-02; sprites live in assets/resources/vfx/lirien/), docs/ART.md section 7)
 // and live in assets/resources/vfx/lirien/, each painted POINTING RIGHT (0 degrees). This file only performs them: the
 // path, the timing, scale, rotation, fade and additive light, plus a few gentle glints. It began as variant lirien-paint
@@ -16,6 +17,10 @@ import { DOWN, ease, emit, over, polar, shift, sparks, TAU, UP, wait } from "../
 import { angleOf, dist, mix } from "../particles";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
 import type { Hop, Pt, VfxCtx } from "../types";
+import "../variants/lirien-v1";
+import "../variants/lirien-v2";
+import "../scenarios/lirien";
+import { defineVariant, VARIANTS } from "../variants/index";
 
 const KEY_REFLECT = "lirien_reflect";
 type Layer = VfxCtx["layer"];
@@ -362,4 +367,5 @@ const install = (): void => {
   registerSkillVfx(KEY_REFLECT, reflect, "Phản chiêu (E)");
 };
 
-install();
+defineVariant("lirien-ivory", "lirien", "Bản cũ: pha lê ngà vẽ tay", install);
+VARIANTS.get("lirien-v2")?.install();

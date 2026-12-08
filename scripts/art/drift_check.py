@@ -98,6 +98,7 @@ def eye_list(style: dict, slot: str) -> list[str]:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # style.json quotes the owner in Vietnamese; the Windows console is cp1252
     if len(sys.argv) < 3:
         sys.exit(__doc__)
     hero = sys.argv[1]  # a hero id, or a path to a style.json

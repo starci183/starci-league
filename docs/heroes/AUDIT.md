@@ -20,8 +20,8 @@ Các dòng dưới đây đè lên đề xuất ở các mục sau nếu khác.
 | 6 | Owl Eyes | Tính sau, để phản biện thêm | Giữ mở |
 | 7 | Ravessa dời đường | Tính sau | Giữ mở |
 | 8 | Giới hạn 3 đòn mỗi lượt (luật V2 mục 6) | **Bỏ hẳn.** Số đòn mỗi lượt chỉ còn giới hạn bởi lá Đánh thường trên tay, nút Đánh không cần lá của Đấu sĩ (1 lần mỗi lượt) và Tốc Đánh | Mọi chỗ trong tài liệu này nhắc "giới hạn 3 đòn" không còn đúng. Cần theo dõi khi cân bằng: Tốc Đánh (Pyrra, Rinka, Zephyra) và lá Đánh thường tặng mỗi lượt giờ cộng thẳng vào sát thương; Owl Eyes của Noctua bớt nặng (đòn trượt không còn ăn mất suất); nhặt Dao của Ravessa và đòn trúng mọi địch của Krillmaw E không còn vướng giới hạn. `rules.ts` bỏ `attackLimit` | Phần lớn lỗi là lỗi chung (mục A), mỗi lỗi lặp ở nhiều tướng; sửa mục A trước thì
-| 9 | Sức mạnh Q và E | **Q luôn yếu hơn E** (mọi tướng, mọi bậc) | Khi đặt số cho từng tướng: Q rẻ và nhẹ (cấu rỉa, tiện ích), E mạnh hơn. Kiểm lại mọi thẻ khi chốt số |
-| 10 | Trần tích lũy | **Game không có trần tích lũy** (stack, dấu, Gương...) | Bỏ mọi đề xuất "đặt trần" trong tài liệu này (Seluna Thánh Quang, số Dao của Ravessa, Lăng Kính của Lirien). Cân bằng bằng con số mỗi tầng, cách mất tầng (chết, tiêu), không bằng trần |
+| 9 | Sức mạnh Q và E | **Q và E ngang sức** (thầy đổi 02/12/2026) | So giá trị chính theo `BALANCE.md`; với Krillmaw, Q 149 và E thêm 156 ở 8 Đói (3 địch, 2 đòn). |
+| 10 | Trần tích lũy | **Game không có trần tích lũy** (stack, dấu, Gương...) | Bỏ mọi đề xuất "đặt trần" trong tài liệu này (Seluna Thánh Quang, số Dao của Ravessa, Lăng Kính của Lirien). Cân bằng bằng con số mỗi tầng, cách mất tầng (chết, tiêu), không bằng trần. Ngoại lệ (thầy, 05/12/2026): Lưỡi Ngọc của Ravessa có trần 2 dấu; Tinh Hoa (Rinka) và Hâm Mộ (Tiffany) đã bỏ hẳn |
 phần riêng của từng tướng ngắn lại.
 
 ## A. Lỗi chung (áp cho nhiều tướng)
@@ -44,6 +44,7 @@ phần riêng của từng tướng ngắn lại.
 ## B. Từng tướng
 
 ### Aurelle, the Light Scholar · pháp sư · **fix**
+- **Đã thay (02/12/2026):** kit v2 thầy duyệt ở `aurelle.md` (Q Light Bind Nhanh + Xích Chân, E đọc mana phe tiêu trong lượt, R nút 120 mana gốc 260). Các dòng dưới là rà soát cũ.
 - R Sunbeam "chi 40–120 mana từ bể chung" không chạy được với mana 100/người (A1). Đổi: "chi 30 đến 100 mana của người dùng, mỗi 10 mana +X sát thương".
 - Mirri copy R: chiêu copy miễn phí (luật mượn 6), vậy "chi bao nhiêu"? Đề xuất: chiêu copy tính như đã chi **mức thấp nhất (30)**, không trừ mana của Mirri. Ánh Sáng không cộng (nội tại của Aurelle).
 - E Lucent Orb "vào 1 đường, địch trong đường" (A3): mỗi đường chỉ có 1 địch, nên đổi thành `oneEnemy`. Mốc Choáng 40 Ánh Sáng giữ.
@@ -51,12 +52,13 @@ phần riêng của từng tướng ngắn lại.
 - Nội tại: "mỗi 5 mana phe mình tiêu" với mana từng người: tính mana mọi pháp sư phe mình tiêu. Ánh Sáng "không giới hạn", mất nửa khi chết: ổn.
 - Còn thiếu: giá Q/E/R (A2), lượng Khiên Q, sát thương.
 
-### Borvik, the Glacier Bear · đỡ đòn · **fix**
-- E Bulwark "luôn chừa 25 mana": đỡ đòn không có mana (A1), bỏ.
-- E: ghi rõ chỉ nhắm **đúng một** đồng minh (chiêu `allEnemies` không bị chặn), và hiệu ứng không phải sát thương (Choáng, Câm Lặng) bị huỷ hẳn.
-- Nội tại Frostmark đang tả lại Q. Nội tại nên là: "Đồng minh khác đánh trúng địch mang Dấu Băng thì nó bị Choáng 1 đơn vị, Dấu mất". Dấu Băng phải là trạng thái trên mục tiêu, ghi phe đặt dấu (luật mượn 5). Nếu không, kẻ cướp Glacier Toss sẽ đặt dấu mà đồng minh của Borvik được Choáng.
-- R Avalanche: Mirri copy thì kẻ đối diện Mirri bị lâu nhất: ổn. Ghi số: mọi địch 1 đơn vị, kẻ đối diện 2.
-- Trùng với Solenne R (Choáng cả bàn), xem mục C.
+### Borvik, the Glacier Bear · đỡ đòn · **thầy duyệt 02/12/2026**
+- **USP:** lá chắn của cả đội, nhận đòn thay ở mọi đường; mỗi hit nhận cho 1,0 Song Giáp (+1,5 Giáp và Kháng riêng mình), không trần. Bỏ hoàn toàn Dấu Băng và Choáng; không tăng Giáp đội.
+- **Q Tường Băng (thầy duyệt 04/12/2026, phương án A):** 25 mana, một đồng minh khác ở mọi đường nhận Khiên Băng 100 + 4 × Song Giáp tới đầu lượt sau của Borvik; mỗi hit Khiên Băng đỡ cho Borvik 1,0 Song Giáp. Chiêu thường, không sát thương, không khống chế. Tung lại thay Khiên cũ.
+- **E Đứng Sau Tôi:** 25 mana, Quick đáp đúng một tướng đồng minh khác bị địch nhắm bằng đánh thường/chiêu đơn mục tiêu, mọi đường; chuyển cả mắt xích ở 60%, Khiên 40 + 6% Máu tối đa + 50% Giáp tới trước. Khống chế chuyển theo, không bị xóa. Không cho tầng khi chỉ tung E; hit tới mới cho tầng.
+- **Q/E ngang sức bảo vệ:** E chuẩn cứu 140 + còn 4 Khiên = 144, lệch Q 2,8% (Q 140 ở 10 Song Giáp). Đo cứu đồng minh, không đồng nhất với tổng Máu cả đội; Q che mọi hit tới khi hết Khiên.
+- **R Pháo Đài Băng:** 55 mana, mọi hit địch vào đồng minh khác chuyển sang người tung ở 50%; sát thương không đưa hắn dưới 1 Máu tới đầu lượt sau. Không sát thương, không Choáng; R ưu tiên hơn nội tại, hit nhận thay không chuyển tiếp vô hạn.
+- **Chain/mượn:** R gắn lên người tung, Khiên Băng của Q gắn lên đồng minh, cả hai hết ở lượt chính người tung; cướp/copy Q chỉ cho q1 và không cho tầng; Mirri copy R tự nhận thay cho phe Mirri, không có Song Giáp. Cướp/tái chế giữ bảo vệ. Tank pull đường kề một lần/lượt vẫn giữ, E không dùng lượt pull và không đáp khi pull đã đưa mục tiêu về Borvik. Xem `borvik.md` cho ví dụ và kiểm chứng.
 
 ### Cinderclaw, the Scrap Hermit · pháp sư · **fix**
 - Q Flame Pipe "quét 3 đường trước mặt" (A3): đổi thành `upTo(3)`, kẻ đối diện chịu 100%, hai kẻ còn lại 60%.
@@ -81,38 +83,37 @@ phần riêng của từng tướng ngắn lại.
 - R Leaf Veil: Quick để né, đúng luật. "Nhận một Q miễn phí" khi Mirri copy: Q của ai? Đề xuất: người dùng nhận **1 lá Leaf Reap tạm** (chiêu gốc của Kaszhra, `origin: stolen`, biến mất cuối lượt). Vậy Mirri cũng được Leaf Reap; Cô Lập nằm trên mục tiêu nên vẫn được cộng.
 - Q Leaf Reap: "kẻ đối diện" (`opposite`), sát thủ đánh cùng đường: ổn.
 
-### Krillmaw, the Bubble Gunner · xạ thủ · **fix**
-- E Torrent Barrage "trong 2 đơn vị" (A4) và "trúng mọi đường" thì ghi là `allEnemies`. Một đòn trúng mọi địch vẫn tính 1 đòn trong giới hạn 3.
-- Q: Rã Giáp chưa có trong danh sách trạng thái (A8).
-- R Depth Charge kết liễu theo Máu đã mất, **trùng Pyrra R** (mục C).
-- Nội tại: hồi sinh 3 vòng thì ít tướng chết hơn mỗi vòng, Đói chậm hơn một chút; không cần sửa.
-- Bản cũ có đòn tự động cuối lượt (không tính vào giới hạn 3); thẻ mới không có, tốt.
+### Krillmaw, the Bubble Gunner · xạ thủ · **đã sửa, thầy duyệt 02/12/2026**
+- E là buff bản thân 2 lượt phe mình, gồm lượt tung; mỗi phát đòn đánh (cả lá tạm xạ thủ) lan tới mọi tướng địch sống khác,
+  mỗi người nhận phần % Máu tối đa và Đói riêng. Không lan vào token, không dùng đối diện của ô triệu hồi, không lan đệ quy; không giới hạn số đòn.
+- Q gây sát thương rồi dùng Rã Giáp chung `shred` (giảm 30% Giáp) 2 lượt mục tiêu.
+- R dùng **Máu tối đa** và Đói, khác Pyrra R dùng Máu đã mất; hạ gục +3 Đói ngoài +1 của nội tại.
+- Nội tại nghe Standby phe mình, tướng khác bị hạ, bản thân bị hạ; giữ Đói không trần, Chí mạng nhân lượng nhận, không chí mạng.
+- Q 149 và E thêm 156 tại 8 Đói (chuẩn 3 địch, 2 đòn), lệch 4,5%; xem `krillmaw.md`, `BALANCE.md` và `krillmaw.test.ts`.
 
-### Lirien, the Crystal Queen · pháp sư · **fix**
-- E Crystal Ward "Quick" không có điều kiện (A7): đổi thành "Quick khi bị nhắm". Thiếu thời gian khối pha lê (A4) và phản bao nhiêu %.
-- Trùng Cinderclaw E (mục C). Lirien là tướng pha lê, phản đòn hợp hơn; đề xuất giữ phản đòn ở Lirien, đổi Cinderclaw.
-- Thẻ không ghi thay tướng cũ nào (18 thẻ khác có ghi). Nếu là tướng mới như Noctua thì ghi "Tướng mới, không thay ai".
-- R Shardfall khi Mirri copy: Lăng Kính nằm trên mục tiêu, đọc được; hạ gục theo ngưỡng là nội tại của Lirien nên không chạy. Đúng như `ENGINE.md`.
-- Còn chờ: ngưỡng hạ gục, sát thương R mỗi Lăng Kính, giá mana (A2).
+### Lirien, the Crystal Queen · pháp sư · **thầy duyệt 02/12/2026 — P phẳng và E nhiều mảnh đã code**
+- USP: nhiều hit nhỏ tích Lăng Kính; P đã đổi thành 2 sát thương phép phẳng mỗi dấu mỗi hit, không trần, không theo Máu tối đa.
+- Test riêng đã phủ P, không đệ quy, loại trừ đòn đánh/vật phẩm/vật triệu hồi/hit không mất Máu, Q dừng khi chết, lá tạm 70%, R và chiêu mượn.
+- E đã duyệt: Quick trước chiêu chọn đúng một tướng phe mình, trả phần bị chặn thành mảnh, không copy chiêu và không dội khống chế.
+- E dùng `LinkMod.reflectShards`: cộng phần bị chặn trước giảm trừ/Khiên, chia đều sau khi chiêu giải quyết; mỗi mảnh mang `lirien.e`, kích hoạt P và đặt dấu riêng. Phản phần trăm cũ và chuyển mục tiêu vẫn giữ đường riêng.
+- Số đã áp dụng: Q/E 25 mana, E giữ 67% sát thương, trả phần chặn 33% bằng 3,0 mảnh. Chuẩn 140: Q/E 86/87 ở 0 dấu và 113/114 ở 6 dấu, lệch dưới 2%.
+- Copy/cướp giữ công thức và dấu trên mục tiêu, không mượn P. Tank câu Q nhận cả loạt mảnh; E trả về UID người tung kể cả đã đổi đường. Test phủ số mảnh, từng P, Khiên, nhiều hit, chiêu copy lồng, lá tạm 70%, mục tiêu hợp lệ và dừng khi chết; test Lirien cũ đã đổi sang P phẳng/E mảnh.
+- Giới hạn cũ: địch chết sau khi Lirien đã chết chưa được dọn dấu bởi hook của nàng. Thay Mel, không phải tướng mới.
 
-### Malus, the Orchard Warden · trợ thủ · **fix**
-- **Táo / Harvest (mới, không có bản cũ):** không rút bài, không đốt bài, nên **không đụng luật cạn bài**. Về nhịp: đây là lượng hồi miễn phí mỗi lượt, không tốn lá, không tính vào hành động nào. Nếu số nhỏ thì chấp nhận được. Đề xuất: hồi {30 + 5% Máu tối đa của người nhận}, Táo mất hết khi Malus chết, không trao cho tướng chết, không trao trong lượt đối thủ.
-- Hồi máu trùng vai với Seluna (mục C): Táo nên khác Seluna, ví dụ Táo hồi ít nhưng **gỡ 1 hiệu ứng xấu**.
-- R Orchard Guardian "trồng vào 1 đường trống phía mình" (A3): đường trống được giữ chỗ cho tướng, và luật đã có **ô triệu hồi phụ** (1 ô mỗi bên) cho vật triệu hồi. Đề xuất: cây non vào ô phụ, sống 2 lượt, mỗi lượt đánh kẻ đối diện Malus (không có thì 1 địch ngẫu nhiên). Ô phụ đã có vật thì thay. Mirri copy thì cây vào ô phụ của Mirri, đánh kẻ đối diện Mirri.
-- E Blossom Ward "nổ sát thương kẻ đối diện": đối diện ai? Ghi "kẻ làm vỡ Khiên".
-- Q Rootgrasp: Choáng bao lâu (A4).
-- Trợ thủ nhận Q + E khi ra sân: luật vai (A10).
+### Malus, the Orchard Warden · trợ thủ · **bỏ cộng dồn, thầy 02/12/2026**
+- Mỗi Standby phe mình đặt lại đúng 1 Táo cho vòng đó; Táo dư mất cuối vòng, không tích qua lượt hay hồi sinh. Khống chế đầu tiên lên một đồng minh mỗi lượt ăn Táo nếu còn, gỡ khống chế, hồi nhỏ 25 + 4% Máu tối đa và rắc Phấn Hoa lên kẻ gây.
+- E Khiên Hoa dùng chính Táo đó: chọn đỡ sát thương hoặc giữ để tự gỡ khống chế. Khiên 90 + 0,6 Phép, nổ 60 + 0,5 Phép vào kẻ làm vỡ. Q 120 + 1,3 Phép; mục tiêu có Phấn Hoa thì bỏ dấu và Câm Lặng 1 lượt. Giá trị Máu ròng Q/E lệch dưới 2% ở Phép 0/100 sau chi phí cơ hội hồi 43 của Táo.
+- R giữ cây 150 Máu trong ô triệu hồi phụ, 3 lượt phe mình; cây không đánh, không có đối diện. Táo ăn khống chế thì dội về kẻ gây, không dội lặp. Phấn Hoa, Q và R giữ nguyên.
+- Test phủ đặt lại/tiêu/hết vòng theo cả hai thứ tự lượt, tranh Táo giữa E và nội tại, Q/E và dội khống chế. Trợ thủ vẫn nhận Q + E khi ra sân theo luật vai.
 
-### Mirri, the Looking-Glass Witch · pháp sư · **cần thầy quyết**
-- 29/11: thầy chốt lối chơi (copy R diện rộng nạp Gương, Q cấu rỉa, E đánh trước mặt + hồi). Bộ số, bậc và luật Copycat ở `mirri.md`.
-- R Copycat luôn Quick mà không phải phản ứng (A7): trái luật V3 "Quick chỉ cho chiêu phản ứng". Thầy đã chốt tốc độ này, nên trò chỉ hỏi lại để chắc (Q3).
-- Trường hợp biên phải ghi:
-  - **Đối diện là Mirri** (mirror): Copycat copy Copycat thì lặp vô hạn. Đề xuất: Copycat gặp Copycat thì **thất bại** (không phải danh sách loại trừ, chỉ là chặn đệ quy).
-  - Đối diện trống hoặc tướng chết: lá vẫn dùng được không? Đề xuất: không dùng được (lá mờ), không tốn lá.
-  - Ai chọn mục tiêu cho chiêu copy (đang chờ chốt): đề xuất **người chơi Mirri chọn lúc tung**, đúng kiểu mục tiêu của chiêu gốc.
-- Đã xét từng R khi Mirri copy (chi tiết ở từng tướng). Chiêu cần quyết riêng: Aurelle R (chi bao nhiêu mana), Ravessa R (điều kiện nhặt Dao), Sangrath R (ai trả Máu), Mordrek R (Hồn của ai), Kaszhra R (Q miễn phí của ai), Malus R (cây vào ô nào). Các R khác chạy sẵn theo luật mượn.
-- E Mirror Feast: % máu tối đa hay hiện tại (đang chờ). Đề xuất % Máu **hiện tại** để không trùng R kết liễu của hai xạ thủ.
-- Nội tại Afterimage 30%: ổn. Thiếu giá mana (A2).
+### Mirri, the Looking-Glass Witch · pháp sư · **thầy duyệt 02/12/2026**
+- **USP:** dùng R của ĐỊCH đối diện. Q/E rẻ câu Copycat, không còn nạp Gương/Afterimage. Chi tiết: `mirri.md`.
+- Wishing Glass: sau Q/E của chính Mirri (kể cả lá pháp sư tạm), 0,25 lá theo X,Y = 25% nhận 1,0 Copycat; lấy từ bộ nếu còn, không thì tạo. Không trần riêng; copy/cướp/tái chế không quay.
+- Q 5 mana: 70 + 28% Phép; E 10 mana: 50 + 20% Phép, hồi 40% Máu thực lấy đi. Bỏ hoàn toàn % Máu tối đa (thuộc Krillmaw). Chuẩn 32 Kháng: Q 53, E 38 + hồi 15 = 53; lệch 0%, thấp để câu R. Lá tạm không giảm hồi hai lần.
+- Copycat **Quick**, giá R gốc + 20; nguồn chỉ là kẻ đối diện còn sống, người chơi chọn mục tiêu theo R gốc. Copycat-vs-Copycat bị chặn, không tiêu lá/mana. Đối diện chết sau lúc chơi thì hụt, không hoàn mana. Ô triệu hồi không có đối diện.
+- R mượn giải ngay trong mắt xích Copycat theo luật mượn; Q có thể bị tank câu, E/nguồn R không bị tank câu đổi. Redirect không thay nguồn R. Clasp vẫn vô hiệu/cướp được Copycat; lá cướp đọc đối diện người tung.
+- Test `mirri.test.ts` phủ số, hồi thực, lá tạm, nội tại/nguồn lá, chain/Quick, giá/kiểu mục tiêu, chết/đệ quy, token, tank/redirect và cướp.
+- Ngoài lane: engine còn 10% R trong lá tạm pháp sư; `castCopied` chưa truyền `answered` cho phần đáp trả của R mượn. Hai giới hạn ghi rõ trong `mirri.md`, cần chủ lane engine xử lý.
 
 ### Mordrek, the Gravedigger · đấu sĩ · **fix**
 - Đốt bộ bài đối thủ: có tiền lệ (Yorick, Teemo). Mỗi đòn đốt 1, E đốt 2, R đốt 3; bộ 170 lá thì không làm cạn bài sớm, nhưng phải đo bằng bot tự đấu.
@@ -133,10 +134,10 @@ phần riêng của từng tướng ngắn lại.
 - Súng Ráp "+60% Tốc Đánh" (A5). Pháo Trống "lan 2 đường kề" (A3): đổi thành "đòn đánh trúng thêm tối đa 2 địch khác, 40% sát thương".
 - Nội tại Frenzy "có cơ hội": ghi tỉ lệ.
 - Q Loose Cannon "địch ở bất kỳ đường": xạ thủ vốn đã đánh được mọi địch, nên bỏ chữ "bất kỳ đường", chỉ là `oneEnemy`.
-- R Grand Finale trùng Krillmaw R (mục C).
+- R Grand Finale dùng Máu đã mất; Krillmaw R đã dùng Máu tối đa và Đói, không còn trùng (mục C).
 
 ### Ravessa, the Emerald Blade · sát thủ · **cần thầy quyết**
-- Cả bộ dựa trên dời đường: Dao rơi vào đường, vào đường có Dao thì nhặt, E dời tới đường có Dao không giới hạn, R chém 3 đường. Luật V3 (Tốc Biến) chỉ còn **đổi chỗ với tướng mình đang trên sân**, không dời vào đường trống; đường có tướng chết được giữ chỗ. Thầy quyết Ravessa có được ngoại lệ dời đường không (Q7).
+- Cả bộ dựa trên dời đường: Dao rơi vào đường, vào đường có Dao thì nhặt, E dời tới đường có Dao không giới hạn, R chém 3 đường. Luật V3 (Hoán Vị) chỉ còn **đổi chỗ với tướng mình đang trên sân**, không dời vào đường trống; đường có tướng chết được giữ chỗ. Thầy quyết Ravessa có được ngoại lệ dời đường không (Q7).
 - Nếu không: Dao thành **lá đặc biệt "Dao"** trên tay (luật có sẵn loại lá này): đầu lượt nhận 1 Dao (không trần, thầy chốt 10); tung Dao = chém 1 địch, không tính đòn đánh. E = đổi chỗ với đồng minh, Quick khi bị nhắm thì đổi chỗ để né. R dùng khi lượt này đã tung Dao, `upTo(3)`, kẻ đối diện 150%.
 - Nếu có ngoại lệ: phải giới hạn số Dao trên sân (đang chờ), vì mỗi lần nhặt là một đòn ngoài giới hạn 3, và E không giới hạn lần.
 - Mirri copy R Emerald Lotus: điều kiện "lượt này đã nhặt Dao" đọc người dùng, Mirri không bao giờ nhặt thì R vô dụng. Đề xuất: chiêu mượn bỏ qua điều kiện (`origin !== "own"`).
@@ -146,31 +147,40 @@ phần riêng của từng tướng ngắn lại.
 - E Spirit Swap đổi chỗ với đồng minh: luật còn cho đổi chỗ, ổn. Nhưng E không gây sát thương, vậy chỉ Q đánh. Cân nhắc cho E chút sát thương lên kẻ đối diện mới.
 - Nội tại: "Tốc Đánh" (A5). Thiếu giá mana (A2).
 
-### Sangrath, the Blood Blade · đấu sĩ · **fix**
-- "Chiêu không tốn mana" (A1): bỏ, đấu sĩ vốn không có mana.
-- Trả Máu là một phần hiệu ứng hay là giá? Luật mượn 6 nói chiêu copy miễn phí. Đề xuất: **trả Máu là hiệu ứng**, nên Mirri copy R và kẻ cướp Q/E cũng trả Máu của mình. Không trả được xuống dưới 1 Máu.
-- R Demon Rebirth: "hồi sinh với 30% Máu" khác hồi sinh 3 vòng. Ghi rõ: không chết, **không mất mạng**, không cho đối thủ lá thưởng. "2 đơn vị" (A4). "+50% Công" khi Mirri copy: đọc sức mạnh thích ứng max(Công, Phép) theo luật mượn 1.
-- E Blood Guard trùng kiểu "chém lại + Khiên" (mục C).
+### Sangrath, the Blood Blade · đấu sĩ · **thầy duyệt 02/12/2026**
+- **USP:** đổi máu lấy máu; mọi chiêu và mỗi phát đánh thường trả Máu hiện tại của mình, 0 mana. P tăng Công tới +100%, hút máu 10% → 100% theo Máu đã mất. Đánh thường/Q chỉ hit tướng đối diện; E/R không sát thương, ô triệu hồi không có đối diện.
+- **E Blood Guard đã thay:** Quick khi đánh thường hoặc chiêu đơn mục tiêu của địch nhắm mình; tự trả 20% Máu, Khiên = Máu vừa trả × [1 + 3,2 × tỉ lệ Máu đã mất sau trả]. Không đánh trả/đánh lan, không hồi Máu, không cần nguồn địch hay kẻ đối diện còn sống khi giải quyết. Thay kết luận A6 và mục C cũ riêng cho Sangrath.
+- **Q/E:** giữ Q 20 + 0,9 Công + Máu vừa trả. Chuẩn Giáp 32: đầy Máu Q 139 / E 138 (lệch 0,7%); nửa Máu 128 / 123. Kiểm mọi mức 210–420 Máu đều dưới 10%; ở 84 Máu Q 121 / E 63 vì E chỉ đổi lượng Máu còn trả được thành Khiên, không ngang Q ở vùng sát chết.
+- **Chuỗi/tank pull:** E tạo Khiên trước mắt xích địch, không trả lời vùng/phép/trigger/đồng minh. Chiêu đã bị tank câu không còn nhắm Sangrath nên E mờ; Q đối diện không bị tank cạnh bên câu. Redirect/mục tiêu di chuyển không cho Sangrath hit sai đường.
+- **Trả Máu là hiệu ứng:** lúc giải quyết, xuyên Khiên và không phát sự kiện sát thương; làm tròn, tối thiểu 1 nếu còn trên 1, chừa 1 Máu. Ở 1 Máu không có hiệu ứng/đòn đánh miễn phí. Copy/cướp/tái chế dùng Máu người tung; E 70% chỉ nhân Khiên một lần, không giảm Máu trả.
+- **R giữ:** trả 50% Máu, Dạng Quỷ 2,0 lượt phe mình, +50% Công ngay sau trả; hit chí tử đầu tiên để lại 30% Máu tối đa và gỡ dạng, không chết/mất mạng/thưởng hạ gục. Mirri đọc sức mạnh thích ứng và trả 20 mana Copycat; không mang P Sangrath sang. Hết hạn/gỡ dạng xoá Công quỷ.
+- **Đã kiểm bằng `sangrath.test.ts`:** tiền Máu và sàn 1, Quick/Chuỗi, không counter-hit, đường cong và cân bằng, copy/cướp/tái chế/70%, Vết Thương Sâu, tank pull, redirect/di chuyển/token, R hết hạn và thoát chết. Chi tiết và ví dụ ở `sangrath.md`.
 
-### Seluna, the Starhealer · trợ thủ · **fix**
-- "Ra sân lần đầu nhận Q và E" nằm lẫn trong phần Art: xoá (A10).
-- Nội tại Thánh Quang +3% mỗi tầng: không trần (thầy chốt 10). Nếu quá mạnh thì giảm % mỗi tầng.
-- E Life Exchange: Quick khi đồng minh bị nhắm, đúng luật. Là `ctx.caster` trả 40 Máu (A9). Không trả được xuống dưới 1 Máu.
-- Trùng vai hồi máu với Malus, và trùng điều kiện "Quick khi đồng minh bị nhắm" với Borvik E, Malus E (mục C).
-- R ổn.
+### Seluna, the Starhealer · trợ thủ · **bỏ cộng dồn, thầy 02/12/2026**
+- **USP:** hồi trực tiếp lượng lớn ngay khi ra sân; bỏ hoàn toàn bể Trăng và khuếch đại theo tích lũy. Không sát thương chiêu, Khiên hay trả Máu.
+- **P Trăng Lên:** mỗi Standby phe mình hồi cố định 15 cho tướng hợp lệ có Máu hiện tại thấp nhất, kể cả chính mình.
+- **Q/E ngang sức:** cùng 25 mana, hồi 60 + 35% Máu đã mất; chuẩn 210/420 hồi 134, lệch 0%. E Quick khi dưới 30% hoặc chuỗi đang chờ sẽ đẩy xuống dưới ngưỡng; mô phỏng bản sao trạng thái, không đổi RNG/trạng thái thật.
+- **R Trăng Tròn:** 60 mana, mỗi đồng minh hợp lệ hồi 70 + 35% Máu mất; 3 người nửa Máu nhận tổng 432. Thiết kế giữ hồi dư thành Máu Sao trong 2,0 lượt phe nhận.
+- **Chuỗi/mượn/tank:** đọc Máu lúc giải; mượn chiêu hồi phe người tung, hệ số lá áp một lần, không cần Seluna cùng phe. Q/E không bị tank câu. Dự báo E tính giảm sát thương, Khiên, đổi mục tiêu, nhận thay và nhiều hit.
+- **Còn chờ phạm vi:** R chưa có lớp Máu Sao do engine chưa hỗ trợ Máu tạm; không giả bằng Khiên. Mark/gallery nằm ngoài lane; export mark cũ không tạo hay đọc cộng dồn.
+- Test `seluna.test.ts` thay kiểm tra bể bằng hồi cố định, ra sân muộn, Q/E bằng nhau, không tăng sức theo lịch sử, Quick dự báo, Cô Lập và mượn chiêu.
 
-### Solenne, the Dawn Shield · đỡ đòn · **fix**
-- E Dawn Riposte Choáng kẻ đang đánh. Theo `ENGINE.md`, mắt xích có người tung bị Choáng lúc giải quyết thì **hụt**, nên E này thực ra là **vô hiệu đòn**. Ghi rõ để người chơi biết.
-- Nội tại theo Giáp: Mirri copy R thì đọc Giáp của Mirri (thấp). Luật mượn 1 chỉ đổi Công/Phép, nên không cần sửa, chỉ ghi.
-- R Daybreak (sát thương + Choáng mọi địch) trùng Borvik R (Choáng mọi địch). Đề xuất: Solenne R sát thương mọi địch, **chỉ Choáng kẻ đối diện** lâu; Borvik giữ Choáng cả bàn.
-- Q, E, R đều Choáng: ghi thời gian từng chiêu (A4).
+### Solenne, the Dawn Shield · đỡ đòn · **thầy duyệt 02/12/2026 — full stun; P chờ engine**
+- **USP:** mọi hit của tướng phe mình có 15% Choáng 1 lượt, chỉ 3 hit đầu mỗi lần tung chiêu/đánh thường; Solenne sở hữu Choáng. Borvik sở hữu hứng đòn, tank đá sở hữu Giáp đội.
+- **Đã code Q/E/R và aura:** Q 20 vật lý + Choáng 1 lượt; E không sát thương, Choáng 1 lượt + 15 Giáp riêng trong 2 lượt; R chọn tâm ở bất kỳ đường, 20 phép mỗi người, tâm Choáng 2 lượt, hai đường kề 1 lượt. Bỏ mọi hệ số Giáp và Dawnplate.
+- Địch đang Choáng nhận thêm 10% sát thương mọi nguồn; hit của Solenne dùng 20% thay thế. Aura chỉ chạy khi Solenne sống, không áp lên token. E cộng Giáp không trần, hết hạn thì mất hiệu lực.
+- Q/E cùng 25 mana; phép đo tiện ích một hành động bị chặn 140 và hai hit vật lý tiếp theo: Q 155, E 162, lệch 4,5%. Không đếm đôi mắt xích bị E chặn; giá trị thực phụ thuộc tình huống (`solenne.md`).
+- E chỉ đáp đòn đánh/chiêu đơn mục tiêu nhắm người tung (kể cả chiêu bị đặc quyền tank kéo về). Không negate riêng: kháng/gỡ Choáng cho phép mắt xích chạy. R lấy đường kề tâm thực tế sau câu chiêu/chuyển mục tiêu; copy/cướp không mang nội tại, tái chế bỏ Choáng.
+- **Còn thiếu trong lane hiện tại:** phần P lăn Choáng chưa bật. Engine chưa cấp định danh lần tung/đòn đánh cho `damageDealt`, nên reset bằng sự kiện kết thúc không đủ chứng minh giới hạn 3 hit khi có mảnh phản, sát thương lồng hoặc sóng trễ. Đã xin mở phạm vi tối thiểu cho plumbing engine; không sửa engine khi chưa được phép.
 
-### Valbrand, the Iron Vanguard · đấu sĩ · **fix**
-- "Mọi chiêu 0 mana" (A1): bỏ.
-- Nội tại "+3% mỗi đường địch không có tướng": giữ (luật vẫn có đường), nhưng ghi rõ: tính cả đường chưa mở và đường có tướng chết. Với hồi sinh 3 vòng, đường chết lâu hơn, nên Valbrand mạnh hơn bản cũ; theo dõi khi cân bằng.
-- Q "Câm Lặng 1 đơn vị (tối đa 2 lần mỗi lượt)": ổn sau A4.
-- E Iron Whirl "2 đường kề nhận 30%" (A3): đổi thành "tối đa 2 địch khác nhận 30%". Đòn phản nhắm kẻ đang nhắm (A6).
-- R "gấp đôi nếu cùng đường" thì ghi là "nếu mục tiêu là kẻ đối diện". Sát thương chuẩn giữ nguyên khi mượn: ổn.
+### Valbrand, the Iron Vanguard · đấu sĩ · **thầy duyệt 02/12/2026**
+- **USP:** mạnh không cần đồ, không cần chiêu. Mỗi ô đồ trống cho 15 Máu tối đa + 10 Công; 3 ô trống: 495 Máu/105 Công. Trang bị cập nhật lại đúng phần thưởng, không xóa chỉ số đồ.
+- **P Steadfast — bỏ cộng dồn, thầy 02/12/2026:** nếu lượt mình trước còn sống và không tung chiêu, đòn đánh thường kế tiếp +10% sát thương cho mọi hit rồi tiêu. Không còn Thép; nhiều lượt chờ không tăng thưởng, chết xóa trạng thái sẵn sàng. Chiêu đã đưa lên chuỗi dù hụt, bị vô hiệu hay Câm Lặng vẫn làm mất thưởng lượt kế; thao tác bị từ chối không tính. E ở lượt địch không ảnh hưởng thưởng đã có hay điều kiện lượt mình kế tiếp.
+- **Q/E ngang sức mỗi lá:** Q 56 + 140% Công, Câm Lặng 1 lượt; E 40 + 100% Công, hồi 40% Máu thực mất. Chuẩn Giáp 32: Q 154, E 110 + 44 = 154; Q có khống chế, E có Quick và hồi. Q tối đa 2 lần, E 1 lần mỗi lượt hai bên; cả hai 0 mana.
+- **Chỉ đối diện:** đánh thường/Q/E/R; E không có địch phụ, không chém kẻ nhắm ở đường khác. E dùng khi bị nhắm hoặc chuỗi trống trong lượt mình. Không có đối diện sống thì không tìm người khác, ô triệu hồi không có đối diện.
+- **R:** 120 + 80% Máu + 300% Công được P cấp từ ô đồ trống; 3/2/1/0 ô trống gây 246/204/162/120 chuẩn. Không đọc Máu mục tiêu, tổng chỉ số đồ hay thưởng đánh kế tiếp. Mượn R không có P chỉ gây 120 chuẩn; không lấy chỉ số Valbrand gốc.
+- **Chain/tank:** mục tiêu đối diện được kiểm lại khi giải quyết; câu chiêu thụ động của vai tank chỉ áp `oneEnemy`, không áp kit này. Redirect sang người không đối diện làm chiêu hụt, không chuyển sang đánh đường khác. Borvik nhận phần sát thương thay bằng nội tại là cơ chế riêng của Borvik, không phải mục tiêu phụ của Valbrand.
+- **Phạm vi:** đã có kiểm chứng trong `valbrand.test.ts`; picker đánh thường chung từ chối token/đích ngoài đường, hook của Valbrand kiểm lại đối diện khi giải quyết. Không cần huy hiệu Thép nữa. Chữ thẻ ở `art/gallery/skills.json` thuộc lane giao diện/nội dung, chưa sửa trong lane này. Xem `valbrand.md`.
 
 ### Velothur, the Abyss Gazer · pháp sư · **fix**
 - E Abyss Rift "quét 3 đường trước mặt" (A3): đổi thành `upTo(3)`, tia trúng trước, nổ theo Máu đã mất sau.
@@ -178,11 +188,22 @@ phần riêng của từng tướng ngắn lại.
 - Phân Rã: nội tại gắn tầng, nên Mirri copy R không gắn tầng nào, nhưng tầng có sẵn trên mục tiêu vẫn nằm đó. Ổn theo luật mượn 4, 5.
 - Thiếu giá mana (A2).
 
-### Zephyra, the Gale Sylph · trợ thủ · **fix**
-- E và R "Quick" không có điều kiện (A7): E thành "Quick khi đồng minh bị nhắm", R thành "Quick khi một đồng minh sắp bị hạ" hoặc bỏ Quick (R lớn tung trong lượt mình theo luật V3).
-- Q Gale Burst: nhắm ai (`oneEnemy`?), có **tiêu Khiên** không, Choáng bao lâu. Kẻ cướp Q thì đọc Khiên phe kẻ cướp: ổn.
-- Nội tại: "đánh nhanh hơn" (A5); "Ra sân lần đầu nhận Q và E" (A10).
-- Mắt Bão ghi "Công/Phép" trong khi luật cũ ghi "AD/AP": chốt một cặp từ cho mọi thẻ (đề xuất Công/Phép cho người chơi).
+### Zephyra, the Gale Sylph · trợ thủ · **bỏ cộng dồn, thầy 02/12/2026**
+- **USP:** chuyên Khiên; lớp vỡ truyền sang đường kề. Bỏ hoàn toàn bể Gió và tăng sức mạnh theo tích lũy; ra sân muộn vẫn đủ sức mạnh. Không sát thương, Choáng, hồi Máu hay cộng Công/Phép trong bộ chiêu.
+- **P Tailwind:** Standby phe mình che 15 cố định cho tướng thấp Máu nhất có thể nhận trợ giúp. Tướng đang có Khiên được +8% Tốc Đánh cố định. Lớp vỡ truyền 25% kích thước thực nhận sang người thấp Máu nhất ở đường kề (hòa chọn đường nhỏ); không nhảy qua người chết/ô triệu hồi. Sổ theo dõi mỗi loại Khiên chỉ tồn tại trong vòng đời lớp, không phải tài nguyên tích lũy.
+- **Q/E:** cùng 25 mana, 120 + 0,6 Phép Khiên; lệch 0% ở mọi AP/hệ số lá. E chỉ đáp Đánh thường/chiêu đơn mục tiêu địch nhắm đúng đồng minh; không vùng/phép/trigger. Không cần tích hoặc tiêu Gió.
+- **R Bão Lốc:** thường, 60 mana; mỗi tướng đồng minh còn sống nhận 70 + 0,6 Phép Khiên. Truyền 100% trong 2,0 End Phase phe mình, không cộng chồng với 25%; còn một đồng minh mang Bão Lốc thì hiệu ứng vẫn chạy dù người tung chết.
+- **Chuỗi/copy/cướp/tank pull:** che lúc giải quyết; vô hiệu/hụt thì không che. E nhìn mục tiêu sau tank câu; Q/R không bị câu. Mirri copy R 80 mana, dùng sức mạnh thích ứng và vẫn truyền 100%, không mượn P. Cướp/tái chế không đọc bể nào; E giữ điều kiện Quick. Cô Lập/Vết Thương Sâu đi qua primitive Khiên của engine.
+- **Kiểm thử:** zephyra.test.ts thay kiểm thử tích/tiêu bằng giá trị phẳng, ra sân muộn, không tích Gió sau nhiều lần che/vỡ; giữ Standby, speed, loại Khiên, truyền không cast, kề/chết/di chuyển/token, Quick/Chuỗi/câu chiêu, vô hiệu, R hết hạn, copy/cướp/tái chế/70% và giảm/chặn Khiên. Chi tiết/ví dụ ở zephyra.md.
+
+### Brannoch, the Woodcutter · đấu sĩ · **thầy duyệt 02/12/2026**
+
+- **USP:** chuỗi hit trên một tướng đối diện; mỗi hit cho 1,0 Đà, mọi sát thương +3%/Đà, không trần. Đổi đối diện (di chuyển/đổi chỗ/chết) hoặc bị hạ mất floor(50% Đà). Không tung chiêu vẫn nuôi bằng Đánh không cần lá.
+- **Q/E:** cùng 25 mana. Q 76 + 100% Công, hồi 1 Máu mỗi Đà sau hit, bỏ Đà thưởng. E 40 + 100% Công, Xích Chân 1,0 lượt, thiết kế khóa đường 1 lượt; không kéo người ở đường khác. Chuẩn 6 Đà: Q 134 + hồi 7 = 141; E 102 + chặn một Đánh không lá 37 = 139, lệch 1,4%; test 0–10 Đà không quá 10%. Tiện ích E phụ thuộc việc địch định đánh, chưa cộng giá trị giữ đường.
+- **R:** 150 + 80% Công + 6 × Đà chuẩn, hưởng +3%/Đà; 209/289/350 ở 0/6/10 Đà. Bỏ % Máu tối đa và hệ số Máu đã mất. Hạ bằng lá gốc thì trả lá, không hạ ở Mộ; hạ con mồi vẫn cắt chuỗi.
+- **Mục tiêu/chuỗi:** đánh thường và Q/E/R chỉ trúng đối diện, không summon. Quick đổi đường trước giải quyết cắt Đà rồi chiêu đánh đối diện mới. Tank pull chỉ bắt `oneEnemy`, không bắt bộ này; redirect ngoài đối diện hụt. Bảo kê nhận thay của Borvik không tạo thêm hit tích Đà trên người bảo kê.
+- **Mượn:** không có nội tại, Q không hồi Đà, R không phần Đà/không trả lá; giữ đối diện của người tung. Tái chế E bỏ khống chế. Kiểm chứng ở `brannoch.test.ts`, ví dụ ở `brannoch.md`.
+- **Chưa xong trong lane:** khóa đường E cần `blocksMovement` ở engine và đăng ký status, ngoài các file được giao; chờ chủ repo mở phạm vi. Xích Chân hiện chỉ cấm đánh thường, không khóa đổi đường.
 
 ## C. Trùng lặp giữa các tướng
 
@@ -190,7 +211,7 @@ phần riêng của từng tướng ngắn lại.
 |---|---|---|
 | Quick khi bị nhắm: tự Khiên + đánh lại | Aurelle Q, Cinderclaw E, Lirien E, Sangrath E, Mordrek E, Valbrand E, Solenne E | Mỗi tướng một kiểu: Lirien **phản %** sát thương; Solenne **vô hiệu** (Choáng); Valbrand **hồi máu**; Sangrath **Khiên theo sát thương**; Mordrek **Rã Giáp + đốt bài**; Aurelle **Khiên** (bỏ phần đánh); Cinderclaw đổi E thành chiêu chủ động (ví dụ tự Khiên + đốt kẻ đối diện trong lượt mình) |
 | Quick khi đồng minh bị nhắm | Borvik E (hứng thay), Malus E (Khiên hoa), Seluna E (hồi), Zephyra E (Khiên) | Malus và Zephyra cùng "Khiên cho đồng minh": Malus giữ Khiên nổ, Zephyra chuyển sang Mắt Bão (buff) + Khiên nhỏ |
-| R kết liễu theo Máu đã mất | Krillmaw R, Pyrra R (2 xạ thủ duy nhất) | Pyrra R kết liễu; Krillmaw R đổi thành % Máu tối đa (hợp nội tại Đói) |
+| R kết liễu của xạ thủ | Pyrra R, Krillmaw R | Đã tách: Pyrra theo Máu đã mất; Krillmaw theo Máu tối đa và Đói, hạ gục nhận thêm Đói. |
 | R Choáng cả bàn | Borvik R, Solenne R | Xem Solenne |
 | Hồi máu đội | Seluna, Malus (Táo), Zephyra R | Seluna hồi lớn; Táo hồi nhỏ + gỡ hiệu ứng; Zephyra thiên về Khiên |
 | Choáng dày | 9 chiêu ở 6 tướng có Choáng | Ghi thời gian từng chiêu; cân nhắc cho tướng bị Choáng miễn Choáng 1 đơn vị sau đó |

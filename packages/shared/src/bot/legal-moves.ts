@@ -100,7 +100,11 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
     if (state.turn !== side || state.chain.length > 0) return list;
     list.push({ action: { type: "chooseDraw", choice: { kind: "deck" } } });
     for (const unit of state.units) {
-      if (unit.side === side && !unit.token && unit.respawnRound === null) list.push({ action: { type: "chooseDraw", choice: { kind: "skill", heroId: unit.heroId } } });
+      if (unit.side !== side || unit.token || unit.respawnRound !== null) continue;
+      // A hero with its own draw rule (Cinderclaw's Shell) offers one choice per option, best first; none = the normal roll.
+      const picks = host.heroes.get(unit.heroId)?.drawPick?.options(world, unit) ?? [];
+      if (picks.length === 0) list.push({ action: { type: "chooseDraw", choice: { kind: "skill", heroId: unit.heroId } } });
+      for (const pick of picks) list.push({ action: { type: "chooseDraw", choice: { kind: "skill", heroId: unit.heroId, pick } } });
     }
     return list;
   }

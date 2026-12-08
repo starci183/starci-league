@@ -16,8 +16,9 @@ Dấu `;` tách phần **chọn** (xảy ra khi đánh lá) với phần **giả
 | Chiêu Nhanh | `Nhanh: khi <điều kiện>:` | `Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: giảm {e1} sát thương của nó, rồi tướng này phản {e2} sát thương đó về người dùng.` |
 | Nội tại liên tục | `Liên tục:` | `Liên tục: đòn đánh của tướng này gây thêm {p2} sát thương cho mỗi dấu Vết Khía trên mục tiêu.` |
 | Nội tại kích hoạt | `Khi <sự kiện>:` | `Khi tướng này gây sát thương cho một tướng địch: đặt {p1} dấu Vết Khía lên tướng đó (không giới hạn).` |
-| Đầu lượt | `Trong Standby Phase của bạn:` | `Trong Standby Phase của bạn: đặt 1 dấu Hâm Mộ lên tướng này cho mỗi tướng khác còn sống trên sân (không giới hạn).` |
-| Hành động của tướng | `Một lần mỗi lượt, trong Main Phase của bạn:` | `Một lần mỗi lượt, trong Main Phase của bạn: bỏ 1 lá chiêu trên tay xuống Mộ; chọn 1 lá chiêu Q hoặc E khác trong Mộ của bạn, thêm nó lên tay thành lá Vỏ.` |
+| Đầu lượt | `Trong Standby Phase của bạn:` | `Trong Standby Phase của bạn: đặt 1 dấu Táo lên tướng này (bỏ Táo cũ chưa dùng).` |
+| Hành động của tướng | `Một lần mỗi lượt, trong Main Phase của bạn:` | `Một lần mỗi lượt, trong Main Phase của bạn: trả {r0} mana, tung chiêu cuối của tướng này mà không cần lá.` |
+| Thay lựa chọn rút chiêu | `Trong Draw Phase của bạn, khi bạn chọn rút chiêu cho tướng này:` | `Trong Draw Phase của bạn, khi bạn chọn rút chiêu cho tướng này: thay vì nhận 1 lá chiêu mới, chọn 1 lá chiêu Q hoặc E trong Mộ của bạn, thêm nó lên tay thành lá Vỏ.` |
 
 ## Từ dùng thống nhất
 

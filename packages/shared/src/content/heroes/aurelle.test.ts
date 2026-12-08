@@ -3,13 +3,13 @@ import { test } from "node:test";
 import { legalActions } from "../../bot/legal-moves.ts";
 import { resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, emit, kill } from "../../engine/combat.ts";
-import { chooseSummon, createGame, discardCards, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, discardCards, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import { RULES } from "../../engine/rules.ts";
 import type { Side, Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
 import { allPlugins } from "../index.ts";
-import { LUMEN, study } from "./aurelle.ts";
+import { LUMEN, manaThisTurn, study } from "./aurelle.ts";
 
 
 /**
@@ -54,7 +54,7 @@ const giveSkill = (world: World, side: Side, skillId: string, heroId: string): s
   return cid;
 };
 
-const addUnit = (world: World, side: Side, heroId: string, lane: 0 | 1 | 3 | 4): Unit => {
+const addUnit = (world: World, side: Side, heroId: string, lane: 0 | 1 | 2 | 3 | 4): Unit => {
   const hero = world.host.heroes.get(heroId);
   if (!hero) throw new Error(heroId);
   const unit: Unit = {
@@ -103,39 +103,98 @@ test("Lumen Study: every p1 mana her side spends gives Aurelle p2 AP for good; l
   assert.equal(aurelle.stacks[LUMEN], (steps + 2) * B.p2);
 });
 
-test("Q Light Bind is Quick at any time: an answer in the opponent's turn to a link that does not target her", () => {
+test("Q Xích Ánh Sáng is Quick at any time: an answer in the opponent's turn to a link that does not target her; it Roots", () => {
   const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
   const mirri = addUnit(world, "A", "mirri", 1);
+  // Keep paired, occupied lanes: Valbrand faces Mirri, with another enemy opposite Aurelle.
+  valbrand.lane = 1;
+  addUnit(world, "B", "mirri", 2);
   nextTurn(world);
   assert.equal(world.state.turn, "B");
-  // Valbrand's R aims at Mirri, not at Aurelle; Aurelle still answers with Light Bind on Valbrand.
+  // Valbrand's R aims at Mirri, not at Aurelle; Aurelle still answers with Xích Ánh Sáng on Valbrand.
   playSkill(world, "B", giveSkill(world, "B", "valbrand.r", "valbrand"), valbrand.uid, [mirri.uid]);
   const before = valbrand.hp;
   playSkill(world, "A", giveSkill(world, "A", "aurelle.q", "aurelle"), aurelle.uid, [valbrand.uid]);
   // The q0 she just paid is study too: the bolt already reads that AP.
   const ap = aurelle.base.ap;
   assert.equal(ap, Math.floor(B.q0 / B.p1) * B.p2);
+  // Paid in the opponent's turn: study, but not M of her side's turn.
+  assert.equal(world.state.players.A.manaSpentThisTurn, 0);
   resolveAll(world);
-  // (50 + 0.5 × 6) = 53 magic vs 30 MR → 40.8 → 41. No shield any more.
   assert.equal(before - valbrand.hp, magicOn(B.q1 + B.q2 * ap));
-  assert.equal(aurelle.shield, 0);
+  // Root (Xích Chân) lands; a Root does not stop a skill link (Valbrand R still hit Mirri).
+  assert.ok(valbrand.statuses.some((s) => s.id === "root"));
+  assert.ok(mirri.hp < mirri.base.maxHp);
 });
 
-test("Q stays weaker than E; E Lucent Orb is plain damage that never stuns", () => {
+test("Root rule: Xích Ánh Sáng answering a basic attack makes the Rooted attacker's attack miss, and he cannot attack again", () => {
   const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
-  aurelle.base.ap = 200;
-  let before = valbrand.hp;
-  resolveSkill(world, aurelle, "aurelle.q", "own", [valbrand]);
-  const q = before - valbrand.hp;
-  before = valbrand.hp;
-  resolveSkill(world, aurelle, "aurelle.e", "own", [valbrand]);
-  const e = before - valbrand.hp;
-  assert.equal(e, magicOn(B.e1 + B.e2 * 200));
-  assert.ok(q < e);
-  assert.ok(!valbrand.statuses.some((s) => s.id === "stun"));
+  nextTurn(world);
+  assert.equal(world.state.turn, "B");
+  // Valbrand's cardless attack (fighter) on Aurelle, link 1; Aurelle answers with Q on Valbrand, link 2.
+  attack(world, "B", valbrand.uid, aurelle.uid, null);
+  playSkill(world, "A", giveSkill(world, "A", "aurelle.q", "aurelle"), aurelle.uid, [valbrand.uid]);
+  const hp = aurelle.hp;
+  resolveAll(world);
+  assert.equal(aurelle.hp, hp, "the Rooted attacker's link misses");
+  assert.ok(world.state.log.some((l) => String(l).includes("Xích Chân")));
+  const cid = `atk-${world.state.nextId++}`;
+  world.state.players.B.hand.push({ cid, kind: "attack" });
+  assert.throws(() => attack(world, "B", valbrand.uid, aurelle.uid, cid), /Xích Chân/);
 });
 
-test("Sunbeam: no R card in her deck; a cardless button for r0 mana, 1 per turn, in her side's Main Phase", () => {
+test("Q recycled (Cinderclaw's Shell) deals its damage but never Roots", () => {
+  const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
+  resolveSkill(world, aurelle, "aurelle.q", "recycled", [valbrand]);
+  assert.ok(valbrand.hp < valbrand.base.maxHp);
+  assert.ok(!valbrand.statuses.some((s) => s.id === "root"));
+});
+
+test("E Cầu Quang Minh adds e3 × M, every mana her side paid this turn (its own cost included); M resets at her next turn", () => {
+  const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
+  const mirri = addUnit(world, "A", "mirri", 1);
+  world.state.players.A.mana = 200;
+  playSkill(world, "A", giveSkill(world, "A", "mirri.q", "mirri"), mirri.uid, [valbrand.uid]);
+  resolveAll(world);
+  assert.equal(manaThisTurn(world, aurelle), BALANCE.mirri.q0);
+  const before = valbrand.hp;
+  playSkill(world, "A", giveSkill(world, "A", "aurelle.e", "aurelle"), aurelle.uid, [valbrand.uid]);
+  const m = BALANCE.mirri.q0 + B.e0;
+  assert.equal(manaThisTurn(world, aurelle), m);
+  const ap = aurelle.base.ap;
+  resolveAll(world);
+  assert.equal(before - valbrand.hp, magicOn(B.e1 + B.e3 * m + B.e2 * ap));
+  // The opponent's turn and her next turn start from 0.
+  nextTurn(world);
+  assert.equal(world.state.players.B.manaSpentThisTurn, 0);
+  world.state.players.A.manaSpentThisTurn = 99;
+  while (world.state.turn !== "A") nextTurn(world);
+  assert.equal(manaThisTurn(world, aurelle), 0, "reset at her side's turn start");
+});
+
+test("Q and E are equal in power: Q alone and E alone (M = its own cost) sit within 10% of each other at 0 AP", () => {
+  const q = B.q1;
+  const e = B.e1 + B.e3 * B.e0;
+  assert.ok(Math.abs(q - e) / e <= 0.1, `Q ${q} vs E ${e}`);
+});
+
+test("Tia Nắng then Cầu Quang Minh: the button's r0 mana is M too, and its study lands before the beam", () => {
+  const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
+  world.state.players.A.mana = 200;
+  valbrand.base.maxHp = 2000;
+  valbrand.hp = 2000;
+  heroAction(world, "A", aurelle.uid, "sunbeam", [valbrand.uid]);
+  resolveAll(world);
+  const before = valbrand.hp;
+  playSkill(world, "A", giveSkill(world, "A", "aurelle.e", "aurelle"), aurelle.uid, [valbrand.uid]);
+  resolveAll(world);
+  const m = B.r0 + B.e0;
+  const ap = Math.floor(m / B.p1) * B.p2;
+  assert.equal(aurelle.base.ap, ap);
+  assert.equal(before - valbrand.hp, magicOn(B.e1 + B.e3 * m + B.e2 * ap));
+});
+
+test("Tia Nắng: no R card in her deck; a cardless button for r0 mana, 1 per turn, in her side's Main Phase", () => {
   const { world, ua: aurelle, ub: valbrand } = duel("aurelle", "valbrand");
   const player = world.state.players.A;
   const all = [...player.deck, ...player.hand];
@@ -162,10 +221,10 @@ test("Sunbeam: no R card in her deck; a cardless button for r0 mana, 1 per turn,
   assert.equal(aurelle.base.ap, ap);
   assert.equal(world.state.chain.length, 1, "it goes on the chain: the opponent may answer");
   resolveAll(world);
-  // (300 + 0.9 × 48) = 343.2 magic vs 30 MR → 264.
+  // (r2 + r3 × 48) magic vs 30 MR.
   assert.equal(before - valbrand.hp, magicOn(B.r2 + B.r3 * ap));
   // Once per turn.
-  assert.throws(() => heroAction(world, "A", aurelle.uid, "sunbeam", [valbrand.uid]), /đã dùng Sunbeam/);
+  assert.throws(() => heroAction(world, "A", aurelle.uid, "sunbeam", [valbrand.uid]), /đã dùng Tia Nắng/);
   // Not in the opponent's turn; again in her side's next turn.
   nextTurn(world);
   assert.throws(() => heroAction(world, "B", aurelle.uid, "sunbeam", [valbrand.uid]), /không hành động|lượt/);
@@ -179,7 +238,7 @@ test("Sunbeam: no R card in her deck; a cardless button for r0 mana, 1 per turn,
   resolveAll(world);
 });
 
-test("Sunbeam: refused when silenced or on a target that is not a pickable enemy", () => {
+test("Tia Nắng: refused when silenced or on a target that is not a pickable enemy", () => {
   const { world, ua: aurelle } = duel("aurelle", "valbrand");
   world.state.players.A.mana = 200;
   assert.throws(() => heroAction(world, "A", aurelle.uid, "sunbeam", [aurelle.uid]), /chọn 1 tướng địch/);

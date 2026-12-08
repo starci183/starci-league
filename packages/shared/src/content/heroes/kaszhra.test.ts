@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { pickTargets, resolveSkill } from "../../engine/cast.ts";
 import { emit, hasStatus } from "../../engine/combat.ts";
 import { random } from "../../engine/rng.ts";
-import { DAWNGUARD } from "./solenne.ts";
+import { ICE_SHIELD } from "./borvik.ts";
 import { attack, chooseSummon, createGame, endTurn, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import { RULES } from "../../engine/rules.ts";
@@ -173,5 +173,5 @@ test("Isolated Prey reads the harmful label: a harmful status adds p3 (and keeps
     return hasStatus(valbrand, "isolated");
   };
   assert.equal(tryIsolate("grievous"), true, "grievous is harmful: a debuffed prey");
-  assert.equal(tryIsolate(DAWNGUARD), false, "Dawnguard is harmless: a buffed prey, only p1");
+  assert.equal(tryIsolate(ICE_SHIELD), false, "Ice Shield is harmless: a buffed prey, only p1");
 });

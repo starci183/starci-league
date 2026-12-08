@@ -12,7 +12,7 @@ const B = BALANCE.lirien;
 const PRISM_HIT = "lirien.passive";
 
 /** Crystal Ward answers a skill that selects exactly one champion, when that champion is on Lirien's side. */
-const singleTargetKinds = new Set(["oneEnemy", "opposite"]);
+const singleTargetKinds = new Set(["oneEnemy", "opposite", "upToEnemies"]);
 const wardable = (world: World, caster: Unit): boolean => {
   const top = world.state.chain.at(-1);
   if (!top || top.attack || top.spell || top.trigger || top.side === caster.side) return false;
@@ -21,14 +21,14 @@ const wardable = (world: World, caster: Unit): boolean => {
   const skill = getSkill(world.host, top.skillId);
   if (!singleTargetKinds.has(skill.target.kind)) return false;
   const chosen = top.targetUids.map((uid) => world.state.units.find((u) => u.uid === uid)).filter((u): u is Unit => !!u && isAlive(u));
-  const [target] = pickTargets(world, enemy, skill.target, chosen);
-  return !!target && target.side === caster.side;
+  const targets = pickTargets(world, enemy, skill.target, chosen, skill.targetsTokens, true);
+  return targets.length === 1 && !targets[0]!.token && targets[0]!.side === caster.side;
 };
 
 /**
  * Lirien, the Crystal Queen (docs/heroes/lirien.md). Every time her skills damage an enemy, that hit deals extra damage per
  * Prism the enemy carries, then adds a Prism. Q fires three shards, R scales with Prisms, E answers a skill aimed at one of
- * her champions: it deals 30% less and she reflects 60% of it at its caster.
+ * her champions: the blocked damage returns as separate shards at its caster.
  */
 export const lirien: HeroDef = {
   id: "lirien",
@@ -39,12 +39,12 @@ export const lirien: HeroDef = {
   passive: {
     onEvent: (world, carrier, event) => {
       // Prism Shatter listens to Lirien's own skill hits (borrow rule 4): a borrowed cast by Lirien counts, Mirri's copy does not.
-      if (event.type === "damageDealt" && event.source === carrier && event.skillId !== null && event.skillId !== PRISM_HIT) {
+      if (event.type === "damageDealt" && event.source === carrier && event.amount > 0 && event.skillId !== null && world.host.skills.has(event.skillId)) {
         const target = event.target;
-        if (target.side === carrier.side) return;
+        if (target.token || target.side === carrier.side) return;
         const prisms = target.stacks[PRISM] ?? 0;
         if (prisms > 0 && isAlive(target)) {
-          dealDamage(world, carrier, target, target.base.maxHp * B.p1 * prisms, "magic", PRISM_HIT);
+          dealDamage(world, carrier, target, B.p1 * prisms, "magic", PRISM_HIT);
         }
         if (isAlive(target)) target.stacks[PRISM] = prisms + 1;
       }
@@ -56,7 +56,7 @@ export const lirien: HeroDef = {
     Q: {
       id: "lirien.q",
       slot: "Q",
-      name: "Shard Bolt",
+      name: "Mũi Pha Lê",
       speed: "normal",
       cost: B.q0,
       target: { kind: "oneEnemy" },
@@ -72,20 +72,21 @@ export const lirien: HeroDef = {
     E: {
       id: "lirien.e",
       slot: "E",
-      name: "Crystal Ward",
+      name: "Khiên Pha Lê",
       speed: "quick",
       // Owner, 2026-11-29: only as an answer to an enemy skill that selects one champion of Lirien's side.
       cost: (world, caster) => (wardable(world, caster) ? B.e0 : null),
       target: { kind: "self" },
       resolve: (ctx) => {
-        ctx.answer({ damageScale: B.e1, reflect: B.e2 });
-        ctx.log(`Crystal Ward: chiêu còn ${Math.round(B.e1 * 100)}% sát thương, Lirien sẽ phản ${Math.round(B.e2 * 100)}%`);
+        const shards = rollCount(ctx.world.state, B.e2);
+        ctx.answer({ damageScale: B.e1, reflect: 0, reflectShards: shards });
+        ctx.log(`Khiên Pha Lê: phần sát thương bị chặn sẽ trở lại thành ${shards} mảnh pha lê`);
       },
     },
     R: {
       id: "lirien.r",
       slot: "R",
-      name: "Shardfall",
+      name: "Mưa Pha Lê",
       speed: "normal",
       cost: B.r0,
       target: { kind: "allEnemies" },

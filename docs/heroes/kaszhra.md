@@ -6,22 +6,22 @@ lên kẻ đối diện.
 
 **Lối chơi (đề xuất, chờ thầy chốt): tách con mồi khỏi đàn rồi chém.** Kẻ bị **Cô Lập** không nhận được gì từ đồng đội: không Khiên,
 không hồi máu, không buff, không ai hứng đòn thay. Kaszhra gắn Cô Lập bằng ba cách: nội tại thử lên kẻ đối diện mỗi đầu lượt, E
-Pounce gắn chắc lên **bất kỳ** địch nào, R gắn lên kẻ đối diện. Q và đòn đánh thường chỉ chém kẻ đối diện, nhưng chém kẻ Cô Lập đau
+Vồ Mồi gắn chắc lên **bất kỳ** địch nào, R gắn lên kẻ đối diện. Q và đòn đánh thường chỉ chém kẻ đối diện, nhưng chém kẻ Cô Lập đau
 hơn nhiều. Vậy mỗi lượt Kaszhra chọn: Cô Lập kẻ trước mặt để tự hạ nó, hay dùng E Cô Lập pháp sư hàng sau để cả đội dồn mà trợ thủ
-địch không cứu được. Khi bị nhắm, R Leaf Veil cho nàng lặn vào lá: né đúng đòn đó, Tàng Hình, và nhận một lá Leaf Reap miễn phí để
+địch không cứu được. Khi bị nhắm, R Màn Lá cho nàng lặn vào lá: né đúng đòn đó, Tàng Hình, và nhận một lá Lá Gặt miễn phí để
 trả đũa lượt sau.
 
 Vai: **Sát thủ** (đánh thường 200% Công, kẻ đối diện) · Máu 320 · Công 80 · Phép 0 · Giáp 28 · Kháng 28. Lá trong bộ: 8 Q, 8 E, 2 R.
-Mana trả từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm theo đơn vị X,Y.
+Mana trả từ bể chung. Luật chung: Q và E ngang sức (thầy, 02/12/2026; trước đó Q luôn yếu hơn E); không có trần tích lũy; số đếm theo đơn vị X,Y.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Isolated Prey | | | Trong Standby Phase của bạn: nếu tướng đối diện tướng này đang Tàng Hình, nó mất Tàng Hình rồi bị Cô Lập {p6} lượt; nếu không, nó có **{p1}** bị Cô Lập {p6} lượt, thêm **{p2}** nếu nó không có Khiên và không có buff nào, thêm **{p3}** nếu nó đang dính hiệu ứng xấu.<br>Liên tục: đòn đánh thường của tướng này lên một tướng địch đang Cô Lập gây thêm **{p4 + p5 × Công}** sát thương vật lý |
-| Q | Leaf Reap | thường | {q0} | kẻ đối diện | Chọn tướng đối diện tướng này; gây {q1 + q2 × Công} sát thương vật lý cho nó, thêm {q3 + q4 × Công} nếu nó đang Cô Lập (ai gắn cũng được) |
-| E | Pounce | thường | {e0} | 1 địch | Chọn 1 tướng địch; nó bị Cô Lập {e3} lượt, rồi gây {e1 + e2 × Công} sát thương vật lý cho nó. Tối đa {e4} lần mỗi lượt |
-| R | Leaf Veil | **Quick khi Kaszhra bị nhắm** | {r0} | bản thân | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tướng này né mắt xích đó (bị bỏ khỏi mục tiêu của nó), rồi tướng này Tàng Hình {r1} lượt, rồi tướng đối diện tướng này (không có thì 1 tướng địch ngẫu nhiên) bị Cô Lập {r2} lượt, rồi thêm 1 lá Leaf Reap tạm giá {r3} mana lên tay bạn. Nếu lá này là lá R của chính tướng này: nó không xuống Mộ mà được xáo vào {r4} lá trên cùng Bộ bài |
+| Passive | Con Mồi Lạc Đàn | | | Trong Standby Phase của bạn: nếu tướng đối diện tướng này đang Tàng Hình, nó mất Tàng Hình rồi bị Cô Lập {p6} lượt; nếu không, nó có **{p1}** bị Cô Lập {p6} lượt, thêm **{p2}** nếu nó không có Khiên và không có buff nào, thêm **{p3}** nếu nó đang dính hiệu ứng xấu.<br>Liên tục: đòn đánh thường của tướng này lên một tướng địch đang Cô Lập gây thêm **{p4 + p5 × Công}** sát thương vật lý |
+| Q | Lá Gặt | thường | {q0} | kẻ đối diện | Chọn tướng đối diện tướng này; gây {q1 + q2 × Công} sát thương vật lý cho nó, thêm {q3 + q4 × Công} nếu nó đang Cô Lập (ai gắn cũng được) |
+| E | Vồ Mồi | thường | {e0} | 1 địch | Chọn 1 tướng địch; nó bị Cô Lập {e3} lượt, rồi gây {e1 + e2 × Công} sát thương vật lý cho nó. Tối đa {e4} lần mỗi lượt |
+| R | Màn Lá | **Quick khi Kaszhra bị nhắm** | {r0} | bản thân | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tướng này né mắt xích đó (bị bỏ khỏi mục tiêu của nó), rồi tướng này Tàng Hình {r1} lượt, rồi tướng đối diện tướng này (không có thì 1 tướng địch ngẫu nhiên) bị Cô Lập {r2} lượt, rồi thêm 1 lá Lá Gặt tạm giá {r3} mana lên tay bạn. Nếu lá này là lá R của chính tướng này: nó không xuống Mộ mà được xáo vào {r4} lá trên cùng Bộ bài |
 
-**Lá Leaf Reap tạm ("Q miễn phí"):** là đúng chiêu Q Leaf Reap (số đọc từ `BALANCE.kaszhra`), giá {r3} mana, lên tay **người tung R**.
+**Lá Lá Gặt tạm ("Q miễn phí"):** là đúng chiêu Q Lá Gặt (số đọc từ `BALANCE.kaszhra`), giá {r3} mana, lên tay **người tung R**.
 Lá tồn tại tới hết **lượt kế tiếp của phe người tung** (R tung trong lượt đối thủ thì lá sống qua lượt mình; tung trong lượt mình thì
 tới hết lượt đó), rồi biến mất, không vào mộ. Không tính vào giới hạn tay, không bỏ được, không ghép được.
 
@@ -29,7 +29,7 @@ tới hết lượt đó), rồi biến mất, không vào mộ. Không tính v�
 
 | Trạng thái | Id | Hiệu ứng |
 |---|---|---|
-| **Cô Lập** | `isolated` | Có nguồn (`sourceUnitId`, ai gắn). Trong thời gian Cô Lập, kẻ mang **không nhận hiệu ứng có lợi từ đồng minh**: chiêu và nội tại của tướng khác cùng phe không chọn được nó, và bỏ qua nó khi trúng cả đội (không Khiên, không hồi máu, không buff, không hứng đòn thay, không đổi chỗ). Chiêu, nội tại, đồ của chính nó và phép bổ trợ vẫn chạy. Là hiệu ứng xấu, gỡ được như mọi hiệu ứng xấu. **Không phải khống chế** (`crowdControl: false`): không chặn hành động. Gắn lại thì làm mới thời gian, không cộng dồn. Phần thưởng sát thương không nằm trong trạng thái mà ghi trên từng chiêu (Q Leaf Reap, nội tại) |
+| **Cô Lập** | `isolated` | Có nguồn (`sourceUnitId`, ai gắn). Trong thời gian Cô Lập, kẻ mang **không nhận hiệu ứng có lợi từ đồng minh**: chiêu và nội tại của tướng khác cùng phe không chọn được nó, và bỏ qua nó khi trúng cả đội (không Khiên, không hồi máu, không buff, không hứng đòn thay, không đổi chỗ). Chiêu, nội tại, đồ của chính nó và phép bổ trợ vẫn chạy. Là hiệu ứng xấu, gỡ được như mọi hiệu ứng xấu. **Không phải khống chế** (`crowdControl: false`): không chặn hành động. Gắn lại thì làm mới thời gian, không cộng dồn. Phần thưởng sát thương không nằm trong trạng thái mà ghi trên từng chiêu (Q Lá Gặt, nội tại) |
 | **Tàng Hình** | `stealth` | Có nguồn. Kẻ mang **không bị địch chọn làm mục tiêu đơn**: `opposite`, `oneEnemy`, `upToEnemies(n)` và đòn đánh thường bỏ qua nó; mắt xích đã nhắm nó mà giải quyết sau khi nó Tàng Hình thì bỏ nó khỏi mục tiêu (luật kiểm lại mục tiêu của chuỗi). Chiêu `allEnemies` vẫn trúng. **Mất ngay khi kẻ mang gây sát thương** (đòn hay chiêu), hoặc hết {r1} lượt. Là hiệu ứng có lợi |
 
 Một lượt = một lượt của bên chịu trạng thái, hết ở cuối lượt đó. Cô Lập 1 lượt gắn trong lượt Kaszhra thì kéo qua hết lượt kế của
@@ -55,7 +55,7 @@ Một lượt = một lượt của bên chịu trạng thái, hết ở cuối 
 | r0 | 50 | Mana của R |
 | r1 | 1 | R: số lượt Tàng Hình |
 | r2 | 1 | R: số lượt Cô Lập lên kẻ đối diện |
-| r3 | 0 | R: giá mana của lá Leaf Reap tạm |
+| r3 | 0 | R: giá mana của lá Lá Gặt tạm |
 | r4 | 5 | R: lá R mới xáo vào trong số này lá trên cùng bộ bài |
 
 Khi code, các số này vào `BALANCE.kaszhra` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
@@ -73,28 +73,28 @@ số thì giữ q1 + q3 + (q2 + q4) × Công < e1 + e2 × Công.
 - Tỉ lệ nội tại: kẻ đối diện không Khiên, không hiệu ứng xấu: 25% + 30% = 55%. Đang Rã Giáp mà không Khiên: 85%. Có Khiên của
   trợ thủ và không hiệu ứng xấu: chỉ 25%.
 
-**Hạ kẻ đối diện trong một lượt** (pháp sư địch 320 Máu, trợ thủ địch định Khiên cho nó): E Pounce lên nó (160, Cô Lập, Khiên của
+**Hạ kẻ đối diện trong một lượt** (pháp sư địch 320 Máu, trợ thủ địch định Khiên cho nó): E Vồ Mồi lên nó (160, Cô Lập, Khiên của
 trợ thủ giờ bỏ qua nó) → Q 150 → lá Đánh thường tặng 191. Tổng 160 + 150 + 191 = **501**, 45 mana. Nội tại trúng từ đầu lượt thì tiết
 kiệm được E: Q 150 + đánh thường 191 = 341, chỉ 15 mana.
 
 **Đánh dấu cho cả đội:** E lên trợ thủ hàng sau (không phải kẻ đối diện): 160 và Cô Lập tới hết lượt kế của đối thủ. Pyrra, Mordrek
 phe mình dồn vào nó; hồi máu của Seluna hay Khiên của Malus phe địch không chạm được nó.
 
-**R phản đòn:** Pyrra tung R Grand Finale (60 mana) nhắm Kaszhra. Kaszhra nối chuỗi Leaf Veil (50 mana): nàng bị bỏ khỏi mục tiêu,
+**R phản đòn:** Pyrra tung R Màn Kết Rực Rỡ (60 mana) nhắm Kaszhra. Kaszhra nối chuỗi Màn Lá (50 mana): nàng bị bỏ khỏi mục tiêu,
 chiêu không còn ai, Pyrra mất 60 mana và lá R. Kaszhra Tàng Hình tới hết lượt kế của mình (mất khi nàng chém), kẻ đối diện bị Cô
-Lập, nàng có lá Leaf Reap 0 mana. Lượt sau: Leaf Reap 150 + đánh thường 191 + E 160 lên kẻ đối diện.
+Lập, nàng có lá Lá Gặt 0 mana. Lượt sau: Lá Gặt 150 + đánh thường 191 + E 160 lên kẻ đối diện.
 
 ## Khi bị copy hoặc bị cướp
 
-- **Mirri copy Leaf Veil** (Copycat chỉ copy kẻ đối diện, nên kẻ đối diện Mirri là Kaszhra): Mirri trả {r0} + 20 = 70 mana. Copycat
+- **Mirri copy Màn Lá** (Bắt Chước chỉ copy kẻ đối diện, nên kẻ đối diện Mirri là Kaszhra): Mirri trả {r0} + 20 = 70 mana. Bắt Chước
   luôn Quick, nên Mirri tung được cả khi không ai nhắm nàng; có mắt xích nhắm Mirri thì nàng né mắt xích đó, không có thì bỏ qua phần
-  né. Mirri Tàng Hình {r1} lượt, **Kaszhra (kẻ đối diện Mirri) bị Cô Lập**, Mirri nhận **1 lá Leaf Reap tạm giá {r3}**, sống tới hết
+  né. Mirri Tàng Hình {r1} lượt, **Kaszhra (kẻ đối diện Mirri) bị Cô Lập**, Mirri nhận **1 lá Lá Gặt tạm giá {r3}**, sống tới hết
   lượt kế của phe Mirri. **"Q miễn phí" là Q của Kaszhra, không phải Q của Mirri.** Mirri tung lá đó theo luật mượn: đọc max(Công,
   Phép) = 62, sát thương thành phép: 40 + 0,6 × 62 = 77, lên Kaszhra đang Cô Lập thêm 30 + 0,4 × 62 = 55, tổng **132**, nạp vào Gương.
-  Phần xáo lá R vào bộ **không chạy** (lá Copycat vào mộ như thường; bộ Mirri không nhận lá R của Kaszhra).
-- **Clasp cướp Q/E:** Leaf Reap chém kẻ đối diện **Clasp**, vẫn thêm sát thương nếu kẻ đó Cô Lập (ai gắn cũng được). Pounce chọn 1 địch
+  Phần xáo lá R vào bộ **không chạy** (lá Bắt Chước vào mộ như thường; bộ Mirri không nhận lá R của Kaszhra).
+- **Clasp cướp Q/E:** Lá Gặt chém kẻ đối diện **Clasp**, vẫn thêm sát thương nếu kẻ đó Cô Lập (ai gắn cũng được). Vồ Mồi chọn 1 địch
   của Clasp, chém và gắn Cô Lập (nguồn là Clasp). Trả mana từ bể phe Clasp theo giá gốc.
-- **Cinderclaw tái chế Q/E** (lá phe mình trong mộ): Cô Lập **không phải khống chế**, nên Pounce tái chế vẫn gắn Cô Lập. Lá R của
+- **Cinderclaw tái chế Q/E** (lá phe mình trong mộ): Cô Lập **không phải khống chế**, nên Vồ Mồi tái chế vẫn gắn Cô Lập. Lá R của
   Kaszhra không bao giờ vào mộ, nên không bị tái chế.
 - **Nội tại chỉ cho Kaszhra:** tỉ lệ Cô Lập đầu lượt, làm lộ kẻ Tàng Hình đối diện, và sát thương thêm của đòn đánh thường.
 
@@ -137,7 +137,7 @@ Lập, nàng có lá Leaf Reap 0 mana. Lượt sau: Leaf Reap 150 + đánh thư�
 Lệch so với sheet (giới hạn engine hiện tại):
 - **Cô Lập chỉ chặn hồi máu và Khiên từ đồng minh** (engine đọc `blocksAllyHelp` trong `healUnit`/`shieldUnit`). Chọn `oneAlly`, buff
   (status) từ đồng minh, hứng đòn thay, đổi chỗ chưa bị chặn.
-- **Mirri copy Leaf Veil:** copy không có mắt xích để trả lời nên không né được, kể cả khi đang bị nhắm. Lá Leaf Reap tạm của Mirri
+- **Mirri copy Màn Lá:** copy không có mắt xích để trả lời nên không né được, kể cả khi đang bị nhắm. Lá Lá Gặt tạm của Mirri
   tung như lá của chính Mirri (`origin: own`), nên đọc Công của Mirri (62) và gây vật lý, không theo luật mượn max(Công, Phép) → phép.
 
 Hình mẫu: `art/kaszhra/ref-owner.jpg`.

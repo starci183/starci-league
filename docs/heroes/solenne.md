@@ -1,108 +1,114 @@
-# Solenne, the Dawn Shield
+﻿# Solenne, the Dawn Shield
 
-Nữ hiệp sĩ bình minh, đỡ đòn khoá chân bằng Choáng. Thay Leona của source cũ (`starci-league-2`, hero `leona`): giữ cơ chế (mọi chiêu
-theo Giáp, Q Choáng kẻ đối diện, E Quick phản đòn Choáng kẻ đang đánh và tự tăng Giáp, R sát thương cả bàn), tên, hình và chiêu là
-của mình. Vũ khí: khiên tròn mặt trời mọc và kiếm ngắn.
+**Thầy duyệt 02/12/2026 — Đỡ đòn «full stun».** Nữ hiệp sĩ bình minh, khiên tròn mặt trời mọc và kiếm ngắn; vai Leona của StarCi League.
 
-**Lối chơi (bám kit cũ, cân bằng sau): Giáp là cả sức mạnh lẫn thời gian Choáng.** Mọi chiêu của Solenne scale theo **Giáp**: đồ Giáp
-làm nàng vừa trâu vừa đau, vừa Choáng lâu hơn. Q khoá kẻ đối diện trong lượt mình. E là phản đòn: kẻ nào đánh hay dùng chiêu nhắm
-Solenne thì bị đâm kiếm và Choáng ngay giữa Chuỗi, nên **đòn của nó hụt** (luật Chuỗi: người tung bị Choáng lúc giải quyết thì mắt xích
-hụt), rồi Solenne dày Giáp thêm 2 lượt. R giáng cột nắng lên mọi địch, nhưng chỉ **kẻ đối diện** bị Choáng lâu. Khác Borvik: Borvik
-đỡ cho đồng đội và R Choáng cả bàn; Solenne tự đứng ra hứng, phản bằng vô hiệu, và R chỉ khoá chặt một người. Khác Clasp E (chỉ vô
-hiệu chiêu, cướp lá): Dawn Riposte phản được cả **đòn đánh thường**, gây sát thương và cho Giáp.
+**USP: Đỡ đòn biến MỌI hit của đội thành cơ hội Choáng.** Choáng là cơ chế riêng của Solenne; Borvik chuyên hứng đòn cho đồng minh,
+tank đá mới chuyên tăng Giáp cả đội. Solenne không tăng sát thương chiêu theo Giáp, Công hay Phép.
 
-Vai: **Đỡ đòn** · Máu 500 · Công 64 · Phép 0 · Giáp 35 (**43,75** với Dawnplate) · Kháng 33. Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả
-từ bể chung. Luật chung: Q luôn yếu hơn E; không có trần tích lũy; số đếm theo đơn vị X,Y. Choáng N lượt = N lượt của bên bị Choáng
-(hết ở cuối lượt đó); thời gian lẻ theo X,Y (1,18 lượt = 1 lượt chắc và 18% thêm lượt thứ 2).
+**Lối chơi.** Q là Quick: Choáng chắc chắn kẻ đối diện, kể cả trong lượt địch. E giữ để đáp một đòn đánh hoặc chiêu đơn mục tiêu
+nhắm mình: ba nhát đâm vào người tung, mỗi nhát thử Choáng; một nhát trúng là mắt xích của họ hụt nếu họ vẫn Choáng khi giải quyết.
+R phủ **cả bàn**: hai đợt bình minh, mỗi đợt một hit lên mọi tướng địch. Đội nhiều hit (mảnh Lirien, lan E Krillmaw, sóng Sylvaren)
+hợp với nội tại; sát thương trực tiếp của Solenne chỉ là cấu nhẹ, tăng theo Máu tối đa.
+
+
+**Thầy chốt lại 05/12/2026** ("P nội tại choáng random áp dụng cả solenne, E là quick đâm 3 nhát, [Q] là quick làm choáng
+luôn và x2 dame nội tại, R cả map, scale theo máu"). Mọi số tăng theo **Máu tối đa của Solenne** (luật tank: scale Máu/Giáp
+để gắn đồ). Thiết kế dựa vào nội tại: càng nhiều hit càng nhiều lần thử Choáng. E = 3 hit dồn 1 tướng (~66% Choáng),
+R = 2 hit lên mọi tướng (~51% mỗi tướng), Q = Choáng chắc chắn 1 tướng. Bảng dưới là bản mới; số cụ thể do lượt cân bằng đặt.
+
+| Ô | Tên | Tốc độ | Hiệu ứng mới |
+|---|---|---|---|
+| P | Ánh Bình Minh | Liên tục | Mỗi hit của bất kỳ tướng phe mình lên tướng địch có xác suất gây Choáng; **hit của chính Solenne có xác suất x2** (thầy: "solenne dame dc x2 tỉ lệ choáng"). Tướng địch đang Choáng nhận thêm sát thương, tăng theo Máu tối đa của Solenne |
+| Q | Đập Bình Minh | **Quick** | Choáng ngay kẻ đối diện (không thử xác suất) |
+| E | Phản Đòn Rạng Đông | **Quick** | Đâm **3 nhát** vào người tung mắt xích đang nhắm mình; mỗi nhát là một hit (mỗi nhát được nội tại thử Choáng), sát thương mỗi nhát tăng theo Máu tối đa |
+| P (giới hạn thử) | | | Giới hạn {p5} = 3 hit đầu **trên MỖI mục tiêu** của mỗi chiêu/đòn đánh (để R 2 hit x 5 tướng đều được thử; E 3 nhát đều được thử) |
+| R | Rạng Đông | Thường | **Cả bàn**: gây sát thương **2 lần** lên mọi tướng địch (thầy: "R gây dame mọi tướng địch 2 lần để trigger choáng"); mỗi lần là một hit của Solenne nên được nội tại thử Choáng với tỉ lệ x2. Sát thương mỗi hit tăng theo Máu tối đa. Không Choáng chắc chắn |
+
+Vai: **Đỡ đòn** · Máu 500 · Công 64 · Phép 0 · Giáp 35 · Kháng 33. Mana từ bể chung.
+Giới hạn 3 lần thử nội tại tính **trên mỗi mục tiêu** trong một lần tung chiêu/đánh thường, không phải trần tầng hay
+hạn mức mỗi lượt. Mọi số đếm theo X,Y: phần nguyên chắc chắn, phần lẻ là xác suất thêm một; Choáng tính theo lượt của bên chịu hiệu ứng.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Dawnplate | | | Liên tục: tướng này có thêm **{p1}** Giáp gốc. Liên tục: mọi chiêu của tướng này tính theo **Giáp**, kể cả Giáp tạm của Dawn Riposte. |
-| Q | Sunrise Bash | thường | {q0} | kẻ đối diện | Tướng đối diện tướng này; gây {q1 + q2 × Giáp} sát thương vật lý cho nó, rồi nó bị **Choáng {q3 + q4 × Giáp} lượt**. |
-| E | Dawn Riposte | **Quick khi Solenne bị nhắm** | {e0} | kẻ đang nhắm | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: gây {e1 + e2 × Giáp} sát thương phép cho người dùng nó, rồi người đó bị **Choáng {e3 + e4 × Giáp} lượt** (bị Choáng lúc mắt xích giải quyết thì mắt xích đó hụt), rồi tướng này nhận **{e5 + e6 × Giáp} Giáp** trong **{e7} lượt**. |
-| R | Daybreak | thường | {r0} | mọi địch | Mọi tướng địch; gây {r1 + r2 × Giáp} sát thương phép cho từng tướng địch, và tướng đối diện tướng này bị **Choáng {r3 + r4 × Giáp} lượt**. |
+| P | Ánh Bình Minh | Liên tục | — | Đội mình → tướng địch | Khi một tướng phe mình gây sát thương lên tướng địch: xác suất {p1} gây **Choáng {p2} lượt**; hit của chính Solenne thử với xác suất gấp {p4} lần. Chỉ thử trên {p5} hit đầu **trên mỗi mục tiêu** của mỗi chiêu/đòn đánh. Tướng địch đang Choáng nhận thêm {p3} × Máu tối đa của Solenne từ mọi hit. |
+| Q | Đập Bình Minh | **Quick** | {q0} | Kẻ đối diện | **Choáng {q1} lượt**, chắc chắn, không gây sát thương. |
+| E | Phản Đòn Rạng Đông | **Quick** khi bị đòn đánh hoặc chiêu đơn mục tiêu nhắm | {e0} | Người tung mắt xích đang nhắm mình | Đâm **{e1} nhát**, mỗi nhát {e2 × Máu tối đa} sát thương vật lý; mỗi nhát là một hit nội tại được thử Choáng. |
+| R | Rạng Đông | Thường | {r0} | Mọi tướng địch | **{r1} đợt**, mỗi đợt gây {r2 × Máu tối đa} sát thương phép lên mọi tướng địch; mỗi hit được nội tại thử Choáng. Không Choáng chắc chắn. |
 
-## Tham số (đề xuất)
+## Tham số
+
+Nguồn số duy nhất: `BALANCE.solenne` trong `packages/shared/src/content/balance.ts`.
 
 | Tham số | Giá trị | Nghĩa |
 |---|---|---|
-| Máu / Công / Phép / Giáp / Kháng | 500 / 64 / 0 / 35 / 33 | Chỉ số gốc (Giáp trước Dawnplate) |
-| p1 | 25% | Dawnplate: Giáp gốc thêm (35 → 43,75) |
-| q0 | 20 | Mana của Q |
-| q1, q2 | 20, 0,8 | Q: sát thương gốc, hệ số Giáp |
-| q3, q4 | 1, 0,004 | Q: lượt Choáng gốc, mỗi điểm Giáp thêm (X,Y) |
-| e0 | 25 | Mana của E |
-| e1, e2 | 35, 0,6 | E: sát thương gốc, hệ số Giáp |
-| e3, e4 | 1, 0,003 | E: lượt Choáng gốc, mỗi điểm Giáp thêm (X,Y) |
-| e5, e6 | 10, 0,4 | E: Giáp tạm gốc, hệ số Giáp |
-| e7 | 2 | E: số lượt giữ Giáp tạm |
-| r0 | 60 | Mana của R |
-| r1, r2 | 70, 0,9 | R: sát thương gốc, hệ số Giáp |
-| r3, r4 | 2, 0,005 | R: lượt Choáng kẻ đối diện gốc, mỗi điểm Giáp thêm (X,Y) |
+| Máu / Công / Phép / Giáp / Kháng | 500 / 64 / 0 / 35 / 33 | Không còn Giáp nội tại Dawnplate |
+| p1 / p2 | 15% / 1,0 | Xác suất mỗi lần thử của đồng minh / số lượt Choáng |
+| p3 | 2% | Sát thương thêm lên địch đang Choáng, theo Máu tối đa của Solenne (500 Máu: +10 mỗi hit) |
+| p4 | 2,0 | Hệ số xác suất cho hit của chính Solenne (15% × 2 = 30%) |
+| p5 | 3,0 | Số hit đầu được thử trên mỗi mục tiêu trong mỗi lần tung chiêu hoặc đánh thường |
+| q0 / q1 | 25 / 1,0 | Mana / lượt Choáng |
+| e0 / e1 / e2 | 25 / 3,0 / 3% | Mana / số nhát / sát thương mỗi nhát theo Máu tối đa (500 Máu: 15) |
+| r0 / r1 / r2 | 60 / 2,0 / 4% | Mana / số đợt / sát thương phép mỗi hit theo Máu tối đa (500 Máu: 20) |
 
-Khi code, các số này vào `BALANCE.solenne` trong `packages/shared/src/content/balance.ts`; buff/nerf chỉ sửa số ở đó.
-Số lấy theo file balance của Leona cũ (`leona.data.ts`). Đổi: Máu 490 → 500 (dải đỡ đòn V3); Q q0 25 → 20 và q1 40 → 20 (giữ Q yếu
-hơn E); R r3 1 → 2 vì R giờ chỉ Choáng kẻ đối diện (AUDIT: khác Borvik R Choáng cả bàn).
+## Ví dụ và cân bằng Q/E
 
-Q yếu hơn E: Q 55 sát thương vật lý và Choáng kẻ đối diện trong lượt mình. E 61 sát thương phép, Choáng, **vô hiệu nguyên một mắt xích**
-của địch (có thể là R của nó), và +27,5 Giáp 2 lượt. Buff Q thì giữ q1 + q2 × Giáp < e1 + e2 × Giáp.
+Mục tiêu chuẩn: Giáp 32, Kháng 32, chưa Choáng. Solenne chưa đồ, Giáp 35.
 
-## Ví dụ (Giáp 43,75, chưa đồ)
+| Tình huống | Kết quả |
+|---|---|
+| Q lên kẻ đối diện | **0** sát thương, Choáng 1 lượt chắc chắn, không thử xác suất |
+| E trả lời đòn đánh | 3 nhát × làm tròn 15 × 100 / 132 = **11** vật lý; mỗi nhát thử 30%: ít nhất một Choáng 1 − 0,7³ = **65,7%**; Choáng thì đòn đánh hụt |
+| R lên năm tướng địch | Mỗi tướng địch: 2 × làm tròn 20 × 100 / 132 = **30** phép; ít nhất một Choáng 1 − 0,7² = **51%** mỗi tướng; Choáng ở đợt 1 thì hit đợt 2 nhận thêm 10 |
+| Hit chuẩn 100 vào địch đã Choáng | Từ bất kỳ nguồn nào: **110** (Solenne 500 Máu) |
 
-Địch: Valbrand (Máu 450, Giáp 36, Kháng 30).
+**Q và E ngang giá 25 mana theo giá trị tiện ích**: Q chắc chắn chặn một hành động của kẻ đối diện, E có 65,7% chặn đúng mắt xích
+đang nhắm mình và thêm 33 sát thương. Cần theo dõi bằng trận thực.
 
-| Chiêu | Tính | Sau Giáp/Kháng của địch | Choáng |
-|---|---|---|---|
-| Q | 20 + 0,8 × 43,75 = 55 vật lý | 55 × 100 / 136 = **40** | Tướng đối diện tướng này; gây {q1 + q2 × Giáp} sát thương vật lý cho nó, rồi nó bị **Choáng {q3 + q4 × Giáp} lượt**. |
-| E | 35 + 0,6 × 43,75 = 61,25 phép | 61,25 × 100 / 130 = **47**, đòn của Valbrand hụt | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: gây {e1 + e2 × Giáp} sát thương phép cho người dùng nó, rồi người đó bị **Choáng {e3 + e4 × Giáp} lượt** (bị Choáng lúc mắt xích giải quyết thì mắt xích đó hụt), rồi tướng này nhận **{e5 + e6 × Giáp} Giáp** trong **{e7} lượt**. |
-| E (Giáp tạm) | 10 + 0,4 × 43,75 = 27,5 | Solenne lên **71,25** Giáp trong 2 lượt | |
-| R | 70 + 0,9 × 43,75 = 109,4 phép, mọi địch | **84** mỗi người (Kháng 30) | Mọi tướng địch; gây {r1 + r2 × Giáp} sát thương phép cho từng tướng địch, và tướng đối diện tướng này bị **Choáng {r3 + r4 × Giáp} lượt**. |
-| R ngay sau E | 70 + 0,9 × 71,25 = 134,1 | **103** mỗi người | kẻ đối diện 2,36 lượt |
+Một đồng minh có ba lần thử 15% trên một mục tiêu: ít nhất một lần Choáng là 1 − 0,85³ = **38,6%**; hit thứ tư trở đi trên cùng mục
+tiêu không thử nữa trong cùng chiêu/đòn đánh. Hit kích Choáng chưa hưởng sát thương thêm nếu địch chưa Choáng trước hit đó. Địch đã Choáng vẫn có thể
+bị thử lại; thời hạn dùng luật làm mới của engine (lấy thời hạn lớn hơn), không cộng vô hạn số lượt.
 
-Đòn vật lý vào Solenne: Giáp 43,75 chỉ cho qua 100 / 143,75 = **70%**; trong 2 lượt sau E (71,25 Giáp) chỉ còn **58%**.
+## Chuỗi, Quick và đặc quyền tank
 
-**Chuỗi điển hình (lượt địch).** Valbrand dùng R nhắm Solenne. Solenne trả lời E (25 mana): E giải quyết trước, Valbrand ăn 47 và bị
-Choáng; tới mắt xích R của Valbrand thì nó bị Choáng nên **R hụt hẳn**. Lượt sau của Solenne: R (60 mana) ăn theo Giáp tạm, 103 lên
-mỗi địch, kẻ đối diện Choáng 2 lượt.
+- **E không phải negate riêng.** Một nhát đâm kích Choáng trước khi mắt xích địch giải quyết thì mắt xích đó hụt. Nếu kháng Choáng,
+  Táo Malus ăn Choáng hoặc hiệu ứng gỡ Choáng trước lúc đó, mắt xích vẫn chạy. Câm Lặng/Choáng trên người tung E cũng có thể khiến E hụt.
+- **Điều kiện E:** đòn đánh hoặc chiêu `oneEnemy`/`opposite` đang nhắm người tung; không đáp chiêu toàn bàn, phép không có tướng
+  tung hay mắt xích trigger. Đánh đồng minh khác không tự mở E.
+- **Câu chiêu của tank giữ nguyên:** một chiêu `oneEnemy` nhắm đồng minh đường kề bị kéo về tank đủ điều kiện một lần mỗi lượt;
+  mục tiêu trên Chuỗi đổi ngay, nên E được đáp. Đòn đánh và chiêu vùng không bị đặc quyền này kéo.
+- **Q và E là Quick**, dùng được trong lượt địch. R là chiêu thường, không chọn mục tiêu (`allEnemies`): hai đợt, đợt hai bỏ qua
+  tướng đã bị hạ ở đợt một; token không nhận hit.
 
-## Khi bị copy hoặc bị cướp
+## Copy, cướp và tái chế
 
-- **Giáp đọc của người tung:** luật mượn 1 chỉ đổi Công/Phép, nên chiêu mượn đọc Giáp của chính kẻ tung. Pháp sư Giáp thấp thì đau
-  ít và Choáng ngắn. Dawnplate là nội tại của Solenne, không đi theo chiêu.
-- **Mirri copy Daybreak:** trả {r0} + 20 = 80 mana; Giáp 30 của Mirri: 70 + 27 = 97 sát thương phép lên mọi địch của Mirri, kẻ đối
-  diện Mirri Choáng 2,15 lượt.
-- **Clasp cướp Q/E:** Clasp tung đúng chiêu gốc, trả mana từ bể phe Clasp, tính theo Giáp của Clasp. E cướp được vẫn chỉ dùng được
-  khi Clasp bị nhắm.
-- **Cinderclaw tung lại từ mộ:** không có khống chế, nên Q, E, R chỉ còn sát thương (E còn Giáp tạm nhưng **không** còn vô hiệu đòn).
+- **Mirri copy R:** trả 60 + 20 = **80** mana; hai đợt lên mọi tướng địch, sát thương theo Máu tối đa **của Mirri**.
+  Copy không mang theo nội tại Solenne, nên không có lần thử Choáng nào từ copy.
+- **Cướp Q/E/R:** dùng người tung hiện tại; Q Choáng kẻ đối diện người đó, E đâm người tung mắt xích đang nhắm người đó.
+  Sát thương mượn tính theo Máu tối đa của người tung.
+- **Tái chế:** `ctx.status` bỏ khống chế: Q tái chế không làm gì; E và R giữ sát thương.
+  Nếu đội người tung có Solenne thật thì nội tại của nàng là nguồn riêng, không phải nội tại được copy theo lá.
+- **Nội tại là aura của Solenne sống:** khuếch đại mọi nguồn, kể cả sát thương chuẩn và phép không có tướng tung, lên tướng địch
+  đang Choáng. Không khuếch đại sát thương vào đồng minh hay token. Solenne chết thì aura dừng.
 
-## Vì sao chọn Solenne (why pick me)
+## Điểm yếu
 
-1. **Phản đòn chắc tay.** E vô hiệu nguyên một mắt xích nhắm nàng, kể cả đòn đánh thường và R, rồi Choáng kẻ đó.
-2. **Ba lần Choáng.** Q, E, R đều Choáng; R Choáng kẻ đối diện hơn 2 lượt.
-3. **Lên Giáp là lên tất cả.** Một món Giáp vừa giảm sát thương vật lý vừa tăng sát thương và thời gian Choáng của mọi chiêu.
-4. **Máu 500, Giáp 43,75:** đứng lâu trên sân, sát thủ và xạ thủ vật lý khó hạ.
+E cần có mắt xích hợp lệ nhắm mình; chiêu vùng và phép không mở phản ứng này. Gỡ/kháng Choáng phá được cả khoá hành động lẫn
+sát thương thêm. Sát thương chiêu thấp, cần đồng đội tận dụng khoảng khoá.
 
-## Điểm yếu và cách khắc chế
+## Code và kiểm chứng
 
-- **Sát thương phép và sát thương chuẩn:** Giáp không đỡ; Kháng 33 thường. Velothur (chuẩn theo Máu tối đa), Lirien dồn được nàng.
-- **E chỉ khi chính Solenne bị nhắm:** đánh đồng đội của nàng thì E không tung được. Chiêu nhắm cả phe vẫn kích E, nên đối thủ nên
-  mồi E bằng chiêu rẻ trước rồi mới tung R.
-- **Rã Giáp** (Krillmaw Q, Mordrek E) và Câm Lặng (Valbrand Q) làm nàng yếu hẳn.
-- **Sát thương thấp:** tank, Q và E chỉ cấu rỉa; cần đồng đội dồn trong lúc địch bị Choáng.
+`content/heroes/solenne.ts`, `content/heroes/solenne.test.ts`, số trong `content/balance.ts`.
+Test bao phủ Q Quick Choáng chắc chắn, E ba nhát (mỗi nhát thử Choáng, nhát Choáng làm đòn đánh hụt, điều kiện, câu chiêu),
+R hai đợt lên cả năm tướng địch và thử Choáng trên cả năm, xác suất x2 của Solenne, sát thương thêm, giới hạn theo mục tiêu,
+chiêu lồng, Mirri copy, cướp và tái chế.
 
-## Code
-
-Đã code (29/11): `packages/shared/src/content/heroes/solenne.ts`, số trong `BALANCE.solenne`, test ở
-`content/heroes/solenne.test.ts` (Q Choáng theo Giáp, E vô hiệu một đòn đánh và một chiêu nhờ Choáng, Giáp tạm giảm sát thương và
-tăng chiêu, R chỉ Choáng kẻ đối diện, copy đọc Giáp người tung).
-- Dawnplate: Giáp gốc của Solenne là 35 × (1 + {p1}) = 43,75 ngay trong `stats` (nội tại luôn bật, chỉ Solenne có). Sai khác nhỏ: bản
-  cũ cộng 25% **tổng** Giáp (cả Giáp tạm của E); bản này chỉ cộng trên Giáp gốc.
-- Giáp tạm của E là trạng thái `solenne.dawnguard` ({e7} lượt) cùng stack `solenne.dawnguard` (lượng Giáp): trạng thái giảm đòn vật
-  lý như thể Giáp cao hơn (giống cách Rã Giáp làm ngược lại), và chiêu của bất kỳ ai mang nó tính Giáp tạm vào hệ số Giáp. Không cần
-  engine mới.
-- Thời gian Choáng theo X,Y bằng `rollCount`. E: `targetedNow`, sát thương và Choáng kẻ tung mắt xích được trả lời (`ctx.answered`);
-  không cần `negate`, mắt xích tự hụt vì người tung bị Choáng.
+**P gây Choáng:** engine cấp `actionId` và `hitIndex` trên `damageDealt`, đếm riêng các hit gây mất Máu **trên mỗi tướng địch**
+trong mỗi lần tung chiêu/đánh thường. P thử đúng ba hit đầu trên mỗi mục tiêu, kể cả lần thử thất bại; Khiên chặn hết, token và phép không có
+tướng nguồn không tính. Chiêu lồng có định danh riêng rồi khôi phục bộ đếm ngoài; loạt mảnh phản cùng một định danh, gồm cả
+sát thương nội tại lồng trong loạt đó. Mỗi đợt dấu tên trễ là một hành động riêng. Test kiểm giới hạn, RNG, chiêu lồng và tương tác
+với Lirien/Sylvaren. Không có trần tầng hay hạn mức mỗi lượt.
 
 ## Art
 
-Màu: hồng cam bình minh, vàng hồng, trắng. Giáp hiệp sĩ vàng hồng, khiên tròn mặt trời mọc, kiếm ngắn. Khác tông vàng trắng của Aurelle. Card: `art/solenne/final/card.jpg`.
+Màu: hồng cam bình minh, vàng hồng, trắng. Giáp hiệp sĩ vàng hồng, khiên tròn mặt trời mọc, kiếm ngắn. Khác tông vàng trắng của Aurelle.
+Card: `art/solenne/final/card.jpg`.

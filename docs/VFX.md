@@ -1,5 +1,10 @@
 # VFX: một concept cho cả 20 tướng
 
+> **Concept VFX chốt (thầy, 02/12/2026): `.claude/concepts/vfx/` (look.md, split.md), skill `vfx-gen`.** Look và chia
+> vẽ/code ở đó thắng. Các mục cũ về phong cách ("Phong cách chốt" pha lê điện ảnh, mục 1 anime cel, viền 1 px) đã bỏ;
+> file này chỉ còn giữ phần kỹ thuật: nhịp và ngân sách (§3), lớp và cỡ (§4), hợp đồng engine (§5), shader (§11), phản ứng
+> và trạng thái (§12), bài học Riot (§13), dịch chuyển (§14), đồng bộ icon (§15).
+
 Mọi hiệu ứng trong `cocos/assets/scripts/vfx/heroes/<id>.ts` theo đúng tài liệu này: đánh thường, Nội tại (P), Q, E, R và các
 khoá phụ của tướng. Mục tiêu: **nhìn hiệu ứng là biết engine vừa làm gì**, và 20 tướng trông như cùng một game.
 
@@ -26,6 +31,16 @@ tướng dịch hướng này sang **chất liệu của mình** (lửa, nước
 
 Lấy `heroes/lirien.ts` làm mẫu: các hàm vẽ khối nhiều mặt, `hexBloom`, sương giá phân nhánh, tia sao, bụi nhấp nháy, `payoff`.
 Hàm dùng được cho nhiều tướng thì chép vào file tướng mình (không sửa file chung).
+
+
+## Luật trình bày trạng thái (thầy, 02/12/2026)
+
+1. **Khống chế có một hiệu ứng chung:** Choáng là vòng sao xoay trên đầu thẻ, Câm Lặng, Xích Chân, Mù, Say Mê, Dấu Băng
+   mỗi loại một hình chung. Hiệu ứng này do màn trận vẽ theo trạng thái, dùng cho mọi nguồn gây ra. VFX của từng tướng
+   không tự vẽ khống chế (Malus P v1 đã vẽ "ba dải quấn thẻ": sai).
+2. **VFX chiêu chỉ để nhìn và chạy một lần:** dồn lực, bay, chạm, dư âm rồi tắt hẳn. Không để lại vật thể đứng trên bàn.
+3. **Trạng thái kéo dài hiện bằng icon trên đầu thẻ** (Phấn Hoa, số Táo, Bóng của Ravessa, khiên, dấu cộng dồn...): VFX
+   chỉ được loé lên ở đúng chỗ đó lúc trạng thái được gắn, rồi nhường cho icon.
 
 ## 0. Phạm vi của agent một tướng
 
@@ -285,3 +300,85 @@ Tướng: <id>   Bảng màu: palettes.ts (core / main / deep / accent)   Icon �
 [ ] Không che chân dung quá 0,3 s, không tràn bàn, tia ≤ 40 px (R rộng hơn được)
 [ ] Đã xem ở màn Xem thử VFX cả 5 ô + dạng + khoá phụ; npm run typecheck xanh
 ```
+
+## 11. Shader dùng chung: tan rã, dải chảy, ánh xạ dải màu (thầy duyệt 02/12/2026)
+
+Ba shader sprite dùng chung, file `.effect` ở `cocos/assets/effects/`, mỗi effect có kỹ thuật `normal` (0) và `add` (1, hoà
+cộng). Bản build chỉ đóng gói effect được thứ gì trong `resources` tham chiếu, nên `cocos/assets/resources/vfx/fx/<tên>.mtl` giữ
+một material cho mỗi effect; `fx/materials.ts` `loadFxEffects()` nạp chúng lúc đầu. Effect chưa nạp hoặc thiếu thì mọi hàm trả về
+dạng dự phòng (sprite thường), game không bao giờ hỏng vì shader. Mã TS ở `cocos/assets/scripts/vfx/fx/`:
+
+| Hàm | Effect | Dùng cho |
+|---|---|---|
+| `dissolver(sprite, op, { edge, width, scale })` (`fx/dissolve.ts`) | `vfx-dissolve` | sprite bị ăn mòn theo nhiễu fbm sinh bằng code, mép cháy sáng mảnh màu `edge`; code đẩy 0..1. Dùng khi một thứ vỡ hay tan: khiên vỡ, rễ rút, khống chế vỡ. Dự phòng: mờ dần |
+| `gradientMap(sprite, ramp)` (`fx/gradient.ts`) | `vfx-gradient` | sprite vẽ thang xám, độ sáng được ánh xạ sang dải 3 đến 5 màu (`fx/ramps.ts`, mã màu chép từ `art/<id>/style.json`). Một mảnh xám (cánh hoa, hạt phấn, vệt) dùng cho mọi tông. Dự phòng: tô một màu |
+| `flowPath(layer, pts, { texture, ramp, width, head, tail })` (`fx/flow.ts`) | `vfx-flow` | dải bám theo đường gấp khúc, texture xám lặp ngang chảy dọc đường (UV cuộn), ánh xạ dải màu, thon từ đuôi tới đầu; code đẩy `reveal` (đầu mọc tới đâu), `cut` (đuôi rút tới đâu), `scroll`. Dùng cho dây leo, rễ, vệt chém (Ravessa Q sau này) |
+| `waterStream` / `waterSplash` / `waterColumn` (`fx/water.ts`) | `vfx-water` | nước thật làm bằng shader (hai lớp nhiễu fbm cuộn, pháp tuyến + lấp lánh, mép vỡ nhiễu, bọt): tia nước, vệt bắn toả, cột nước. Tham số `ramp` (mảng hex tối → sáng) + foam, glint, speed, noiseScale, distortion...; danh sách đầy đủ ở đầu file. Dự phòng: ô glow tô màu |
+
+Luật: frame dùng shader phải ra khỏi dynamic atlas (`useMaterial` tự đặt `packable = false`) để uv chạy 0..1 trên cả hình. Mảnh
+xám cho gradient map vẽ trên nền đen, chỉ có độ sáng (Codex), cắt bằng `scripts/art/guides/malus_vfx_cut.py` (giữ độ sáng trong
+rgb). Vật thể của tướng vẽ màu đầy đủ khi màu là chính nó (quả táo, cây, khiên hoa của Malus); hạt, vệt, dải chảy vẽ thang xám.
+
+## 12. Phản ứng, hiệu ứng khống chế chung, icon trạng thái, màn xem thử (02/12/2026)
+
+- **Phản ứng** (`vfx/reactions.ts`): việc luật riêng của một đơn vị làm bên trong mắt xích của người khác (Táo của Malus ăn khống
+  chế, Khiên hoa nổ vào kẻ phá, cây dội khống chế) không thuộc hiệu ứng của mắt xích đó. `screens/match-fx.ts` tách các cú đó ra,
+  phát sau mắt xích: theo khoá đăng ký bằng `defineReactions({ "<skillId>": "<khoá VFX>" })`, còn lại là nội tại `<hero>_p` của
+  đơn vị đó. Trạng thái do mắt xích gắn được đưa lên bàn ngay sau hiệu ứng của nó (loé `statusMark`, rồi hình chung và icon);
+  phản ứng hồi máu gỡ khỏi bàn các trạng thái đã hết. `ctx.meta.statuses` cho hiệu ứng biết mắt xích gắn trạng thái gì.
+- **Khống chế chung** (`vfx/cc-looks.ts`, màn trận gọi `ccLook` cho mỗi thẻ): Choáng sao vàng xoay trên đầu thẻ, Câm Lặng dấu
+  niêm tím thở, Xích Chân cùm sắt ở chân thẻ, Say Mê tim hồng bay, Dấu Băng tinh thể băng ở góc; Mù là dải tối có sẵn.
+- **Icon trạng thái** vẽ tay ở `cocos/assets/resources/status/` (stun, silence, root, blind, charm, frost, shadow, pest, apple; cắt
+  bằng `scripts/art/guides/status_icons_cut.py`). Hàng hiệu ứng trên thẻ dùng icon này trước icon chiêu nguồn; số Táo của Malus
+  hiện bằng icon táo kèm số (`STACK_ICON` trong `screens/match.ts`).
+- **Màn xem thử** chính là màn trận (`screens/match.ts`) chạy một kịch bản (`vfx/scenarios.ts`, `net/scenario-match.ts`): mọi lá
+  đi qua engine thật, có chuỗi, vòng chuỗi, số mắt xích, số máu, hình khống chế và icon như người chơi thấy. Điều khiển gói trong
+  một bảng nhỏ góc trên phải: tướng, bản VFX, kịch bản, phát lại, tốc độ. URL `?vfx&hero=&variant=&scenario=`; script
+  `window.__vfxScenario(name)`, `window.__vfxPlay(key, lane)`, `window.__vfxSetSpeed(s)`, `window.__vfxIdle`. Ghi clip:
+  `node scripts/art/record_vfx.mjs <hero> <variant> <thư mục> 0.6 scenario:<tên>:<giây> [--crop=W:H:X:Y] [--name=<tên clip>]`.
+
+## 13. Bài học từ VFX của Riot (thầy, 02/12/2026: "vfx hơi xấu, con sâu nhìn hơi ghê")
+
+Nguồn: bài /dev "Behind the Scenes of VFX Updates" (Riot, 2022), bản Style Guide VFX của Liên Minh (Riot, 2017), bài 80.lv
+"VFX Staples: Shape, Color, and Motion". Ảnh trước/sau chụp lại ở `art/vfx-refs/lol/`, bảng so với Malus:
+`art/vfx-refs/lol/board-riot-vs-malus.png`.
+
+1. **Năng lượng, không phải đồ vật.** Riot làm lại lồng Veigar: 5 cọc đồ vật thành một vòng năng lượng. Sprite vẽ tay (khúc rễ,
+   cành, con sâu) chỉ là nét điểm xuyết; thân hiệu ứng là ánh sáng có lõi trắng nóng, thân màu chất liệu, rìa tối (mục 4.1). Một
+   khúc rễ nâu trượt trên thẻ mà không phát sáng là lỗi.
+2. **Tương phản với nền.** Bàn cờ xanh ngọc rất rực. Hiệu ứng phải sáng hơn hẳn nền ở lõi và tối hơn nền ở rìa; màu trung tính
+   (nâu, xám) không bao giờ đứng một mình. Riot tránh đen tuyệt đối và trắng tuyệt đối ở thân, chỉ cho lõi chạm trắng.
+3. **Ba thì rõ:** báo trước ngắn (gom lực, hút sáng về tướng dùng) → **trúng** là khung to nhất, sáng nhất, đậm màu nhất (chớp
+   trắng trên thẻ, thẻ giật, làn sóng chất liệu lan ra, tia văng ngược hướng đòn) → tan nhanh, mờ, ít tương phản.
+4. **Bớt vụn.** Riot làm lại R Blitzcrank: sét mảnh rối thành một làn sóng. Ít mảnh to rõ thắng nhiều hạt nhỏ.
+5. **Mỗi chiêu một hình riêng** đọc được trong nửa giây: hai chiêu của cùng tướng không dùng chung một khối chính.
+6. **Không ghê, không máu me.** Riot bỏ máu khi làm lại VFX. Sinh vật trong hiệu ứng và icon vẽ dễ thương, tinh nghịch: đầu to,
+   bóng đơn giản, 2 đến 3 màu, viền đậm, không chân lông, không nhớt, không mắt đỏ dữ.
+7. **Icon trạng thái đọc được ở 64 × 64 px** (thầy: khi một chiêu gắn nhiều hiệu ứng, từng icon vẫn phải nhận ra). Vẽ lớn rồi thu
+   nhỏ, kiểm ở 64 px cạnh các icon khác trước khi chốt.
+
+### 13.1 Khi nào bằng code, khi nào bằng hình (thầy, 02/12/2026)
+
+- **Luôn bằng code:** ánh sáng, quầng, lõi trắng nóng, chớp trắng trên thẻ, thẻ giật, sóng lan, vệt bay, tia văng, nước,
+  khói mờ, tan rã, mờ dần, méo hình. Dùng `kit.ts`, `helpers.ts` và shader ở mục 11 (tan rã, dải chảy, ánh xạ dải màu). Lớp rìa
+  tối và lõi nóng cũng là code: vẽ cùng một mảnh ba lần (rìa tô tối, thân hoà cộng, bản nóng loé lúc trúng).
+- **Bằng hình vẽ** chỉ khi code không vẽ đẹp được: hình chất liệu có dáng riêng (lá, cánh hoa, quả táo ánh sáng, roi rễ ánh
+  sáng, cây ánh sáng, vòm cánh hoa) và sinh vật (con sâu). Mỗi hình một mảnh, vẽ trên nền đen để hoà cộng (hoặc nền phẳng rồi
+  tách), cắt thành RGBA; code đặt, xoay, co giãn, nhân bản và đốt tan mảnh đó. Sóng lá là code xếp nhiều mảnh lá, không vẽ
+  sẵn cả làn sóng.
+- Trước khi vẽ, mỗi chiêu có bảng "phần, code hay hình, hàm hay sprite" (mẫu: `art/style-test/heroes/malus/vfx/v4/split.md`).
+
+## 14. Dịch chuyển và đổi chỗ (thầy chốt cho mọi tướng, 02/12/2026)
+
+Mặc định cho mọi chiêu làm một tướng đổi đường, nhảy, lướt hay đổi chỗ (`vfx/swap.ts`): **thẻ của tướng di chuyển bay lên**
+(nhấc khỏi bàn, to ra một chút, có bóng đổ, bay theo đường cong tới ô mới rồi đáp xuống có giật nhẹ), còn **thẻ phụ** (tướng bị đổi chỗ)
+**lướt ngang** sang ô cũ, sát mặt bàn, không nhấc lên. Hiệu ứng riêng của tướng (bóng, vệt lá, khói...) chỉ là lớp phủ lên chuyển động
+chung này, không thay nó.
+
+## 15. VFX đồng bộ với thẻ chiêu (thầy chốt cho mọi tướng, 02/12/2026)
+
+Vật nào xuất hiện trong VFX của một chiêu phải **giống hệt vật đó trên icon chiêu**: cùng hình, cùng màu, cùng chất liệu. Táo của
+Malus là táo đỏ như icon P (không phải táo vàng ánh sáng); rễ Q là rễ như icon Q; vòm E là vòm hoa trắng lá xanh như icon E; hoa sen
+và kunai của Ravessa giống icon R và Q. Cách làm: lấy mảnh vẽ từ chính icon (cắt ra) hoặc vẽ mảnh mới kèm icon làm ảnh mẫu bắt buộc;
+ánh sáng, lõi trắng, viền và tia bằng code phủ lên trên, không đổi màu thân vật. Khi duyệt: đặt mảnh VFX cạnh icon, khác hình hay
+khác màu là trượt.

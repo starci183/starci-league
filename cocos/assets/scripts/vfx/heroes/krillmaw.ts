@@ -1,4 +1,5 @@
-// VFX of Krillmaw, the Bubble Gunner: "Cinematic Crystal" in the material of water (docs/VFX.md, "Phong cách chốt"). Every skill plays
+// Default: krillmaw-v2 (sealed icons, code water); v1 and the cinematic implementation below remain selectable.
+// Preserved cinematic VFX of Krillmaw, the Bubble Gunner: "Cinematic Crystal" in the material of water (docs/VFX.md, "Phong cách chốt"). Every skill plays
 // four readable phases: water gathers and a bubble swells (anticipation), a held beat of tension (the bubble wobbles, light runs
 // round its rim, currents tighten), a clean release (travel), a big payoff of splash fins, droplets and foam, then slow-settling
 // droplets and rising foam (aftermath). Water is drawn as flat cel forms: bubbles with a shade band, a light band, a thin rim and
@@ -14,6 +15,9 @@
 // Timings (seconds, speed 1): basic ~1.0, P ~1.2, Q ~1.6 per hit, E ~1.4, R ~1.9 (+0.5 tail). onBeat fires on each impact.
 import { Color, gfx, Sprite, UIOpacity, UITransform, type Graphics, type Node } from "cc";
 import { image } from "../../ui/kit";
+import "../variants/krillmaw-v1";
+import "../variants/krillmaw-v2";
+import { defineVariant, VARIANTS } from "../variants/index";
 import { burst, clamp, dist, ease, emit, fly, flash, lerp, over, polar, shift, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, softBeam } from "../kit";
 import { registerSkillVfx, skillKey } from "../registry";
@@ -848,4 +852,5 @@ const install = (): void => {
   registerSkillVfx(skillKey("krillmaw", "r"), depthCharge);
 };
 
-install();
+defineVariant("krillmaw-cinematic", "krillmaw", "Bản cũ: dòng xoáy và thủy lôi", install);
+VARIANTS.get("krillmaw-v2")?.install();

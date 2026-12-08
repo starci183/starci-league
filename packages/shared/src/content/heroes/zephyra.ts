@@ -1,65 +1,104 @@
-import { hasStatus, isAlive, removeStatus, statusFlag } from "../../engine/combat.ts";
-import type { HeroDef, StatusDef, World } from "../../engine/host.ts";
-import { rollCount } from "../../engine/rng.ts";
+import { aliveOf } from "../../engine/cast.ts";
+import { hasStatus, shieldUnit, statusFlag, totalShield } from "../../engine/combat.ts";
+import type { GameEvent } from "../../engine/events.ts";
+import type { HeroDef, StatusDef, UnitHooks, World } from "../../engine/host.ts";
+import type { CastContext } from "../../engine/skill.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
-import { aimedAtSide } from "../targeting.ts";
+import { aimedAtSide, topLinkIsSingleTarget } from "../targeting.ts";
 
 const B = BALANCE.zephyra;
-/** Stack on Zephyra: Tailwind (Gió Thuận). No cap; she loses p4 of it when she dies. */
-export const TAILWIND = "zephyra.tailwind";
-/** Stack on Zephyra: Shield her side received that has not yet made a whole Tailwind. */
-export const SHIELD_ACC = "zephyra.shieldAcc";
-/** Status id of Eye of the Storm (Mắt Bão). */
-export const EYE = "zephyra.eye";
-/** Stack on the Eye carrier: the AD and AP the Eye currently adds to its base stats (so it can be taken back exactly). */
-export const EYE_BONUS = "zephyra.eyeBonus";
-/** The Eye lasts until the Shield breaks: a turn count that never runs out and still survives JSON. */
-const FOREVER = Number.MAX_SAFE_INTEGER;
+/** Legacy mark-catalog identifier only; Zephyra no longer creates, reads or spends this resource. */
+export const TAILWIND: string = "zephyra.tailwind";
+const STORM = "zephyra.eye";
+const SHIELDS = ["shield", "shieldPhysical", "shieldMagic"] as const;
 
-/** Takes the Eye's AD/AP bonus back off the base stats. */
-const clearEyeBonus = (unit: Unit): void => {
-  const applied = unit.stacks[EYE_BONUS] ?? 0;
-  unit.base.ad -= applied;
-  unit.base.ap -= applied;
-  delete unit.stacks[EYE_BONUS];
-};
+const livingZephyra = (world: World, side: Unit["side"]): Unit | undefined =>
+  aliveOf(world, side).find((u) => u.heroId === "zephyra");
 
-/**
- * Keeps the Eye's AD/AP bonus equal to e3 × the carrier's current Shield. The bonus lives on the base stats as a tracked delta
- * (like Mordrek's Souls), so it adds up with other stat changes. No Shield or dead: the Eye ends, and its `onRemove` takes the
- * bonus back.
- */
-export const syncEye = (world: World, unit: Unit): void => {
-  if (!hasStatus(unit, EYE)) return;
-  if (!isAlive(unit) || unit.shield <= 0) {
-    removeStatus(world, unit, EYE);
-    return;
+// The engine merges grants of each Shield kind. Remember its full granted size, not just the last hit's remainder.
+// This is only per-layer bookkeeping, cleared on break; it never increases passive or skill power.
+// Serialized counters preserve the eventual transfer size through partial damage and reconnects.
+const trackShields = (unit: Unit): Array<number> => {
+  const broken: Array<number> = [];
+  for (const kind of SHIELDS) {
+    const previousKey = `zephyra.${kind}.remaining`;
+    const sizeKey = `zephyra.${kind}.size`;
+    const previous = unit.stacks[previousKey] ?? 0;
+    const current = unit[kind] ?? 0;
+    const size = (unit.stacks[sizeKey] ?? previous) + Math.max(0, current - previous);
+    if (previous > 0 && current === 0) broken.push(size);
+    // Clear all broken layers before emitting new Shield events, avoiding duplicate transfers in nested hooks.
+    unit.stacks[previousKey] = current;
+    unit.stacks[sizeKey] = current > 0 ? size : 0;
   }
-  const bonus = Math.round(B.e3 * unit.shield);
-  const applied = unit.stacks[EYE_BONUS] ?? 0;
-  if (bonus === applied) return;
-  unit.base.ad += bonus - applied;
-  unit.base.ap += bonus - applied;
-  unit.stacks[EYE_BONUS] = bonus;
+  return broken;
 };
 
-/** Eye of the Storm (docs/heroes/zephyra.md): +AD and +AP equal to e3 × the carrier's current Shield, until the Shield breaks. */
+const stormCarrier = (world: World, side: Unit["side"]): Unit | undefined =>
+  aliveOf(world, side).find((u) => hasStatus(u, STORM));
+
+const stopWatching = (world: World, side: Unit["side"]): void => {
+  if (livingZephyra(world, side) || stormCarrier(world, side)) return;
+  // No listener can follow Shields while the passive and R are both absent. Do not revive stale pre-death layers.
+  for (const unit of world.state.units.filter((u) => u.side === side && !u.token)) {
+    for (const kind of SHIELDS) {
+      delete unit.stacks[`zephyra.${kind}.remaining`];
+      delete unit.stacks[`zephyra.${kind}.size`];
+    }
+  }
+};
+
+const passBrokenShields = (world: World, carrier: Unit, target: Unit): void => {
+  const broken = trackShields(target);
+  for (const size of broken) {
+    const owner = livingZephyra(world, carrier.side);
+    const storm = stormCarrier(world, carrier.side);
+    const source = storm ?? owner;
+    if (!source) continue;
+    // Adjacency follows the broken carrier's current lane; dead occupants and the summon slot are never recipients.
+    const next = aliveOf(world, carrier.side)
+      .filter((u) => u.hp > 0 && Math.abs(u.lane - target.lane) === 1
+        && (u === source || !statusFlag(world, u, "blocksAllyHelp")))
+      .sort((a, b) => a.hp - b.hp || a.lane - b.lane)[0];
+    if (next) shieldUnit(world, source, next, size * (storm ? 1 : B.p4));
+  }
+};
+
+const observeShields = (world: World, carrier: Unit, event: GameEvent): void => {
+  if (event.type === "shielded" && event.target.side === carrier.side && !event.target.token) {
+    trackShields(event.target);
+  }
+  if (event.type === "damageDealt" && event.target.side === carrier.side && !event.target.token) {
+    passBrokenShields(world, carrier, event.target);
+  }
+  if (event.type === "unitDied" && event.unit.side === carrier.side) passBrokenShields(world, carrier, event.unit);
+};
+
+const watchHit: NonNullable<UnitHooks["beforeAnyHit"]> = (_world, carrier, hit) => {
+  if (!hit.target.token && hit.target.side === carrier.side) trackShields(hit.target);
+};
+
+/** R's two-turn team wind, also functional on a copied cast without Zephyra's passive. Keeps its registered export/id. */
 export const eyeOfTheStorm: StatusDef = {
-  id: EYE,
-  name: "Mắt Bão",
+  id: STORM,
+  name: "Bão Lốc",
   harmful: false,
-  // Every event may have moved the Shield (a hit, a new Shield): follow it.
-  onEvent: (world, carrier) => syncEye(world, carrier),
-  // However the Eye ends (the Shield breaks, the carrier dies, a cleanse), the bonus goes with it.
-  onRemove: (_world, carrier) => clearEyeBonus(carrier),
+  beforeAnyHit: watchHit,
+  onRemove: (world, carrier) => stopWatching(world, carrier.side),
+  onEvent: (world, carrier, event) => {
+    // One observer per side, even when every ally carries R and the native passive is also present.
+    if (!livingZephyra(world, carrier.side) && stormCarrier(world, carrier.side) === carrier) observeShields(world, carrier, event);
+  },
 };
 
-/**
- * Zephyra, the Gale Sylph (docs/heroes/zephyra.md). Every Shield her side receives feeds Tailwind, which makes later Shields
- * thicker and shielded allies attack faster (engine hooks `beforeShield`, `shielded` and `attackSpeedBonus`). Q turns her side's Shields into damage and a Stun, E answers an enemy aiming at an
- * ally with a Shield and Eye of the Storm, R answers it with a Shield and a heal on the whole team.
- */
+const shieldAlly = (ctx: CastContext, base: number, ratio: number): void => {
+  const target = ctx.targets[0];
+  if (!target || target.side !== ctx.caster.side || target.token) return;
+  ctx.shield(target, ctx.power({ base, terms: [{ stat: "ap", ratio }] }));
+};
+
+/** Immediate shield support: flat shielded speed, Standby protection and broken Shields passed between adjacent lanes. */
 export const zephyra: HeroDef = {
   id: "zephyra",
   name: "Zephyra",
@@ -67,80 +106,49 @@ export const zephyra: HeroDef = {
   damageType: "magic",
   stats: { ...B.stats },
   passive: {
-    // Tailwind thickens every Shield her side receives by p2 per Tailwind (an Isolated ally only gets its own Shields, plain).
-    beforeShield: (world, carrier, s) => {
-      const { target } = s;
-      if (target.side !== carrier.side || (target !== carrier && statusFlag(world, target, "blocksAllyHelp"))) return;
-      s.amount *= 1 + B.p2 * (carrier.stacks[TAILWIND] ?? 0);
+    beforeAnyHit: watchHit,
+    onDeath: (world, carrier) => stopWatching(world, carrier.side),
+    onEvent: (world, carrier, event) => {
+      if (livingZephyra(world, carrier.side) !== carrier) return;
+      observeShields(world, carrier, event);
+      if (event.type === "standby" && event.side === carrier.side) {
+        const ally = aliveOf(world, carrier.side)
+          .filter((u) => u === carrier || !statusFlag(world, u, "blocksAllyHelp"))
+          .sort((a, b) => a.hp - b.hp || a.lane - b.lane)[0];
+        if (ally) shieldUnit(world, carrier, ally, B.p5);
+      }
     },
-    // Every p1 of Shield her side receives, the Tailwind bonus included, makes one more Tailwind.
-    onEvent: (_world, carrier, event) => {
-      if (event.type !== "shielded" || event.target.side !== carrier.side) return;
-      const acc = (carrier.stacks[SHIELD_ACC] ?? 0) + event.amount;
-      const made = Math.floor(acc / B.p1);
-      carrier.stacks[SHIELD_ACC] = acc - made * B.p1;
-      if (made > 0) carrier.stacks[TAILWIND] = (carrier.stacks[TAILWIND] ?? 0) + made;
-    },
-    // A shielded ally attacks p3 faster per Tailwind.
-    attackSpeedBonus: (_world, carrier, attacker) =>
-      attacker.side === carrier.side && attacker.shield > 0 ? B.p3 * (carrier.stacks[TAILWIND] ?? 0) : 0,
-    onDeath: (_world, carrier) => {
-      const wind = carrier.stacks[TAILWIND] ?? 0;
-      carrier.stacks[TAILWIND] = wind - Math.floor(wind * B.p4);
-    },
+    attackSpeedBonus: (world, carrier, attacker) =>
+      livingZephyra(world, carrier.side) === carrier && attacker.side === carrier.side && !attacker.token
+        && totalShield(attacker) > 0 && (attacker === carrier || !statusFlag(world, attacker, "blocksAllyHelp"))
+        ? B.p3 : 0,
   },
   skills: {
     Q: {
-      id: "zephyra.q",
-      slot: "Q",
-      name: "Gale Burst",
-      speed: "normal",
-      cost: B.q0,
-      target: { kind: "oneEnemy" },
-      resolve: (ctx) => {
-        // Reads the caster's side (a thief reads its own team) and does not spend the Shields.
-        const shields = ctx.world.state.units.filter((u) => u.side === ctx.caster.side && isAlive(u)).reduce((sum, u) => sum + u.shield, 0);
-        for (const target of ctx.targets) {
-          ctx.deal(target, ctx.power({ base: B.q1, terms: [{ stat: "ap", ratio: B.q2 }] }) + B.q3 * shields, "magic");
-          const turns = rollCount(ctx.world.state, ctx.power({ base: B.q4, terms: [{ stat: "ap", ratio: B.q5 }] }));
-          if (turns > 0 && isAlive(target)) ctx.status(target, "stun", turns);
-        }
-      },
+      id: "zephyra.q", slot: "Q", name: "Gió Giật", speed: "normal", cost: B.q0,
+      target: { kind: "oneAlly" },
+      resolve: (ctx) => shieldAlly(ctx, B.q1, B.q2),
     },
     E: {
-      id: "zephyra.e",
-      slot: "E",
-      name: "Eye of the Storm",
-      speed: "quick",
-      // Only as an answer: the chosen ally must be what the enemy attack or skill on top of the chain aims at.
+      id: "zephyra.e", slot: "E", name: "Mắt Bão", speed: "quick",
       cost: (world, caster, targets) => {
+        const top = world.state.chain.at(-1);
         const ally = targets[0];
-        return ally && aimedAtSide(world, caster.side).includes(ally) ? B.e0 : null;
+        return top && !top.trigger && !top.spell && topLinkIsSingleTarget(world)
+          && ally && aimedAtSide(world, caster.side).includes(ally) ? B.e0 : null;
       },
       target: { kind: "oneAlly" },
-      resolve: (ctx) => {
-        for (const target of ctx.targets) {
-          ctx.shield(target, ctx.power({ base: B.e1, terms: [{ stat: "ap", ratio: B.e2 }] }));
-          if (target.shield <= 0) continue;
-          ctx.status(target, EYE, FOREVER);
-          syncEye(ctx.world, target);
-        }
-      },
+      resolve: (ctx) => shieldAlly(ctx, B.e1, B.e2),
     },
     R: {
-      id: "zephyra.r",
-      slot: "R",
-      name: "Sky Embrace",
-      speed: "quick",
-      // A team save: only while an enemy attack or skill on top of the chain aims at one of the caster's allies.
-      cost: (world, caster) => (aimedAtSide(world, caster.side).length > 0 ? B.r0 : null),
+      id: "zephyra.r", slot: "R", name: "Bão Lốc", speed: "normal", cost: B.r0,
       target: { kind: "allAllies" },
       resolve: (ctx) => {
+        const allies = ctx.targets.filter((u) => u.side === ctx.caster.side && !u.token);
+        if (allies.length === 0) return;
         const amount = ctx.power({ base: B.r1, terms: [{ stat: "ap", ratio: B.r2 }] });
-        for (const target of ctx.targets) {
-          ctx.shield(target, amount);
-          ctx.heal(target, amount * B.r3);
-        }
+        for (const target of allies) ctx.status(target, STORM, B.r3);
+        for (const target of allies) ctx.shield(target, amount);
       },
     },
   },

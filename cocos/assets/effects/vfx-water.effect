@@ -1,0 +1,315 @@
+CCEffect %{
+  techniques:
+  - name: normal
+    passes:
+    - vert: sprite-vs:vert
+      frag: water-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one_minus_src_alpha
+          blendDstAlpha: one_minus_src_alpha
+      rasterizerState:
+        cullMode: none
+      properties: &props
+        c0: { value: [0.04, 0.2, 0.42, 1.0], editor: { type: color } }
+        c1: { value: [0.12, 0.44, 0.82, 1.0], editor: { type: color } }
+        c2: { value: [0.25, 0.88, 0.66, 1.0], editor: { type: color } }
+        c3: { value: [0.72, 1.0, 0.9, 1.0], editor: { type: color } }
+        c4: { value: [1.0, 1.0, 1.0, 1.0], editor: { type: color } }
+        p0: { value: [0.0, 0.0, 0.0, 0.0] }
+        p1: { value: [300.0, 80.0, 40.0, 0.0] }
+        p2: { value: [1.0, 0.0, 1.0, 1.0] }
+        p3: { value: [1.0, 1.0, 1.0, 1.0] }
+        p4: { value: [1.0, 12.0, 0.0, 0.0] }
+  - name: add
+    passes:
+    - vert: sprite-vs:vert
+      frag: water-fs:frag
+      depthStencilState:
+        depthTest: false
+        depthWrite: false
+      blendState:
+        targets:
+        - blend: true
+          blendSrc: src_alpha
+          blendDst: one
+          blendDstAlpha: one
+      rasterizerState:
+        cullMode: none
+      properties: *props
+}%
+
+CCProgram sprite-vs %{
+  precision highp float;
+  #include <builtin/uniforms/cc-global>
+  #if USE_LOCAL
+    #include <builtin/uniforms/cc-local>
+  #endif
+  in vec3 a_position;
+  in vec2 a_texCoord;
+  in vec4 a_color;
+  out vec4 color;
+  out vec2 uv0;
+  vec4 vert () {
+    vec4 pos = vec4(a_position, 1);
+    #if USE_LOCAL
+      pos = cc_matWorld * pos;
+    #endif
+    pos = cc_matViewProj * pos;
+    uv0 = a_texCoord;
+    color = a_color;
+    return pos;
+  }
+}%
+
+CCProgram water-fs %{
+  precision highp float;
+  #include <builtin/internal/embedded-alpha>
+  in vec4 color;
+  in vec2 uv0;
+  #pragma builtin(local)
+  layout(set = 2, binding = 12) uniform sampler2D cc_spriteTexture;
+  // c0..c4: ramp deep -> body blue -> sea green -> mint -> foam white.
+  // p0: x = mode (0 stream, 1 splash, 2 geyser), y = progress 0..1 (splash, geyser spray), z = seed, w = flow time.
+  // p1: stream = (length px, strip height px, width px, bow px); splash = unused; geyser = (quad width, quad height, column width, _).
+  // p3: noiseScale, distortion, head, tail (stream: head bulge + foam, tail thinning 0..1).
+  // p4: crown (splash tongues / geyser crown size), droplets (count 0..12 splash, 0..14 geyser), _, _.
+  // p2: stream = (reveal, cut, foam, glint); splash = (_, _, foam, glint); geyser = (reveal, _, foam, glint).
+  uniform Water {
+    vec4 c0;
+    vec4 c1;
+    vec4 c2;
+    vec4 c3;
+    vec4 c4;
+    vec4 p0;
+    vec4 p1;
+    vec4 p2;
+    vec4 p3;
+    vec4 p4;
+  };
+  float hash21 (vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise (vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x), mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
+  float fbm3 (vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 3; i++) { v += a * vnoise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+    return v / 0.875;
+  }
+  vec3 rampOf (float v) {
+    float x = clamp(v, 0.0, 1.0) * 4.0;
+    vec3 a = mix(c0.rgb, c1.rgb, clamp(x, 0.0, 1.0));
+    a = mix(a, c2.rgb, clamp(x - 1.0, 0.0, 1.0));
+    a = mix(a, c3.rgb, clamp(x - 2.0, 0.0, 1.0));
+    return mix(a, c4.rgb, clamp(x - 3.0, 0.0, 1.0));
+  }
+  // two scrolling noise layers warped by a slow flow field; `dir` is the flow direction (unit, in the noise plane)
+  vec2 flowWarp (vec2 p, vec2 dir, float t) {
+    return vec2(fbm3(p * 0.9 - dir * t * 1.3), fbm3(p * 0.9 + vec2(5.2, 1.3) - dir * t * 0.9)) - 0.5;
+  }
+  float heightAt (vec2 p, vec2 w, vec2 dir, float t) {
+    float h1 = fbm3(p * 1.7 + w * 1.3 - dir * t * 2.6);
+    float h2 = vnoise(p * 4.1 + w * 2.0 - dir * t * 4.6 + vec2(3.0, 7.0));
+    return h1 * 0.65 + h2 * 0.35;
+  }
+  // water shading at p: returns rgb, writes specular strength. `tilt` is an extra normal tilt (tube / dome shape).
+  vec3 shadeWater (vec2 p, vec2 dir, float t, vec2 tilt, float edge, out float spec, out float height) {
+    p *= p3.x;
+    vec2 w = flowWarp(p, dir, t) * p3.y;
+    float e = 0.07;
+    float h = heightAt(p, w, dir, t);
+    float hx = heightAt(p + vec2(e, 0.0), w, dir, t);
+    float hy = heightAt(p + vec2(0.0, e), w, dir, t);
+    vec2 g = vec2(hx - h, hy - h) / e * 0.55;
+    vec3 n = normalize(vec3(-g - tilt, 1.0));
+    vec3 l = normalize(vec3(-0.45, 0.6, 0.65));
+    float diff = clamp(dot(n, l), 0.0, 1.0);
+    vec3 hv = normalize(l + vec3(0.0, 0.0, 1.0));
+    spec = pow(max(dot(n, hv), 0.0), 42.0);
+    height = h;
+    float v = 0.04 + 0.3 * diff + 0.3 * (h - 0.25) + 0.2 * edge * edge;
+    return rampOf(v);
+  }
+
+  vec4 stream () {
+    float L = p1.x;
+    float H = p1.y;
+    float W = p1.z;
+    float s = uv0.x;
+    float t = p0.w;
+    float reveal = p2.x;
+    float cut = p2.y;
+    float xpx = s * L;
+    float y = (0.5 - uv0.y) * H;
+    float cy = p1.w * sin(3.14159 * s);
+    // wobble of the whole jet
+    cy += W * 0.07 * sin(xpx / W * 1.6 - t * 5.0) * smoothstep(0.0, 0.3, s);
+    float span = max(reveal - cut, 0.04);
+    float tf = clamp((s - cut) / span, 0.0, 1.0);
+    // head cap (rounded, a bulge of foam) and the source narrowing
+    float dh = (reveal - s) * L;
+    float cap = sqrt(clamp(1.0 - pow(1.0 - clamp(dh / (0.75 * W), 0.0, 1.0), 2.0), 0.0, 1.0));
+    float bulge = 1.0 + 0.28 * p3.z * (1.0 - smoothstep(0.0, 0.9 * W, dh)) * step(0.0, dh);
+    float src = mix(0.4, 1.0, smoothstep(0.0, 0.22, s));
+    float thin = mix(1.0 - 0.82 * p3.w, 1.0, smoothstep(0.0, 0.7, tf));
+    float hw = 0.5 * W * cap * bulge * src * thin * mix(0.9, 1.12, s);
+    // ragged edge: noise pushes the border in and out, more toward the tail
+    vec2 pn = vec2(xpx / W, (y - cy) / W);
+    float en = vnoise(vec2(pn.x * 2.4 - t * 3.2, pn.y * 2.2 + 3.0)) - 0.5;
+    float en2 = vnoise(vec2(pn.x * 5.5 - t * 6.0, pn.y * 4.0)) - 0.5;
+    float rag = 0.45 + 1.1 * (1.0 - tf);
+    float dd = abs(y - cy) / max(hw, 0.5) + (en * 0.55 + en2 * 0.25) * rag * 0.7;
+    float mask = 1.0 - smoothstep(0.78, 1.02, dd);
+    // the tail breaks into flecks
+    float brk = fbm3(pn * 2.6 - vec2(t * 2.0, 0.0));
+    mask *= smoothstep(0.0, 0.3, tf * 1.2 + (brk - 0.5) * 0.9 + 0.12);
+    mask *= step(0.0, dh);
+    float ls = (y - cy) / max(hw, 0.5);
+    float spec;
+    float height;
+    vec3 col = shadeWater(pn, vec2(1.0, 0.0), t, vec2(0.0, ls * 0.65), clamp(abs(ls), 0.0, 1.0), spec, height);
+    // foam: bright rim, bubbles, a white head, a frothy tail
+    float rim = smoothstep(0.55, 0.95, dd) * (0.55 + 0.9 * vnoise(vec2(pn.x * 3.0 - t * 4.0, pn.y * 3.0)));
+    float bub = smoothstep(0.7, 0.86, vnoise(pn * 6.5 - vec2(t * 5.0, 0.0))) * 0.6;
+    float headFoam = smoothstep(1.1 * W, 0.0, dh) * (0.5 + 0.7 * vnoise(pn * 4.0 + 1.3)) * p3.z;
+    float tailFoam = (1.0 - smoothstep(0.0, 0.55, tf)) * (0.5 + 0.6 * brk);
+    float foam = clamp((rim + bub * (0.4 + dd) + headFoam * 0.9 + tailFoam) * p2.z, 0.0, 1.0);
+    col = mix(col, c4.rgb, foam);
+    // glints slide along the jet
+    float gl = smoothstep(0.7, 0.92, vnoise(pn * vec2(3.0, 5.0) - vec2(t * 7.0, 0.0)));
+    col += c4.rgb * (spec * 0.9 + gl * 0.5 * (1.0 - foam)) * p2.w;
+    float a = mask * mix(0.94, 1.0, foam);
+    return vec4(col, a * color.a);
+  }
+
+  vec4 splash () {
+    vec2 q = (uv0 - 0.5) * 2.0;
+    q.y = -q.y;
+    float P = p0.y;
+    float seed = p0.z;
+    float t = p0.w;
+    float ep = 1.0 - pow(1.0 - P, 3.0);
+    float r = length(q);
+    float ang = atan(q.y, q.x);
+    vec2 dir = r > 0.001 ? q / r : vec2(1.0, 0.0);
+    // thrown-out tongues of water: a periodic noise over the angle sets how far each reaches
+    vec2 ring = vec2(cos(ang), sin(ang));
+    float tongues = fbm3(ring * 2.2 + seed) * 0.6 + vnoise(ring * 6.0 + seed * 1.7) * 0.4;
+    float reach = (0.2 + 0.74 * ep) * mix(0.8, 0.5 + 0.95 * tongues, p4.x);
+    float rn = (fbm3(q * 4.0 + seed + dir * t * -2.0) - 0.5) * 0.16;
+    float body = 1.0 - smoothstep(reach * 0.78, reach, r + rn);
+    // the sheet thins into a rim as it spreads
+    float hole = ep * 0.6;
+    body *= smoothstep(hole * reach, hole * reach + 0.12, r);
+    // streaks along the throw
+    float streak = vnoise(vec2(ang * 7.0 + seed, r * 2.2 - ep * 2.5));
+    body *= mix(0.55, 1.0, streak);
+    float spec;
+    float height;
+    vec3 col = shadeWater(q * 2.6 - dir * ep * 1.2, dir, t, -dir * 0.35 * smoothstep(0.1, 0.9, r / max(reach, 0.1)), r / max(reach, 0.1), spec, height);
+    float edgeK = smoothstep(reach * 0.55, reach * 0.95, r + rn);
+    float foam = clamp((edgeK * (0.55 + 0.9 * vnoise(q * 9.0 + seed)) + 0.25 * smoothstep(0.7, 0.9, vnoise(q * 12.0 - dir * t * 3.0))) * p2.z, 0.0, 1.0);
+    col = mix(col, c4.rgb, foam);
+    col += c4.rgb * spec * 0.8 * p2.w;
+    float fade = 1.0 - smoothstep(0.45, 1.0, P);
+    float a = body * fade;
+    // droplets thrown out, stretched along their flight
+    float dr = 0.0;
+    for (int i = 0; i < 12; i++) {
+      float fi = float(i);
+      float on = step(fi + 0.5, p4.y);
+      float ra = hash21(vec2(fi, seed)) * 6.28318;
+      float sp = 0.45 + 0.55 * hash21(vec2(fi * 1.7, seed + 2.0));
+      vec2 dv = vec2(cos(ra), sin(ra));
+      vec2 pos = dv * (0.1 + ep * (0.5 + 0.5 * sp)) - vec2(0.0, 0.34 * P * P);
+      vec2 dq = q - pos;
+      float along = dot(dq, dv) / (1.0 + 2.2 * (1.0 - P));
+      float side = dot(dq, vec2(-dv.y, dv.x));
+      float sz = 0.045 * (0.55 + hash21(vec2(fi, seed + 5.0))) * (1.0 - 0.6 * P);
+      dr += on * (1.0 - smoothstep(sz * 0.5, sz, length(vec2(along, side)))) * (1.0 - smoothstep(0.55, 1.0, P));
+    }
+    dr = clamp(dr, 0.0, 1.0);
+    col = mix(col, mix(c3.rgb, c4.rgb, 0.6), dr);
+    a = max(a, dr);
+    // a white-hot flash at the moment of impact
+    float flash = (1.0 - smoothstep(0.0, 0.3, P)) * (1.0 - smoothstep(0.0, 0.55, r)) * p2.w;
+    col = mix(col, c4.rgb, clamp(flash, 0.0, 1.0));
+    a = max(a, flash * 0.9);
+    a *= 1.0 - smoothstep(0.92, 1.0, r);
+    return vec4(col, a * color.a);
+  }
+
+  vec4 geyser () {
+    float W = p1.z;
+    float QW = p1.x;
+    float QH = p1.y;
+    float t = p0.w;
+    float P = p0.y;
+    float seed = p0.z;
+    float head = p2.x * QH;
+    float x = (uv0.x - 0.5) * QW;
+    float yb = (1.0 - uv0.y) * QH;
+    float cx = W * 0.05 * sin(yb / W * 1.5 - t * 3.0) * smoothstep(0.0, 0.5 * QH, yb);
+    // flared base, slim waist, swelling crown below the head
+    float flare = 1.0 + 0.8 * exp(-yb / (0.4 * W));
+    float crown = 1.0 + 0.85 * p4.x * smoothstep(head - 1.1 * W, head - 0.25 * W, yb);
+    float dh = head - yb;
+    float cap = sqrt(clamp(1.0 - pow(1.0 - clamp(dh / (0.7 * W), 0.0, 1.0), 2.0), 0.0, 1.0));
+    float hw = 0.5 * W * flare * crown * cap * mix(0.8, 1.0, smoothstep(0.0, 0.3 * QH, yb));
+    vec2 pn = vec2((x - cx) / W, yb / W);
+    float en = vnoise(vec2(pn.x * 2.2 + 3.0, pn.y * 2.4 - t * 3.8)) - 0.5;
+    float en2 = vnoise(vec2(pn.x * 5.0, pn.y * 5.0 - t * 7.0)) - 0.5;
+    float rag = 0.9 + 1.0 * smoothstep(0.3 * head, head, yb);
+    float dd = abs(x - cx) / max(hw, 0.5) + (en * 0.55 + en2 * 0.25) * rag * 0.7;
+    float mask = 1.0 - smoothstep(0.7, 0.98, dd);
+    mask *= step(0.0, dh) * step(0.0, yb);
+    float lsx = (x - cx) / max(hw, 0.5);
+    float spec;
+    float height;
+    vec3 col = shadeWater(pn, vec2(0.0, 1.0), t, vec2(lsx * 0.65, 0.0), clamp(abs(lsx), 0.0, 1.0), spec, height);
+    float rim = smoothstep(0.55, 0.95, dd) * (0.55 + 0.9 * vnoise(vec2(pn.x * 3.0, pn.y * 3.0 - t * 4.5)));
+    float bub = smoothstep(0.7, 0.86, vnoise(pn * 6.5 - vec2(0.0, t * 5.5))) * 0.6;
+    float crownFoam = smoothstep(1.3 * W, 0.0, dh) * (0.55 + 0.7 * vnoise(pn * 4.0 + 1.3));
+    float boil = (1.0 - smoothstep(0.0, 0.8 * W, yb)) * (0.5 + 0.7 * vnoise(pn * 5.0 + vec2(0.0, t * 3.0)));
+    float foam = clamp((rim + bub * (0.4 + dd) + crownFoam + boil) * p2.z, 0.0, 1.0);
+    col = mix(col, c4.rgb, foam);
+    float gl = smoothstep(0.7, 0.92, vnoise(pn * vec2(5.0, 3.0) - vec2(0.0, t * 7.0)));
+    col += c4.rgb * (spec * 0.9 + gl * 0.5 * (1.0 - foam)) * p2.w;
+    float a = mask * mix(0.94, 1.0, foam);
+    // spray thrown off the crown, falling back with the progress
+    float dr = 0.0;
+    for (int i = 0; i < 14; i++) {
+      float fi = float(i);
+      float on = step(fi + 0.5, p4.y);
+      float vx = (hash21(vec2(fi, seed)) - 0.5) * 2.4;
+      float vy = 0.7 + 0.9 * hash21(vec2(fi * 1.3, seed + 3.0));
+      vec2 pos = vec2(vx * P * W * 1.1, head + (vy * P - 1.9 * P * P) * W * 1.3 - 0.2 * W);
+      vec2 dq = vec2(x - cx, yb) - pos;
+      float sz = W * 0.055 * (0.6 + hash21(vec2(fi, seed + 7.0))) * (1.0 - 0.5 * P);
+      dr += on * (1.0 - smoothstep(sz * 0.5, sz, length(dq * vec2(1.0, 0.8)))) * step(0.02, P) * (1.0 - smoothstep(0.6, 1.0, P));
+    }
+    dr = clamp(dr, 0.0, 1.0);
+    col = mix(col, mix(c3.rgb, c4.rgb, 0.6), dr);
+    a = max(a, dr);
+    return vec4(col, a * color.a);
+  }
+
+  vec4 frag () {
+    vec4 tex = CCSampleWithAlphaSeparated(cc_spriteTexture, uv0);
+    vec4 o;
+    if (p0.x < 0.5) o = stream();
+    else if (p0.x < 1.5) o = splash();
+    else o = geyser();
+    o.a *= 0.0001 * tex.a + 1.0;
+    return o;
+  }
+}%

@@ -3,26 +3,30 @@
 Cua ẩn sĩ vỏ đá dung nham, pháp sư thợ chế tạo. Thay Rumble của source cũ (`starci-league-2`, hero `rumble`). Cua ẩn sĩ nhặt vỏ cũ
 làm nhà; Cinderclaw nhặt lá chiêu đã vào mộ làm chiêu của mình. Hình mẫu: `art/crab/ref-owner.jpg`.
 
-**Lối chơi (đề xuất, chờ thầy chốt): đào mộ.** Mộ bài của phe mình là kho phế liệu của Cinderclaw:
+**Lối chơi (thầy duyệt 02/12/2026, làm lại 05/12/2026): đào mộ.** Mộ bài của phe mình là kho phế liệu của Cinderclaw:
 - **Phế Liệu** = số lá chiêu đang nằm trong mộ phe mình. Mộ tự đầy dần theo ván (lá chiêu dùng xong vào mộ), không có trần, nên
   Cinderclaw là pháp sư **mạnh dần về cuối ván**: mọi chiêu cộng sát thương và Khiên theo Phế Liệu.
-- **Biến lá chết thành lá sống:** lá chiêu của đồng minh đã chết (hoặc chưa ra sân) nằm chết trên tay; Cinderclaw vứt nó xuống mộ để
-  nhặt một lá chiêu khác trong mộ lên làm **Vỏ** và tung như chiêu của mình.
-- **R tự nạp mộ (thầy chốt 29/11):** quăng **{r1} lá chiêu từ bộ bài** phe mình xuống mộ, **ưu tiên chiêu chưa có
-  trong mộ** (ngẫu nhiên trong số đó), rồi phun dung nham cả bàn theo Phế Liệu mới. Mộ vừa dày thêm vừa có thêm Vỏ mới để nhặt.
+- **Cả 3 chiêu tự nạp mộ:** Q và E vứt 1 lá chiêu, R vứt 3 lá chiêu của các tướng phe mình thẳng vào mộ (lá tạo mới, không lấy
+  từ bộ bài), **ưu tiên chiêu chưa có trong mộ**, rồi mới tính số theo Phế Liệu mới. Mộ vừa dày thêm vừa có thêm lựa chọn Vỏ.
+- **Nội tại ăn vào lượt rút chiêu:** tới lượt chọn rút chiêu cho Cinderclaw, hắn không nhận lá mới của mình mà nhặt 1 lá Q hoặc E
+  trong mộ lên làm **Vỏ**. Vỏ rẻ hơn, mạnh thêm theo Phế Liệu, nên cuối ván Vỏ là đòn chính của hắn.
+
+Thầy chốt 05/12/2026: "3 chiêu vứt chiêu xuống mộ, passive đổi thành thay vì tới lượt lấy chiêu thì lấy passive lên, giảm dame 3
+chiêu để buff cho nội tại".
+05/12: bộ bài không còn lá chiêu, nên chiêu tạo lá chiêu thẳng vào mộ.
 
 Khác Mordrek: Mordrek đốt bộ bài **đối thủ** để mạnh lên; Cinderclaw dùng lại mộ **phe mình**. Khác Mirri: Mirri copy R của địch
-đang sống trên sân; Cinderclaw dùng lại lá đã dùng, của bất kỳ ai phe mình.
+đang sống trên sân; Cinderclaw dùng lại lá Q, E đã dùng, của bất kỳ ai phe mình.
 
-Vai: **Pháp sư** · Máu 330 · Công 60 · Phép 0 · Giáp 30 · Kháng 32 (chờ chốt). Lá trong bộ: 8 Q, 8 E, 2 R. Mana trả từ bể chung.
-Luật chung: Q luôn yếu hơn E; không có trần tích lũy.
+Vai: **Pháp sư** · Máu 330 · Công 60 · Phép 0 · Giáp 30 · Kháng 32. Mana trả từ bể chung.
+Luật chung: Q và E ngang sức (thầy, 02/12/2026; trước đó Q luôn yếu hơn E); không có trần tích lũy.
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Scrap Shell | | | | Liên tục: Phế Liệu = số lá chiêu trong Mộ của bạn. Một lần mỗi lượt, trong Main Phase của bạn: bỏ 1 lá chiêu trên tay (không phải lá tạm hay Vỏ) xuống Mộ; chọn 1 lá chiêu Q hoặc E khác (không phải R) trong Mộ của bạn, thêm nó lên tay thành lá Vỏ. Vỏ rẻ hơn {p1} mana (sàn 0), được tung như chiêu của tướng này nhưng bỏ mọi khống chế; dùng xong thì biến mất, không về Mộ |
-| Q | Flame Pipe | thường | {q0} | tối đa {q1} địch | Chọn tối đa {q1} tướng địch; gây cho mỗi tướng {q2 + q4 × Phế Liệu + q3 × Phép} sát thương phép |
-| E | Magma Shell | Quick khi Cinderclaw bị nhắm | {e0} | bản thân | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tướng này nhận {e1 + e3 × Phế Liệu + e2 × Phép} Khiên, rồi nhận trạng thái Magma Shell đến hết lượt đối thủ: khi một tướng địch đánh vỡ Khiên của tướng này, gây cho tướng đó {e4} lượng Khiên bị phá sát thương phép |
-| R | Eruption | thường | {r0} | mọi địch | Chọn mọi tướng địch; bỏ {r1} lá chiêu từ Bộ bài của bạn xuống Mộ (ngẫu nhiên trong các lá chiêu chưa có trong Mộ, không đủ thì lấy ngẫu nhiên các lá chiêu còn lại, hết thì bỏ bấy nhiêu), rồi gây cho mỗi tướng địch {r2 + r4 × Phế Liệu + r3 × Phép} sát thương phép (Phế Liệu tính sau khi bỏ) |
+| Passive | Vỏ Phế Liệu | | | | Liên tục: Phế Liệu = số lá chiêu trong Mộ của bạn. Trong Draw Phase của bạn, khi bạn chọn rút chiêu cho tướng này: thay vì nhận 1 lá chiêu mới của tướng này, chọn 1 lá chiêu Q hoặc E (không phải R) trong Mộ của bạn, thêm nó lên tay thành lá Vỏ (vẫn nhận 1 lá Đánh thường như thường lệ; Mộ không có lá Q hay E thì rút chiêu như thường). Vỏ rẻ hơn {p1} mana (sàn 0), được tung như chiêu của tướng này nhưng bỏ mọi khống chế; sát thương, Khiên và hồi máu của Vỏ nhân (1 + {p2} × Phế Liệu); dùng xong thì biến mất, không về Mộ |
+| Q | Ống Lửa | thường | {q0} | tối đa {q1} địch | Chọn tối đa {q1} tướng địch; tạo {q5} lá chiêu mới thẳng vào Mộ của bạn (mỗi lá là chiêu Q, E hoặc R của một tướng phe bạn trên sân, còn sống hay đã chết; ưu tiên ngẫu nhiên trong các cặp tướng + ô chưa có trong Mộ, có đủ hết thì ngẫu nhiên trong mọi cặp), rồi gây cho mỗi tướng {q2 + q4 × Phế Liệu + q3 × Phép} sát thương phép (Phế Liệu tính sau khi tạo) |
+| E | Vỏ Dung Nham | Quick khi Cinderclaw bị nhắm | {e0} | bản thân | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tạo {e5} lá chiêu mới thẳng vào Mộ của bạn (mỗi lá là chiêu Q, E hoặc R của một tướng phe bạn trên sân, còn sống hay đã chết; ưu tiên ngẫu nhiên trong các cặp tướng + ô chưa có trong Mộ, có đủ hết thì ngẫu nhiên trong mọi cặp), rồi tướng này nhận {e1 + e3 × Phế Liệu + e2 × Phép} Khiên (Phế Liệu tính sau khi tạo), rồi nhận trạng thái Vỏ Dung Nham đến hết lượt đối thủ: khi một tướng địch đánh vỡ Khiên của tướng này, gây cho tướng đó {e4} lượng Khiên bị phá sát thương phép |
+| R | Phun Trào | thường | {r0} | mọi địch | Chọn mọi tướng địch; tạo {r1} lá chiêu mới thẳng vào Mộ của bạn (mỗi lá là chiêu Q, E hoặc R của một tướng phe bạn trên sân, còn sống hay đã chết; ưu tiên ngẫu nhiên trong các cặp tướng + ô chưa có trong Mộ, có đủ hết thì ngẫu nhiên trong mọi cặp), rồi gây cho mỗi tướng địch {r2 + r4 × Phế Liệu + r3 × Phép} sát thương phép (Phế Liệu tính sau khi tạo) |
 
 ## Tham số (balance)
 
@@ -35,79 +39,102 @@ Số đếm (lá, mục tiêu) tính theo đơn vị X,Y: phần nguyên chắc 
 | Phép | 0 | Phép |
 | Giáp | 30 | Giáp |
 | Kháng | 32 | Kháng phép |
-| p1 | 15 | Vỏ rẻ hơn bấy nhiêu mana (sàn 0) |
+| p1 | 25 | Vỏ rẻ hơn bấy nhiêu mana (sàn 0) (15 → 25, thầy 05/12/2026) |
+| p2 | 0,02 | Vỏ mạnh thêm bấy nhiêu phần mỗi Phế Liệu (2%; mới, thầy 05/12/2026) |
 | q0 | 15 | Mana của Q |
 | q1 | 3 | Số địch tối đa của Q (X,Y) |
-| q2 | 40 | Sát thương gốc của Q mỗi địch (20 → 40 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
+| q2 | 30 | Sát thương gốc của Q mỗi địch (40 → 30, thầy 05/12/2026) |
 | q3 | 0,25 | Tỉ lệ Phép của Q (25%) |
 | q4 | 1 | Sát thương Q cộng thêm mỗi Phế Liệu |
+| q5 | 1 | Số lá chiêu Q tạo thẳng vào mộ (X,Y; mới, thầy 05/12/2026) |
 | e0 | 30 | Mana của E |
-| e1 | 85 | Khiên gốc của E (60 → 85 ở lượt cân bằng 29/11, xem docs/BALANCE.md) |
+| e1 | 65 | Khiên gốc của E (85 → 65, thầy 05/12/2026) |
 | e2 | 0,6 | Tỉ lệ Phép của Khiên (60%) |
-| e3 | 4 | Khiên cộng thêm mỗi Phế Liệu |
+| e3 | 3 | Khiên cộng thêm mỗi Phế Liệu (4 → 3, thầy 05/12/2026) |
 | e4 | 0,3 | Kẻ phá Khiên chịu bấy nhiêu phần lượng Khiên nó phá (30%) |
+| e5 | 1 | Số lá chiêu E tạo thẳng vào mộ (X,Y; mới, thầy 05/12/2026) |
 | r0 | 60 | Mana của R |
-| r1 | 3 | Số lá chiêu R quăng từ bộ xuống mộ (X,Y) |
-| r2 | 80 | Sát thương gốc của R mỗi địch |
+| r1 | 3 | Số lá chiêu R tạo thẳng vào mộ (X,Y; trước 05/12 là quăng từ bộ bài) |
+| r2 | 60 | Sát thương gốc của R mỗi địch (80 → 60, thầy 05/12/2026) |
 | r3 | 0,6 | Tỉ lệ Phép của R (60%) |
-| r4 | 4 | Sát thương R cộng thêm mỗi Phế Liệu |
+| r4 | 3 | Sát thương R cộng thêm mỗi Phế Liệu (4 → 3, thầy 05/12/2026) |
 
 Buff/nerf: chỉ sửa số trong `packages/shared/src/content/balance.ts`.
 
-Q yếu hơn E: Q chia nhỏ ra tối đa {q1} mục tiêu (+{q4} mỗi Phế Liệu), E dày gấp 2,5–3 lần trên một người và đánh trả.
+Q và E ngang sức: Q chia ra tối đa {q1} mục tiêu (+{q4} mỗi Phế Liệu), E dày gấp 2–3 lần trên một người và đánh trả.
 
 ## Ví dụ (không đồ, chưa tính Kháng)
 
 Một ván 5v5, mỗi lượt hai bên dùng 1–2 lá chiêu: mộ phe mình có khoảng **10 lá chiêu ở vòng 5, 20 ở vòng 10, 35 ở vòng 15**.
+Phế Liệu trong bảng là số lúc chiêu tính số, tức là đã gồm lá chiêu vừa tự tạo vào mộ (Q, E thêm 1, R thêm 3).
 
-| Vòng | Phế Liệu | Q mỗi mục tiêu (×3) | Khiên E | R mỗi địch (Phế Liệu +3 trước khi đánh) |
-|---|---|---|---|---|
-| 5 | 10 | 50 | 125 | 132 |
-| 10 | 20 | 60 | 165 | 172 |
-| 15 | 35 | 75 | 225 | 232 |
+| Vòng | Phế Liệu | Q mỗi mục tiêu (×3) | Khiên E | R mỗi địch | Vỏ nhân |
+|---|---|---|---|---|---|
+| 5 | 10 | 40 | 95 | 90 | × 1,2 |
+| 10 | 20 | 50 | 125 | 120 | × 1,4 |
+| 15 | 35 | 65 | 170 | 165 | × 1,7 |
 
-Sau R, Q và E của Cinderclaw cũng mạnh thêm (+3 Phế Liệu).
+Ví dụ Vỏ: mộ phe mình có lá Q Đòn Câm Lặng của Valbrand. Tới Draw Phase, thầy chọn rút chiêu cho Cinderclaw và nhặt lá đó làm
+Vỏ (cộng 1 lá Đánh thường). Đòn Câm Lặng gốc: 56 + 140% × max(Công 60, Phép 0) = 140, giá 0 mana nên Vỏ cũng 0 mana:
+- **Phế Liệu 10:** 140 × (1 + 0,02 × 10) = **168** sát thương phép (trước Kháng; Valbrand Kháng 30 còn 129), không Câm Lặng.
+- **Phế Liệu 20:** 140 × 1,4 = **196** sát thương phép (Valbrand còn 151).
 
-Vỏ: vứt lá Q của Valbrand đã chết (lá chết, vô dụng) xuống mộ, nhặt lá E Eye of the Storm của Zephyra đã dùng lúc trước: Cinderclaw
-tung lại chiêu che Khiên cho đồng đội, rẻ hơn 15 mana. Lá R thì không nhặt được.
+Ví dụ khác: Vỏ Q Chưởng Bùa của Mirri: 70 + 28% × 60 = 86,8 → 104 ở Phế Liệu 10, 122 ở Phế Liệu 20; giá 5 − 25 → 0 mana. Lá R thì
+không nhặt được.
 
 ## Luật của Vỏ
 
-- Chỉ lấy **lá chiêu Q hoặc E** của bất kỳ tướng nào phe mình, **không bao giờ lấy R** (thầy chốt 30/11) trong mộ **phe mình**; không lấy lá chính vừa vứt.
-- Vỏ là lá đặc biệt trên tay: tính vào tay 10 lá, **không** biến mất cuối lượt (khác lá tạm), không bỏ xuống mộ được, bị Clasp cướp thì
+- Chỉ có một cách lấy Vỏ: lựa chọn **rút chiêu cho Cinderclaw** trong Draw Phase. Hành động "Nhặt Vỏ" mỗi lượt cũ (vứt 1 lá trên tay,
+  nhặt 1 lá trong mộ) đã bỏ (thầy 05/12/2026).
+- Chỉ lấy **lá chiêu Q hoặc E** của bất kỳ tướng nào phe mình, **không bao giờ lấy R** (thầy chốt 30/11), trong mộ **phe mình**. Người
+  chơi chọn lá nào; bot lấy lá đắt nhất. Lá nhặt rời mộ (Phế Liệu bớt 1). Mộ không có lá Q hay E thì Cinderclaw rút chiêu như mọi tướng.
+- Vỏ là lá đặc biệt trên tay: tính vào giới hạn tay 6 lá, **không** biến mất cuối lượt (khác lá tạm), không về mộ, bị Clasp cướp thì
   biến mất.
-- Tung Vỏ: `origin: recycled` (engine cần thêm). Theo luật mượn: đọc max(Công, Phép) của Cinderclaw, sát thương thành phép, dùng số
-  của chiêu gốc, nội tại của tướng gốc không chạy. **Bỏ mọi khống chế** (Choáng, Câm Lặng, Mù, Khiêu Khích, Say Mê...):
-  engine bỏ qua khi `origin === "recycled"`, module không cần biết. Giá = giá gốc − {p1}, sàn 0.
+- Tung Vỏ: `origin: recycled`. Theo luật mượn: đọc max(Công, Phép) của Cinderclaw, sát thương thành phép, dùng số của chiêu gốc,
+  nội tại của tướng gốc không chạy. **Bỏ mọi khống chế** (Choáng, Câm Lặng, Mù, Khiêu Khích, Say Mê...): engine bỏ qua khi
+  `origin === "recycled"`, module không cần biết. Giá = giá gốc − {p1}, sàn 0.
+- **Vỏ mạnh theo Phế Liệu:** sát thương, Khiên và hồi máu của Vỏ nhân (1 + {p2} × Phế Liệu), Phế Liệu đếm lúc Vỏ giải.
 
 ## Khi bị copy hoặc bị cướp
 
-- **Mirri copy Eruption:** quăng {r1} lá chiêu từ bộ **phe Mirri** xuống mộ phe Mirri (ưu tiên chiêu mộ phe Mirri chưa có), rồi đánh cả bàn theo Phế Liệu của phe Mirri.
-- **Clasp cướp Q, E, R của Cinderclaw:** đọc Phế Liệu theo mộ phe Clasp.
-- Phế Liệu đọc mộ phe người tung, nên chiêu nào cũng chạy được ở tay ai cũng được (không cần danh sách loại trừ).
+- **Mirri copy Ống Lửa hoặc Vỏ Dung Nham:** tạo 1 lá chiêu của **các tướng phe Mirri** vào mộ phe Mirri, rồi tính số theo Phế Liệu
+  của phe Mirri.
+- **Mirri copy Phun Trào:** tạo {r1} lá chiêu của **các tướng phe Mirri** vào mộ phe Mirri (ưu tiên chiêu mộ phe Mirri chưa có), rồi đánh
+  cả bàn theo Phế Liệu của phe Mirri.
+- **Clasp cướp Q, E, R của Cinderclaw:** tạo lá chiêu của các tướng phe Clasp vào mộ phe Clasp và đọc Phế Liệu theo mộ đó. Clasp cướp Vỏ thì Vỏ biến mất.
+- Phế Liệu đọc mộ phe người tung, nên chiêu nào cũng chạy được ở tay ai cũng được (không cần danh sách loại trừ). Hệ số nhân của
+  Vỏ chỉ là của Cinderclaw.
 
 ## Vì sao chọn Cinderclaw (why pick me)
 
-1. **Mạnh dần, không trần.** Mộ chỉ đầy thêm; cuối ván một R đánh cả bàn 200+, Khiên E dày như tướng đỡ đòn.
-2. **Lá chết thành lá sống.** Đồng đội chết, lá của họ trên tay vô dụng 3 vòng: Cinderclaw đổi chúng thành chiêu dùng được ngay.
-3. **Dùng lại Q, E hay của đồng đội.** Lá Q, E đồng minh đã dùng quay lại thêm lần nữa, rẻ hơn 15 mana (không lấy được R).
-4. **R tự nạp mộ.** Mộ còn trống cũng không sao: R quăng 3 lá chiêu từ bộ xuống rồi mới đánh, ưu tiên chiêu mộ chưa có, nên mỗi lá
-   quăng xuống là một lựa chọn Vỏ mới.
+1. **Mạnh dần, không trần.** Mộ chỉ đầy thêm; cuối ván R đánh cả bàn 160+, Vỏ mạnh thêm 70% ở 35 Phế Liệu.
+2. **Rút chiêu thành chọn chiêu.** Tới lượt rút chiêu, Cinderclaw không phó mặc may rủi Q, E, R: hắn chọn đúng lá Q, E hay nhất của
+   đồng đội trong mộ.
+3. **Dùng lại Q, E hay của đồng đội, rẻ hơn.** Vỏ rẻ hơn 25 mana, nhiều chiêu thành miễn phí.
+4. **Chiêu nào cũng nạp mộ.** Mộ còn trống cũng không sao: Q, E, R đều tạo lá chiêu của đội vào mộ trước, ưu tiên chiêu mộ chưa có,
+   nên mỗi lá là thêm Phế Liệu và thêm một lựa chọn Vỏ, không tốn lá nào của bộ bài.
 
 ## Điểm yếu và cách khắc chế
 
-- **Yếu đầu ván:** mộ trống, Q chỉ 40 mỗi mục tiêu.
+- **Yếu đầu ván:** mộ trống, Q chỉ khoảng 30 mỗi mục tiêu, R khoảng 60 mỗi địch.
+- **Lá vào mộ là ngẫu nhiên:** không chọn được chiêu nào được tạo. Lá tạo ra có thể là R (Vỏ không lấy R) hay chiêu yếu của đội, nên
+  Phế Liệu tăng chắc nhưng lựa chọn Vỏ tốt thì không chắc; đội ít tướng trên sân thì ít chiêu để tạo, mộ nhanh có đủ mọi cặp.
 - **Vỏ không có khống chế:** dùng lại chiêu Choáng của đồng đội chỉ còn phần sát thương.
-- **R ăn vào bộ bài:** mỗi R bớt 3 lá của bộ phe mình (2 lá R: 6 lá trên 170). Ván dài, đội có Cinderclaw cạn bài sớm hơn;
-  lá chiêu bị quăng là lá mình không còn rút được.
+- **Lấy Vỏ tốn lượt rút:** chọn rút chiêu cho Cinderclaw là bỏ lượt rút 2 lá từ bộ.
 - **Máu 330, pháp sư:** hạ sớm trước khi mộ đầy. Clasp cướp Vỏ thì Vỏ biến mất.
 
 ## Code
 
-Đã code (29/11/2026) trong `packages/shared/src/content/heroes/cinderclaw.ts`. Mọi số đọc từ `BALANCE.cinderclaw` (không có bậc
-chiêu). Số lá R quăng là `r1` theo đơn vị X,Y (`rollCount`). Engine thêm: `origin: "recycled"` (bỏ trạng thái có cờ
-`crowdControl`), lá Vỏ (`shell: true`, rẻ hơn `discount` của lá, đặt từ `p1`, dùng xong biến mất), hành động tướng `heroAction`
-(Nhặt Vỏ là `pickShell`). Lá E vừa tung đã nằm trong mộ nên cũng tính 1 Phế Liệu. Test trong `engine/engine.test.ts`.
+Đã code (29/11/2026, làm lại 05/12/2026) trong `packages/shared/src/content/heroes/cinderclaw.ts`. Mọi số đọc từ
+`BALANCE.cinderclaw` (không có bậc chiêu). Số lá Q, E, R tạo vào mộ là `q5`, `e5`, `r1` theo đơn vị X,Y (`rollCount`), qua
+`fillGraveFor` (dùng `fillGrave`: cặp tướng + ô lấy từ các tướng phe người tung trên sân, `cardSlots`; bộ bài không bị đụng tới).
+- Nội tại: `HeroDef.drawPick` (engine, 05/12/2026): `shellOptions` liệt kê lá Q/E trong mộ (mỗi chiêu một lá, đắt nhất trước), lựa
+  chọn Draw Phase là `{ kind: "skill", heroId: "cinderclaw", pick: <id lá trong mộ> }`; `takeShell` đưa lá đó lên tay thành Vỏ
+  (`shell: true`, `discount` = `p1`). Danh sách rỗng thì engine rút chiêu như thường. Hành động `pickShell` cũ đã xóa.
+- Hệ số Vỏ: `HeroDef.recycledPower` (engine, 05/12/2026) = `shellPower` = 1 + `p2` × Phế Liệu, nhân vào `amp` khi Vỏ giải.
+- Engine có sẵn: `origin: "recycled"` (bỏ trạng thái có cờ `crowdControl`), lá Vỏ dùng xong biến mất. Lá E vừa tung đã nằm trong mộ
+  nên cũng tính 1 Phế Liệu.
+- Test trong `engine/engine.test.ts` (nhặt Vỏ ở Draw Phase, mộ không có Q/E, Vỏ nhân theo Phế Liệu, Q và E tạo lá vào mộ kể cả của tướng đã chết, Mirri copy Q, R).
 
 ## Art
 

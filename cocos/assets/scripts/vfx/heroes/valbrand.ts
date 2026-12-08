@@ -22,7 +22,10 @@
 import type { Graphics } from "cc";
 import { angleOf, clamp, ease, emit, flash, lerp, mix, over, polar, shift, sparks, TAU, tint, UP, wait } from "../helpers";
 import { canvas, col, softBeam } from "../kit";
-import { basicKey, registerSkillVfx, skillKey } from "../registry";
+import { basicKey, effectOf, registerSkillVfx, skillKey } from "../registry";
+import "../variants/valbrand-v1";
+import "../scenarios/valbrand";
+import { defineVariant, VARIANTS } from "../variants/index";
 import { seeded } from "../shape";
 import type { Hop, Palette, Pt, VfxCtx } from "../types";
 
@@ -635,6 +638,7 @@ const verdictPayoff = (layer: Layer, at: Pt, p: Palette, k: number): void => {
   dustField(layer, at, g, Math.round(26 * k), 44 * k, 1.5, 30);
 };
 
+// Preserved cinematic effects below remain selectable; valbrand-v1 is installed as the default at the end.
 // ---- basic: wind gathers on the cut's trace, a held beat, one crescent, sparks (~1.0 s per hit) ----
 registerSkillVfx(basicKey("valbrand"), async (ctx) => {
   const p = ctx.palette;
@@ -811,3 +815,10 @@ registerSkillVfx(skillKey("valbrand", "r"), async (ctx) => {
   );
   await wait(ctx.layer, 0.3);
 });
+
+const cinematic = [basicKey("valbrand"), ...["p", "q", "e", "r"].map((slot) => skillKey("valbrand", slot))]
+  .map((key) => ({ key, effect: effectOf(key) }));
+defineVariant("valbrand-cinematic", "valbrand", "Bản cũ: thép điện ảnh", () => {
+  cinematic.forEach(({ key, effect }) => registerSkillVfx(key, effect));
+});
+VARIANTS.get("valbrand-v1")?.install();

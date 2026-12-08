@@ -1,12 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
-import { APPLES } from "../content/heroes/malus.ts";
 import { CANNON, GUN, RATTLER } from "../content/heroes/pyrra.ts";
 import { ISOLATED_PREY } from "../content/heroes/kaszhra.ts";
-import { STREAK } from "../content/heroes/tiffany.ts";
+import { HUNGER } from "../content/heroes/krillmaw.ts";
 import { hasStatus } from "./combat.ts";
-import { activateTrigger, attack, chooseSummon, createGame, discardCards, endStandby, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "./game.ts";
+import { activateTrigger, attack, chooseSummon, createGame, discardCards, endStandby, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw, RuleError } from "./game.ts";
 import { RULES } from "./rules.ts";
 import { createHost, loadPlugin, type HeroDef, type PluginHost, type World } from "./host.ts";
 import type { SkillModule } from "./skill.ts";
@@ -181,28 +180,46 @@ test("Pyrra chooses her gun only in her side's Standby Phase; the Standby waits 
   assert.throws(() => heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]), /Standby/);
 });
 
-test("Main-Phase hero actions: Malus's Apple gift taken from the Standby ends it; a refused one leaves the Standby as it was", () => {
-  const { world, ua: pyrra } = duel("pyrra", "valbrand");
-  const malus = addUnit(world, "A", "malus", 1);
+test("Main-Phase hero actions: one taken from the Standby ends it; a refused one leaves the Standby as it was", () => {
+  // Cinderclaw's once-a-turn Shell pick was the content example; it became his Draw Phase choice (owner, 2026-12-05), so a
+  // content-free hero with a Main-Phase action stands in for it.
+  const host = contentHost();
+  const skill = (slot: "Q" | "E" | "R"): SkillModule => ({ id: `mainprobe.${slot}`, slot, name: slot, speed: "normal", cost: 0, target: { kind: "self" }, resolve: () => {} });
+  loadPlugin(host, {
+    id: "mainprobe",
+    heroes: [{
+      id: "mainprobe", name: "Main Probe", role: "fighter", damageType: "physical",
+      stats: { maxHp: 500, ad: 50, ap: 0, armor: 0, mr: 0 },
+      actions: [{
+        id: "mark",
+        name: "Mark",
+        run: (_world, unit, [arg]) => {
+          if (arg !== "ok") throw new RuleError("Cần chọn 1 lá chiêu");
+          unit.stacks["mainprobe.mark"] = 1;
+        },
+      }],
+      skills: { Q: skill("Q"), E: skill("E"), R: skill("R") },
+    }],
+  });
+  const { world, ua: pyrra } = duel("pyrra", "valbrand", host);
+  const probe = addUnit(world, "A", "mainprobe", 1);
   assert.equal(world.state.step, "standby");
-  malus.stacks[APPLES] = 0;
-  assert.throws(() => heroAction(world, "A", malus.uid, "giveApple", [pyrra.uid]), /chưa có Táo/);
-  assert.equal(world.state.step, "standby", "the refused gift changed nothing");
-  malus.stacks[APPLES] = 1;
-  pyrra.hp -= 50;
-  heroAction(world, "A", malus.uid, "giveApple", [pyrra.uid]);
-  assert.equal(world.state.step, "main", "the gift is a Main-Phase action");
+  assert.throws(() => heroAction(world, "A", probe.uid, "mark", ["none"]), /lá chiêu/);
+  assert.equal(world.state.step, "standby", "the refused action changed nothing");
+  heroAction(world, "A", probe.uid, "mark", ["ok"]);
+  assert.equal(world.state.step, "main", "it is a Main-Phase action");
   assert.throws(() => heroAction(world, "A", pyrra.uid, "chooseGun", ["cannon"]), /Standby/);
 });
 
-test("Standby effects listen to `standby`, not to `turnStart`: Tiffany's streak grows once per own Standby Phase", () => {
-  const { world, ua: tiffany } = duel("tiffany", "valbrand");
-  assert.equal(tiffany.stacks[STREAK], 1, "her first Standby");
+test("Standby effects listen to `standby`, not to `turnStart`: Krillmaw's Hunger grows once per own Standby Phase", () => {
+  const { world, ua: krillmaw } = duel("krillmaw", "valbrand");
+  const first = krillmaw.stacks[HUNGER] ?? 0;
+  assert.ok(first > 0, "his first Standby");
   endTurn(world, "A");
   assert.ok(world.state.players.B.turnsTaken === 1, "B's turn");
-  assert.equal(tiffany.stacks[STREAK], 1, "not in the enemy's Standby");
+  assert.equal(krillmaw.stacks[HUNGER] ?? 0, first, "not in the enemy's Standby");
   while (world.state.turn !== "A") endTurn(world, world.state.turn);
-  assert.equal(tiffany.stacks[STREAK], 2);
+  assert.ok((krillmaw.stacks[HUNGER] ?? 0) > first);
 });
 
 test("hand limit 6 (owner, 2026-12-02; was 8), Yu-Gi-Oh style: nothing burns; above 6 lasting cards the End Phase waits for discardCards, then the turn passes", () => {

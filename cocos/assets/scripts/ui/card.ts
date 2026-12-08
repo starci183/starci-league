@@ -60,6 +60,8 @@ export type CardFace = {
   quick?: boolean;
   /** A small portrait of the hero who casts the card, on the art window's bottom-right corner (owner, 2026-11-29). */
   hero?: string;
+  /** Scales the name and type line (the match hand: names readable at a glance, board v3 2026-12-06). */
+  nameScale?: number;
 };
 
 /** Spec rect (top-left x, y, w, h on the 500×700 card) → centre point on a card of scale k. */
@@ -217,7 +219,7 @@ export const drawCard = (parent: Node, face: CardFace, width: number, x = 0, y =
     g2.fillColor = hex("#43d6c4");
     g2.roundRect(qx - 34 * k, qy - 12 * k, 68 * k, 24 * k, 10 * k);
     g2.fill();
-    if (k > 0.22) text(node, "QUICK", qx, qy, { size: Math.max(8, 18 * k), title: true, color: hex("#032a26") });
+    if (k > 0.22) text(node, "NHANH", qx, qy, { size: Math.max(8, 18 * k), title: true, color: hex("#032a26") });
   }
   if (hero) {
     // A small crown (three points on a band), rim2 with a glow.
@@ -257,10 +259,11 @@ export const drawCard = (parent: Node, face: CardFace, width: number, x = 0, y =
     text(node, foot, fx, fy, { size: Math.max(8, 18 * k), color: hex(t.accent) });
   }
   // Texts.
-  text(node, face.name, px, py, { size: Math.max(9, (hero ? 40 : 30) * k), title: true, width: plate.w * k - 12 * k });
+  const ns = face.nameScale ?? 1;
+  text(node, face.name, px, py, { size: Math.max(9, (hero ? 40 : 30) * k * ns), title: true, width: plate.w * k - 8 * k });
   if (!hero && face.type) {
     const [, ty] = at(k, 24, 556, 452, 28);
-    text(node, face.type.toUpperCase(), 0, ty, { size: Math.max(7, 20 * k), title: true, color: hex(t.accent), width: 440 * k });
+    text(node, face.type.toUpperCase(), 0, ty, { size: Math.max(7, 20 * k * Math.min(ns, 1.3)), title: true, color: hex(t.accent), width: 440 * k });
   }
   if (!hero && face.desc && k >= 0.3) {
     const [, dy] = at(k, 24, 598, 452, 82);

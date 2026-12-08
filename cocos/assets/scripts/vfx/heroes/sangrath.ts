@@ -25,6 +25,9 @@ import { paletteOf } from "../palettes";
 import { basicKey, registerSkillVfx, skillKey } from "../registry";
 import { seeded } from "../shape";
 import type { Hop, Palette, Pt, VfxCtx } from "../types";
+import "../variants/sangrath-v1";
+import "../scenarios/sangrath";
+import { VARIANTS } from "../variants/index";
 
 // ---- shared style helpers (copied from heroes/lirien.ts and adapted to this hero's material; docs/VFX.md "Phong cách chốt") ----
 
@@ -870,3 +873,7 @@ const install = (): void => {
 };
 
 install();
+
+// Default since 2026-12-02: variants/sangrath-v1.ts "Crimson price" (docs/VFX.md sections 13, 15; E is now the blood shield)
+// replaces the effects above; they stay in this file as the earlier "Cinematic" set (gallery scenarios: vfx/scenarios/sangrath.ts).
+VARIANTS.get("sangrath-v1")?.install();
