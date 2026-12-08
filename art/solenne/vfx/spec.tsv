@@ -1,0 +1,33 @@
+# SLOTS (look.md "Read the skill text first", "Force sets the kind"; docs/heroes/solenne.md + packages/shared/src/content/heroes/solenne.ts + BALANCE.solenne, kit of 2026-12-05 "Thầy chốt lại"):
+# slot	targets	melee/flying	force (from the numbers)	states applied / ended	VFX (v10; every layer in front of the cards, owner "vfx k nằm sau tướng"; mockups are a reference for spirit and wow)
+# basic	1 enemy (tank basic, Attack 64 physical)	melee: nothing leaves Solenne's card; the sword TIP strikes at the target	LIGHT (a basic is never Heavy): 0.9 W, 3 fr, 0.35 s, 2 px, ~4 debris, core 50%	none of its own (P may stun after it: that is P's moment)	tip 0.5 W thrusts in, 0.9 W star flash on the centre; the smear rich like the mockup
+# P	the enemy hero an ally hit (15%) or Solenne hit (2 x = 30%); first 3 hits on EACH target per action	no travel (passive): plays ON the stunned card, after the hit that caused it	HEAVY (applies Stun 1 turn; no damage of its own): 1.2 W, 6 fr hold, 0.6 s, 8 px, ~14 debris, core 100%	applies stun (shared CC look + icon); the +2% max HP bonus on stunned enemies has no VFX	dawn starburst on the stunned card, ONE per card per action (ally hits: reaction group; Solenne's own casts: the stun lands with the link's statuses)
+# Q	the enemy opposite Solenne (opposite), QUICK	melee: the sun shield slams AT the target card (nothing crosses the river)	HEAVY (sure Stun 1 turn, no roll, 0 damage): 1.2 W core, 6 fr, 0.6 s, 8 px, ~14 debris, core 100%; wind-up 0.15 s (Quick)	applies stun (shared CC look after the VFX)	shield rams up into the card, dawn burst around it; no damage number
+# E	QUICK answer; the caster of the single-target link aimed at Solenne (any lane)	no travel in the text: the stabs appear AT the attacker card	3 x LIGHT (3% max HP = 15 physical each): 0.9 W, 3 fr, 0.35 s, 2 px, ~4 debris, core 50%	each stab may stun through P (30%); the stun lands after the VFX; a stunned attacker's link fails	three sword-tip stabs in sequence, each its own place and tilt, each its own number; never nested
+# R	every enemy hero, twice (allEnemies, 2 waves)	EXCEPTION whole-board (look.md): centred on the board centre (river midpoint); the dawn column falls onto the centre, the lotus blooms toward the enemy row, a ring of dawn light runs out and strikes each card	each wave HEAVY at its landing: 6 fr hold, ~14 debris at the centre; per card 1.2 W bloom, 5 px; 4% max HP = 20 magic per hit	each hit may stun through P (30%); stuns land after the wave that rolled them (needs match-fx to pass the link's own P statuses as beats, see handoff)	two waves, the second only after the first ends, larger and mirrored
+name	skill	kind	frames	w	refs	description	blend
+b-flash	basic	piece	1	2.003	assets/cut-b-flash.png	contact star flash (layer sep)	light
+q-burst	q	piece	1	4.993	assets/cut-q-burst.png	sunburst around the shield (layer sep)	light
+e-parry	e	piece	1	2.404	assets/cut-e-parry.png	parry arc + sparks on Solenne (layer sep)	light
+e-flash	e	piece	1	2.313	assets/cut-e-flash.png	star flash + streak on the attacker (layer sep)	light
+r-beam	r	piece	1	2.611	assets/cut-r-beam.png	dawn column from the board top (layer sep)	light
+r-crown	r	piece	1	6.255	assets/cut-r-crown.png	lotus crown + flares on the target (layer sep)	light
+r-side	r	piece	1	2.133	assets/cut-r-side.png	small bloom on a neighbour (layer sep)	light
+b-sword	basic	piece	1	2.886	assets/cut-b-sword.png	sword, diagonal point down-left (Blender-locked repaint)	solid
+b-aura	basic	piece	1	2.886	assets/cut-b-aura.png	dawn-light aura, same box and centre as b-sword: draw at the same pose, additive, over it	light
+q-shield	q	piece	1	1.488	assets/cut-q-shield.png	sun shield tilted back (Blender-locked repaint)	solid
+q-aura	q	piece	1	1.488	assets/cut-q-aura.png	dawn-light aura, same box and centre as q-shield: draw at the same pose, additive, over it	light
+e-sword	e	piece	1	0.74	assets/cut-e-sword.png	sword point down (Blender-locked repaint); tip at the card centre when x,y	solid
+e-aura	e	piece	1	0.74	assets/cut-e-aura.png	dawn-light aura, same box and centre as e-sword: draw at the same pose, additive, over it	light
+b-smear	basic	piece	1	1.6	assets/cut-b-smear.png	kit row	light
+b-star	basic	strip	3	0.9	assets/cut-b-star.png	kit row	light
+b-sparks	basic	particle	8	0.25	assets/cut-b-sparks.png	kit row	light
+q-sparks	q	particle	8	0.3	assets/cut-q-sparks.png	kit row	light
+q-petals	q	particle	6	0.35	assets/cut-q-petals.png	kit row	light
+e-sparks	e	particle	8	0.25	assets/cut-e-sparks.png	kit row	light
+p-sun	p	piece	1	2.0	assets/cut-p-sun.png	kit row	light
+p-glint	p	piece	1	0.6	assets/cut-p-glint.png	kit row	light
+p-bits	p	particle	8	0.22	assets/cut-p-bits.png	kit row	light
+r-petals	r	particle	6	0.45	assets/cut-r-petals.png	kit row	light
+r-bits	r	particle	8	0.2	assets/cut-r-bits.png	kit row	light
+r-flash	r	strip	4	1.0	assets/cut-r-flash.png	kit row	light

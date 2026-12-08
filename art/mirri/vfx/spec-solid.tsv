@@ -1,0 +1,7 @@
+r-c0	r	piece	1	0.7305	D:/Repositories/starci-league/art/mirri/vfx/pieces/copycat-0.png	normal
+r-c45	r	piece	1	0.5293	D:/Repositories/starci-league/art/mirri/vfx/pieces/copycat-45.png	normal
+r-c80	r	piece	1	0.168	D:/Repositories/starci-league/art/mirri/vfx/pieces/copycat-80.png	normal
+e-mirror	e	piece	1	0.6089	D:/Repositories/starci-league/art/mirri/vfx/pieces/mirror-calm.png	normal
+p-mirror	p	piece	1	0.5484	D:/Repositories/starci-league/art/mirri/vfx/pieces/mirror.png	normal
+p-card	p	piece	1	0.6209	D:/Repositories/starci-league/art/mirri/vfx/pieces/copycat-0.png	normal
+p-shard	p	particle	6	0.285	D:/Repositories/starci-league/art/mirri/vfx/pieces/p1/cut-shard.png	normal

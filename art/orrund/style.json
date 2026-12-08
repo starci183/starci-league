@@ -1,0 +1,39 @@
+{
+  "id": "orrund",
+  "name": "Orrund, the Living Mountain",
+  "refs": {
+    "identity": ["art/orrund/final/card.jpg"],
+    "quality": ["art/malus/final/malus-final.jpg", "art/ravessa/final/ravessa-final.jpg", "art/lirien/final/card.jpg"]
+  },
+  "palette": {
+    "background": "#20231D",
+    "accent": "#F7AC32",
+    "colors": [
+      {"name": "warm granite", "hex": "#8C806C"},
+      {"name": "stone highlight", "hex": "#C0B399"},
+      {"name": "moss", "hex": "#66734B"},
+      {"name": "emission core", "hex": "#FFF1CA"}
+    ]
+  },
+  "light": "upper-left material light; amber emission from core and seams; aura B backlight",
+  "identity": {
+    "face": "broad granite brow and angular jaw with two amber eyes",
+    "build": "huge living-rock giant with layered granite plates and massive stone forearms",
+    "must": ["warm granite plates", "amber magma seams", "small moss patches", "protective bearing"],
+    "never": ["human skin", "metal robot body", "hero-held weapon", "damage explosion"]
+  },
+  "props": [
+    {"name": "stone armour", "design": "thick irregular warm granite plates with amber seams and sparse moss", "size": "large overlapping layers on Orrund, shoulder-sized plates on allies"}
+  ],
+  "style": {
+    "medium": "bright hand-painted gouache with clean opaque masses and soft brushwork",
+    "modifiers": ["close framing", "aura B", "dark olive corners"],
+    "negative": ["photoreal", "3D render", "painted scenery in icons", "text or borders"]
+  },
+  "slots": {
+    "p": {"subject": "mountain core heart radiates armour plates to allied shoulders", "frame": true, "geometry": ["one core above three waist-up allies", "three outward stone plate paths"], "check": ["core is the brightest source", "one head and two arms per ally"]},
+    "q": {"subject": "three thick stone armour layers join into a stronger stack", "frame": true, "geometry": ["three overlapping layers on one diagonal with consistent perspective"], "check": ["joining seam conveys assembly, not an explosion"]},
+    "e": {"subject": "a stone slab absorbs one sword-tip impact", "frame": true, "geometry": ["one straight blade axis", "crossguard perpendicular to blade", "sword tip meets slab at one point"], "check": ["slab intact", "whole sword inside frame"]},
+    "r": {"subject": "mountain erupts into a protective stone ring around allies", "frame": true, "geometry": ["one perspective elliptical ring", "three waist-up allies inside ring", "mountain behind allies"], "check": ["allies clearly protected", "strongest aura of the set"]}
+  }
+}

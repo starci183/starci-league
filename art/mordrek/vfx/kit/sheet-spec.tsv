@@ -1,0 +1,26 @@
+name	skill	kind	frames	w	refs	description	blend
+b-blade	basic	piece	1	1.400	assets/cut-b-blade.png	shovel blade, haft stub (Blender-locked repaint)	solid
+b-smear	basic	piece	1	1.887	assets/cut-b-smear.png	green swing smear (layer sep)	solid
+b-flash	basic	piece	1	0.943	assets/cut-b-flash.png	contact star flash (layer sep)	solid
+q-blade	q	piece	1	1.200	assets/cut-q-blade.png	big shovel blade (Blender-locked repaint)	solid
+q-arcs	q	piece	1	3.813	assets/cut-q-arcs.png	two crescent arcs (layer sep)	solid
+q-flash	q	piece	1	2.469	assets/cut-q-flash.png	impact flash (layer sep)	solid
+q-heal	q	piece	1	2.469	assets/cut-q-heal.png	heal glow on Mordrek (layer sep)	solid
+e-mound	e	piece	1	1.822	assets/cut-e-mound.png	grave earth mound (layer sep)	solid
+e-blade	e	piece	1	0.750	assets/cut-e-blade.png	shovel thrusting up (Blender-locked repaint)	solid
+e-fire	e	piece	1	2.288	assets/cut-e-fire.png	soul fire + skulls (skulls on Blender-locked skull)	solid
+e-swirl	e	piece	1	1.965	assets/cut-e-swirl.png	soul swirl shield (layer sep)	solid
+r-lamp	r	piece	1	1.099	assets/cut-r-lamp.png	soul lantern (Blender-locked repaint)	solid
+r-spirit	r	piece	1	5.118	assets/cut-r-spirit.png	skull spirit (skulls on Blender-locked skull)	solid
+r-burst	r	piece	1	2.520	assets/cut-r-burst.png	impact burst (layer sep)	solid
+b-aura	basic	piece	1	1.550	assets/cut-b-aura.png	soul aura round the Blender shovel	solid
+q-aura	q	piece	1	1.856	assets/cut-q-aura.png	soul aura round the Blender shovel	solid
+e-aura	e	piece	1	0.872	assets/cut-e-aura.png	soul aura round the Blender shovel	solid
+e-shards	e	particle	6	0.42	assets/cut-e-shards.png	spectral soul-shield shards, 6	solid
+e-implode	e	piece	1	1.7	assets/cut-e-implode.png	dark implosion before the shatter	solid
+q-burst	q	strip	4	1.25	assets/q-kit.png	impact burst 4 stages	solid
+dirt	q	particle	8	0.499	assets/q-kit.png	grave earth clods + stones	solid
+q-bits	q	particle	8	0.335	assets/q-kit.png	soul flecks, sparks, iron flakes	solid
+burn	p	strip	4	0.9	assets/p-kit.png	parchment card burning 4 stages	solid
+soul	p	particle	2	1.31	assets/p-kit.png	soul wisp with skull, tail right	solid
+p-bits	p	particle	8	0.289	assets/p-kit.png	embers, ash	solid

@@ -1,0 +1,81 @@
+{
+ "width_cm": 12.0,
+ "thickness_cm": 1.7999999999999998,
+ "teeth": 10,
+ "tooth_depth_pct_of_radius": 18,
+ "camera": "orthographic straight on (+Z), gear fills 80% of the frame; turn-* views share one scale",
+ "views": {
+  ":front": {
+   "euler_deg": [
+    0,
+    0,
+    0
+   ],
+   "extent_cm": [
+    11.818,
+    11.986
+   ],
+   "ortho_scale_cm": 14.982
+  },
+  ":tilt-a": {
+   "euler_deg": [
+    20,
+    0,
+    15
+   ],
+   "extent_cm": [
+    12.089,
+    11.734
+   ],
+   "ortho_scale_cm": 15.111
+  },
+  ":turn-front": {
+   "euler_deg": [
+    0,
+    0,
+    0
+   ],
+   "extent_cm": [
+    11.818,
+    11.986
+   ],
+   "ortho_scale_cm": 15.06
+  },
+  ":turn-34": {
+   "euler_deg": [
+    12,
+    -42,
+    0
+   ],
+   "extent_cm": [
+    10.137,
+    12.048
+   ],
+   "ortho_scale_cm": 15.06
+  },
+  ":turn-side": {
+   "euler_deg": [
+    0,
+    -90,
+    0
+   ],
+   "extent_cm": [
+    2.97,
+    11.986
+   ],
+   "ortho_scale_cm": 15.06
+  },
+  ":turn-top": {
+   "euler_deg": [
+    90,
+    0,
+    0
+   ],
+   "extent_cm": [
+    11.818,
+    2.97
+   ],
+   "ortho_scale_cm": 15.06
+  }
+ }
+}

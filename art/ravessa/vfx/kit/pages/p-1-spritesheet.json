@@ -1,0 +1,174 @@
+{
+ "cell": 256,
+ "board": [
+  1280,
+  720
+ ],
+ "items": {
+  "p-ring": {
+   "blend": "add",
+   "offset": [
+    414,
+    314
+   ],
+   "frames": [
+    {
+     "x": 2,
+     "y": 2,
+     "w": 396,
+     "h": 406
+    }
+   ]
+  },
+  "p-kunai-7": {
+   "blend": "normal",
+   "offset": [
+    646,
+    548
+   ],
+   "frames": [
+    {
+     "x": 402,
+     "y": 2,
+     "w": 97,
+     "h": 122
+    }
+   ]
+  },
+  "p-kunai-8": {
+   "blend": "normal",
+   "offset": [
+    651,
+    346
+   ],
+   "frames": [
+    {
+     "x": 503,
+     "y": 2,
+     "w": 81,
+     "h": 106
+    }
+   ]
+  },
+  "p-kunai-1": {
+   "blend": "normal",
+   "offset": [
+    479,
+    390
+   ],
+   "frames": [
+    {
+     "x": 588,
+     "y": 2,
+     "w": 59,
+     "h": 91
+    }
+   ]
+  },
+  "p-kunai-2": {
+   "blend": "normal",
+   "offset": [
+    490,
+    522
+   ],
+   "frames": [
+    {
+     "x": 651,
+     "y": 2,
+     "w": 47,
+     "h": 91
+    }
+   ]
+  },
+  "p-kunai-9": {
+   "blend": "normal",
+   "offset": [
+    690,
+    419
+   ],
+   "frames": [
+    {
+     "x": 702,
+     "y": 2,
+     "w": 66,
+     "h": 85
+    }
+   ]
+  },
+  "p-kunai-3": {
+   "blend": "normal",
+   "offset": [
+    500,
+    623
+   ],
+   "frames": [
+    {
+     "x": 772,
+     "y": 2,
+     "w": 63,
+     "h": 56
+    }
+   ]
+  },
+  "p-kunai-6": {
+   "blend": "normal",
+   "offset": [
+    606,
+    350
+   ],
+   "frames": [
+    {
+     "x": 839,
+     "y": 2,
+     "w": 40,
+     "h": 47
+    }
+   ]
+  },
+  "p-kunai-10": {
+   "blend": "normal",
+   "offset": [
+    726,
+    490
+   ],
+   "frames": [
+    {
+     "x": 883,
+     "y": 2,
+     "w": 30,
+     "h": 33
+    }
+   ]
+  },
+  "p-kunai-4": {
+   "blend": "normal",
+   "offset": [
+    506,
+    477
+   ],
+   "frames": [
+    {
+     "x": 917,
+     "y": 2,
+     "w": 18,
+     "h": 24
+    }
+   ]
+  },
+  "p-kunai-5": {
+   "blend": "normal",
+   "offset": [
+    563,
+    355
+   ],
+   "frames": [
+    {
+     "x": 939,
+     "y": 2,
+     "w": 26,
+     "h": 24
+    }
+   ]
+  }
+ }
+}

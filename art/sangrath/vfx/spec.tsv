@@ -1,0 +1,38 @@
+name	skill	kind	frames	w	blend	source
+b-smear	basic	piece	1	2.959	add	kit/basic-1-kit.png x F1.0
+b-flash	basic	piece	1	1.754	add	kit/basic-1-kit.png x F1.0
+b-streak	basic	piece	1	2.263	add	kit/basic-1-kit.png x F1.0
+b-drop	basic	particle	6	0.462	add	kit/basic-1-kit.png x F1.0
+b-blade	basic	piece	1	1.861	normal	kit/basic-2-kit.png x F0.237
+b-sheath	basic	piece	1	1.861	add	kit/basic-3-kit.png x F0.237
+b-wisp	basic	particle	3	0.593	add	kit/basic-3-kit.png x F0.237
+b-burst	basic	piece	1	0.703	add	kit/basic-3-kit.png x F0.237
+p-eye	p	strip	3	0.689	normal	kit/p-1b-kit.png x F0.3
+p-wisp	p	particle	2	0.408	add	kit/p-2-kit.png x F0.45
+p-glow	p	piece	1	0.879	add	kit/p-2-kit.png x F0.45
+p-drop	p	particle	5	0.126	add	kit/p-2-kit.png x F0.45
+q-crescent	q	piece	1	5.057	add	kit/q-1-kit.png x F0.72
+q-echo	q	piece	1	3.124	add	kit/q-1-kit.png x F0.72
+q-flash	q	piece	1	1.474	add	kit/q-1-kit.png x F0.72
+q-drop	q	particle	6	0.88	add	kit/q-1-kit.png x F0.72
+e-bubble	e	strip	4	1.575	add	kit/e-1-kit.png x F0.72
+e-ribbon	e	particle	2	0.808	add	kit/e-1-kit.png x F0.72
+e-glint	e	piece	1	0.632	add	kit/e-1-kit.png x F0.72
+x-burst	ebreak	strip	4	2.428	add	kit/ebreak-1-kit.png x F1.15
+x-flash	ebreak	piece	1	1.755	add	kit/ebreak-1-kit.png x F1.15
+x-frag	ebreak	particle	6	1.305	add	kit/ebreak-1-kit.png x F1.15
+x-drop	ebreak	particle	6	0.659	add	kit/ebreak-1-kit.png x F1.15
+r-demon	r	piece	1	4.821	normal	kit/r-1-kit.png x F0.56
+r-flame	r	strip	4	1.865	add	kit/r-2-kit.png x F1.0
+r-flare	r	piece	1	2.333	add	kit/r-2-kit.png x F1.0
+r-ground	r	piece	1	3.17	add	kit/r-2-kit.png x F1.0
+r-ember	r	particle	6	0.526	add	kit/r-2-kit.png x F1.0
+b-tip	basic	particle	2	0.8	normal	_work/kit3/basic-4-t1.png
+b-tipglow	basic	piece	1	1.214	add	_work/kit3/basic-5-t2.png
+b-hit	basic	strip	4	1.0	add	_work/kit3/basic-5-t2.png
+q-swirl	q	particle	2	2.2	add	_work/kit3/q-2-t1.png
+q-spray	q	particle	6	0.764	add	_work/kit3/q-2-t1.png
+r-demon2	r	piece	1	3.2	normal	_work/kit3/r-3-t4.png
+r-mist	r	particle	3	0.8	add	_work/kit3/r-4-t3.png
+r-shatter	r	strip	4	2.4	add	_work/kit3/r-4-t3.png
+r-revive	r	piece	1	0.8	add	_work/kit3/r-4-t3.png

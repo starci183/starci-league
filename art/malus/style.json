@@ -79,7 +79,10 @@
   ],
   "slots": {
     "p": {
-      "subject": "one big ripe red apple with two leaves dropping from a bark branch into soft amber light, a few golden motes rising"
+      "subject": "(v4 passive Mùa Táo: the tree bears Apples every turn) one big ripe red apple HANGING on a bark branch, its short brown stem firmly attached to the branch, two leaves beside it, a warm amber glow radiating from the apple, a few golden motes",
+      "check": [
+        "the stem is attached to the branch: the apple hangs, it is not falling (owner 2026-12-02: \"sao P táo không ở trên cây\")"
+      ]
     },
     "q": {
       "subject": "gnarled bark roots burst up and coil around the legs and waist of a dark enemy figure (rim light), amber sparks at the grip",

@@ -1,0 +1,26 @@
+name	skill	kind	frames	w	refs	desc	blend
+tip	basic,q,p,e,r	piece	1	0.250	tips	fresh imagegen kit tips	normal
+tip2	basic,q,p,e,r	piece	1	0.253	tips	fresh imagegen kit tips	normal
+bsmear	basic	piece	1	0.395	basic-L	fresh imagegen kit basic-L	light
+bflash	basic	strip	4	0.750	basic-L	fresh imagegen kit basic-L	light
+bspark	basic	particle	6	0.196	basic-L	fresh imagegen kit basic-L	light
+qcres	q	piece	1	0.980	q-L	fresh imagegen kit q-L	light
+qring	q	piece	1	1.347	q-L	fresh imagegen kit q-L	light
+qstar	q	strip	4	1.000	q-L	fresh imagegen kit q-L	light
+qleaf	q	particle	6	0.309	q-L	fresh imagegen kit q-L	light
+eburst	e	strip	4	1.000	e-L	fresh imagegen kit e-L	light
+esmoke	e	particle	6	0.561	e-L	fresh imagegen kit e-L	light
+eshadowL	e	strip	4	0.900	e-L3	fresh imagegen kit e-L3	light
+eshadowR	e	strip	4	0.771	e-L3	fresh imagegen kit e-L3	light
+eblow	e	piece	1	1.300	e-L3b	fresh imagegen kit e-L3b	light
+lotus	r	strip	4	2.000	r-L	fresh imagegen kit r-L	light
+rstar	r	strip	4	1.418	r-L	fresh imagegen kit r-L	light
+rflare	r	piece	1	1.149	r-L	fresh imagegen kit r-L	light
+rmote	r	particle	6	0.301	r-L	fresh imagegen kit r-L	light
+rtrail	r	piece	1	0.750	r-L2	fresh imagegen kit r-L2	light
+rtrail2	r	piece	1	0.339	r-L2	fresh imagegen kit r-L2	light
+rcurve1	r	piece	1	1.251	r-L3	fresh imagegen kit r-L3	light
+rcurve2	r	piece	1	2.000	r-L3	fresh imagegen kit r-L3	light
+pswirl	p	strip	3	1.450	p-L	fresh imagegen kit p-L	light
+ptrail	p	piece	1	0.298	p-L	fresh imagegen kit p-L	light
+ppulse	p	strip	3	0.722	p-L	fresh imagegen kit p-L	light

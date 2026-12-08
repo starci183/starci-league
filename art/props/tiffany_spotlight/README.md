@@ -1,0 +1,5 @@
+# tiffany_spotlight (locked prop)
+Reference icon: art/tiffany/final/r-grand-concert.png (the two stage lamps). Script: art/tiffany/vfx/_work/props/spotlight_prop.py (CLI: --turnaround | --piece rx ry rz; masks and sheet via art/tiffany/vfx/_work/props/make_sheet.py).
+Measurements (cm), can centre at the origin, lens toward +Z: PAR can 20 dia x 32 long, bezel 21.6 wide with a rim torus, recessed glowing pale-teal glass disc 18 across, 6 cooling fins (21.8 wide) on the back half, back dome cap + 5 cm knob. Hanging U yoke: arms at x +-13.4 (25 tall), pivot knobs, crossbar 28 wide at y 22.8, mounting clamp (6 wide pipe clamp + bolt) on top at y 28.5. The can is pitched 45 deg up inside the yoke (PITCH in the script).
+Files: tiffany_spotlight.blend (unrotated pose), turnaround.png (yaw 50, yaw 90, rx 20 yaw 30, rx -25 yaw -50), piece-left.png (yaw +50: lens up-right, stands at the LEFT end), piece-right.png (yaw -50: the mirror, lens up-left, RIGHT end), plus piece-left-mask.png and piece-right-mask.png (white silhouette on transparent).
+VFX uses: piece-left and piece-right only. Note: the icon lamps hang from the arch; here the yoke clamp is on top as briefed.

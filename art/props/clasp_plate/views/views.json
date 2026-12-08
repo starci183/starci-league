@@ -1,0 +1,183 @@
+{
+ "objects": {
+  "plate_a": {
+   "width_cm": 12.0,
+   "height_cm": 11.999999999999998
+  },
+  "plate_b": {
+   "width_cm": 9.0,
+   "height_cm": 12.115384615384615
+  }
+ },
+ "camera": "orthographic straight on (+Z), object fills 80% of the frame; turn-* views share one scale",
+ "views": {
+  "plate_a:front": {
+   "euler_deg": [
+    0,
+    0,
+    0
+   ],
+   "extent_cm": [
+    11.478,
+    11.073
+   ],
+   "ortho_scale_cm": 14.348
+  },
+  "plate_a:tilt-a": {
+   "euler_deg": [
+    20,
+    0,
+    15
+   ],
+   "extent_cm": [
+    11.406,
+    10.448
+   ],
+   "ortho_scale_cm": 14.257
+  },
+  "plate_a:icon-p": {
+   "euler_deg": [
+    10,
+    -35,
+    -20
+   ],
+   "extent_cm": [
+    9.751,
+    10.861
+   ],
+   "ortho_scale_cm": 13.576
+  },
+  "plate_a:turn-front": {
+   "euler_deg": [
+    0,
+    0,
+    0
+   ],
+   "extent_cm": [
+    11.478,
+    11.073
+   ],
+   "ortho_scale_cm": 14.348
+  },
+  "plate_a:turn-34": {
+   "euler_deg": [
+    12,
+    -42,
+    0
+   ],
+   "extent_cm": [
+    9.05,
+    10.819
+   ],
+   "ortho_scale_cm": 14.348
+  },
+  "plate_a:turn-side": {
+   "euler_deg": [
+    0,
+    -90,
+    0
+   ],
+   "extent_cm": [
+    2.979,
+    11.073
+   ],
+   "ortho_scale_cm": 14.348
+  },
+  "plate_a:turn-top": {
+   "euler_deg": [
+    90,
+    0,
+    0
+   ],
+   "extent_cm": [
+    11.478,
+    2.979
+   ],
+   "ortho_scale_cm": 14.348
+  },
+  "plate_b:front": {
+   "euler_deg": [
+    0,
+    0,
+    0
+   ],
+   "extent_cm": [
+    9.38,
+    12.203
+   ],
+   "ortho_scale_cm": 15.254
+  },
+  "plate_b:tilt-a": {
+   "euler_deg": [
+    20,
+    0,
+    15
+   ],
+   "extent_cm": [
+    7.8,
+    13.137
+   ],
+   "ortho_scale_cm": 16.421
+  },
+  "plate_b:icon-p": {
+   "euler_deg": [
+    12,
+    -40,
+    -30
+   ],
+   "extent_cm": [
+    10.622,
+    9.15
+   ],
+   "ortho_scale_cm": 13.278
+  },
+  "plate_b:turn-front": {
+   "euler_deg": [
+    0,
+    0,
+    0
+   ],
+   "extent_cm": [
+    9.38,
+    12.203
+   ],
+   "ortho_scale_cm": 15.254
+  },
+  "plate_b:turn-34": {
+   "euler_deg": [
+    12,
+    -42,
+    0
+   ],
+   "extent_cm": [
+    6.359,
+    11.927
+   ],
+   "ortho_scale_cm": 15.254
+  },
+  "plate_b:turn-side": {
+   "euler_deg": [
+    0,
+    -90,
+    0
+   ],
+   "extent_cm": [
+    2.093,
+    12.203
+   ],
+   "ortho_scale_cm": 15.254
+  },
+  "plate_b:turn-top": {
+   "euler_deg": [
+    90,
+    0,
+    0
+   ],
+   "extent_cm": [
+    9.38,
+    2.093
+   ],
+   "ortho_scale_cm": 15.254
+  }
+ }
+}

@@ -1,0 +1,68 @@
+# SLOTS (look.md "Read the skill text first"; docs/heroes/orrund.md + packages/shared/src/content/heroes/orrund.ts, read 2026-12-05):
+# slot	targets	melee/flying	force	states applied / ended	VFX (v10)
+# basic	1 enemy (tank basic, physical)	melee: nothing leaves Orrund's card	LIGHT 0.9 W, 3 frames, 0.35 s, 2 px	none	fist <= 0.5 W pops in at the target, strikes
+# P	whole team incl. Orrund (+Armor p1 + p3 x base armour, x2 on the two neighbours fixed at Standby), refreshed each own Standby and on entry	no travel (passive aura)	none (no damage)	P icon on every receiver, no number (amount in tooltip); orrund_p_end on death	one pulse at each own Standby: heart over Orrund, a plate settles on every receiver at once
+# Q	Núi Hút (Quick): the 3 enemies facing Orrund's lane and its neighbours, through the enemies' next turn; Orrund +q2 x base armour	no travel from Orrund's card (stone seams reach out along the ground)	none (no damage: no hit-stop, no shake, no shards)	shared Khiêu Khích (status 'taunted', shared icon + apply VFX) on the 3; orrund.pull on Orrund (Q icon, no number); ends expire: orrund_pull_expire on Orrund, the shared taunt end on the 3	seams from Orrund to the 3, stone grips close on their near edge, one 5 px tug
+# E	1 ally targeted by an enemy physical hit (Quick)	no travel	none (reduces 1 hit; no shield, no heal, no reflect)	orrund.wall applied; ends break (hit used it) / expire (hit never came)	v13: slab rises from the ally card BOTTOM (feet) to chest height, in front (look.md "Grounded objects sit at the feet"); icon; enemy's own VFX; orrund_wall_break / orrund_wall_expire at the same anchor
+# R	self + team aura (P x r2 as Armor ONLY, no MR, for r1 own turns; Orrund stun-immune)	no travel (board-wide scene)	none (no damage: no hit-stop, no shake)	R icon replaces P on every receiver, no number; ends expire: orrund_landslide_expire (built)	mockup scene: mountain with amber eyes in the river IN FRONT of the cards, rock field with glowing cracks behind the ally row
+q-slab-a	q	piece	1	1.35	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-slab-a.png	normal
+q-slab-b	q	piece	1	1.11	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-slab-b.png	normal
+q-slab-c	q	piece	1	0.92	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-slab-c.png	normal
+q-dust	q	particle	3	1.0	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-dust0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-dust1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-dust2.png	normal
+q-chip	q	particle	8	0.2	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip5.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip6.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-chip7.png	normal
+q-crack	q	piece	1	7.5	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-crack.png	add
+q-seam	q	piece	1	1.25	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-seam.png	add
+q-flare	q	piece	1	0.85	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-flare.png	add
+q-ember	q	particle	6	0.16	D:/Repositories/starci-league/art/orrund/vfx/pieces/q-ember0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-ember1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-ember2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-ember3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-ember4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/q-ember5.png	add
+e-slab	e	piece	1	1.5	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-slab.png	normal
+e-skirt	e	piece	1	1.62	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-skirt.png	normal
+e-chip	e	particle	8	0.18	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip5.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip6.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-chip7.png	normal
+e-slash	e	piece	1	1.3	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-slash.png	add
+e-spark	e	piece	1	1.0	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-spark.png	add
+e-crack	e	piece	1	0.6	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-crack.png	add
+e-flare	e	piece	1	0.7	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-flare.png	add
+e-streak	e	particle	6	0.28	D:/Repositories/starci-league/art/orrund/vfx/pieces/e-streak0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-streak1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-streak2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-streak3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-streak4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/e-streak5.png	add
+b-fist	basic	piece	1	1.05	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-fist.png	normal
+b-dust	basic	particle	3	0.9	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-dust0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-dust1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-dust2.png	normal
+b-chip	basic	particle	10	0.2	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip5.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip6.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip7.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip8.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-chip9.png	normal
+b-ring	basic	piece	1	1.3	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-ring.png	add
+b-crack	basic	piece	1	1.1	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-crack.png	add
+b-streak	basic	piece	1	0.45	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-streak.png	add
+b-spark	basic	particle	6	0.18	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-spark0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-spark1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-spark2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-spark3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-spark4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-spark5.png	add
+p-heart	p	piece	1	1.85	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-heart.png	normal
+p-plate2	p	piece	1	1.3	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-plate2.png	normal
+p-plate1	p	piece	1	1.0	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-plate1.png	normal
+p-chip	p	particle	8	0.22	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip5.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip6.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-chip7.png	normal
+p-thread	p	piece	1	2.2	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-thread.png	add
+p-halo	p	piece	1	1.6	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-halo.png	add
+p-rim	p	piece	1	1.1	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-rim.png	add
+p-flare	p	piece	1	0.8	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-flare.png	add
+p-mote	p	particle	6	0.15	D:/Repositories/starci-league/art/orrund/vfx/pieces/p-mote0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-mote1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-mote2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-mote3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-mote4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/p-mote5.png	add
+r-peak	r	piece	1	2.4	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-peak.png	normal
+r-pillar	r	particle	5	0.62	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-pillar0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-pillar1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-pillar2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-pillar3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-pillar4.png	normal
+r-boulder	r	particle	4	0.57	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-boulder0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-boulder1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-boulder2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-boulder3.png	normal
+r-chip	r	particle	8	0.15	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip5.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip6.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-chip7.png	normal
+r-glow	r	piece	1	7.5	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-glow.png	add
+r-burst	r	piece	1	1.8	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-burst.png	add
+r-cardglow	r	piece	1	1.15	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-cardglow.png	add
+r-ember	r	particle	8	0.15	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember5.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember6.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/r-ember7.png	add
+b-rumble	basic	piece	1	0.55	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-rumble.png	add
+b-cap	basic	piece	1	0.7	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-cap.png	add
+b-aura	basic	piece	1	1.35	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-aura.png	add
+b-wisp	basic	particle	6	0.3	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-wisp0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-wisp1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-wisp2.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-wisp3.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-wisp4.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-wisp5.png	add
+b-swirl	basic	piece	1	1.6	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-swirl.png	normal
+b-burst	basic	piece	1	1.7	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-burst.png	normal
+b-trail	basic	particle	3	0.75	D:/Repositories/starci-league/art/orrund/vfx/pieces/b-trail0.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-trail1.png|D:/Repositories/starci-league/art/orrund/vfx/pieces/b-trail2.png	normal
+r-rock0	r	piece	1	1.40	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-00.png	normal
+r-rock1	r	piece	1	1.54	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-01.png	normal
+r-rock2	r	piece	1	1.44	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-02.png	normal
+r-rock3	r	piece	1	1.08	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-03.png	normal
+r-rock4	r	piece	1	1.01	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-04.png	normal
+r-rock5	r	piece	1	1.10	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-05.png	normal
+r-rock6	r	piece	1	0.64	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-06.png	normal
+r-rock7	r	piece	1	0.55	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-6-07.png	normal
+r-crack0	r	piece	1	3.20	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-7-00.png	add
+r-crack1	r	piece	1	3.24	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-7-01.png	add
+r-crack2	r	piece	1	1.86	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-7-02.png	add
+r-crack3	r	piece	1	1.96	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-7-03.png	add
+r-crack4	r	piece	1	1.91	D:/Repositories/starci-league/art/orrund/vfx/pieces/r-7-04.png	add

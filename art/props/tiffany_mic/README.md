@@ -1,0 +1,5 @@
+# tiffany_mic (locked prop)
+Reference icon: art/tiffany/final/e-healing-ballad.png (card: art/tiffany/final/card.jpg). Script: art/tiffany/vfx/_work/props/mic_prop.py (CLI: --turnaround <out.png> | --piece rx ry rz <out.png>; masks and the 2x2 sheet via art/tiffany/vfx/_work/props/make_sheet.py).
+Measurements (cm), handle base at the origin, +Y up, gem faces +Z: round grille head 5.0 wide x 5.6 tall (centre y 19.7) with 10+10 spiral lattice bars; silver collar 5.4 wide y 16-17.7 plus lip; tapering handle y 0-16 (radius 0.85 to 1.15, = 3.2x head diameter), bands at y 0-1.2 and 3-3.5; faceted teal diamond gem 1.7x2.6 in a silver diamond frame at y 13.8; turquoise bow at y 9.6 (40% down): torus band, two loops 3.8 long, two swallow-tail tails 5.2 long, silver diamond knot.
+Files: tiffany_mic.blend, turnaround.png (front, 45 deg, tilt 20/30, tilt -25/20/-12), piece-front.png (rx 0 ry 0 rz 0), piece-tilt.png (rx 10 ry 25 rz -12), plus piece-front-mask.png and piece-tilt-mask.png (white silhouette on transparent, same camera).
+VFX uses: piece-front (mic upright, gem to camera) and piece-tilt (swung mic).

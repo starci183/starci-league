@@ -1,0 +1,9 @@
+#!/bin/bash
+# Mordrek VFX kits. Usage: bash paint_kits.sh [q p basic e r]  (all run in parallel)
+H="Hero: Mordrek, the hooded skeleton gravedigger; rusty brown iron shovel with a worn wooden haft, ghost-green and mint soul fire with teal wisps and white-hot mint cores, cream parchment cards, a bronze soul lantern, dark grave earth."
+K=D:/Repositories/starci-league/scripts/art/vfx_kit_paint.sh
+D=D:/Repositories/starci-league/art/mordrek/vfx/kit
+for s in ${@:-q p}; do case $s in
+q) bash $K $D q-kit fx-q.png,q-shovel-strike-256.png "$H" "THREE rows. ROW 1: the impact burst on a card in 4 STAGES left to right: 1 a small white-mint spark, 2 a round burst of mint-green light with a few thin rays, 3 the widest burst with green soul flame tongues, 4 a fading ring of green motes. ROW 2: 8 separate clods of dark grave earth and small grey-brown stones, different shapes and sizes, each with a faint green rim light. ROW 3: 8 small bits: 3 mint-green soul flame flecks, 3 tiny white-mint spark streaks, 2 tiny rusty iron flakes." & ;;
+p) bash $K $D p-kit fx-p.png,p-grave-toll-256.png "$H" "THREE rows. ROW 1: ONE cream parchment playing card (upright, exactly like the card in the P icon, plain parchment face with a darker worn border) shown in 4 STAGES of burning left to right, all the same card at the same size: 1 whole with green flame starting at its lower edge, 2 the lower third burnt away with tall ghost-green flames, 3 two thirds burnt away, curling, flames high, 4 only a small curled glowing scrap with green flame and ash. ROW 2: 2 separate friendly soul wisps: a mint-green soul flame with a tiny cute skull face and a soft tapering tail, the tail pointing to the right, then the same wisp a little smaller. ROW 3: 8 small bits: 4 green glowing embers and ash flakes, 2 tiny curled parchment ash scraps with a green glowing edge, 2 small mint spark flecks." & ;;
+esac; done; wait

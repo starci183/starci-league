@@ -36,15 +36,16 @@
   "light": "key light from the upper-left; jade-white light (near-white core, jade falloff) only where something glows",
   "identity": {
     "face": "a refined Korean-featured woman, sly half smile, amber eyes, long wavy auburn hair, faceted emerald drop earrings",
-    "build": "slender and graceful, pale warm skin; emerald silk dress with thin silver-edged straps",
+    "build": "slender and graceful, pale warm skin; a sleeveless emerald silk slip dress with thin silver-edged straps: shoulders and arms are BARE, no bracelet, bangle or ring: her only jewellery is the emerald drop earrings",
     "must": [
-      "the kunai is always the same design: leaf-shaped steel-silver blade with a centre ridge, silver collar, emerald-wrapped grip, round silver ring pommel"
+      "the kunai is always the same design and perfectly STRAIGHT: ring pommel, emerald-wrapped grip, silver collar and leaf-shaped blade all on ONE straight axis, mirror-symmetric (common/kunai.png, owner 2026-12-02: \"cán bị lệch\")"
     ],
     "never": [
       "armour",
       "a mask",
       "generic full-body men",
-      "realistic soldiers"
+      "realistic soldiers",
+      "sleeves, gloves or any fabric on her arms (owner 2026-12-02: \"avatar gốc đâu mặc áo?\")"
     ]
   },
   "props": [
@@ -78,13 +79,22 @@
       "check": [
         "exactly three cards plus the deck corner",
         "the kunai emblem is the kunai design"
+      ],
+      "frame": true,
+      "geometry": [
+        "every card is the same 5:7 rectangle in one true perspective (p-frame.png): never square, never skewed differently; the deck is a thick rectangular block (owner 2026-12-02: \"bộ bài bị lệch, sao bộ bài hình vuông\")",
+        "the kunai emblem sits on the top card's centre axis"
       ]
     },
     "q": {
-      "subject": "her slender hand (emerald bracelet) gripping a kunai in a reverse grip at the end of a fast horizontal slash left to right: a crisp jade-white crescent of light across the frame, thin at the start, thick and bright near the blade, a few jade sparks",
+      "subject": "her bare slender hand (no sleeve, NO bracelet or jewellery on the arm) gripping a kunai at the end of a fast horizontal slash left to right: a crisp jade-white crescent of light across the frame, thin at the start, thick and bright near the blade, a few jade sparks",
       "check": [
         "the hand has five fingers wrapped around the grip",
         "the slash arc is one clean crescent"
+      ],
+      "frame": true,
+      "geometry": [
+        "the kunai follows q-frame.png: one straight axis from ring to tip, never bent at the grip"
       ]
     },
     "e": {

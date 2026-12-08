@@ -1,0 +1,8 @@
+#!/bin/bash
+# Solenne light kits: ONE 1536x1024 canvas per skill, elements in rows on PURE BLACK (light pieces, drawn additive).
+# Usage: bash kit.sh <name> <mockup> <icon> "<rows text>"   -> assets/<name>.png
+cd "$(dirname "$0")/assets"
+n=$1; m=$2; ic=$3; rows=$4
+cp ../../mockup/$m _m-$n.png; cp ../../mockup/$ic _i-$n.png
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write --image=_m-$n.png --image=_i-$n.png -C . "With the built-in \$imagegen paint ONE image, canvas 1536x1024: a VFX SPRITE KIT of LIGHT elements for the skill effect shown in the first attached image (the approved board mockup) of Solenne, the Dawn Shield: dawn light in rose-gold, coral, peach and warm white with white-hot cores, exactly the colours of the mockup and of the skill icon (second image). Every element painted WHOLE and COMPLETE, all at ONE consistent scale, laid out in clean horizontal ROWS (the rows listed below, top to bottom), every element separated from the others by clear empty black space (nothing touches, nothing overlaps, nothing cut off at the canvas edge, generous black gaps between rows). $rows LOOK: the locked skill-icon concept: stylized painterly hand-painted fantasy, sfumato, soft planar rendering, luminous glow from within, soft lost-and-found edges, no outlines, no impasto, no grain. PURE BLACK background (#000000, nothing else: no haze, no stars, no ground). No text, no labels, no board, no cards, no character, no weapon. Save as $n.png. Reply with the path only." < /dev/null > run-$n.log 2>&1
+[ -f $n.png ] && echo "OK $n" || echo "FAIL $n"

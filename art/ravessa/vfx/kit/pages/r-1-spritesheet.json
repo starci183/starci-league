@@ -1,0 +1,254 @@
+{
+  "cell": 256,
+  "board": [
+    1280,
+    720
+  ],
+  "items": {
+    "r-streams-c": {
+      "blend": "add",
+      "offset": [
+        526,
+        148
+      ],
+      "frames": [
+        {
+          "x": 2,
+          "y": 2,
+          "w": 174,
+          "h": 255
+        }
+      ]
+    },
+    "r-streams-l": {
+      "blend": "add",
+      "offset": [
+        394,
+        166
+      ],
+      "frames": [
+        {
+          "x": 180,
+          "y": 2,
+          "w": 166,
+          "h": 205
+        }
+      ]
+    },
+    "r-streams-r": {
+      "blend": "add",
+      "offset": [
+        666,
+        180
+      ],
+      "frames": [
+        {
+          "x": 350,
+          "y": 2,
+          "w": 177,
+          "h": 194
+        }
+      ]
+    },
+    "r-glow": {
+      "blend": "add",
+      "offset": [
+        353,
+        310
+      ],
+      "frames": [
+        {
+          "x": 531,
+          "y": 2,
+          "w": 517,
+          "h": 172
+        }
+      ]
+    },
+    "r-lotus": {
+      "blend": "normal",
+      "offset": [
+        471,
+        299
+      ],
+      "frames": [
+        {
+          "x": 1052,
+          "y": 2,
+          "w": 289,
+          "h": 152
+        }
+      ]
+    },
+    "r-flash-2": {
+      "blend": "add",
+      "offset": [
+        543,
+        125
+      ],
+      "frames": [
+        {
+          "x": 1345,
+          "y": 2,
+          "w": 153,
+          "h": 129
+        }
+      ]
+    },
+    "r-darts-2": {
+      "blend": "normal",
+      "offset": [
+        567,
+        171
+      ],
+      "frames": [
+        {
+          "x": 1502,
+          "y": 2,
+          "w": 100,
+          "h": 92
+        }
+      ]
+    },
+    "r-flash-1": {
+      "blend": "add",
+      "offset": [
+        350,
+        150
+      ],
+      "frames": [
+        {
+          "x": 1606,
+          "y": 2,
+          "w": 105,
+          "h": 91
+        }
+      ]
+    },
+    "r-flash-3": {
+      "blend": "add",
+      "offset": [
+        788,
+        165
+      ],
+      "frames": [
+        {
+          "x": 1715,
+          "y": 2,
+          "w": 96,
+          "h": 75
+        }
+      ]
+    },
+    "r-darts-1": {
+      "blend": "normal",
+      "offset": [
+        385,
+        195
+      ],
+      "frames": [
+        {
+          "x": 1815,
+          "y": 2,
+          "w": 84,
+          "h": 63
+        }
+      ]
+    },
+    "r-darts-3": {
+      "blend": "normal",
+      "offset": [
+        765,
+        196
+      ],
+      "frames": [
+        {
+          "x": 1903,
+          "y": 2,
+          "w": 84,
+          "h": 62
+        }
+      ]
+    },
+    "r-kunai": {
+      "blend": "normal",
+      "offset": [
+        600,
+        171
+      ],
+      "frames": [
+        {
+          "x": 1535,
+          "y": 2,
+          "w": 33,
+          "h": 92
+        }
+      ],
+      "note": "the middle kunai of r-darts-2 (empty columns around it), thrown one by one (owner 2026-12-04)"
+    },
+    "r-aura": {
+      "blend": "add",
+      "offset": [
+        574,
+        118
+      ],
+      "frames": [
+        {
+          "x": 2,
+          "y": 261,
+          "w": 88,
+          "h": 180
+        }
+      ],
+      "note": "flight aura of r-kunai (tip up, trail down): aura local (44,54.5) = r-kunai tip (board 618.0,172.5); draw with the same anchor/rotation as r-kunai, pivot = the kunai tip"
+    },
+    "r-burst": {
+      "blend": "add",
+      "offset": [
+        558,
+        116
+      ],
+      "frames": [
+        {
+          "x": 94,
+          "y": 261,
+          "w": 120,
+          "h": 113
+        }
+      ],
+      "note": "contact burst centred on the r-kunai tip (board 618.0,172.5): burst local (60,56.5)"
+    },
+    "r-shade": {
+      "blend": "normal",
+      "offset": [
+        564,
+        108
+      ],
+      "frames": [
+        {
+          "x": 2,
+          "y": 445,
+          "w": 108,
+          "h": 200
+        }
+      ],
+      "note": "dark-violet normal-blend underlay of r-aura (owner 2026-12-05: the purple must survive); same pivot as r-aura (kunai tip 618,172.5)"
+    },
+    "r-violet": {
+      "blend": "add",
+      "offset": [
+        564,
+        108
+      ],
+      "frames": [
+        {
+          "x": 2,
+          "y": 649,
+          "w": 108,
+          "h": 200
+        }
+      ],
+      "note": "additive violet glow of r-aura shape (owner 2026-12-05: the purple must read); same pivot as r-aura"
+    }
+  }
+}
