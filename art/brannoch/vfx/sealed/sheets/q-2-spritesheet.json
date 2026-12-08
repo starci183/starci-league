@@ -1,0 +1,234 @@
+{
+ "cell": 256,
+ "board": [
+  1280,
+  720
+ ],
+ "items": {
+  "q-tip": {
+   "blend": "normal",
+   "offset": [
+    557,
+    125
+   ],
+   "frames": [
+    {
+     "x": 164,
+     "y": 2,
+     "w": 131,
+     "h": 108
+    }
+   ]
+  },
+  "q-trail-solid": {
+   "blend": "normal",
+   "offset": [
+    609,
+    132
+   ],
+   "frames": [
+    {
+     "x": 299,
+     "y": 2,
+     "w": 89,
+     "h": 108
+    }
+   ]
+  },
+  "gold-shard-4": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 392,
+     "y": 2,
+     "w": 12,
+     "h": 18
+    }
+   ]
+  },
+  "gold-flake-2": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 408,
+     "y": 2,
+     "w": 17,
+     "h": 18
+    }
+   ]
+  },
+  "gold-shard-1": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 429,
+     "y": 2,
+     "w": 12,
+     "h": 16
+    }
+   ]
+  },
+  "gold-shard-6": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 445,
+     "y": 2,
+     "w": 12,
+     "h": 16
+    }
+   ]
+  },
+  "gold-flake-6": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 461,
+     "y": 2,
+     "w": 18,
+     "h": 16
+    }
+   ]
+  },
+  "gold-shard-3": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 483,
+     "y": 2,
+     "w": 6,
+     "h": 14
+    }
+   ]
+  },
+  "gold-flake-1": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 493,
+     "y": 2,
+     "w": 12,
+     "h": 14
+    }
+   ]
+  },
+  "gold-flake-5": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 509,
+     "y": 2,
+     "w": 8,
+     "h": 14
+    }
+   ]
+  },
+  "gold-flake-4": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 521,
+     "y": 2,
+     "w": 16,
+     "h": 13
+    }
+   ]
+  },
+  "gold-flake-3": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 541,
+     "y": 2,
+     "w": 11,
+     "h": 12
+    }
+   ]
+  },
+  "gold-shard-2": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 556,
+     "y": 2,
+     "w": 12,
+     "h": 11
+    }
+   ]
+  },
+  "gold-shard-5": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 572,
+     "y": 2,
+     "w": 12,
+     "h": 10
+    }
+   ]
+  },
+  "q-burst": {
+   "blend": "add",
+   "offset": [
+    481,
+    80
+   ],
+   "frames": [
+    {
+     "x": 2,
+     "y": 114,
+     "w": 190,
+     "h": 135
+    }
+   ]
+  }
+ }
+}

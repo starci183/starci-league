@@ -1,0 +1,5 @@
+#!/bin/bash
+# Light piece for E (new icon 2026-12-05): the overload X of lightning over the seized card. Painted on black, cut as light.
+cd "$(dirname "$0")"
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write --image=e-seize-full.png -C . "With the built-in \$imagegen paint ONE image, canvas 1024x1024: a single game VFX LIGHT sprite: a big X made of two crossing crackling bolts of saturated teal-turquoise lightning with white-hot cores, exactly like the glowing X over the card in the attached skill icon, the two strokes about 600 px long crossing at the centre at about 70 degrees, thin forked side sparks, a soft teal glow where they cross. PURE BLACK background (#000000) everywhere else; only light. Stylized painterly fantasy (League of Legends / Hearthstone family), soft edges, no outlines, no grain. No card, no ring, no text. Save as p-e-xmark.png. Reply with the path only." < /dev/null > run-e-xmark.log 2>&1
+[ -f p-e-xmark.png ] && python D:/Repositories/starci-league/scripts/art/vfx_cut.py p-e-xmark.png cut-e-xmark.png light 1024 > /dev/null && echo "OK e-xmark" || echo "FAIL e-xmark"

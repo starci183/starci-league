@@ -1,0 +1,41 @@
+name	skill	kind	frames	src	blend	note
+b-trail	basic	piece	1	_work/layers/full-bb-trail.png	add	board px 1:1 with mockup
+b-axe	basic	piece	1	_work/../pieces/full-b-axe.png	normal	board px 1:1 with mockup
+b-flash	basic	piece	1	_work/layers/full-bq-flash.png	add	board px 1:1 with mockup
+streak	basic	piece	1	_work/../pieces/full-b-streak.png	add	board px 1:1 with mockup
+glint	basic	piece	1	_work/../pieces/full-b-glint.png	add	board px 1:1 with mockup
+chip	basic	particle	1	_work/layers/full-br-rocks.png	normal	board px 1:1 with mockup
+p-slash	p	piece	1	_work/layers/full-bp-slash.png	add	board px 1:1 with mockup
+p-chips	p	particle	1	_work/layers/full-bp-chips.png	normal	board px 1:1 with mockup
+p-axe	p	piece	1	_work/../pieces/full-p-axe.png	normal	board px 1:1 with mockup
+glint	p	piece	1	_work/../pieces/full-p-glint.png	add	board px 1:1 with mockup
+streak	p	piece	1	_work/../pieces/full-p-streak.png	add	board px 1:1 with mockup
+p-flare	p	piece	1	_work/layers/full-bq-flash.png	add	board px 1:1 with mockup
+q-trail	q	piece	1	_work/layers/full-bq-trail.png	add	board px 1:1 with mockup
+q-flash	q	piece	1	_work/layers/full-bq-flash.png	add	board px 1:1 with mockup
+q-axe	q	piece	1	_work/../pieces/full-q-axe.png	normal	board px 1:1 with mockup
+streak	q	piece	1	_work/../pieces/full-q-streak.png	add	board px 1:1 with mockup
+glint	q	piece	1	_work/../pieces/full-q-glint.png	add	board px 1:1 with mockup
+leaf	q	piece	1	_work/../pieces/full-q-leaf.png	add	board px 1:1 with mockup
+chip	q	particle	1	_work/layers/full-br-rocks.png	normal	board px 1:1 with mockup
+e-glow	e	piece	1	_work/layers/full-be-glow.png	add	board px 1:1 with mockup
+e-flash	e	piece	1	_work/layers/full-bq-flash.png	add	board px 1:1 with mockup
+streak	e	piece	1	_work/../pieces/full-e-streak.png	add	board px 1:1 with mockup
+glint	e	piece	1	_work/../pieces/full-e-glint.png	add	board px 1:1 with mockup
+chip	e	particle	1	_work/layers/full-br-rocks.png	normal	board px 1:1 with mockup
+e-chain	e	piece	1	_work/../pieces/full-e-chain.png	normal	board px 1:1 with mockup
+e-hook	e	piece	1	_work/../pieces/full-e-hook.png	normal	board px 1:1 with mockup
+e-link	e	piece	1	_work/../pieces/full-e-link.png	normal	board px 1:1 with mockup
+r-dust	r	piece	1	_work/../pieces/full-br-dust.png	normal	board px 1:1 with mockup
+r-pillar	r	piece	1	_work/layers/full-br-pillar.png	add	board px 1:1 with mockup
+r-flash	r	piece	1	_work/layers/full-br-flash.png	add	board px 1:1 with mockup
+r-axe	r	piece	1	_work/../pieces/full-r-axe.png	normal	board px 1:1 with mockup
+r-rocks	r	particle	1	_work/layers/full-br-rocks.png	normal	board px 1:1 with mockup
+streak	r	piece	1	_work/../pieces/full-r-streak.png	add	board px 1:1 with mockup
+glint	r	piece	1	_work/../pieces/full-r-glint.png	add	board px 1:1 with mockup
+r-flare	r	piece	1	_work/layers/full-bq-flash.png	add	board px 1:1 with mockup
+slot-basic	basic	slot	-	docs/heroes/brannoch.md + content/heroes/brannoch.ts	-	targets: the hero opposite only (locked at declare), 1 unit; MELEE (axe chop played AT the target, nothing travels); force LIGHT (100% AD = 74 phys, no CC): hit 0.9 W, 3 f stop, 0.35 s, 2 px shake, ~4 debris, core 50%; states: none applied (Momentum gain is P's beat, after)
+slot-p	p	slot	-	same	-	targets: self (Brannoch); no strike of its own; Momentum +1.5 per landed hit on a prey marked in an earlier round (first round only marks: no visible change); ON SELF once per action: one flare 1.1 W, 0.5 s, no stop, on his card AFTER the hit VFX, then the number ticks; loss (chain break by enemy move, own move, prey or self death) = number change only, the cause's VFX is the only effect (no P VFX); hidden prey key = no UI
+slot-q	q	slot	-	same	-	targets: the hero opposite only (locked at declare), 1 unit; MELEE (axe sweep AT the target); force MEDIUM (76 + 100% AD = 150 phys, no CC): hit 1.0 W, 4 f stop, 0.45 s, 4 px shake, ~8 debris, core 75%; then heal on self (1 HP per Momentum): leaves on his own card, a separate beat after the impact, HP bar moves when they land; states: none
+slot-e	e	slot	-	same	-	targets: any one enemy hero (oneEnemy, Taunt/Stealth respected); FLYING by text (chain + spearhead from his card centre: the hook travels); not opposite -> pulled to the opposite slot (card lifts and follows, the occupant slides flat); then hit; force MEDIUM (40 + 100% AD = 114 phys + root + lane lock): hit 1.0 W, 4 f stop, 0.45 s, 4 px shake, ~8 debris, core 75%; states applied: Root 1 turn (shared CC look) and brannoch.pinned Khoa Duong 1 turn (shared icon), shown by the match after the E VFX, never by E; states ended: none
+slot-r	r	slot	-	same	-	targets: the hero opposite only (locked at declare), 1 unit; MELEE strike from ABOVE the target (no travel from his card: the pillar falls onto the target); force HEAVY (150 + 0.8 AD + 6/Momentum TRUE, 209-350): hit 1.2 W core (+15% R allowed), debris to 1.8 W, 6 f stop, 0.6 s, 8 px shake, ~14 debris, core 100%; states: none applied; a kill returns the R card to hand (brannoch_return, card-zone VFX hand-side)

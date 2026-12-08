@@ -1,0 +1,219 @@
+{
+ "cell": 256,
+ "board": [
+  1280,
+  720
+ ],
+ "items": {
+  "b-tip": {
+   "blend": "normal",
+   "offset": [
+    575,
+    143
+   ],
+   "frames": [
+    {
+     "x": 188,
+     "y": 2,
+     "w": 88,
+     "h": 72
+    }
+   ]
+  },
+  "gold-shard-4": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 280,
+     "y": 2,
+     "w": 12,
+     "h": 18
+    }
+   ]
+  },
+  "gold-flake-2": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 296,
+     "y": 2,
+     "w": 17,
+     "h": 18
+    }
+   ]
+  },
+  "gold-shard-1": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 317,
+     "y": 2,
+     "w": 12,
+     "h": 16
+    }
+   ]
+  },
+  "gold-shard-6": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 333,
+     "y": 2,
+     "w": 12,
+     "h": 16
+    }
+   ]
+  },
+  "gold-flake-6": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 349,
+     "y": 2,
+     "w": 18,
+     "h": 16
+    }
+   ]
+  },
+  "gold-shard-3": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 371,
+     "y": 2,
+     "w": 6,
+     "h": 14
+    }
+   ]
+  },
+  "gold-flake-1": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 381,
+     "y": 2,
+     "w": 12,
+     "h": 14
+    }
+   ]
+  },
+  "gold-flake-5": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 397,
+     "y": 2,
+     "w": 8,
+     "h": 14
+    }
+   ]
+  },
+  "gold-flake-4": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 409,
+     "y": 2,
+     "w": 16,
+     "h": 13
+    }
+   ]
+  },
+  "gold-flake-3": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 429,
+     "y": 2,
+     "w": 11,
+     "h": 12
+    }
+   ]
+  },
+  "gold-shard-2": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 444,
+     "y": 2,
+     "w": 12,
+     "h": 11
+    }
+   ]
+  },
+  "gold-shard-5": {
+   "blend": "add",
+   "offset": [
+    0,
+    0
+   ],
+   "frames": [
+    {
+     "x": 460,
+     "y": 2,
+     "w": 12,
+     "h": 10
+    }
+   ]
+  },
+  "b-trail-solid": {
+   "blend": "normal",
+   "offset": [
+    525,
+    129
+   ],
+   "frames": [
+    {
+     "x": 2,
+     "y": 78,
+     "w": 182,
+     "h": 126
+    }
+   ]
+  }
+ }
+}

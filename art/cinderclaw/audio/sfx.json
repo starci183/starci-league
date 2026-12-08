@@ -1,0 +1,17 @@
+{
+ "basic-anticipation": {"prompt": "small ember fireball igniting in a bronze pipe, quick soft crackle and hiss, light gas whoomph, short, no music", "duration": 0.5, "influence": 0.6},
+ "basic-climax": {"prompt": "small fireball flying through air, fast rising fire whoosh with crackling embers, mid-pitch, short", "duration": 0.6, "influence": 0.6},
+ "basic-impact": {"prompt": "small fireball hitting a stone card, sharp fiery pop and splat with scattering ember crackle, short punchy, mid pitch", "duration": 0.6, "influence": 0.6},
+ "p-anticipation": {"prompt": "smoldering magma shell warming up, low glowing rumble with faint stone ticking, soft, short", "duration": 0.5, "influence": 0.6},
+ "p-climax": {"prompt": "ember flare bursting upward off a hot rock shell, soft airy fire swell with sparkling ember crackle, warm, magical but earthy", "duration": 0.8, "influence": 0.6},
+ "p-impact": {"prompt": "last embers fading and settling, quiet crackle and tick of cooling lava rock, gentle fade out", "duration": 0.6, "influence": 0.6},
+ "q-anticipation": {"prompt": "heavy bronze pipe recoil clank, deep metallic thud with a short pressurized gas hiss, low pitch, short", "duration": 0.7, "influence": 0.6},
+ "q-climax": {"prompt": "jet of flame blasting from a bronze cannon pipe, roaring fire whoosh splitting into three crackling streams, mid-low pitch", "duration": 0.9, "influence": 0.6},
+ "q-impact": {"prompt": "three small fiery explosions in quick succession, sharp bursting pops with crackle and ember sizzle, mid pitch, punchy", "duration": 0.8, "influence": 0.6},
+ "e-anticipation": {"prompt": "heavy stone and magma shell grinding shut, deep rocky scrape and glowing hiss, low pitch, short", "duration": 0.6, "influence": 0.6},
+ "e-climax": {"prompt": "golden blade slash cutting across a rock shell, bright metallic swish with a ringing scrape, quick, mid-high pitch", "duration": 0.7, "influence": 0.6},
+ "e-impact": {"prompt": "magma shell shattering into sparks, crunchy rock crack with a burst of hot glassy sparks and a short sizzle, mid pitch", "duration": 0.9, "influence": 0.6},
+ "r-anticipation": {"prompt": "volcano about to erupt, deep ground rumble building with grinding rock and bubbling lava, very low pitch, tense", "duration": 0.8, "influence": 0.6},
+ "r-climax": {"prompt": "massive lava column erupting upward, huge roaring fire and molten rock geyser surge with a deep bass boom, powerful, low pitch", "duration": 1.3, "influence": 0.6},
+ "r-impact": {"prompt": "molten lava splashing down over stone, heavy wet fiery splatter and sizzling crackle with deep thuds, fading into low rumble and hiss", "duration": 1.5, "influence": 0.6}
+}

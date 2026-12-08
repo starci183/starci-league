@@ -1,0 +1,10 @@
+#!/bin/bash
+# Repaint Kaszhra's claw pieces over the locked Blender guides (art/props/kaszhra_claw). Usage: bash paint_claw.sh q|basic|slash
+cd "$(dirname "$0")"
+STYLE="Paint in the locked skill-icon concept: stylized painterly hand-painted fantasy (League of Legends / Hearthstone family), sfumato, soft planar rendering, luminous glow from within, soft lost-and-found edges, no outlines; no impasto, no grain. ONE piece only, painted WHOLE and COMPLETE, nothing cut off at the canvas edge. No text, no character, no body, no hand, no arm, no sword, no hilt, no handle."
+BASE="With the built-in \$imagegen paint ONE VFX sprite piece, canvas 1024x1024: render-$1.png is the SHAPE GUIDE: follow its silhouette exactly (same outline, same teeth, same curve, same orientation and position in the frame), shape only; ignore its grey colour. Paint it as Kaszhra's mantis scythe-claw from the Q icon q-leaf-reap-256.png (card.jpg is the hero): a lime translucent leaf blade with pale ivory serrated teeth on the inner edge (the teeth clearly lighter, cream-ivory, than the lime blade)"
+KNOB=", a warm brown band wrapped round the blade base (the darker grey band in the guide) with the short green limb stub above it ending in a soft fade, no arm"
+TAIL=", glowing from within, white-hot yellow-lime light along the edge. $STYLE FLAT PURE MAGENTA background (#FF00FF, nothing else, no shadow, no haze, no magenta inside the art). Save as claw-$1.png. Reply with the path only."
+SMOOTH="${BASE/with a pale ivory serrated toothed edge/}"
+case $1 in slash) P="${BASE//pale ivory serrated teeth on the inner edge (the teeth clearly lighter, cream-ivory, than the lime blade)/pale ivory FINE regular serrated teeth (about 17 small even saw teeth) along the inner concave edge, on a clean smooth slim arc with long sharp tips, not chunky}$TAIL";; *) P="$BASE$KNOB$TAIL";; esac
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write --image=render-$1.png --image=q-leaf-reap-256.png --image=card.jpg -C . "$P" < /dev/null > assets/run-claw-$1.log 2>&1

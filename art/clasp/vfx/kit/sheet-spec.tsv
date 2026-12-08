@@ -1,0 +1,37 @@
+name	skill	kind	frames	w	refs	description	blend
+clamp	basic	particle	3	0.450	assets/basic-kit.png	3 clamps	solid
+hit-burst	basic	strip	4	0.887	assets/basic-kit.png	impact 4 stages	solid
+bits	basic	particle	8	0.334	assets/basic-kit.png	8 bits	solid
+p-bits	p	particle	8	0.2	assets/p-kit.png	bits	solid
+p-glow	p	piece	1	1.75	assets/cut-p-glow.png	soft oval halo of teal magnetic energy round his card, dark centre, edges fade (fresh imagegen round 1 2026-12-06, _work/r1/light.sh)	light
+magnet	q	piece	1	1.0	assets/cut-magnet.png	magnet clamp HEAD only: jaws up, one short brass collar with a rounded cap, no rings or pole (fresh imagegen over the Blender clasp_magnet guide, round 2 2026-12-06, _work/r1/paint_head.sh)	solid
+grab-burst	q	strip	4	0.91	assets/q-kit.png	grab burst 4 stages	solid
+q-bits	q	particle	8	0.207	assets/q-kit.png	bits	solid
+q-bloom	q	piece	1	1.60	assets/cut-q-bloom.png	round soft teal magnetic bloom behind the magnet bite (fresh imagegen round 1 2026-12-06)	light
+bolt	e	particle	2	1.20	assets/e-kit.png	2 forked bolts	solid
+e-card	e	particle	2	0.45	assets/e-kit.png	2 cards	solid
+zap	e	strip	4	1.30	assets/e-kit.png	zap burst 4 stages	solid
+e-bits	e	particle	8	0.20	assets/e-kit.png	bits	solid
+e-aura	e	piece	1	2.65	assets/cut-e-aura.png	hollow teal electric swirl aura round the lock ring, tips fade (fresh imagegen round 1 2026-12-06)	light
+r-rings	r	piece	1	9.0	assets/cut-r-rings.png	flat concentric static shock rings lying on the river, edges fade (fresh imagegen round 1 2026-12-06)	light
+r-card	r	particle	2	0.35	assets/r-kit.png	2 cards	solid
+r-burst	r	strip	4	1.0	assets/r-kit.png	strike burst 4 stages	solid
+r-bits	r	particle	8	0.2	assets/r-kit.png	bits	solid
+r-emblem	r	piece	1	1.25	assets/cut-r-emblem.png	emblem: teal drill, brass collar, arrow tip, SIDE BLADES like the R icon (Blender clasp_emblem, blades not horns 2026-12-05) (w 1.12 -> 1.25: emblem smaller than fxf-r)	solid
+q-flare	q	piece	1	0.829	assets/cut-q-flare.png	teal flare (grip glow at the enemy hand, landing flash) kit2	light
+card-trail	q	piece	1	1.806	assets/cut-card-trail.png	curved teal comet streak behind a flying card (head right) kit2	light
+card-halo	q	piece	1	0.887	assets/cut-card-halo.png	teal rounded-rect halo round a lifted card kit2	light
+r-bolt1	r	piece	1	1.340	assets/cut-r-bolt1.png	forked bolt, root left, 0 columns (straight up) kit2	light
+r-bolt2	r	piece	1	2.067	assets/cut-r-bolt2.png	forked bolt, 1 column kit2	light
+r-bolt3	r	piece	1	3.183	assets/cut-r-bolt3.png	forked bolt, 2 columns kit2	light
+r-static	r	piece	1	2.484	assets/cut-r-static.png	static crackle band on the enemy hand kit2	light
+p-plate	p	piece	1	0.750	assets/cut-p-plate.png	cream stone armour plate, brass trim kit2	solid
+p-gear	p	piece	1	0.540	assets/cut-p-gear.png	brass gear, teal hub kit2	solid
+p-plate2	p	piece	1	0.488	assets/cut-p-plate2.png	second curved plate kit2	solid
+p-parts	p	particle	8	0.173	assets/cut-p-parts.png	rivets, cogs, chips, bolts kit2	solid
+lock-ring	e	piece	1	1.60	assets/cut-lock-ring.png	thick lock ring, gap at top, card sits in the hole (Blender clasp_lockring, new E icon 2026-12-05) (w 2.4 -> 1.6 2026-12-05: ring was bigger than fxf-e)	solid
+e-xmark	e	piece	1	0.95	assets/cut-e-xmark.png	lightning X over the seized card (new E icon)	light
+clamp-aura	basic	piece	1	0.497	assets/cut-clamp-aura.png	teal-arc energy aura riding the clamp (owner 2026-12-05 props carry the hero energy)	light
+magnet-aura	q	piece	1	1.146	assets/cut-magnet-aura.png	teal-arc energy aura riding the magnet head (same framing, _work/r1/paint_aura.sh)	light
+lockring-aura	e	piece	1	1.805	assets/cut-lockring-aura.png	teal-arc energy aura riding the lock ring	light
+emblem-aura	r	piece	1	1.452	assets/cut-emblem-aura.png	teal-arc energy aura riding the R emblem	light

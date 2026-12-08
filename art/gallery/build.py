@@ -75,11 +75,10 @@ items["Thẻ hỗ trợ"] = [{"id": os.path.basename(p)[:-4], "name": os.path.ba
 NAMES = {it["id"]: it["name"] for it in data.get("items", [])}
 
 spells = []
-for line in open("art/spells/BRIEF.md", encoding="utf-8"):
-    m = re.match(r"\|\s*\d+\s*\|\s*([\w-]+)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|", line)
-    if m and os.path.exists(f"art/spells/{m.group(1)}.png"):
-        spells.append({"id": m.group(1), "name": m.group(2), "kind": m.group(3), "effect": m.group(4),
-                       "src": img(f"art/spells/{m.group(1)}.png", f"spell-{m.group(1)}", 300)})
+# every spell in the game code (skills.json, from spells.ts); effect text comes from art/spells/BRIEF.md via the export
+for sp in data.get("spells", []):
+    sp["src"] = img(sp["art"], f"spell-{sp['id']}", 300) if os.path.exists(sp["art"]) else None
+    spells.append(sp)
 
 payload = {"itemNames": NAMES, "generated": data.get("generated"), "heroes": heroes, "items": items, "spells": spells}
 tpl = open(os.path.join(ROOT, "art", "gallery", "template.html"), encoding="utf-8").read()

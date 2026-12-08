@@ -1,0 +1,20 @@
+{
+ "cell": 256,
+ "items": {
+  "acid": {
+   "kind": "piece",
+   "blend": "normal",
+   "scale": 1.35,
+   "w": 0.55,
+   "frames": [
+    {
+     "i": 0,
+     "x": 3,
+     "y": 3,
+     "w": 141,
+     "h": 145
+    }
+   ]
+  }
+ }
+}

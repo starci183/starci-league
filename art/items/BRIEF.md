@@ -10,7 +10,17 @@ One object or one effect filling the square, big clean shapes, no patterns, engr
 bright core, plain dark background of the icon's own hue fading to near-black corners, no character, no hand, no text, no
 frame. Energy around the subject only where it tells the idea.
 
-## One colour per stat (components)
+## Colour rule (owner 2026-12-03, final): a themed 32-colour palette
+
+Each item has its own colour picked for its material and theme from a 32-colour palette (gold, silver, ivory, bronze, obsidian, ice blue, jade, rose ...); 12 colours are shared by two items. Table with hex: `art/style-test/items/pal32.tsv`. The rainbow rule below is RETIRED.
+
+## Old colour rule (retired): the 7 rainbow colours, ONE colour per item
+
+Red (AD), orange (crit), yellow (attack speed), green (health), blue (mana, magic resist), indigo (armour), violet (AP). A combined item takes the colour of its FIRST component in the recipe. Table: `art/style-test/items/colours.tsv`.
+
+Exact key colour per family (owner 2026-12-03, `art/style-test/items/hex.tsv`): red #E8202A, orange #FF7A1A, yellow #FFD83A (lemon-gold, not amber), green #34C759 (emerald, not yellow-green), blue #1E8BFF, indigo #3D2FD0, violet #B03BE8. Metal trim stays pale white-gold or silver so it does not shift the hue. `art/style-test/items/huecheck.py` measures each icon's hue; more than 12 degrees off is a redo.
+
+## One colour per stat (components, older rule)
 
 A combined item later mixes the colours of its two components, so the colour tells the recipe.
 
