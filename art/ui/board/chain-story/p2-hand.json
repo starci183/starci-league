@@ -1,0 +1,66 @@
+{
+    "hands":  [
+                  {
+                      "forearm":  {
+                                      "length":  10
+                                  },
+                      "fingers":  {
+                                      "ring":  {
+                                                   "curl":  [
+                                                                55,
+                                                                65,
+                                                                40
+                                                            ],
+                                                   "spread":  -4
+                                               },
+                                      "pinky":  {
+                                                    "curl":  [
+                                                                 60,
+                                                                 70,
+                                                                 45
+                                                             ],
+                                                    "spread":  -10
+                                                },
+                                      "middle":  {
+                                                     "curl":  [
+                                                                  15,
+                                                                  12,
+                                                                  12
+                                                              ],
+                                                     "spread":  0
+                                                 },
+                                      "index":  {
+                                                    "curl":  [
+                                                                 8,
+                                                                 8,
+                                                                 8
+                                                             ],
+                                                    "spread":  4
+                                                }
+                                  },
+                      "side":  "right",
+                      "wrist_px":  [
+                                       480,
+                                       730
+                                   ],
+                      "thumb":  {
+                                    "curl":  [
+                                                 20,
+                                                 10
+                                             ],
+                                    "abd":  30,
+                                    "roll":  -30,
+                                    "palmar":  25
+                                },
+                      "scale":  1,
+                      "rot":  [
+                                  0,
+                                  -15,
+                                  -40
+                              ]
+                  }
+              ],
+    "cm_px":  24,
+    "samples":  8,
+    "size":  1024
+}

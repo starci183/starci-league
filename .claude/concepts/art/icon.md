@@ -49,3 +49,8 @@ Malus's exact values: hero colour = "amber"/"warm golden"/"golden", rim light "g
 
 stylized painterly · sfumato · soft planar rendering · chiaroscuro · luminous atmospheric glow · soft lost-and-found edges ·
 smooth light gradients · dreamy soft-focus glow · NOT impasto / grain / chiselled patches.
+
+## Icon vs VFX weapon (owner 2026-12-05)
+"Chiêu thì đủ kiếm tay cầm vfx thì partial hiểu k". A skill ICON shows the whole weapon with the hand holding it
+(the full sword, hilt and hand). In-match VFX shows only part of the weapon (the tip or head entering), never the
+whole weapon. Do not carry one rule into the other.

@@ -4,7 +4,7 @@
 
 Owner: "concept art phải chốt nữa, cứ như chiêu con cây là được". The hero card (`art/<id>/final/card.jpg`, 1024x1024,
 the art in the card's square window) is painted in the SAME look as the approved skill icons
-(`.claude/concepts/icon.md`, reference set `art/refs/icon-concept/malus-{p,q,e,r}.png`), so card and icons read
+(`.claude/concepts/art/icon.md`, reference set `art/refs/icon-concept/malus-{p,q,e,r}.png`), so card and icons read
 as one family.
 
 ## Look
@@ -19,7 +19,8 @@ as one family.
 
 - Identity from the hero's current `card.jpg`: same face, outfit, palette, props, pose idea. Recurring props from
   `art/props/<prop>/` (locked 3D model); hard poses blocked out in Blender (`scripts/art/pose.py`), shape only.
-- Half body or bust unless the pose needs legs; the face clearly readable at card size.
+- TIGHT PORTRAIT framing (owner 2026-12-02: "vẽ nhỏ thôi sát mặt"): the face fills most of the square; head, neck, top of shoulders; body small or out of frame.
+- Sweet, not lewd: female faces gentle and friendly, never sultry or suggestive (owner 2026-12-02, Rinka and Tiffany).
 - Female heroes genuinely beautiful (villains beautiful in a villain way).
 
 ## Tool
@@ -30,5 +31,5 @@ Same as icons: Codex `$imagegen`, `gpt-6.1-sol`, medium, one fresh run per card,
 ## Prompt template
 
 ```
-With the built-in $imagegen repaint the hero card art for <Hero, title> (card.jpg = identity), 1024x1024. Keep the same character, face, outfit, palette, props and pose idea as card.jpg. LOOK (copy the paint handling of the attached skill icons exactly): a soft STYLIZED PAINTERLY fantasy illustration: SFUMATO blending (colours and light melt softly into each other, no hard lines), soft PLANAR RENDERING (forms built from a few large soft planes), CHIAROSCURO (the lit hero against a dark background), LUMINOUS ATMOSPHERIC GLOW (a <hero colour> haze, the whole picture lit from within); NO impasto, NO grainy or gritty texture. SOFT, gentle oil painting: large soft colour planes that blend smoothly into each other (soft facets, never coarse), delicate soft brushwork, smooth light gradients, soft lost-and-found edges, a dreamy soft-focus glow; NOT grainy, NOT coarse impasto, NOT sharp chiselled patches, NOT gritty texture, NOT anime cel shading; ribbons of <hero colour> light swirling around the hero; a soft <hero colour> haze glowing on a DARK near-black background that fades at the corners, no scenery; unified light, <hero colour> rim light on the hero; a few <hero colour> motes drifting. Half body, face clearly readable. If the hero is female she is genuinely beautiful. Save as card.png. Reply with the path only.
+With the built-in $imagegen repaint the hero card art for <Hero, title> (card.jpg = identity), 1024x1024. Keep the same character, face, outfit, palette, props and pose idea as card.jpg. LOOK (copy the paint handling of the attached skill icons exactly): a soft STYLIZED PAINTERLY fantasy illustration: SFUMATO blending (colours and light melt softly into each other, no hard lines), soft PLANAR RENDERING (forms built from a few large soft planes), CHIAROSCURO (the lit hero against a dark background), LUMINOUS ATMOSPHERIC GLOW (a <hero colour> haze, the whole picture lit from within); NO impasto, NO grainy or gritty texture. SOFT, gentle oil painting: large soft colour planes that blend smoothly into each other (soft facets, never coarse), delicate soft brushwork, smooth light gradients, soft lost-and-found edges, a dreamy soft-focus glow; NOT grainy, NOT coarse impasto, NOT sharp chiselled patches, NOT gritty texture, NOT anime cel shading; ribbons of <hero colour> light swirling around the hero; a soft <hero colour> haze glowing on a DARK near-black background that fades at the corners, no scenery; unified light, <hero colour> rim light on the hero; a few <hero colour> motes drifting. Framing like the other hero cards: a TIGHT PORTRAIT, the FACE fills most of the square (head, neck and the top of the shoulders only), body small or out of frame. If the hero is female she is genuinely beautiful. Save as card.png. Reply with the path only.
 ```

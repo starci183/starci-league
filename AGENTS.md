@@ -14,7 +14,12 @@ harness fe/be shape does not describe. The repository proves itself with its own
 
 Harness state never lives in this repository; `.starciwork/` is product Work only.
 
-## Art
+## Art, hero design, balance
 
-Hero art and skill icons follow `.starciwork/concepts/art.md` (tool, hero art format, the `skill-gen` workflow for skill
-icons and the owner's art rules). Read it before drawing anything.
+`.claude/README.md` is the map. Before ANY task of these kinds, invoke its skill and follow it step by step (a skill's
+text is loaded only when it is invoked, so never work from memory of it):
+- skill icons -> `skill-gen`; hero card art -> `card-gen`; in-match VFX -> `vfx-gen`; a new hero or kit rework -> `hero-design`; numbers -> `balance`.
+- Look and prompts are locked in `.claude/concepts/` (verbatim); outside references in `.claude/refs/external.md`.
+- Art GATE: any picture with a hand, a limb, a body, a pose, a weapon or a locked prop is shaped in Blender first
+  (`.claude/tools/blender.md`) and the guide is attached; `scripts/art/icon_one.sh` refuses those slots without a guide.
+Old art rules (docs/ART.md, docs/SKILL-ICONS.md, .starciwork/concepts/art.md) are retired; only `.claude/` counts.
