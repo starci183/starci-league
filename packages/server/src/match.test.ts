@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import sharp from 'sharp';
 import { createServer, type Server as HttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, test } from 'node:test';
@@ -46,7 +47,7 @@ test('flow: two players draft (the foe face-down pick veiled), then play with th
   assert.equal(flow.phase(), 'waiting');
   flow.seat('B', 'Khách B', deck(2));
   assert.equal(flow.phase(), 'draft');
-  assert.deepEqual(last('A', 'seat'), { side: 'A', names: { A: 'Khách A', B: 'Khách B' }, vsBot: null });
+  assert.deepEqual(last('A', 'seat'), { side: 'A', names: { A: 'Khách A', B: 'Khách B' }, cardBacks: { A: 'c', B: 'c' }, vsBot: null });
   // Out of turn: refused.
   flow.pick('B', 'mirri');
   assert.equal(last('B', 'error')?.message, 'Chưa tới lượt của bạn');
@@ -68,10 +69,10 @@ test('flow: two players draft (the foe face-down pick veiled), then play with th
   assert.equal(startA.hidden.B?.heroId, HIDDEN_HERO);
   assert.equal(startB.hidden.B?.heroId, real);
   assert.equal(typeof startA.view.players.B.hand, 'number');
-  // The deck is the 40 cards alone: no skill cards and no basic attacks (owner, 2026-12-02: the Draw Phase choice makes them).
+  // The deck is the 40 cards alone, its basic attacks included (owner, 2026-12-09); no skill cards (the Draw Phase makes them).
   assert.equal(startA.view.players.A.deck + 5, 40);
   const world = flow.world()!;
-  assert.equal([...world.state.players.A.deck, ...world.state.players.A.hand].filter((c) => c.kind === 'attack' || c.kind === 'skill').length, 0);
+  assert.equal([...world.state.players.A.deck, ...world.state.players.A.hand].filter((c) => c.kind === 'skill').length, 0);
   // The hidden summon: both legal lists hold summons; A summons, B sees a veiled action.
   const summonA = startA.legal.find((a) => a.type === 'summon')!;
   assert.ok(summonA);
@@ -121,11 +122,11 @@ test('flow: against the bot, the bot drafts, takes a starter deck and plays a wh
     }
   }
   assert.equal(flow.phase(), 'game');
-  // The person plays the cheapest plan: summon, then always end the turn (or pass, or discard, or draw from the deck); the bot
+  // The person plays the cheapest plan: summon, then always end the turn (or pass, or discard; the Draw Phase is automatic); the bot
   // plays for real.
   for (let guard = 0; flow.phase() === 'game' && guard < 4000; guard++) {
     const legal = (last('A', 'change') ?? last('A', 'start'))!.legal;
-    const move = legal.find((a) => a.type === 'summon') ?? legal.find((a) => a.type === 'pass') ?? legal.find((a) => a.type === 'discard') ?? legal.find((a) => a.type === 'chooseDraw') ?? legal.find((a) => a.type === 'endTurn');
+    const move = legal.find((a) => a.type === 'summon') ?? legal.find((a) => a.type === 'pass') ?? legal.find((a) => a.type === 'discard') ?? legal.find((a) => a.type === 'endTurn');
     if (move && flow.world()!.state.winner === null && legal.length > 0) flow.act('A', move);
     drain(1);
   }
@@ -182,7 +183,52 @@ test('server: GET /decks seeds the 10 starter decks for a new token, refuses a m
   assert.equal((await fetch(`${endpoint}/health`)).status, 200);
 });
 
+test('server: five avatars, safe image conversion, isolated guest and card back', async () => {
+  const route = endpoint + '/profile/avatar';
+  const headers = { authorization: 'Bearer guest-avatar-00000001', 'content-type': 'image/jpeg' };
+  const read = async () => (await fetch(route, { headers })).json();
+  const put = (suffix: string, body?: Uint8Array<ArrayBuffer>) => fetch(route + suffix, { method: 'PUT', headers, body });
+  assert.equal((await fetch(route + '?id=orrund', { method: 'PUT' })).status, 401);
+  await fetch(endpoint + '/decks/back?id=g', { method: 'PUT', headers });
+  for (const id of ['sangrath', 'pyrra', 'sylvaren', 'orrund', 'lirien']) {
+    assert.deepEqual(await (await put('?id=' + id)).json(), { avatar: id });
+  }
+  for (const bad of ['constructor', 'pyrra&id=orrund', 'unknown']) assert.equal((await put('?id=' + bad)).status, 400);
+  const jpeg = async (size: number) => new Uint8Array(await sharp({ create: { width: size, height: size, channels: 3, background: 'purple' } }).withMetadata().jpeg().toBuffer());
+  for (const bad of [new Uint8Array(131073), new Uint8Array([255,216,255,2]), await jpeg(512)]) assert.equal((await put('', bad)).status, 400);
+  assert.deepEqual(await read(), { avatar: 'lirien' });
+  const saved = await (await put('', await jpeg(256))).json() as { avatar: string };
+  assert.match(saved.avatar, /^data:image\/jpeg;base64,/);
+  const meta = await sharp(Buffer.from(saved.avatar.slice(23), 'base64')).metadata();
+  assert.equal(meta.width, 256);
+  assert.equal(meta.exif, undefined);
+  assert.deepEqual(await read(), saved);
+  assert.deepEqual(await (await fetch(route, { headers: { authorization: 'Bearer guest-avatar-00000002' } })).json(), { avatar: 'sangrath' });
+  assert.deepEqual(await (await fetch(endpoint + '/decks/back', { headers })).json(), { cardBack: 'g' });
+  await put('?id=orrund');
+  assert.deepEqual(await read(), { avatar: 'orrund' });
+});
+
+test('server: ten free backs, one selection per guest, rejects invalid and anonymous writes', async () => {
+  const route = endpoint + '/decks/back';
+  const headers = { authorization: 'Bearer test-card-backs-00001' };
+  assert.equal((await fetch(route + '?id=b', { method: 'PUT' })).status, 401);
+  for (const id of 'abcdefghij') {
+    const res = await fetch(route + '?id=' + id, { headers, method: 'PUT' });
+    assert.deepEqual(await res.json(), { cardBack: id });
+  }
+  for (const id of ['k', 'old', 'constructor', 'a&id=b']) {
+    assert.equal((await fetch(route + '?id=' + id, { headers, method: 'PUT' })).status, 400);
+  }
+  assert.deepEqual(await (await fetch(route, { headers })).json(), { cardBack: 'j' });
+  assert.deepEqual(await (await fetch(route, { headers: { authorization: 'Bearer test-card-backs-00002' } })).json(), { cardBack: 'c' });
+  const info = (await (await fetch(endpoint + '/decks', { headers })).json()) as DecksResponse;
+  assert.equal(info.cardBack, 'j');
+  assert.equal(info.decks.length, 10);
+});
+
 test('server: two clients join by matchmaking, draft, start with their decks, and an action reaches both', async () => {
+  await fetch(endpoint + '/decks/back?id=f', { method: 'PUT', headers: { authorization: 'Bearer player-b-token-0002' } });
   const a = new Client(endpoint.replace('http', 'ws'));
   const b = new Client(endpoint.replace('http', 'ws'));
   const ra = await a.joinOrCreate('match', { token: 'player-a-token-0001', deckId: 'lo-ren' });
@@ -196,6 +242,7 @@ test('server: two clients join by matchmaking, draft, start with their decks, an
   const startB = next<StartMessage>(rb, 'start');
   const changesB = collect<ChangeMessage>(rb, 'change');
   assert.equal((await seatA).side, 'A');
+  assert.deepEqual((await seatA).cardBacks, { A: 'c', B: 'f' });
   const rooms: Record<Side, Room> = { A: ra, B: rb };
   const drafts: Record<Side, DraftMessage[]> = { A: draftsA, B: draftsB };
   await until(() => draftsA.length > 0 && draftsB.length > 0);

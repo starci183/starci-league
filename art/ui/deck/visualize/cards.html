@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Khung lá · StarCi League</title>
+<style>
+@font-face{font-family:Al;src:url(../../../../cocos/assets/resources/fonts/Alegreya-Variable.ttf)}
+@font-face{font-family:AlSC;src:url(../../../../cocos/assets/resources/fonts/AlegreyaSC-Bold.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Al,serif;color:#ece8dc;background:url(../../../../cocos/assets/resources/bg/lobby.jpg) center/cover}
+body::after{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 55%,rgba(8,11,22,.6),rgba(8,11,22,.9) 78%);z-index:0}
+h1{position:absolute;left:0;right:0;top:26px;text-align:center;font-family:AlSC;font-size:44px;color:#e8be60;z-index:2}
+.sub{position:absolute;left:0;right:0;top:84px;text-align:center;font-size:22px;color:#9aa0b6;z-index:2}
+.row{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:44px;z-index:2}
+.cell{display:flex;flex-direction:column;align-items:center;gap:20px}
+.cap{font-family:AlSC;font-size:19px;color:#c9c6bc;white-space:nowrap}
+.card{position:relative}
+.card .fr,.card .art,.card .badge{position:absolute}
+.card .art{object-fit:cover;object-position:50% 40%}
+.card .t{position:absolute;text-align:center;display:grid;place-items:center}
+.nm{font-family:AlSC;color:#fff3d6;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);white-space:nowrap}
+.ty{font-family:AlSC;letter-spacing:.5px}
+.fx{color:#e9e4d6}
+.sock{font-family:AlSC}
+.hero{position:absolute;width:58px;height:58px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:3px solid #f3d27a;box-shadow:0 0 0 2px #6b4a12,0 0 12px rgba(255,210,120,.7),0 3px 8px rgba(0,0,0,.8)}
+.letter{font-family:AlSC;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.9),0 0 14px rgba(255,255,255,.5)}
+.cnt{position:absolute;right:-6px;bottom:-10px;font-family:AlSC;font-size:15px;color:#ffe9b0;background:linear-gradient(#2a2238,#151122);border:2px solid #d9a845;border-radius:12px;padding:1px 9px;box-shadow:0 2px 6px rgba(0,0,0,.7)}
+</style></head><body>
+<h1>Khung lá bài StarCi League</h1>
+<div class="sub">Cùng một khung: lá bộ bài (trên) khác màu, ngọc, biểu tượng, không ô đáy vì không tốn mana · lá chiêu (dưới) có chữ Q · E · R, ô mana và mặt tướng</div>
+<div class="row" id="r1" style="top:150px"></div>
+<div class="row" id="r2" style="top:610px"></div>
+<script>
+const R='../../../../', A=R+'cocos/assets/resources/art/cards/', K='../kit/kinds/';
+// source geometry of each painted frame: image size, body x range, art window x, window top/bottom, body bottom, crest gem centre y
+const G={
+ attack:{w:519,h:921,b0:1,b1:518,wx0:41,wx1:476,wy0:172,wb:532,bb:891,cy:60},
+ item:{w:519,h:921,b0:1,b1:518,wx0:41,wx1:476,wy0:172,wb:532,bb:891,cy:60},
+ spell:{w:519,h:921,b0:0,b1:518,wx0:36,wx1:481,wy0:154,wb:545,bb:893,cy:60},
+ 'spell-quick':{w:519,h:921,b0:0,b1:518,wx0:36,wx1:481,wy0:154,wb:545,bb:893,cy:60},
+ 'skill-q':{w:397,h:703,b0:1,b1:396,wx0:31,wx1:366,wy0:125,wb:410,bb:680,cy:70},
+ 'skill-e':{w:397,h:703,b0:1,b1:396,wx0:31,wx1:366,wy0:125,wb:410,bb:680,cy:70},
+ 'skill-r':{w:397,h:703,b0:1,b1:396,wx0:31,wx1:366,wy0:125,wb:410,bb:680,cy:70}};
+const W=200;const SK=f=>f.startsWith('skill');
+// the one skill frame (kit/skill-one-b, 416x774): Q/E/R differ only in colour, gems and the painted letter
+const ONE={w:416,h:774,wx0:36,wx1:379,wy0:143,wb:446,nm:[454,510],ty:[526,546],fx:[548,708],mana:[208,724],por:[344,448,40],cy:70};
+const DECK={w:414,h:775,wx0:37,wx1:375,wy0:154,wb:453,nm:[466,520],ty:[538,558],fx:[560,724],cy:70};
+const DK={attack:'attack',spell:'spell','spell-quick':'spell',item:'item'};
+function skill(c){
+ const dk=!SK(c.f), g=dk?DECK:ONE,s=W/g.w,P=v=>v*s;
+ const d=document.createElement('div');d.className='card';d.style.width=W+'px';d.style.height=P(g.h)+'px';
+ const box=(x0,y0,x1,y1)=>`left:${P(x0)}px;top:${P(y0)}px;width:${P(x1-x0)}px;height:${P(y1-y0)}px`;
+ let h=`<img class="art" src="${c.art}" style="${box(g.wx0-4,g.wy0-20,g.wx1+4,g.wb+20)}">`;
+ const [px,py,pr]=g.por||[g.wx1+40,0,0];
+ if(!dk) h+=`<img class="art" src="${R}art/${c.hero}/final/portrait.jpg" style="${box(px-pr-3,py-pr-3,px+pr+3,py+pr+3)};border-radius:50%;object-position:50% 22%">`;
+ h+=`<img class="fr" src="../kit/${dk?'deck-one-c/'+DK[c.f]:'skill-one-b/'+c.f}.png" style="left:0;top:0;width:${W}px;height:${P(g.h)}px">`;
+ h+=`<div class="t nm" style="${box(g.wx0+10,g.nm[0],dk?g.wx1-10:px-pr-4,g.nm[1])};font-size:${c.nmSize||17}px">${c.name}</div>`;
+ h+=`<div class="t ty" style="${box(g.wx0+10,g.ty[0],g.wx1-10,g.ty[1])};font-size:12px;color:${c.kc}">${c.type}</div>`;
+ h+=`<div class="t fx" style="${box(g.wx0+22,g.fx[0],g.wx1-22,g.fx[1])};font-size:12.5px;line-height:14px">${c.fx}</div>`;
+ if(!dk){const [mx,my]=g.mana;
+ h+=`<div class="t sock" style="${box(mx-34,my-34,mx+34,my+34)};font-size:17px;color:#cfe0ff;text-shadow:0 0 8px rgba(80,140,255,.9),0 1px 2px #000">${c.sock}</div>`}
+ else h+=`<div class="cnt">${c.sock}</div>`;
+ // same painted bolt medallion, same size as on the Quick spell frame (cut from kinds/spell-quick.png)
+ if(c.quick){const D=66*200/518;h+=`<img class="badge" src="${K}quick-medal.png" style="left:${P(g.w/2)+36-D/2}px;top:${P(g.cy)+3-D/2}px;width:${D}px;height:${D}px">`}
+ d.innerHTML=h;return d}
+function card(c){
+ return skill(c);
+ const g=G[c.f], s=W/(g.b1-g.b0), S=g.bb-g.wb, X=v=>(v-g.b0)*s, Y=v=>v*s;
+ const d=document.createElement('div');d.className='card';d.style.width=W+'px';d.style.height=Y(g.h)+'px';
+ const box=(y0,y1,x0=g.wx0+8,x1=g.wx1-8)=>`left:${X(x0)}px;top:${Y(y0)}px;width:${X(x1)-X(x0)}px;height:${Y(y1)-Y(y0)}px`;
+ let h=`<img class="art" src="${c.art}" style="${box(g.wy0-20,g.wb+20,g.wx0-4,g.wx1+4)}">`;
+ h+=`<img class="fr" src="${K}${c.f}.png" style="left:${-g.b0*s}px;top:0;width:${g.w*s}px;height:${g.h*s}px">`;
+ h+=`<div class="t nm" style="${box(g.wb+.03*S,g.wb+.22*S)};font-size:${c.nmSize||17}px">${c.name}</div>`;
+ h+=`<div class="t ty" style="${box(g.wb+(SK(c.f)?.27:.24)*S,g.wb+(SK(c.f)?.35:.32)*S)};font-size:12px;color:${c.kc}">${c.type}</div>`;
+ h+=`<div class="t fx" style="${box(g.wb+(SK(c.f)?.36:.32)*S,g.wb+.8*S,g.wx0+18,g.wx1-18)};font-size:12.5px;line-height:14px">${c.fx}</div>`;
+ h+=`<div class="t sock" style="${box(g.wb+.87*S,g.wb+1.0*S,(g.b0+g.b1)/2-26,(g.b0+g.b1)/2+26)};font-size:${c.mana?17:15}px;color:${c.mana?'#9cc4ff':'#e8be60'};${c.mana?'text-shadow:0 0 8px rgba(80,140,255,.9)':''}">${c.sock}</div>`;
+ const cx=(g.b0+g.b1)/2;
+ if(c.letter) h+=`<div class="t letter" style="${box(g.cy-26,g.cy+26,cx-26,cx+26)};font-size:24px">${c.letter}</div>`;
+ if(c.hero) h+=`<img class="hero" src="${R}art/${c.hero}/final/portrait.jpg" style="left:${X(g.wx1)-62}px;top:${Y(g.wb)-64}px">`;
+ if(c.quick) h+=`<img class="badge" src="${K}quick-badge.png" style="left:${X(cx+44)}px;top:${Y(g.cy-12)}px;width:${46}px;height:${46}px">`;
+ d.innerHTML=h;return d}
+function put(id,list){const r=document.getElementById(id);list.forEach(c=>{const e=document.createElement('div');e.className='cell';e.appendChild(card(c));e.insertAdjacentHTML('beforeend',`<div class="cap">${c.cap}</div>`);r.appendChild(e)})}
+put('r1',[
+ {f:'attack',art:A+'basic-attack.png',name:'Đánh Thường',type:'Đòn đánh',kc:'#f0a39a',fx:'Đánh kẻ đối diện bằng Công của tướng',sock:'×12',cap:'Đánh thường · kim cương'},
+ {f:'spell',art:A+'frenzy.png',name:'Cuồng Nộ',type:'Phép Thường',kc:'#8fe39f',fx:'+30% sát thương lượt này, nhận thêm 20%',sock:'3/3',cap:'Phép Thường · ngọc lục, chiếc lá'},
+ {f:'spell-quick',art:A+'barrier.png',name:'Lá Chắn',type:'Phép Nhanh',kc:'#ffe06a',fx:'Khiên 80 + 10% máu tối đa',sock:'2/3',quick:1,cap:'Phép Nhanh · lá phép + tia sét'},
+ {f:'item',art:A+'long-sword.png',name:'Kiếm Dài',type:'Mảnh ghép',kc:'#f0b880',fx:'+15 Công · ghép 2 mảnh thành đồ',sock:'3/3',cap:'Mảnh ghép · hổ phách, đe rèn'}]);
+put('r2',[
+ {f:'skill-q',art:R+'art/lirien/final/q-shard-bolt.png',hero:'lirien',name:'Mũi Pha Lê',type:'Chiêu Q · Lirien',kc:'#8fb8ff',fx:'Bắn nhiều mũi pha lê vào 1 tướng địch, sát thương phép',sock:'25',mana:1,letter:'Q',cap:'Chiêu Q · ngọc lam'},
+ {f:'skill-q',art:R+'art/solenne/final/q-sunrise-bash.png',hero:'solenne',name:'Đập Bình Minh',type:'Chiêu Q Nhanh · Solenne',kc:'#ffe06a',fx:'Choáng kẻ đối diện 1 lượt, chắc chắn',sock:'25',mana:1,letter:'Q',quick:1,cap:'Chiêu Q Nhanh · + tia sét'},
+ {f:'skill-e',art:R+'art/aurelle/final/e-lucent-orb.png',hero:'aurelle',name:'Cầu Quang Minh',type:'Chiêu E · Aurelle',kc:'#c9a2ff',fx:'Sát thương phép lên 1 địch, mạnh thêm theo mana đã trả lượt này',sock:'25',mana:1,letter:'E',nmSize:16,cap:'Chiêu E · thạch anh tím'},
+ {f:'skill-r',art:R+'art/solenne/final/r-daybreak.png',hero:'solenne',name:'Rạng Đông',type:'Chiêu R · Solenne',kc:'#ff9a9a',fx:'Nhiều đợt sát thương phép lên mọi tướng địch',sock:'60',mana:1,letter:'R',cap:'Chiêu R · hồng ngọc'}]);
+</script></body></html>

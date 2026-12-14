@@ -191,10 +191,10 @@ export type HeroDef = {
   passive?: UnitHooks;
   actions?: HeroAction[];
   /**
-   * Replaces the hero's Draw Phase `skill` choice (Cinderclaw's Scrap Shell, owner 2026-12-05): when `options` lists anything,
-   * `chooseDraw({ kind: "skill", heroId, pick })` calls `take` with the chosen option (absent `pick` = the first option) in place
-   * of rolling a new skill card; the side still gets the usual lasting basic-attack card. An empty list falls back to the
-   * normal roll. `options` are ids the bot and the client offer as `pick`, best first (the bot takes the first).
+   * Replaces the hero's skill card from the Draw Phase skill pile (Cinderclaw's Scrap Shell, owner 2026-12-05): when the skill
+   * pile gives this hero a skill card and `options` lists anything, `drawHeroSkill` calls `take` with the FIRST option in place
+   * of rolling a new skill card. The Draw Phase has no choice since 2026-12-10, so neither has the pick: `options` must list
+   * the best first (it is what the bot always took). An empty list falls back to the normal roll.
    */
   drawPick?: {
     options: (world: World, unit: Unit) => string[];

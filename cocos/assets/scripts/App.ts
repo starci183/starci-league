@@ -8,18 +8,20 @@ import { otherSide, type DeckCard, type Side } from "./shared/engine/index";
 import type { StartMessage } from "./shared/online";
 import { lastDeckId, rememberDeck } from "./net/identity";
 import { contentHost, randomStarterDeck, startLocalMatch, type MatchMode } from "./net/local-match";
-import { BOARD_SCENARIOS, startBoardScenario, type BoardScenario } from "./net/board-scenario";
+import { BOARD_SCENARIOS, drills, startBoardScenario, type BoardScenario, type Drill } from "./net/board-scenario";
 import { fetchDecks, joinOnline, type OnlineSession } from "./net/online-match";
 import { buildDeckPick, type PickableDeck } from "./screens/deck-pick";
 import { buildDraft, type Drafters } from "./screens/draft";
+import { buildLobby, type LobbyMode } from "./screens/lobby";
 import { buildMatch } from "./screens/match";
 import { buildVfxGallery } from "./screens/vfx-gallery";
-import { C, alpha, box, button, clear, image, loadFonts, rect, skin, text } from "./ui/kit";
+import { C, alpha, box, button, clear, image, kit, loadFonts, onTap, rect, skin, text } from "./ui/kit";
 // every hero's VFX registers itself on import; variants under review register their installers
 import "./vfx/all";
 import "./vfx/variants/all";
 import { VARIANTS } from "./vfx/variants/index";
 import { variantsToInstall } from "./vfx/variants/latest";
+import { SANGRATH_STUDY } from "./data/moon-names";
 
 const { ccclass } = _decorator;
 
@@ -28,6 +30,8 @@ export class App extends Component {
   private root: Node | null = null;
   /** Cleanup of the VFX gallery while it is open. */
   private leaveGallery: (() => void) | null = null;
+  /** Cleanup of the lobby (its timers) while it is open. */
+  private leaveLobby: (() => void) | null = null;
 
   start(): void {
     view.setDesignResolutionSize(1920, 1080, ResolutionPolicy.SHOW_ALL);
@@ -39,7 +43,8 @@ export class App extends Component {
     // (a copy check: "krillmaw,lirien-vc"). The gallery (`?vfx`) installs the newest variant of EVERY hero (variants/latest.ts);
     // there `?variant=<id>` swaps only those heroes and `?variant=default` keeps every hero's default (owner 2026-12-05).
     // One broken variant must not stop the others (nor the app): it is skipped with a warning.
-    variantsToInstall(query?.get("variant"), !!query?.has("vfx")).forEach((v) => {
+    const variant = query?.get("variant") || (SANGRATH_STUDY ? "sangrath-a" : undefined);
+    variantsToInstall(variant, !!query?.has("vfx")).forEach((v) => {
       try {
         VARIANTS.get(v)?.install();
       } catch (err) {
@@ -57,30 +62,28 @@ export class App extends Component {
     });
   }
 
-  /** The main menu: online (a person or the server's bot), the local bot at three levels, two players on one machine. */
+  /** The lobby (screens/lobby.ts): featured hero, mode picker and one big "CHƠI" button. */
   private showMenu = (): void => {
     const root = this.root as Node;
     this.leaveGallery?.();
     this.leaveGallery = null;
-    clear(root);
-    rect(root, 1920, 1080, 0, 0, C.bg);
-    image(root, "bg/menu", 1920, 1080, 0, 0);
-    rect(root, 1920, 1080, 0, 0, alpha(C.bg, 120));
-    skin(root, "panel", 620, 720, 0, 0, 0.5);
-    text(root, "StarCi League", 0, 300, { size: 96, title: true, color: C.gold });
-    image(root, "skin/ornament/title-flourish", 720, 96, 0, 240);
-    text(root, "5 đường · 20 tướng · chuỗi Quick", 0, 185, { size: 28, color: C.text });
-    const modes: { label: string; go: () => void; kind: "primary" | "gold" | "ghost" }[] = [
-      { label: "Chơi online", go: () => this.online(null), kind: "gold" },
-      { label: "Online · đấu Bot", go: () => this.online("normal"), kind: "primary" },
-      { label: "Đấu Bot · Dễ", go: () => this.play({ kind: "bot", level: "easy" }), kind: "primary" },
-      { label: "Đấu Bot · Thường", go: () => this.play({ kind: "bot", level: "normal" }), kind: "primary" },
-      { label: "Đấu Bot · Khó", go: () => this.play({ kind: "bot", level: "hard" }), kind: "primary" },
-      { label: "Hai người · chung máy", go: () => this.play({ kind: "hotseat" }), kind: "ghost" },
-      { label: "Xem Bot đấu Bot", go: () => this.play({ kind: "watch", level: "hard" }), kind: "ghost" },
-    ];
-    modes.forEach((m, i) => button(root, m.label, 460, 62, 0, 115 - i * 72, m.go, m.kind));
-    button(root, "Xem thử VFX", 260, 56, -780, -480, () => this.showGallery(), "ghost");
+    this.leaveLobby?.();
+    this.leaveLobby = buildLobby(root, {
+      play: (mode: LobbyMode) => {
+        this.leaveLobby?.();
+        this.leaveLobby = null;
+        if (mode.kind === "online") this.online(null);
+        else if (mode.kind === "onlineBot") this.online("normal");
+        else if (mode.kind === "bot") this.play({ kind: "bot", level: mode.level });
+        else if (mode.kind === "hotseat") this.play({ kind: "hotseat" });
+        else this.play({ kind: "watch", level: "hard" });
+      },
+      gallery: () => {
+        this.leaveLobby?.();
+        this.leaveLobby = null;
+        this.showGallery();
+      },
+    });
   };
 
   /** The developer gallery of every hero's VFX. */
@@ -116,7 +119,9 @@ export class App extends Component {
   private scenario = (name: BoardScenario): void => {
     const root = this.root as Node;
     clear(root);
-    buildMatch(root, startBoardScenario(name), this.showMenu, undefined, () => this.scenario(name));
+    const practice = drills.includes(name as Drill) ? {name:name as Drill, open:this.scenario} : undefined;
+    if(practice && typeof history!=="undefined") history.replaceState(null,"","?scenario="+name);
+    buildMatch(root, startBoardScenario(name), this.showMenu, undefined, () => this.scenario(name), undefined, practice);
   };
 
   /** A full-screen message with one button (loading, waiting, an error). */
@@ -124,12 +129,16 @@ export class App extends Component {
     const root = this.root as Node;
     clear(root);
     rect(root, 1920, 1080, 0, 0, C.bg);
-    image(root, "bg/menu", 1920, 1080, 0, 0);
-    rect(root, 1920, 1080, 0, 0, alpha(C.bg, 170));
-    skin(root, "panel", 760, 360, 0, 20, 0.5);
-    text(root, title, 0, 90, { size: 48, title: true, color: C.gold });
-    text(root, detail, 0, 10, { size: 24, color: C.text, width: 640 });
-    button(root, action.label, 260, 64, 0, -90, action.go, "ghost");
+    // loading / waiting / error: the lobby hall, the painted logo (art/ui/logo, owner 2026-12-09), one sfumato plate
+    image(root, "bg/lobby", 1920, 1080, 0, 0);
+    rect(root, 1920, 1080, 0, 0, alpha(C.bg, 120));
+    image(root, "skin/logo", 620, 390, 0, 250);
+    kit(root, "lobby/tile", 820, 300, 0, -110, 0.9);
+    text(root, title, 0, -30, { size: 44, title: true, color: C.gold });
+    text(root, detail, 0, -95, { size: 24, color: C.text, width: 700 });
+    const go = kit(root, "lobby/tag", 260, 62, 0, -175, 0.75);
+    text(go, action.label, 0, 1, { size: 24, title: true, color: C.text, width: 220 });
+    onTap(go, action.go);
   };
 
   /**

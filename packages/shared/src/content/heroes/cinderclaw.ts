@@ -71,7 +71,7 @@ export const fillGraveFor = (ctx: CastContext, count: number, name: string): Car
 /**
  * The Shell options of a side (passive Scrap Shell, owner 2026-12-05): the Q and E skill cards in its graveyard (never an R,
  * owner 2026-11-30), one card per skill, best first: the most expensive skill (its cost for this caster now, a cost that cannot
- * be paid now counts 0), then E before Q, then by skill id. Ids are graveyard card ids, offered as the Draw Phase `pick`.
+ * be paid now counts 0), then E before Q, then by skill id. Ids are graveyard card ids; the Draw Phase skill pile takes the first (no choice since 2026-12-10).
  */
 export const shellOptions = (world: World, unit: Unit): string[] => {
   const seen = new Set<string>();
@@ -106,7 +106,7 @@ export const shellPower = (world: World, caster: Unit): number => 1 + B.p2 * scr
 
 /**
  * Cinderclaw, the Scrap Hermit (docs/heroes/cinderclaw.md). A graveyard mage: every skill card in his side's graveyard is
- * Scrap that strengthens his skills; his Draw Phase skill choice takes a graveyard Q/E as a Shell (cast as `recycled`:
+ * Scrap that strengthens his skills; his Draw Phase skill-pile card takes the best graveyard Q/E as a Shell (cast as `recycled`:
  * cheaper, no crowd control, stronger with Scrap) instead of a new card; Q and E create 1 skill card and R 3 of his
  * side's own heroes straight in its graveyard before they act (owner, 2026-12-05).
  */
@@ -116,7 +116,7 @@ export const cinderclaw: HeroDef = {
   role: "mage",
   damageType: "magic",
   stats: { ...B.stats },
-  // Scrap Shell: his Draw Phase skill choice takes a graveyard Q/E as a Shell instead of a new card (none there = the normal
+  // Scrap Shell: his Draw Phase skill-pile card takes the best graveyard Q/E as a Shell instead of a new card (none there = the normal
   // roll), and his recycled casts are scaled by Scrap. The old once-a-turn "Nhặt Vỏ" action is gone (owner, 2026-12-05).
   drawPick: { options: shellOptions, take: takeShell },
   recycledPower: shellPower,

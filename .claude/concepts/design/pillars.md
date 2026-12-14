@@ -39,6 +39,18 @@
   Chain: links resolve last-in first-out, so a Quick CC answered on top resolves first and the earlier link then fizzles.
   Engine: `docs/ENGINE.md` chain resolution.
 
+## Basic attacks, 2026-12-13
+
+Owner: "với đấu sĩ sửa thành 50% đánh free 1 đòn vào đầu lượt nhé, thay vì có lượt đánh free"
+
+Owner: "50% cơ hội đánh 1 lần, gây 100% Công"
+
+Owner: "và chỉ có xạ thủ mới phải select đối phương còn lại tất cả đều đánh trc mặt r."
+
+Every eligible fighter rolls once on its own turn for one automatic full-strength hit.
+Remove the manual free attack. Only marksmen select an enemy for ordinary attacks.
+Other roles automatically lock the opposing hero. Targeted skills keep their own rules.
+
 ## Look (feeds art)
 - Female heroes are genuinely beautiful; villains beautiful in a villain way.
 - Every skill must be drawable as ONE literal moment with the hero's own objects (`.claude/concepts/art/thinking.md`).

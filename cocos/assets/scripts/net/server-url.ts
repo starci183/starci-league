@@ -16,6 +16,7 @@ export const serverUrlFor = (location?: { hostname: string; search: string }): s
   if (!location) return PRODUCTION_SERVER_URL;
   const wanted = new URLSearchParams(location.search).get("server");
   if (wanted && /^wss?:\/\/[^\s]+$/.test(wanted)) return wanted;
+  if (location.hostname === "league-dev.starci.org") return "wss://league-dev.starci.org";
   return LOCAL_HOSTS.has(location.hostname) ? LOCAL_SERVER_URL : PRODUCTION_SERVER_URL;
 };
 

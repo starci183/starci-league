@@ -157,7 +157,6 @@ export const joinOnline = async (deckId: string, vsBot: BotLevel | null): Promis
         legal = item.m.legal;
         waiting = false;
         notify({ side: item.m.side, action: item.m.action, before, events: item.m.events });
-        autoPass();
       } else if (item.kind === "view") {
         const before = world.state;
         world.state = stateOf(item.m.view);
@@ -179,19 +178,9 @@ export const joinOnline = async (deckId: string, vsBot: BotLevel | null): Promis
 
     const controlled = (): Side | null => (!stopped && !waiting && !world.state.winner && legal.length > 0 ? me : null);
 
-    /** When the only legal move is to pass on an open chain (nothing to answer with), pass after a short pause. */
-    const autoPass = (): void => {
-      if (world.state.chain.length === 0 || legal.length !== 1 || legal[0]?.type !== "pass") return;
-      setTimeout(() => {
-        void busy.then(() => {
-          if (controlled() === me && world.state.chain.length > 0 && legal.length === 1 && legal[0]?.type === "pass") adapter.act({ type: "pass" });
-        });
-      }, 350);
-    };
-
     const adapter: LocalMatch = {
       world,
-      mode: { kind: "online", me, foe: names[otherSide(me)], vsBot: (seat.get() as SeatMessage).vsBot },
+      mode: { kind: "online", me, foe: names[otherSide(me)], vsBot: (seat.get() as SeatMessage).vsBot, cardBacks: (seat.get() as SeatMessage).cardBacks },
       controlled,
       legal: () => (controlled() ? legal : []),
       act: (action) => {

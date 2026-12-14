@@ -3,8 +3,9 @@ import type { DeckCard } from "../engine/deck.ts";
 /**
  * The 10 starter decks every player gets (owner, 2026-11-30: "ban đầu mỗi user dc xếp 10 deck, vô trận chọn 1 deck và
  * đánh"). Each is 40 cards of spells (content/spells.ts) and item components (content/items.ts), within the deck rules
- * (`RULES.deck`, `validateDeck`); skill cards and basic attacks come from the Draw Phase choice in the game (owner,
- * 2026-12-02: the decks lost their basic attacks and were refilled with spells and items of the same plan). Each deck
+ * (`RULES.deck`, `validateDeck`); skill cards and basic attacks come from the Draw Phase skill pile in the game (owner,
+ * 2026-12-02: the decks lost their basic attacks and were refilled with spells and items of the same plan; owner,
+ * 2026-12-10: the short 2026-12-09 return of attacks to the decks is reverted, these are the 12-02 lists again). Each deck
  * plays a different plan, named by its Vietnamese `theme`.
  */
 export type StarterDeck = {
@@ -37,7 +38,7 @@ const RECIPES: DeckRecipe[] = [
   {
     id: "phep-nhanh",
     name: "Phép Nhanh",
-    theme: "Giữ mana, đáp trả bằng lá Nhanh: phá phép, câm lặng, bẫy và tàng hình.",
+    theme: "Giữ bài, đáp trả bằng lá Nhanh: phá phép, câm lặng, bẫy và tàng hình.",
     spells: {
       counterspell: 3,
       silence: 3,

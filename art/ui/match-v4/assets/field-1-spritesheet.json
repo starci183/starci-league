@@ -1,0 +1,467 @@
+{
+  "cell": 256,
+  "items": {
+    "magnet": {
+      "source": "clasp-vc/q",
+      "kind": "piece",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 3,
+          "y": 3,
+          "w": 250,
+          "h": 229
+        }
+      ]
+    },
+    "grab-burst": {
+      "source": "clasp-vc/q",
+      "kind": "strip",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 259,
+          "y": 3,
+          "w": 250,
+          "h": 231
+        },
+        {
+          "i": 1,
+          "x": 515,
+          "y": 3,
+          "w": 250,
+          "h": 228
+        },
+        {
+          "i": 2,
+          "x": 771,
+          "y": 3,
+          "w": 250,
+          "h": 200
+        },
+        {
+          "i": 3,
+          "x": 1027,
+          "y": 3,
+          "w": 250,
+          "h": 213
+        }
+      ]
+    },
+    "card-trail": {
+      "source": "clasp-vc/q",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1283,
+          "y": 3,
+          "w": 250,
+          "h": 57
+        }
+      ]
+    },
+    "card-halo": {
+      "source": "clasp-vc/q",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1539,
+          "y": 3,
+          "w": 213,
+          "h": 250
+        }
+      ]
+    },
+    "magnet-aura": {
+      "source": "clasp-vc/q",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 3,
+          "y": 259,
+          "w": 250,
+          "h": 227
+        }
+      ]
+    },
+    "r-static": {
+      "source": "clasp-vc/r",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 259,
+          "y": 259,
+          "w": 250,
+          "h": 40
+        }
+      ]
+    },
+    "r-burst": {
+      "source": "clasp-vc/r",
+      "kind": "strip",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 515,
+          "y": 259,
+          "w": 250,
+          "h": 196
+        },
+        {
+          "i": 1,
+          "x": 771,
+          "y": 259,
+          "w": 250,
+          "h": 214
+        },
+        {
+          "i": 2,
+          "x": 1027,
+          "y": 259,
+          "w": 250,
+          "h": 225
+        },
+        {
+          "i": 3,
+          "x": 1283,
+          "y": 259,
+          "w": 250,
+          "h": 230
+        }
+      ]
+    },
+    "r-rings": {
+      "source": "clasp-vc/r",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1539,
+          "y": 259,
+          "w": 250,
+          "h": 72
+        }
+      ]
+    },
+    "e-xmark": {
+      "source": "clasp-vc/e",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 3,
+          "y": 515,
+          "w": 250,
+          "h": 228
+        }
+      ]
+    },
+    "e-aura": {
+      "source": "clasp-vc/e",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 259,
+          "y": 515,
+          "w": 250,
+          "h": 242
+        }
+      ]
+    },
+    "zap": {
+      "source": "clasp-vc/e",
+      "kind": "strip",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 515,
+          "y": 515,
+          "w": 250,
+          "h": 250
+        },
+        {
+          "i": 1,
+          "x": 771,
+          "y": 515,
+          "w": 241,
+          "h": 250
+        },
+        {
+          "i": 2,
+          "x": 1027,
+          "y": 515,
+          "w": 250,
+          "h": 146
+        },
+        {
+          "i": 3,
+          "x": 1283,
+          "y": 515,
+          "w": 250,
+          "h": 205
+        }
+      ]
+    },
+    "p-soul": {
+      "source": "mordrek/p",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1539,
+          "y": 515,
+          "w": 250,
+          "h": 78
+        }
+      ]
+    },
+    "p-burn": {
+      "source": "mordrek/p",
+      "kind": "strip",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 3,
+          "y": 771,
+          "w": 187,
+          "h": 250
+        },
+        {
+          "i": 1,
+          "x": 259,
+          "y": 771,
+          "w": 250,
+          "h": 250
+        },
+        {
+          "i": 2,
+          "x": 515,
+          "y": 771,
+          "w": 250,
+          "h": 186
+        },
+        {
+          "i": 3,
+          "x": 771,
+          "y": 771,
+          "w": 222,
+          "h": 250
+        }
+      ]
+    },
+    "p-thread": {
+      "source": "mordrek/p",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1027,
+          "y": 771,
+          "w": 250,
+          "h": 18
+        }
+      ]
+    },
+    "p-ash": {
+      "source": "mordrek/p",
+      "kind": "particle",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1283,
+          "y": 771,
+          "w": 146,
+          "h": 250
+        },
+        {
+          "i": 1,
+          "x": 1539,
+          "y": 771,
+          "w": 182,
+          "h": 250
+        },
+        {
+          "i": 2,
+          "x": 3,
+          "y": 1027,
+          "w": 250,
+          "h": 171
+        },
+        {
+          "i": 3,
+          "x": 259,
+          "y": 1027,
+          "w": 172,
+          "h": 250
+        }
+      ]
+    },
+    "p-swirl": {
+      "source": "cinderclaw-vc/p",
+      "kind": "piece",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 515,
+          "y": 1027,
+          "w": 250,
+          "h": 143
+        }
+      ]
+    },
+    "p-glow": {
+      "source": "cinderclaw-vc/p",
+      "kind": "piece",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 771,
+          "y": 1027,
+          "w": 215,
+          "h": 250
+        }
+      ]
+    },
+    "p-card-burn": {
+      "source": "cinderclaw-vc/p",
+      "kind": "piece",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1027,
+          "y": 1027,
+          "w": 171,
+          "h": 250
+        }
+      ]
+    },
+    "p-card-gold": {
+      "source": "cinderclaw-vc/p",
+      "kind": "piece",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1283,
+          "y": 1027,
+          "w": 175,
+          "h": 250
+        }
+      ]
+    },
+    "swirl": {
+      "source": "spells/foresight",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 1539,
+          "y": 1027,
+          "w": 250,
+          "h": 86
+        }
+      ]
+    },
+    "orb": {
+      "source": "spells/foresight",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 3,
+          "y": 1283,
+          "w": 245,
+          "h": 250
+        }
+      ]
+    },
+    "wing": {
+      "source": "noctua/r",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 259,
+          "y": 1283,
+          "w": 250,
+          "h": 206
+        }
+      ]
+    },
+    "moon": {
+      "source": "noctua/r",
+      "kind": "piece",
+      "blend": "add",
+      "frames": [
+        {
+          "i": 0,
+          "x": 515,
+          "y": 1283,
+          "w": 249,
+          "h": 250
+        }
+      ]
+    },
+    "burn": {
+      "source": "noctua/r-2",
+      "kind": "strip",
+      "blend": "normal",
+      "frames": [
+        {
+          "i": 0,
+          "x": 771,
+          "y": 1283,
+          "w": 187,
+          "h": 250
+        },
+        {
+          "i": 1,
+          "x": 1027,
+          "y": 1283,
+          "w": 187,
+          "h": 250
+        },
+        {
+          "i": 2,
+          "x": 1283,
+          "y": 1283,
+          "w": 187,
+          "h": 250
+        },
+        {
+          "i": 3,
+          "x": 1539,
+          "y": 1283,
+          "w": 187,
+          "h": 250
+        }
+      ]
+    }
+  }
+}

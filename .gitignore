@@ -30,3 +30,9 @@ art/*/vfx/clips/
 art/_old-icons/
 *-old.png
 tmp/
+__pycache__/
+*.blend1
+art/**/log*.txt
+art/spells/v2/jobs.tsv.bak*
+# Frame dumps used to encode the match-v3 review movies.
+art/ui/match-v3/out/*/[cf][0-9][0-9][0-9].png

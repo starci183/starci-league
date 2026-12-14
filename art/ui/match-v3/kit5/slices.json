@@ -1,0 +1,234 @@
+{
+ "bar/top-bar": {
+  "file": "bar/top-bar.png",
+  "w": 1485,
+  "h": 94,
+  "insets": {
+   "left": 120,
+   "right": 125,
+   "top": 19,
+   "bottom": 21
+  }
+ },
+ "bar/round": {
+  "file": "bar/round.png",
+  "w": 469,
+  "h": 129,
+  "insets": {
+   "left": 117,
+   "right": 117,
+   "top": 45,
+   "bottom": 24
+  }
+ },
+ "bar/pill": {
+  "file": "bar/pill.png",
+  "w": 210,
+  "h": 73,
+  "insets": {
+   "left": 35,
+   "right": 36,
+   "top": 24,
+   "bottom": 25
+  }
+ },
+ "bar/pill-on": {
+  "file": "bar/pill-on.png",
+  "w": 210,
+  "h": 73,
+  "insets": {
+   "left": 49,
+   "right": 48,
+   "top": 12,
+   "bottom": 13
+  }
+ },
+ "bar/icon-btn": {
+  "file": "bar/icon-btn.png",
+  "w": 119,
+  "h": 119,
+  "insets": {
+   "left": 59,
+   "right": 59,
+   "top": 59,
+   "bottom": 59
+  },
+  "fixed": true
+ },
+ "bar/banner": {
+  "file": "bar/banner.png",
+  "w": 688,
+  "h": 160,
+  "insets": {
+   "left": 150,
+   "right": 148,
+   "top": 58,
+   "bottom": 33
+  }
+ },
+ "bar/player": {
+  "file": "bar/player.png",
+  "w": 458,
+  "h": 139,
+  "insets": {
+   "left": 151,
+   "right": 112,
+   "top": 43,
+   "bottom": 42
+  }
+ },
+ "bar/pip-on": {
+  "file": "bar/pip-on.png",
+  "w": 69,
+  "h": 67,
+  "insets": {
+   "left": 7,
+   "right": 7,
+   "top": 10,
+   "bottom": 16
+  }
+ },
+ "bar/pip-off": {
+  "file": "bar/pip-off.png",
+  "w": 70,
+  "h": 66,
+  "insets": {
+   "left": 13,
+   "right": 13,
+   "top": 14,
+   "bottom": 26
+  }
+ },
+ "panels/panel-tall": {
+  "file": "panels/panel-tall.png",
+  "w": 404,
+  "h": 620,
+  "insets": {
+   "left": 97,
+   "right": 92,
+   "top": 169,
+   "bottom": 111
+  }
+ },
+ "panels/panel-act": {
+  "file": "panels/panel-act.png",
+  "w": 413,
+  "h": 340,
+  "insets": {
+   "left": 111,
+   "right": 108,
+   "top": 124,
+   "bottom": 60
+  }
+ },
+ "panels/btn-gold": {
+  "file": "panels/btn-gold.png",
+  "w": 307,
+  "h": 100,
+  "insets": {
+   "left": 67,
+   "right": 66,
+   "top": 33,
+   "bottom": 24
+  }
+ },
+ "panels/btn-sec": {
+  "file": "panels/btn-sec.png",
+  "w": 248,
+  "h": 64,
+  "insets": {
+   "left": 44,
+   "right": 44,
+   "top": 19,
+   "bottom": 18
+  }
+ },
+ "panels/btn-off": {
+  "file": "panels/btn-off.png",
+  "w": 301,
+  "h": 98,
+  "insets": {
+   "left": 65,
+   "right": 72,
+   "top": 32,
+   "bottom": 23
+  }
+ },
+ "panels/btn-teal": {
+  "file": "panels/btn-teal.png",
+  "w": 305,
+  "h": 99,
+  "insets": {
+   "left": 78,
+   "right": 84,
+   "top": 32,
+   "bottom": 24
+  }
+ },
+ "slots/hero-us": {
+  "file": "slots/hero-us.png",
+  "w": 295,
+  "h": 417,
+  "insets": {
+   "left": 79,
+   "right": 62,
+   "top": 121,
+   "bottom": 138
+  }
+ },
+ "slots/hero-en": {
+  "file": "slots/hero-en.png",
+  "w": 295,
+  "h": 417,
+  "insets": {
+   "left": 79,
+   "right": 62,
+   "top": 122,
+   "bottom": 138
+  }
+ },
+ "slots/locked": {
+  "file": "slots/locked.png",
+  "w": 299,
+  "h": 413,
+  "insets": {
+   "left": 42,
+   "right": 42,
+   "top": 95,
+   "bottom": 47
+  }
+ },
+ "slots/orb": {
+  "file": "slots/orb.png",
+  "w": 331,
+  "h": 381,
+  "insets": {
+   "left": 94,
+   "right": 88,
+   "top": 3,
+   "bottom": 87
+  }
+ },
+ "slots/pedestal": {
+  "file": "slots/pedestal.png",
+  "w": 231,
+  "h": 77,
+  "insets": {
+   "left": 63,
+   "right": 63,
+   "top": 22,
+   "bottom": 13
+  }
+ },
+ "slots/badge": {
+  "file": "slots/badge.png",
+  "w": 120,
+  "h": 120,
+  "insets": {
+   "left": 41,
+   "right": 34,
+   "top": 36,
+   "bottom": 22
+  }
+ }
+}

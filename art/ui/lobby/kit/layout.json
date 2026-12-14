@@ -1,0 +1,29 @@
+{
+ "frames": [
+  [
+   "panel",
+   "hero-frame"
+  ]
+ ],
+ "controls": [
+  [
+   "play",
+   "tile",
+   "tile-on"
+  ],
+  [
+   "chip",
+   "chip-on",
+   "arrow",
+   "tag"
+  ],
+  [
+   "top-bar"
+  ]
+ ],
+ "bar": [
+  [
+   "bar-slim"
+  ]
+ ]
+}

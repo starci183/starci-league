@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, emit, kill, summonToken } from "../../engine/combat.ts";
-import { attack, chooseDraw, chooseSummon, createGame, endTurn, pass } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn, pass } from "../../engine/game.ts";
 import { createHost, loadPlugin, type World } from "../../engine/host.ts";
 import type { SkillModule } from "../../engine/skill.ts";
 import type { Side, Unit } from "../../engine/types.ts";
@@ -18,7 +18,7 @@ const duel = (heroId = "krillmaw"): { world: World; ua: Unit; ub: Unit } => {
   const host = createHost();
   for (const plugin of allPlugins) loadPlugin(host, plugin);
   loadPlugin(host, { id: "krillmaw-test", heroes: [{
-    id: "target", name: "Target", role: "fighter", damageType: "physical",
+    id: "target", name: "Target", role: "tank", damageType: "physical",
     stats: { maxHp: 420, ad: 70, ap: 0, armor: 32, mr: 32 },
     skills: { Q: targetSkill("Q"), E: targetSkill("E"), R: targetSkill("R") },
   }] });
@@ -168,10 +168,8 @@ test("E lasts two of his own turns, including the cast turn", () => {
   endTurn(world, "A");
   assert.equal(ua.statuses.find((s) => s.id === TORRENT)?.turns, 1);
   endTurn(world, "B");
-  chooseDraw(world, "B", { kind: "deck" });
   assert.equal(ua.statuses.find((s) => s.id === TORRENT)?.turns, 1);
   endTurn(world, "B");
-  chooseDraw(world, "A", { kind: "deck" });
   endTurn(world, "A");
   assert.ok(!ua.statuses.some((s) => s.id === TORRENT));
 });

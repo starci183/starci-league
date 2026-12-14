@@ -9,8 +9,9 @@
 // `window.__vfxIdle` is true between runs.
 import type { Node } from "cc";
 import { contentHost } from "../net/local-match";
+import { BOT_BACK, DEFAULT_BACK } from "../shared/online";
 import { scenarioMatch, type ScenarioMatch } from "../net/scenario-match";
-import { C, alpha, box, button, clear, rect, text } from "../ui/kit";
+import { C, arenaButton as button, box, clear, frameOf, onTap, skin, text } from "../ui/kit";
 import { HERO_IDS } from "../vfx/palettes";
 import { engineOf, type Pt } from "../vfx/particles";
 import { playSkill } from "../vfx/registry";
@@ -21,7 +22,7 @@ import { VARIANTS } from "../vfx/variants/index";
 import { galleryVariantOf, LATEST } from "../vfx/variants/latest";
 import { buildMatch, laneX, ROW_Y } from "./match";
 
-const SPEEDS = [0.6, 1, 0.25];
+const SPEEDS = [1, 0.6, 0.25];
 const PANEL = { w: 380, x: 960 - 190 - 12, top: 540 - 12 };
 
 const pt = (side: "A" | "B", lane: number): Pt => ({ x: lane < 0 ? laneX(0) - 150 : laneX(lane), y: side === "A" ? ROW_Y.bottom : ROW_Y.top });
@@ -35,7 +36,7 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
   const variant = query?.get("variant") ?? "";
   let speed = SPEEDS[0];
   let scenarioIndex = 0;
-  let collapsed = false;
+  let collapsed = true;
   let open: "hero" | "variant" | "scenario" | null = null;
   let caption = "";
   let alive = true;
@@ -80,7 +81,6 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
     current?.stop();
     engineOf(direct).clearAll();
     clear(direct);
-    clear(stage);
     g.__vfxIdle = false;
     caption = def.name;
     drawPanel();
@@ -94,7 +94,33 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
       return;
     }
     current = match;
-    buildMatch(stage, match, () => onBack());
+    // The opening cue needs the actual cards and board already visible on a cold tunnel load.
+    const important = ["grove", "card", "label", "medal", "mana", "action", "spark", "quick"].map(n => "skin/moon/" + n);
+    important.push("skin/moon/back-" + DEFAULT_BACK, "skin/moon/back-" + BOT_BACK,
+      "art/cards/basic-attack", "skin/kit5/bar/pip-on", "skin/kit5/fx/liquid-front", "skin/kit5/fx/liquid-back");
+    for (const side of ["A", "B"] as const) {
+      const p = match.world.state.players[side];
+      if (p.roster[0]) important.push("art/heroes/" + p.roster[0] + "/portrait");
+      for (const c of [...p.hand, ...p.grave.slice(-1)]) {
+        if (c.kind === "item") important.push("art/cards/" + c.itemId);
+        if (c.kind === "spell") important.push("art/cards/" + c.spellId);
+        if (c.kind === "skill") important.push("art/heroes/" + c.skillId.replace(".", "/"));
+      }
+    }
+    for (const u of match.world.state.units) {
+      if (!u.token) important.push("art/heroes/" + u.heroId + "/card", "skin/roles/" + u.role);
+    }
+    // Scripted plays create their skill cards only when the chain begins.
+    for (const chain of def.chains) for (const play of chain) {
+      const art = "art/heroes/" + play.hero + "/";
+      important.push(art + "portrait");
+      if (play.key !== "basic") important.push(art + play.key.toLowerCase());
+    }
+    await Promise.all([...new Set(important)].map(frameOf));
+    if (id !== runId || !alive) return;
+    // Keep the previous board under the controls while a new hand loads.
+    clear(stage);
+    buildMatch(stage, match, () => onBack(), undefined, undefined, visible => { panel.active = !visible; });
     g.__vfxScale = speed;
     await match.run();
     if (id !== runId || !alive) return;
@@ -137,7 +163,7 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
 
   /** One dropdown row: the current value; when open, the choices listed under it. */
   const dropdown = (label: string, value: string, y: number, which: typeof open, choices: { label: string; pick: () => void }[]): number => {
-    text(panel, label, PANEL.x - PANEL.w / 2 + 14, y, { size: 16, color: C.muted, width: 90, align: "left" });
+    text(panel, label, PANEL.x - 132, y, { size: 16, color: C.muted, width: 90, align: "left" });
     button(panel, `${value} ▾`, 260, 38, PANEL.x + 50, y, () => ((open = open === which ? null : which), drawPanel()), "ghost");
     if (open !== which) return y - 46;
     let yy = y - 42;
@@ -146,7 +172,7 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
     choices.forEach((c, i) => {
       const cx = cols === 2 ? PANEL.x - 92 + (i % 2) * 186 : PANEL.x;
       const cy = yy - Math.floor(i / cols) * 34;
-      button(panel, c.label, w, 32, cx, cy, () => ((open = null), c.pick()), "primary");
+      button(panel, c.label, w, 32, cx, cy, () => ((open = null), c.pick()), "ghost");
     });
     yy -= Math.ceil(choices.length / cols) * 34;
     return yy - 10;
@@ -156,7 +182,22 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
     if (!alive) return;
     clear(panel);
     if (collapsed) {
-      button(panel, "VFX ▸", 120, 40, 960 - 72, 540 - 32, () => ((collapsed = false), drawPanel()), "gold");
+      const sc = listOf(hero)[scenarioIndex];
+      const x = PANEL.x;
+      const slot = sc?.slot?.toLowerCase() ?? "";
+      const title = hero === "sangrath" ? ({q:"Blood Slash",e:"Sanguine Guard",r:"Demon Reborn",p:"Blood Price"} as Record<string,string>)[slot] : null;
+      const options = skin(panel,"moon/label",326,60,x,-276);
+      text(options, title ?? (sc?.name ?? hero).split(" · ")[0], -16, 1, { title: true, size: 25, width: 258 });
+      text(options, "⌄", 131, 5, { system: true, size: 25 });
+      onTap(options, () => ((collapsed = false), drawPanel()));
+      button(panel, "Phát lại", 326, 80, x, hero === "sangrath" ? -449 : -365, () => sc && void runScenario(sc));
+      if (hero === "sangrath") {
+        const selected = galleryVariantOf(hero, variant);
+        ["A", "B", "C"].forEach((v, i) => {
+          const id = "sangrath-" + v.toLowerCase();
+          button(panel, v, 98, 54, x + (i - 1) * 114, -354, () => reload({ variant: id, scenario: sc?.name ?? "" }), selected === id ? "gold" : "ghost");
+        });
+      }
       return;
     }
     const list = listOf(hero);
@@ -165,10 +206,10 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
     // measure first: the panel grows with an open dropdown
     const rows = 5 + (open === "hero" ? Math.ceil(heroes.length / 2) : open === "variant" ? variants.length + 2 : open === "scenario" ? list.length : 0);
     const h = 70 + rows * 40 + 70;
-    rect(panel, PANEL.w, h, PANEL.x, PANEL.top - h / 2, alpha(C.bg, 235), C.gold, 10, 1.5);
+    skin(panel, "moon/panel", PANEL.w, h, PANEL.x, PANEL.top - h / 2);
     let y = PANEL.top - 24;
     text(panel, "Xem thử VFX", PANEL.x - 60, y, { size: 22, title: true, color: C.gold });
-    button(panel, "▾ thu gọn", 110, 30, PANEL.x + 120, y, () => ((collapsed = true), (open = null), drawPanel()), "ghost");
+    button(panel, "Thu gọn", 110, 34, PANEL.x + 120, y, () => ((collapsed = true), (open = null), drawPanel()), "ghost");
     y -= 46;
     y = dropdown("Tướng", host.heroes.get(hero)?.name ?? hero, y, "hero", heroes.map((x) => ({ label: host.heroes.get(x)?.name ?? x, pick: () => reload({ hero: x, variant: "", scenario: "" }) })));
     // every hero plays its newest variant (variants/latest.ts); picking one here swaps only this hero, "Mặc định cũ" turns every
@@ -189,7 +230,7 @@ export const buildVfxGallery = (root: Node, onBack: () => void, startHero?: stri
     }, "ghost");
     y -= 46;
     text(panel, caption || (sc?.name ?? ""), PANEL.x, y - 10, { size: 15, color: C.text, width: PANEL.w - 24 });
-    button(panel, "Về menu", 120, 30, PANEL.x - PANEL.w / 2 + 70, PANEL.top - h + 22, () => onBack(), "danger");
+    button(panel, "Về menu", 120, 30, PANEL.x - PANEL.w / 2 + 70, PANEL.top - h + 22, () => onBack(), "red");
   };
 
   const findScenario = (name: string): { h: string; i: number } | null => {

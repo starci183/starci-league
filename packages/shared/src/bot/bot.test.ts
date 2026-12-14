@@ -61,6 +61,7 @@ test("legal actions: the summon step lists every hero in the open lane, and the 
   applyAction(world, "A", summons[0] as Action);
   assert.deepEqual(legalActions(world, "A"), [], "a side that has chosen waits");
   applyAction(world, "B", legalActions(world, "B")[0] as Action);
+  while (world.state.priority && world.state.chain.at(-1)?.attack?.cardless) applyAction(world, world.state.priority, { type: "pass" });
   assert.equal(world.state.phase, "main");
   assert.equal(canAct(world, "A"), true);
   assert.deepEqual(legalActions(world, "B"), [], "not B's turn");

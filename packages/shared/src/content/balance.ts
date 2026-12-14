@@ -69,7 +69,7 @@ export const BALANCE = {
   },
   cinderclaw: {
     stats: { maxHp: 330, ad: 60, ap: 0, armor: 30, mr: 32 },
-    /** Passive Scrap Shell (owner, 2026-12-05): his Draw Phase skill choice takes a Q/E skill card from his side's graveyard
+    /** Passive Scrap Shell (owner, 2026-12-05): his Draw Phase skill-pile card takes a Q/E skill card from his side's graveyard
      *  as a Shell instead of a new card. A Shell costs p1 less mana (floored at 0) and deals, shields and heals
      *  × (1 + p2 × Scrap). */
     p1: 25, p2: 0.02,

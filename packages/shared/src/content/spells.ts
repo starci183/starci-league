@@ -20,40 +20,40 @@ import {
 import { BLIND } from "./base.ts";
 
 /**
- * Every number of the 30 spells (art/spells/BRIEF.md), so a buff or nerf edits only this table. `cost` is mana from the
- * side's shared pool (costs are a first pass: the brief leaves them for later).
+ * Every number of the 30 spells (art/spells/BRIEF.md), so a buff or nerf edits only this table. Spells cost no mana
+ * (owner, 2026-12-09: "bài phép đâu tốn mana"; was a first-pass cost of 0 to 40 from the shared pool).
  */
 export const SPELL_BALANCE = {
-  heal: { cost: 20, base: 100, maxHp: 0.1 },
-  flash: { cost: 15 },
-  ignite: { cost: 25, perTurn: 40, turns: 2 },
-  exhaust: { cost: 25, dealt: 0.6 },
-  barrier: { cost: 20, base: 80, maxHp: 0.1 },
-  cleanse: { cost: 20 },
-  smite: { cost: 20, damage: 150 },
-  teleport: { cost: 40, hp: 0.5 },
-  stealth: { cost: 25 },
-  shroud: { cost: 30, turns: 2 },
-  trueSight: { cost: 15 },
-  counterspell: { cost: 30 },
-  silence: { cost: 30 },
-  root: { cost: 20 },
-  taunt: { cost: 20 },
-  blind: { cost: 20 },
-  frost: { cost: 20, turns: 2, basic: 0.85, skill: 0.92 },
-  stoneForm: { cost: 30 },
-  undying: { cost: 35 },
-  frenzy: { cost: 20, dealt: 1.3, taken: 1.2 },
-  haste: { cost: 25, attackSpeed: 1 },
-  holyLight: { cost: 30, shield: 40 },
-  manaSpring: { cost: 0, mana: 30 },
-  foresight: { cost: 10, look: 3 },
-  switcheroo: { cost: 20 },
-  sacrifice: { cost: 0, draw: 2 },
-  spikeTrap: { cost: 15, damage: 60 },
-  netTrap: { cost: 20 },
-  sanctuary: { cost: 30, maxHp: 0.05, turns: 3 },
-  bloodMoon: { cost: 35 },
+  heal: { base: 100, maxHp: 0.1 },
+  flash: {},
+  ignite: { perTurn: 40, turns: 2 },
+  exhaust: { dealt: 0.6 },
+  barrier: { base: 80, maxHp: 0.1 },
+  cleanse: {},
+  smite: { damage: 150 },
+  teleport: { hp: 0.5 },
+  stealth: {},
+  shroud: { turns: 2 },
+  trueSight: {},
+  counterspell: {},
+  silence: {},
+  root: {},
+  taunt: {},
+  blind: {},
+  frost: { turns: 2, basic: 0.85, skill: 0.92 },
+  stoneForm: {},
+  undying: {},
+  frenzy: { dealt: 1.3, taken: 1.2 },
+  haste: { attackSpeed: 1 },
+  holyLight: { shield: 40 },
+  manaSpring: { mana: 30 },
+  foresight: { look: 3 },
+  switcheroo: {},
+  sacrifice: { draw: 2 },
+  spikeTrap: { damage: 60 },
+  netTrap: {},
+  sanctuary: { maxHp: 0.05, turns: 3 },
+  bloodMoon: {},
 } as const;
 const B = SPELL_BALANCE;
 
@@ -244,7 +244,6 @@ export const spells: SpellDef[] = [
     id: "heal",
     name: "Hồi Máu",
     speed: "normal",
-    cost: B.heal.cost,
     target: "oneAlly",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.heal(u, B.heal.base + u.base.maxHp * B.heal.maxHp)),
   },
@@ -252,7 +251,6 @@ export const spells: SpellDef[] = [
     id: "flash",
     name: "Hoán Vị",
     speed: "normal",
-    cost: B.flash.cost,
     target: "twoAllies",
     resolve: (ctx) => {
       const [a, b] = ctx.targets;
@@ -263,7 +261,6 @@ export const spells: SpellDef[] = [
     id: "ignite",
     name: "Thiêu Đốt",
     speed: "normal",
-    cost: B.ignite.cost,
     target: "oneEnemy",
     resolve: (ctx) => {
       for (const u of ctx.targets) {
@@ -276,7 +273,6 @@ export const spells: SpellDef[] = [
     id: "exhaust",
     name: "Kiệt Sức",
     speed: "quick",
-    cost: B.exhaust.cost,
     target: "oneEnemy",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.exhaust, untilNextTurn(ctx.world, u))),
   },
@@ -284,7 +280,6 @@ export const spells: SpellDef[] = [
     id: "barrier",
     name: "Lá Chắn",
     speed: "quick",
-    cost: B.barrier.cost,
     target: "oneAlly",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.shield(u, B.barrier.base + u.base.maxHp * B.barrier.maxHp)),
   },
@@ -292,7 +287,6 @@ export const spells: SpellDef[] = [
     id: "cleanse",
     name: "Thanh Tẩy",
     speed: "quick",
-    cost: B.cleanse.cost,
     target: "oneAlly",
     resolve: (ctx) => {
       for (const u of ctx.targets) removeStatusWhere(ctx.world, u, (s) => ctx.world.host.statuses.get(s.id)?.harmful === true, "dispel");
@@ -302,7 +296,6 @@ export const spells: SpellDef[] = [
     id: "smite",
     name: "Trừng Phạt",
     speed: "normal",
-    cost: B.smite.cost,
     target: "enemyToken",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.deal(u, B.smite.damage, "true")),
   },
@@ -310,7 +303,6 @@ export const spells: SpellDef[] = [
     id: "teleport",
     name: "Hồi Sinh",
     speed: "normal",
-    cost: B.teleport.cost,
     target: "deadAlly",
     resolve: (ctx) => {
       for (const u of ctx.targets) {
@@ -324,7 +316,7 @@ export const spells: SpellDef[] = [
     id: "stealth",
     name: "Tàng Hình",
     speed: "quick",
-    cost: (world, side) => (singleTargetSkillOnUs(world, side) ? B.stealth.cost : null),
+    usable: (world, side) => singleTargetSkillOnUs(world, side),
     target: "none",
     resolve: (ctx) => negate(ctx.answered, ctx.spellId),
   },
@@ -332,7 +324,6 @@ export const spells: SpellDef[] = [
     id: "shroud",
     name: "Ẩn Thân",
     speed: "normal",
-    cost: B.shroud.cost,
     target: "oneAlly",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.shroud, B.shroud.turns)),
   },
@@ -340,7 +331,6 @@ export const spells: SpellDef[] = [
     id: "true-sight",
     name: "Mắt Thần",
     speed: "quick",
-    cost: B.trueSight.cost,
     target: "none",
     resolve: (ctx) => {
       const foe = ctx.side === "A" ? "B" : "A";
@@ -354,7 +344,7 @@ export const spells: SpellDef[] = [
     id: "counterspell",
     name: "Phá Phép",
     speed: "quick",
-    cost: (world, side) => (enemyTop(world, side)?.spell ? B.counterspell.cost : null),
+    usable: (world, side) => !!enemyTop(world, side)?.spell,
     target: "none",
     resolve: (ctx) => negate(ctx.answered, ctx.spellId),
   },
@@ -362,7 +352,6 @@ export const spells: SpellDef[] = [
     id: "silence",
     name: "Câm Lặng",
     speed: "quick",
-    cost: B.silence.cost,
     target: "oneEnemy",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, "silence", untilNextTurn(ctx.world, u))),
   },
@@ -370,7 +359,6 @@ export const spells: SpellDef[] = [
     id: "root",
     name: "Xích Chân",
     speed: "normal",
-    cost: B.root.cost,
     target: "oneEnemy",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.root, untilNextTurn(ctx.world, u))),
   },
@@ -378,7 +366,6 @@ export const spells: SpellDef[] = [
     id: "taunt",
     name: "Khiêu Khích",
     speed: "normal",
-    cost: B.taunt.cost,
     target: "oneAlly",
     // Through the opponent's next turn: the carrier's own side is acting, so one more turn.
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.taunt, untilNextTurn(ctx.world, u))),
@@ -387,7 +374,6 @@ export const spells: SpellDef[] = [
     id: "blind",
     name: "Mù Lòa",
     speed: "normal",
-    cost: B.blind.cost,
     target: "oneEnemy",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, BLIND, untilNextTurn(ctx.world, u))),
   },
@@ -395,7 +381,6 @@ export const spells: SpellDef[] = [
     id: "frost",
     name: "Băng Giá",
     speed: "normal",
-    cost: B.frost.cost,
     target: "oneEnemy",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.chill, B.frost.turns)),
   },
@@ -403,7 +388,6 @@ export const spells: SpellDef[] = [
     id: "stone-form",
     name: "Hóa Đá",
     speed: "quick",
-    cost: B.stoneForm.cost,
     target: "oneAlly",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.stone, SELF_REMOVED)),
   },
@@ -411,7 +395,6 @@ export const spells: SpellDef[] = [
     id: "undying",
     name: "Bất Khuất",
     speed: "quick",
-    cost: B.undying.cost,
     target: "oneAlly",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.undying, SELF_REMOVED)),
   },
@@ -419,7 +402,6 @@ export const spells: SpellDef[] = [
     id: "frenzy",
     name: "Cuồng Nộ",
     speed: "normal",
-    cost: B.frenzy.cost,
     target: "oneAlly",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.frenzy, SELF_REMOVED)),
   },
@@ -427,7 +409,6 @@ export const spells: SpellDef[] = [
     id: "haste",
     name: "Liên Kích",
     speed: "normal",
-    cost: B.haste.cost,
     target: "oneAlly",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.haste, SELF_REMOVED)),
   },
@@ -435,7 +416,6 @@ export const spells: SpellDef[] = [
     id: "holy-light",
     name: "Thánh Quang",
     speed: "normal",
-    cost: B.holyLight.cost,
     target: "allAllies",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.shield(u, B.holyLight.shield)),
   },
@@ -443,7 +423,6 @@ export const spells: SpellDef[] = [
     id: "mana-spring",
     name: "Suối Mana",
     speed: "normal",
-    cost: B.manaSpring.cost,
     target: "none",
     resolve: (ctx) => {
       const p = playerOf(ctx.world, ctx.side);
@@ -454,7 +433,6 @@ export const spells: SpellDef[] = [
     id: "foresight",
     name: "Tiên Tri",
     speed: "normal",
-    cost: B.foresight.cost,
     target: "none",
     // Looks at the top cards and takes the best kind (first skill card, else spell, attack, item); the rest stay on top.
     resolve: (ctx) => {
@@ -471,7 +449,6 @@ export const spells: SpellDef[] = [
     id: "switcheroo",
     name: "Đánh Tráo",
     speed: "normal",
-    cost: B.switcheroo.cost,
     target: "twoEnemies",
     resolve: (ctx) => {
       const [a, b] = ctx.targets;
@@ -482,7 +459,6 @@ export const spells: SpellDef[] = [
     id: "sacrifice",
     name: "Hiến Tế",
     speed: "normal",
-    cost: B.sacrifice.cost,
     target: "ownToken",
     resolve: (ctx) => {
       for (const u of ctx.targets) removeToken(ctx.world, u, null);
@@ -493,7 +469,7 @@ export const spells: SpellDef[] = [
     id: "spike-trap",
     name: "Phản Gai",
     speed: "quick",
-    cost: (world, side) => (attackOnUs(world, side) ? B.spikeTrap.cost : null),
+    usable: (world, side) => !!attackOnUs(world, side),
     target: "none",
     resolve: (ctx) => {
       const attacker = ctx.world.state.units.find((u) => u.uid === ctx.answered?.casterUid);
@@ -504,7 +480,7 @@ export const spells: SpellDef[] = [
     id: "net-trap",
     name: "Lưới Bắt",
     speed: "quick",
-    cost: (world, side) => (attackOnUs(world, side) ? B.netTrap.cost : null),
+    usable: (world, side) => !!attackOnUs(world, side),
     target: "none",
     // The attack still lands; its attacker is rooted until the end of its next turn.
     resolve: (ctx) => {
@@ -516,7 +492,6 @@ export const spells: SpellDef[] = [
     id: "sanctuary",
     name: "Thánh Địa",
     speed: "normal",
-    cost: B.sanctuary.cost,
     target: "allAllies",
     // Heals at the start of the side's next 3 turns; the current turn's end counts one down first.
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, S.sanctuary, B.sanctuary.turns + (ctx.world.state.turn === u.side ? 1 : 0))),
@@ -525,7 +500,6 @@ export const spells: SpellDef[] = [
     id: "blood-moon",
     name: "Trăng Máu",
     speed: "normal",
-    cost: B.bloodMoon.cost,
     target: "allEnemies",
     resolve: (ctx) => ctx.targets.forEach((u) => ctx.status(u, "grievous", untilNextTurn(ctx.world, u))),
   },

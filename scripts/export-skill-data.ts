@@ -2,7 +2,7 @@
  * Exports every hero's kit for the skill gallery: stats, skills (slot, name, speed, cost, target, forms, chosen spend), the
  * BALANCE parameters, the Vietnamese effect text and parameter meanings from docs/heroes/<id>.md, and the art paths; and every
  * item (component flag, recipe, stats, ITEM_BALANCE parameters, effect text and meanings from docs/ITEMS.md, art path); and every
- * spell (name, speed, mana cost, target, SPELL_BALANCE numbers from the game code, effect text from art/spells/BRIEF.md, art path),
+ * spell (name, speed, play condition (spells cost no mana), target, SPELL_BALANCE numbers from the game code, effect text from art/spells/BRIEF.md, art path),
  * also written as the readable list docs/SPELLS.md.
  * Run: npx tsx scripts/export-skill-data.ts  →  art/gallery/skills.json
  */
@@ -145,14 +145,15 @@ const spellText = spellEffects();
 const spells = [...host.spells.values()].map((spell) => {
   // SPELL_BALANCE keys are camelCase (`true-sight` → `trueSight`)
   const key = spell.id.replace(/-(\w)/g, (_m, c: string) => c.toUpperCase());
-  const { cost: _cost, ...balance } = ((SPELL_BALANCE as Record<string, { cost: number }>)[key] ?? { cost: 0 }) as { cost: number };
+  const balance = (SPELL_BALANCE as Record<string, Record<string, number>>)[key] ?? {};
   const target = String(spell.target ?? "none");
   return {
     id: spell.id,
     name: spell.name,
     speed: spell.speed,
     kind: spell.speed === "quick" ? "Nhanh" : "Thường",
-    cost: spell.cost,
+    // Spells cost no mana (owner, 2026-12-09); a Quick answer may need something to answer.
+    usable: spell.usable ? "có điều kiện" : "-",
     target,
     targetVi: TARGET_VI[target] ?? target,
     balance,
@@ -169,10 +170,10 @@ const spellList = [
   "",
   `Tổng: ${spells.length} phép (${spells.filter((s) => s.speed === "quick").length} Nhanh, ${spells.filter((s) => s.speed !== "quick").length} Thường).`,
   "",
-  "| # | id | Tên | Loại | Mana | Mục tiêu | Hiệu ứng | Số (SPELL_BALANCE) | Hình |",
+  "| # | id | Tên | Loại | Điều kiện | Mục tiêu | Hiệu ứng | Số (SPELL_BALANCE) | Hình |",
   "|---|---|---|---|---|---|---|---|---|",
   ...spells.map((s, i) =>
-    `| ${i + 1} | ${s.id} | ${s.name} | ${s.kind} | ${s.cost} | ${s.targetVi} | ${s.effect ?? "(chưa có mô tả)"} | ${Object.entries(s.balance).map(([k, v]) => `${k} ${v}`).join(", ") || "-"} | ${existsSync(s.art) ? "có" : "THIẾU"} |`,
+    `| ${i + 1} | ${s.id} | ${s.name} | ${s.kind} | ${s.usable} | ${s.targetVi} | ${s.effect ?? "(chưa có mô tả)"} | ${Object.entries(s.balance).map(([k, v]) => `${k} ${v}`).join(", ") || "-"} | ${existsSync(s.art) ? "có" : "THIẾU"} |`,
   ),
   "",
 ];

@@ -14,6 +14,15 @@
 New art follows the hero's current art (`art/<id>/final/`): same identity, same props, same skill ideas unless the kit
 changed or the owner asks for a new one.
 
+## Equipment art, owner 2026-12-12
+
+Owner: "và redesign tất cả đồ với stumafo và luật kĩ trong .claude"
+Owner: "đồ cơ bản effect nhạt nhòa hơn đồ ghép nhé trò"
+
+Both tiers follow the same soft sfumato rendering. Give simple components a restrained local rim and quiet dark corners.
+Keep the subject clear at 40 and 64 px. Completed pieces can use a stronger focal gem, luminous arcs and rich material
+contrast. Review the two tiers side by side in the real crafting matrix. Use the item guides and one fresh paint per ID.
+
 ## Items on the hero (accessory audit before any piece is final)
 
 - **Size**: every item (weapon, crown, earrings, belts, books, mirrors...) proportional to the body and the SAME size in

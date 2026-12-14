@@ -1,5 +1,5 @@
 // The deck-pick screen before the draft (owner, 2026-11-30: "mỗi user dc xếp 10 deck, vô trận chọn 1 deck"): the player's
-// decks as tiles (name, theme, how many spells and item components; no basic attacks since the owner's draw rule of 2026-12-02), the card list of the deck under the
+// decks as tiles (name, theme, how many spells and item components; no basic attacks: owner 2026-12-10, the Draw Phase skill pile gives them), the card list of the deck under the
 // pointer in the panel below, a tap picks the deck. Local play shows the 10 starter decks; online play shows the decks
 // the server keeps for the guest (the same 10 at first). Rules of a deck: shared/engine/deck.ts.
 import { Node } from "cc";
@@ -60,7 +60,7 @@ export const buildDeckPick = (
   rect(root, 1920, 1080, 0, 0, alpha(C.bg, 170));
   text(root, title, 0, 490, { size: 54, title: true, color: C.gold });
   image(root, "skin/ornament/divider", 640, 40, 0, 445);
-  text(root, "40 lá: Đánh thường, phép và mảnh ghép · lá chiêu của 5 tướng thêm vào khi cấm/chọn xong", 0, 410, { size: 22, color: C.muted });
+  text(root, "40 lá: phép (không tốn mana) và mảnh ghép · lá chiêu và Đánh thường đến từ lượt rút", 0, 410, { size: 22, color: C.muted });
   button(root, "Menu", 140, 50, 850, 505, () => ((done = true), onBack()), "ghost");
 
   const detail = new Node("deck-detail");

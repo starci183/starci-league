@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { pickTargets, resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, dealDamage, emit, hasStatus, kill, mitigate, tokenOf } from "../../engine/combat.ts";
-import { attack, chooseSummon, createGame, endTurn as endTurnRaw, pass, playSkill, chooseDraw, discardCards } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn as endTurnRaw, pass, playSkill, discardCards } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import { TOKEN_LANE, type Side, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -11,19 +11,16 @@ import { APPLES, ATE_ON, BLOOM, BLOOM_HP, BOUNCE_SKILL, GUARDIAN, POLLEN, TREE }
 
 
 /**
- * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
- * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
- * turn still waiting there, after a summon round).
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6). The next turn's
+ * Draw Phase runs on its own (owner, 2026-12-10).
  */
 const endTurn = (world: World, side: Side): void => {
-  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
   endTurnRaw(world, side);
   const pending = world.state.pendingDiscard;
   if (pending?.side === side) {
     const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
     discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
   }
-  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
 };
 
 const B = BALANCE.malus;
@@ -318,7 +315,7 @@ test("Vườn Thiêng: the bounce takes the acting side's current turn into acco
   assert.equal(hasStatus(mirri, POLLEN), true, "the Pollen still lands");
 });
 
-test("Vườn Thiêng tree: any basic attack may hit it, single-target skills may not, all-enemy skills do", () => {
+test("Vườn Thiêng tree: only marksmen may attack it, single-target skills may not, all-enemy skills do", () => {
   const { world, ua: malus, ub: mirri } = duel("malus", "mirri");
   resolveSkill(world, malus, "malus.r", "own", []);
   const tree = tokenOf(world, "A");
@@ -326,10 +323,13 @@ test("Vườn Thiêng tree: any basic attack may hit it, single-target skills ma
   assert.deepEqual(pickTargets(world, mirri, { kind: "oneEnemy" }, [tree]), [], "a single-target skill cannot pick the tree");
   assert.ok(pickTargets(world, mirri, { kind: "allEnemies" }, []).includes(tree), "an all-enemy skill hits it");
   endTurn(world, "A");
-  attack(world, "B", mirri.uid, tree.uid, giveAttack(world, "B"));
+  const cid = giveAttack(world, "B");
+  assert.throws(() => attack(world, "B", mirri.uid, tree.uid, cid), /mục tiêu/);
+  mirri.role = "marksman";
+  attack(world, "B", mirri.uid, tree.uid, cid);
   pass(world, "A");
   pass(world, "B");
-  assert.equal(tree.hp, B.r2 - Math.round(BALANCE.mirri.stats.ad), "no MR: Mirri's 62 magic lands whole");
+  assert.equal(tree.hp, B.r2 - Math.round(BALANCE.mirri.stats.ad * 1.5));
 });
 
 test("Malus vs Malus with two trees: a control bounces once and stops (a bounced control never bounces again)", () => {

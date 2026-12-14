@@ -1,5 +1,91 @@
 # VFX concept: look (locked by the owner, 2026-12-02)
 
+Owner, 2026-12-13: "sửa tiếp đoạn hút máu đi trò, 2 luồng phải tách biệt đến khi hội tụ vào ngực chứ đừng hòa thành 1 đốm sáng giữa đường, giữ atlas 8x8 rồi quay lại thầy xem
+sao cais canh nhin mat chat stumufou nhi"
+
+Keep separate paths and visible negative space between the two siphon cores.
+Only the chest receives the shared highlight. Check the sfumato in the moving
+wing at card size against the R icon, including the outer edge and the ribs.
+
+Owner, 2026-12-13: "vậy sửa tiếp đi trò, cánh vẫn hơi giật với hút máu phải nổi bật hơn nữa, giữ atlas 8x8 rồi quay lại thầy xem"
+
+Check the entire stroke in sequence, especially the change from extension to
+downstroke and the final fold. Check the siphon over the river and on red armour.
+
+Owner, 2026-12-13: "rồi vẽ lại vfx nội tại và R của sangrath đi, cánh phải có chuyển động chứ đừng phóng to thu nhỏ, giữ atlas 8x8 và quay lại tự review nhé
+và hiệu ứng hút màu nhìn hơi đụt
+và hiệu ứng mất máu cũng thế"
+
+For Sangrath, the wing roots stay fixed. Shoulder, elbow, wing fingers and
+membranes change pose with staggered timing. Uniform zoom cannot stand in for
+a wing stroke. Visually separate the outward cost, the melee hit and the
+inward siphon. Inspect the recorded motion and the blocked-hit case.
+
+Owner, 2026-12-13: "và cữ giữ 8x8 đi, sao vfx con sangraph phèn thế? quay lại tự review đi"
+
+Owner, 2026-12-13: "in ra mấy cái hình của sangrath và vfx xem có đáp ứng 8x8 và hiệu ứng phản ứng chuẩn đpẹ và thẩm mĩ vào nhé"
+
+Owner, 2026-12-13: "vẽ visualize nếu trò hiểu 8x8 alats là gì"
+
+Show actual PNGs with a separate grid overlay derived from JSON. Distinguish
+the whole-cell reservation from its frame rectangle and any transparent padding.
+Keep annotations out of the runtime texture. Label any example that is not packed.
+
+Keep the full 8×8 pages. Judge the moving effect from a recording of the current
+Creator build at actual play size, including HP payment, impact and conditional return.
+
+## Fixed atlas pages and the player build (owner, 2026-12-13)
+
+Owner: "với 1x1, 2x2, 1x4 vfx là gì hiểu k? 1 hình png có size 8x8"
+
+Owner: "sao game cocos mà trò trả ra html nhỉ? phải build thì cocos chứ"
+
+Owner: "update rules .claude đi"
+
+One delivered spritesheet PNG is a fixed 8 columns × 8 rows. One cell is 256 × 256 px.
+The page is always 2048 × 2048 px, including unused transparent cells. This supersedes
+the old 'at most 2048' limit and any trimming of the packed page to occupied bounds.
+The footprint is width × height of one piece or one frame on the grid. It does not
+specify a frame count, the number of PNGs, or how many effects run together.
+Black used as an additive paint key has zero opacity on the exported page, including
+inside occupied cells. The assembled effect must leave the card visible through it.
+
+| Footprint | Allocated pixels | Example |
+| --- | --- | --- |
+| 1×1 | 256 × 256 | Small local pulse |
+| 2×2 | 512 × 512 | Shield around a hero |
+| 1×4 | 256 × 1024 | Narrow vertical stream |
+| 4×1 | 1024 × 256 | Horizontal sweep |
+| 4×2 | 1024 × 512 | Spread wings |
+
+Keep the natural aspect ratio. Do not stretch a square painting into a column.
+Use whole-cell reservations with no overlap. Each JSON frame uses its actual pixel
+rectangle inside its reservation. Reserve each frame separately, even for a strip.
+Start another numbered page for overflow. Keep a page per skill and variant, with
+its own PNG and JSON. The 8×8 layout is independent of the 8×8 crafting table.
+
+Review the actual Cocos Creator build using the match or its VFX gallery. A browser
+can serve Creator's web-desktop output. A hand-written HTML or Canvas reconstruction
+is not an implementation or acceptance test of the Cocos game.
+
+## One execution, one visible event (owner, 2026-12-13)
+
+Owner: "ý là mỗi vfx chỉ execute 1 thứ hiểu k"
+
+Owner: "với vẽ lại toàn bộ vfx nhé, với vì nội tại khi chém mất máu trước khi hồi nên phải có vfx trừ máu trc, đánh, sau đấy tới vfx hồi màu.
+vfx duration từ 0.3-3s tùy mức độ nhé tránh kéo vfx dài quá."
+
+Owner: "giọt máu phèn quá vẽ 3 bản vfx mới chốt theo độ đẹp nhé, và vfx nhớ size là 1x1,2x2,1x4,... như các tướng khác nhé, đọc kĩ vfx tướng khác và .claude"
+
+Execute one game event per VFX. Finish its fade before the next event begins. Gather,
+hit and fade describe the same event. A Sangrath HP cost, melee impact and actual
+lifesteal are three separate executions. No healing event means no healing VFX.
+No single frame combines payment, cut and return. Separate the shield forming from
+the shield breaking. A skipped or negated action never pays or hits. Use 0.3–3 seconds
+per execution, superseding the earlier 1–3 seconds. Avoid a floating drop for the cost.
+Use real card widths and heights per piece at 256 px per grid unit. Compare the three
+variants under the same camera. The rejected static five-column image is not a target.
+
 > Diagram of this concept: `art/refs/vfx-concept/diagram.png`.
 > VFX are painted in the SAME concept as the icons (`.claude/concepts/art/icon.md`): the objects a skill throws, grows or
 > breaks look exactly like that skill's icon, alive on the board. Code adds the light and the motion. Split rules:
@@ -97,7 +183,7 @@ and every lane:
 - **One spritesheet PER SKILL, true size** (owner 2026-12-04, trial on Cinderclaw + Ravessa, owner locks after review):
   pages are ALWAYS numbered (owner naming): `q-1-spritesheet.png`, `q-2-spritesheet.png` ... `q-5-spritesheet.png`; a
   skill with one page is still `q-1-spritesheet.png`. Every page is painted by imagegen (a kit), each
-  at most 2048 px wide, a grid of 256 px cells where **1 cell = 1 card width W**. Every piece is stored at its TRUE
+  exactly 2048 × 2048 px, an 8×8 grid of 256 px cells where **1 cell = 1 card width W**. Every piece is stored at its TRUE
   board size (its width in W from the approved mockup, `sheet-spec.tsv`), never shrunk to fit; code draws at
   scale = card width / 256 and only varies it about ±20% for life. Spec, paint and pack: `sheet-spec.tsv` →
   `scripts/art/vfx_paint.sh` → `scripts/art/vfx_pack.py` → `resources/vfx/<variant>/<skill>-<n>-spritesheet.png/.json`.

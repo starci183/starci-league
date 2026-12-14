@@ -6,7 +6,7 @@ export { RULES, type Role } from "./rules.ts";
 export * from "./types.ts";
 export * from "./host.ts";
 export * from "./formula.ts";
-export type { GameEvent, StatusEndReason } from "./events.ts";
+export type { GameEvent, LinkFizzleCause, StatusEndReason } from "./events.ts";
 export type { CastContext, SkillModule, TargetSpec } from "./skill.ts";
 export {
   addStack,
@@ -42,7 +42,8 @@ export {
   attack,
   attackTargets,
   cardSlots,
-  chooseDraw,
+  drawSkillPile,
+  drawHeroSkill,
   chooseSummon,
   createGame,
   discardCards,
@@ -56,12 +57,11 @@ export {
   playSpell,
   drawCards,
   spellCandidates,
-  spellCost,
+  spellUsable,
   SPELL_PICKS,
   summonable,
-  type DrawChoice,
   type GameSetup,
 } from "./game.ts";
 export type { SpellContext, SpellDef, SpellTarget } from "./spell.ts";
-export { combineItems, equipItem, recipeResult } from "./game.ts";
+export { combineItems, equipItem, unequipItem, recipeResult } from "./game.ts";
 export { addItemStats, critChanceOf, itemsOf, wearsAnyTarget, wornStats } from "./items.ts";

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { applyAction, legalActions } from "../bot/index.ts";
 import { resolveSkill } from "../engine/cast.ts";
 import { attackSpeedOf, dealDamage, hasStatus, kill } from "../engine/combat.ts";
 import { attack, chooseSummon, combineItems, createGame, endTurn, equipItem, pass } from "../engine/game.ts";
@@ -34,6 +35,66 @@ const wear = (world: World, unit: Unit, itemId: string): void => {
 };
 
 const mitigated = (amount: number, defense: number) => Math.round((amount * 100) / (100 + defense));
+
+test("unequip: returns the exact middle card, rejects stale slots, wrong side and open chain", () => {
+  const { world, ua, ub } = duel("mirri", "valbrand");
+  const base = ua.base.ad;
+  const ids = ["long-sword", "kiem_tu_than", "long-sword"].map(id => {
+    const cid = giveItem(world, "A", id);
+    equipItem(world, "A", cid, ua.uid);
+    return cid;
+  });
+  const remove = legalActions(world, "A").find(a => a.type === "unequip" && a.slot === 1);
+  assert.ok(remove && remove.type === "unequip");
+  const count = world.state.players.A.hand.length;
+  assert.throws(() => applyAction(world, "B", remove));
+  assert.throws(() => applyAction(world, "A", { ...remove, slot: 0 }));
+  assert.throws(() => applyAction(world, "A", { ...remove, cardId: ids[0]! }));
+  applyAction(world, "A", remove);
+  assert.throws(() => applyAction(world, "A", remove));
+  assert.deepEqual(ua.itemCardIds, [ids[0], ids[2]]);
+  assert.equal(world.state.players.A.hand.length, count + 1);
+  assert.equal(world.state.players.A.hand.at(-1)?.cid, ids[1]);
+  const first = legalActions(world, "A").find(a => a.type === "unequip" && a.slot === 0)!;
+  applyAction(world, "A", first);
+  assert.throws(() => applyAction(world, "A", first));
+  applyAction(world, "A", legalActions(world, "A").find(a => a.type === "unequip")!);
+  assert.equal(ua.base.ad, base);
+  assert.deepEqual(ua.items, []);
+  equipItem(world, "A", ids[1]!, ua.uid);
+  const active = legalActions(world, "A").find(a => a.type === "unequip")!;
+  world.state.players.A.hand.push({ cid: "basic-test", kind: "attack" });
+  attack(world, "A", ua.uid, ub.uid, "basic-test");
+  assert.throws(() => applyAction(world, "A", active), /Chuỗi/);
+  assert.ok(!legalActions(world, "A").some(a => a.type === "unequip"));
+  assert.deepEqual(ua.itemCardIds, [ids[1]]);
+});
+
+test("unequip: passive bonuses disappear, consumption persists, HP gear cannot heal by cycling", () => {
+  const { world, ua } = duel("mirri", "valbrand");
+  for (const id of ["mu_rabadon", "giap_thien_than", "giants-belt", "recurve-bow"]) {
+    const base = { ...ua.base };
+    const hp = ua.hp;
+    const cid = giveItem(world, "A", id);
+    equipItem(world, "A", cid, ua.uid);
+    const remove = legalActions(world, "A").find(a => a.type === "unequip")!;
+    if (id === "giants-belt") {
+      const full = ua.hp;
+      ua.hp = 1;
+      assert.throws(() => applyAction(world, "A", remove));
+      assert.deepEqual(ua.items, [id]);
+      ua.hp = full;
+    }
+    if (id === "giap_thien_than") ua.stacks["item.giap_thien_than.used"] = 1;
+    applyAction(world, "A", remove);
+    assert.deepEqual(ua.base, base);
+    assert.equal(ua.hp, hp);
+    equipItem(world, "A", cid, ua.uid);
+    if (id === "giap_thien_than") assert.equal(ua.stacks["item.giap_thien_than.used"], 1);
+    applyAction(world, "A", remove);
+    assert.equal(ua.hp, hp);
+  }
+});
 
 test("items: 8 components and 36 finished items, every finished item has a recipe of two components", () => {
   assert.equal(ITEMS.filter((i) => i.component).length, 8);

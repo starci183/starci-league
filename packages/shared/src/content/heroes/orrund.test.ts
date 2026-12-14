@@ -3,7 +3,7 @@ import test from "node:test";
 import { cloneWorld, expandActions } from "../../bot/legal-moves.ts";
 import { resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, dealDamage, emit, hasStatus, isAlive, kill, mitigate, removeStatus, summonToken } from "../../engine/combat.ts";
-import { attack, chooseDraw, chooseSummon, createGame, endTurn, pass, playSkill } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type HeroDef, type World } from "../../engine/host.ts";
 import type { SkillModule } from "../../engine/skill.ts";
 import type { ChainLink, Side, Unit } from "../../engine/types.ts";
@@ -78,7 +78,6 @@ const shoot = (world: World, source: Unit, target: Unit): void => {
 const advance = (world: World): void => {
   world.state.players[world.state.turn].hand = [];
   endTurn(world, world.state.turn);
-  if (world.state.step === "draw") chooseDraw(world, world.state.turn, { kind: "deck" });
 };
 const pending = (world: World): ChainLink => {
   const link = world.state.chain.at(-1);

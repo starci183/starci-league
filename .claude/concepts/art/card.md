@@ -1,4 +1,13 @@
 # Hero card art concept (owner-approved 2026-12-02)
+
+## Sangrath, 2026-12-13
+
+Owner: "cái này sao làm art tướng được???? phải là dáng chứ"
+
+Owner: "và cái hình trò vẽ ngầu quá, nhưng mà cắt lên card chỉ cận mặt thôi nên vẽ lại cận mặt thôi nhé, như syvarren và sangrath"
+
+Use an action pose for character art in inspection. Use the close-up portrait on the
+board card and avatar. Never use the ultimate icon as the hero illustration.
 > Locked by the owner (2026-12-02). Keep every word; for a hero change only the <...> parts. Map: `.claude/README.md`.
 
 

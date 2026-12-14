@@ -42,14 +42,14 @@ const countCast = (world: World, unit: Unit, slot: Slot): void => {
 };
 
 /** Only the passive grants these stats; a borrowed Verdict reads the borrower's own granted bonuses, normally zero. */
-const syncEmptySlots = (unit: Unit): void => {
+const syncEmptySlots = (unit: Unit, grantHp = true): void => {
   const empty = Math.max(0, RULES.itemSlots - (unit.items?.length ?? 0));
   const hp = empty * B.p1;
   const ad = empty * B.p2;
   const hpDelta = hp - (unit.stacks[EMPTY_HP] ?? 0);
   unit.base.maxHp += hpDelta;
   unit.base.ad += ad - (unit.stacks[EMPTY_AD] ?? 0);
-  unit.hp = Math.min(unit.base.maxHp, unit.hp + Math.max(0, hpDelta));
+  unit.hp = Math.min(unit.base.maxHp, unit.hp + (grantHp ? Math.max(0, hpDelta) : 0));
   unit.stacks[EMPTY_HP] = hp;
   unit.stacks[EMPTY_AD] = ad;
 };
@@ -64,6 +64,7 @@ export const valbrand: HeroDef = {
   passive: {
     onEvent: (world, unit, event) => {
       if ((event.type === "summoned" || event.type === "itemEquipped") && event.unit === unit) syncEmptySlots(unit);
+      if (event.type === "itemUnequipped" && event.unit === unit) syncEmptySlots(unit, false);
       // Resolved borrowed skills count too. chainResolved also sees played cards that were negated, dodged or fizzled.
       if (event.type === "skillResolved" && event.caster === unit) unit.stacks[SKILL_TURN] = turnKey(world);
       if (event.type === "chainResolved" && event.links.some((link) =>

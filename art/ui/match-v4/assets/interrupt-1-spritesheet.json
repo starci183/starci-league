@@ -1,0 +1,81 @@
+{
+  "cell": 256,
+  "items": {
+    "fracture": {
+      "blend": "add",
+      "kind": "piece",
+      "w": 1,
+      "scale": 1,
+      "box": [
+        627,
+        627
+      ],
+      "frames": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        }
+      ]
+    },
+    "flare": {
+      "blend": "add",
+      "kind": "piece",
+      "w": 1,
+      "scale": 1,
+      "box": [
+        627,
+        627
+      ],
+      "frames": [
+        {
+          "i": 0,
+          "x": 627,
+          "y": 0,
+          "w": 627,
+          "h": 627
+        }
+      ]
+    },
+    "paper": {
+      "blend": "normal",
+      "kind": "piece",
+      "w": 1,
+      "scale": 1,
+      "box": [
+        627,
+        627
+      ],
+      "frames": [
+        {
+          "i": 0,
+          "x": 0,
+          "y": 627,
+          "w": 627,
+          "h": 627
+        }
+      ]
+    },
+    "ash": {
+      "blend": "normal",
+      "kind": "piece",
+      "w": 1,
+      "scale": 1,
+      "box": [
+        627,
+        627
+      ],
+      "frames": [
+        {
+          "i": 0,
+          "x": 627,
+          "y": 627,
+          "w": 627,
+          "h": 627
+        }
+      ]
+    }
+  }
+}

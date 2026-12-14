@@ -1,0 +1,68 @@
+{
+ "cards": [
+  [
+   "card-frame",
+   "card-frame-on"
+  ]
+ ],
+ "controls": [
+  [
+   "deck-row"
+  ],
+  [
+   "search"
+  ],
+  [
+   "gem",
+   "count",
+   "bar"
+  ]
+ ],
+ "kinds-a": [
+  [
+   "attack",
+   "item"
+  ]
+ ],
+ "kinds-b": [
+  [
+   "spell",
+   "spell-quick"
+  ]
+ ],
+ "kinds-q": [
+  [
+   "spell-quick"
+  ]
+ ],
+ "kinds-skill": [
+  [
+   "skill-q",
+   "skill-e",
+   "skill-r"
+  ],
+  [
+   "quick-badge"
+  ]
+ ],
+ "skill-one-b": [
+  [
+   "skill-q",
+   "skill-e",
+   "skill-r"
+  ]
+ ],
+ "deck-one-c": [
+  [
+   "attack",
+   "spell",
+   "item"
+  ]
+ ],
+ "back-one": [
+  [
+   "deck",
+   "skill"
+  ]
+ ]
+}

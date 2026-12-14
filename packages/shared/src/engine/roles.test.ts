@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
 import { BALANCE } from "../content/balance.ts";
 import { applyStatus, kill } from "./combat.ts";
-import { attack, chooseDraw, chooseSummon, createGame, endTurn, pass, playSkill } from "./game.ts";
+import { attack, attackTargets, fighterOpenings, chooseSummon, createGame, endTurn, pass, playSkill } from "./game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "./host.ts";
 import { RULES } from "./rules.ts";
 import { isTempCard, type Card, type Side, type Unit } from "./types.ts";
@@ -46,6 +46,34 @@ const give = (world: World, side: Side, card: Omit<Extract<Card, { kind: "skill"
 const resolveAll = (world: World): void => {
   while (world.state.chain.length > 0) pass(world, world.state.priority ?? world.state.turn);
 };
+
+test("fighter rolls once per turn, one full hit, no manual free action", () => {
+  assert.equal(RULES.fighterOpeningChance, 0.5);
+  for (const [seed, success] of [[7, true], [1, false]] as const) {
+    const { world, ua, ub } = duel("sangrath", "sylvaren");
+    resolveAll(world);
+    ua.hp = ua.base.maxHp;
+    ua.base.attackSpeed = 3;
+    ub.hp = ub.base.maxHp;
+    ub.base.armor = 0;
+    ua.cardlessUsed = false;
+    world.state.rngSeed = seed;
+    const count = world.state.players.A.hand.length;
+    fighterOpenings(world, "A");
+    const rng = world.state.rngSeed;
+    fighterOpenings(world, "A");
+    assert.equal(world.state.rngSeed, rng);
+    assert.equal(world.state.chain.length, success ? 1 : 0);
+    if (success) assert.equal(world.state.priority, "B");
+    resolveAll(world);
+    assert.equal(ub.base.maxHp - ub.hp, success ? 81 : 0);
+    assert.equal(world.state.players.A.hand.length, count);
+    assert.throws(() => attack(world, "A", ua.uid, ub.uid, null), /đầu lượt/);
+    ub.lane = 1;
+    assert.deepEqual(attackTargets(world, ua), []);
+    assert.deepEqual(attackTargets(world, { ...ua, role: "marksman" }), [ub]);
+  }
+});
 
 test("mage temporary card (owner, 2026-12-02): the real card is marked free at RULES.mageTempPower", () => {
   assert.equal(RULES.mageTempCost, 0);
@@ -112,11 +140,10 @@ test("marksman temporary attack card: one per living marksman at its side's turn
   endTurn(world, "B");
   assert.ok(!a.hand.some((c) => c.cid === "tmp"), "gone at the end of the opponent's turn");
   // Round 2 opens with B; B's next turn waits in the Draw Phase. A dead marksman brings nothing next turn.
-  chooseDraw(world, "B", { kind: "deck" });
   kill(world, krillmaw, null);
   world.state.players.B.hand = [];
+  resolveAll(world);
   endTurn(world, "B");
-  if (world.state.step === "draw") chooseDraw(world, "A", { kind: "deck" });
   assert.equal(world.state.turn, "A");
   assert.equal(temps().length, 0);
 });

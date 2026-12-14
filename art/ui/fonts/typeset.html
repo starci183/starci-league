@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<!-- owner 2026-12-10: "tiếng việt/tiếng anh chốt 1 bộ render text in game ... chứ nhìn AI quá": 5 type sets on real kit5 pieces -->
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Saira+Condensed:wght@600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito+Sans:wght@400;600;700&family=Cormorant+Garamond:wght@600;700&family=Alegreya+Sans:wght@400;500;700;800;900&family=Barlow+Semi+Condensed:wght@600;700&family=Playfair+Display:wght@700;800&family=Oswald:wght@500;600&family=Alegreya:wght@700;800&display=block" rel="stylesheet">
+<style>
+*{margin:0;box-sizing:border-box}body{width:1920px;background:#0b0814;color:#ece8dc;font-family:'Be Vietnam Pro';padding:40px 50px}
+h1{font:700 48px 'Be Vietnam Pro';color:#e8be60}.sub{color:#a9a3bd;font-size:22px;margin:6px 0 26px;max-width:1700px;line-height:1.4}
+.row{position:relative;height:300px;margin-bottom:22px;border-radius:16px;overflow:hidden;background:url(../match-v3/boards/board-5.jpg) 0 45%/1920px auto}
+.row::before{content:'';position:absolute;inset:0;background:rgba(6,3,14,.45)}
+.row>*{position:absolute}
+.tag{left:20px;top:16px;width:300px;z-index:3}.tag b{display:block;font:700 30px 'Be Vietnam Pro';color:#ffe7a8}.tag span{display:block;font-size:17px;color:#d9d2ea;line-height:1.35;margin-top:6px}
+/* pieces */
+.ban{left:330px;top:22px;width:600px;height:76px;border-style:solid;border-width:30px 80px 16px 80px;border-image:url(../match-v3/kit5/bar/banner.png) 58 148 33 150 fill stretch;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.ban>div{margin:-22px -60px -8px}
+.card{left:350px;top:110px;width:118px}
+.card img{width:118px;display:block}
+.card .nm{position:absolute;left:12px;right:12px;top:153px;height:22px;display:grid;place-items:center;white-space:nowrap}
+.cap{left:500px;top:116px;width:440px;background:rgba(10,4,18,.88);border:1.5px solid #ff5a4a;border-radius:12px;padding:8px 14px;text-align:center}
+.plate{left:960px;top:24px;width:205px;height:290px}
+.plate .fr{width:205px;height:290px;position:absolute;left:0;top:0}
+.plate .art{position:absolute;left:23px;top:53px;width:161px;height:164px;object-fit:cover;object-position:50% 16%}
+.plate .nm{position:absolute;left:18px;right:18px;top:223px;height:36px;display:grid;place-items:center}
+.plate .hp{position:absolute;left:24px;right:24px;top:262px;height:20px;border-radius:10px;border:1.5px solid #f0d080;background:#1a0b24;overflow:hidden}
+.plate .hp i{position:absolute;left:0;top:0;bottom:0;width:76%;background:linear-gradient(#7fe08a,#2f9a48)}
+.plate .hp span{position:relative;display:block;text-align:center;line-height:18px}
+.dmg{left:1080px;top:150px;z-index:4}
+.btn{left:1200px;top:40px;width:300px;height:80px;border-style:solid;border-width:26px 54px 19px 54px;border-image:url(../match-v3/kit5/panels/btn-gold.png) 33 66 24 67 fill stretch;display:grid;place-items:center;white-space:nowrap}
+.btn>div{margin:-26px -40px -19px}
+.body{left:1200px;top:140px;width:560px;line-height:1.45}
+.en{left:1200px;top:236px;width:640px}
+/* shared render rules: display = gold gradient + dark outline + shadow; body = flat light, no glow */
+.g{background:linear-gradient(#fff6d8 0%,#ffd77a 45%,#d99a2b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:0;filter:drop-shadow(0 1.5px 0 #3a1d00) drop-shadow(0 0 1px #3a1d00) drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+.w{color:#fff;text-shadow:0 1.5px 0 #1a0b24,0 0 2px #1a0b24,0 2px 4px rgba(0,0,0,.8)}
+.r{color:#ff8a7a}.mu{color:#c8bfdc}
+.num{color:#fff;-webkit-text-stroke:5px #3a0a06;paint-order:stroke fill;text-shadow:0 4px 6px rgba(0,0,0,.6)}
+</style></head><body>
+<h1>Bộ chữ trong trận · 5 lựa chọn</h1>
+<div class="sub">Mỗi hàng dùng đúng các mảnh UI thật (dải báo, lá, khung tướng, nút, chữ hướng dẫn, số sát thương) và các chữ tiếng Việt nhiều dấu chồng nhất. Cách render chung: chữ tiêu đề vàng chuyển sắc + viền tối + bóng; chữ thường trắng/tím nhạt, không phát sáng; số to có viền dày.</div>
+<div id="rows"></div>
+<script>
+const S=[
+ ['A · Kiểu Riot ✓ chọn','Tiêu đề <i>Spectral</i> 800 · thân <i>Be Vietnam Pro</i> · số <i>Saira Condensed</i>. Giống LMHT: serif nhọn cho tên, sans gọn cho chữ dài.',"'Spectral'",800,"'Be Vietnam Pro'","'Saira Condensed'",800,0],
+ ['B · Kiểu Hearthstone','Tiêu đề <i>Fraunces</i> 800 (mềm, tròn, giống Belwe) · thân <i>Nunito Sans</i> · số Fraunces. Ấm, thân thiện, hợp tranh vẽ tay.',"'Fraunces'",800,"'Nunito Sans'","'Fraunces'",800,0],
+ ['C · Khắc cổ','Tiêu đề <i>Cormorant Garamond</i> 700 chữ HOA giãn · thân <i>Alegreya Sans</i> · số <i>Barlow Semi Condensed</i>. Sang, cổ điển; chữ hoa tiếng Việt cần dòng cao.',"'Cormorant Garamond'",700,"'Alegreya Sans'","'Barlow Semi Condensed'",700,1],
+ ['D · Playfair sang','Tiêu đề <i>Playfair Display</i> 800 · thân <i>Be Vietnam Pro</i> · số <i>Oswald</i>. Tương phản nét mạnh, kiểu poster.',"'Playfair Display'",800,"'Be Vietnam Pro'","'Oswald'",600,0],
+ ['E · Alegreya sửa lại','Giữ họ Alegreya nhưng bỏ chữ hoa nhỏ (SC): tiêu đề <i>Alegreya</i> 800 chữ thường · thân <i>Alegreya Sans</i> · số <i>Alegreya Sans</i> 900.',"'Alegreya'",800,"'Alegreya Sans'","'Alegreya Sans'",900,0],
+];
+const R='../../../';
+document.getElementById('rows').innerHTML=S.map(([n,d,T,tw,B,N,nw,up])=>{
+ const t=(s,px,cls='g')=>`<span class="${cls}" style="font-family:${T};font-weight:${tw};font-size:${px}px;${up?'text-transform:uppercase;letter-spacing:.06em;':''}">${s}</span>`;
+ const b=(s,px,c='')=>`<span class="${c}" style="font-family:${B};font-size:${px}px;font-weight:500">${s}</span>`;
+ return `<div class="row"><div class="tag"><b>${n}</b><span>${d}</span></div>
+ <div class="ban"><div>${t('Lượt của bạn',26)}${b(' · +5 mana',18,'w')}</div></div>
+ <div class="card"><img src="${R}art/solenne/final/q-sunrise-bash.png" style="position:absolute;left:6px;top:30px;width:106px;height:98px;object-fit:cover"><img src="${R}art/ui/deck/kit/short-a/skill-q.png" style="position:relative"><div class="nm">${t('Đập Bình Minh',13,'w')}</div></div>
+ <div class="cap"><div>${t('Mắt 3 · Mũi Kim hụt',24)}</div><div style="margin-top:4px">${b('Noctua đang Choáng · không ra lá được',16,'r')}</div></div>
+ <div class="plate"><img class="art" src="${R}art/noctua/final/card.jpg"><img class="fr" src="${R}art/ui/match-v3/kit5/slots/hero-en.png"><div class="nm">${t('Noctua',21,'w')}</div><div class="hp"><i></i><span style="font-family:${N};font-weight:${nw};font-size:14px;color:#fff;text-shadow:0 1px 2px #000">335 / 440</span></div></div>
+ <div class="dmg"><span class="num" style="font-family:${N};font-weight:${nw};font-size:64px">−120</span></div>
+ <div class="btn"><div>${t('Kết thúc lượt',24,'w')}</div></div>
+ <div class="body">${b('Chạm lá trên tay, rồi chạm tướng để nhắm. Kéo lá lên sân cũng được. Lá Tạm không tính vào giới hạn tay.',17,'mu')}</div>
+ <div class="en">${t('End turn',20)}${b(' · Noctua is Stunned · the link fizzles',17,'mu')}</div></div>`}).join('');
+</script></body></html>

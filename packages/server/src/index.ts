@@ -41,5 +41,5 @@ server.define('match', MatchRoom);
 server.onShutdown(async () => {
   await pool?.end();
 });
-await server.listen(config.port);
+await server.listen(config.port, process.env.STARCI_LOOPBACK === '1' ? '127.0.0.1' : undefined);
 console.log(`starci-league server on ws://localhost:${config.port} (database ${pool ? 'postgres' : 'memory'}, presence ${config.redisUrl ? 'redis' : 'memory'})`);

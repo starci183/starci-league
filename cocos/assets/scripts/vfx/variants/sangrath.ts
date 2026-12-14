@@ -65,7 +65,7 @@ interface PageJson {
   items: Record<string, { blend?: string; frames: { x: number; y: number; w: number; h: number }[] }>;
 }
 
-const loadPage = (name: string): Promise<Kit | null> =>
+export const loadPage = (name: string): Promise<Kit | null> =>
   new Promise((resolve) => {
     const path = `${DIR}/${name}-spritesheet`;
     resources.load(path, ImageAsset, (e1, img) => {
@@ -144,7 +144,7 @@ interface Lay {
   item: Item;
 }
 
-const lay = (fx: Fx, kit: Kit, name: string): Lay | null => {
+export const lay = (fx: Fx, kit: Kit, name: string): Lay | null => {
   const item = kit[name];
   if (!item || !item.frames.length) {
     console.warn(`sangrath: missing piece ${name}`);
@@ -153,7 +153,7 @@ const lay = (fx: Fx, kit: Kit, name: string): Lay | null => {
   return { s: spr(fx, item.add), item };
 };
 
-const kill = (...ls: (Lay | null)[]): void => ls.forEach((l) => l?.s.node.isValid && l.s.node.destroy());
+export const kill = (...ls: (Lay | null)[]): void => ls.forEach((l) => l?.s.node.isValid && l.s.node.destroy());
 
 const ramp = (v: number, a: number, b: number): number => clamp((v - a) / (b - a), 0, 1);
 
@@ -173,7 +173,7 @@ interface Pz {
 }
 
 /** Draws layer `l` with the centre of its box on the game point `p`. */
-const draw = (l: Lay | null, p: Pt, z: Pz): void => {
+export const draw = (l: Lay | null, p: Pt, z: Pz): void => {
   if (!l || !l.s.node.isValid) return;
   const s = l.s;
   if (z.a <= 0.004) {
@@ -204,7 +204,7 @@ const boxH = (l: Lay | null): number => (l ? l.item.frames[0].rect.height * KU :
 // ---- the board ----
 
 /** Where the board's card standing on `at` really is (the node position is not its centre when the anchor is not 0.5). */
-const centreOf = (ctx: VfxCtx, at: Pt): Pt => {
+export const centreOf = (ctx: VfxCtx, at: Pt): Pt => {
   const card = boardCardAt(ctx.layer, at);
   const ut = card?.getComponent(UITransform);
   if (!card || !ut) return at;
@@ -245,7 +245,7 @@ const at = (A: Anch, px: number, py: number): Pt => ({ x: A.c.x + (A.mir ? -1 : 
 const pz = (A: Anch, z: Pz): Pz => ({ ...z, mir: A.mir, flip: A.flip });
 
 /** Shakes the board's card on `slot`; `dir` pushes it along the blow first. */
-const jolt = (layer: Node, slot: Pt, amp: number, dir: number, secs = 0.2): void => {
+export const jolt = (layer: Node, slot: Pt, amp: number, dir: number, secs = 0.2): void => {
   const card = boardCardAt(layer, slot);
   if (!card) return;
   const x = card.position.x;

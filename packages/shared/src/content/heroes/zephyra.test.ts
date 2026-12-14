@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, attackSpeedOf, dealDamage, emit, hasStatus, kill, removeStatus, shieldUnit, summonToken, swapLanes, totalShield } from "../../engine/combat.ts";
-import { attack, chooseDraw, chooseSummon, createGame, endTurn, pass, playSkill } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type HeroDef, type World } from "../../engine/host.ts";
 import type { ChainLink, Origin, Side, Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -380,11 +380,7 @@ test("R is normal-speed, lasts exactly two own End Phases, and leaves all receiv
   assert.equal(ua.statuses.find((s) => s.id === eyeOfTheStorm.id)?.turns, 1);
   endTurn(world, "B");
   // The first side alternates each round, so B takes the first turn of round two.
-  if (world.state.turn === "B") {
-    if (world.state.step === "draw") chooseDraw(world, "B", { kind: "skill", heroId: "wind-test" });
-    endTurn(world, "B");
-  }
-  if (world.state.step === "draw") chooseDraw(world, "A", { kind: "skill", heroId: "zephyra" });
+  if (world.state.turn === "B") endTurn(world, "B");
   endTurn(world, "A");
   assert.equal(hasStatus(ua, eyeOfTheStorm.id), false);
   assert.equal(hasStatus(ally, eyeOfTheStorm.id), false);

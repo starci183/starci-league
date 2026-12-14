@@ -41,8 +41,11 @@ export type SpellDef = {
   id: string;
   name: string;
   speed: "normal" | "quick";
-  /** Mana from the side's pool; a function returns null when the spell has no valid use now (a Quick answer's condition). */
-  cost: number | ((world: World, side: Side, targets: Unit[]) => number | null);
+  /**
+   * Spells cost no mana (owner, 2026-12-09). A spell with this check can be played only while it returns true (a Quick
+   * answer's condition: something to answer); without it the spell is always playable.
+   */
+  usable?: (world: World, side: Side, targets: Unit[]) => boolean;
   target: SpellTarget;
   resolve: (ctx: SpellContext) => void;
 };

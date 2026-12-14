@@ -1,0 +1,56 @@
+{
+  "hero-b-en": {
+    "left": 87,
+    "top": 15,
+    "width": 237,
+    "height": 382
+  },
+  "hero-b-us": {
+    "left": 498,
+    "top": 15,
+    "width": 238,
+    "height": 382
+  },
+  "back": {
+    "left": 902,
+    "top": 17,
+    "width": 252,
+    "height": 382
+  },
+  "attack": {
+    "left": 80,
+    "top": 449,
+    "width": 251,
+    "height": 375
+  },
+  "spell": {
+    "left": 492,
+    "top": 449,
+    "width": 250,
+    "height": 375
+  },
+  "skill-q": {
+    "left": 902,
+    "top": 449,
+    "width": 252,
+    "height": 375
+  },
+  "skill-r": {
+    "left": 80,
+    "top": 873,
+    "width": 251,
+    "height": 376
+  },
+  "item": {
+    "left": 492,
+    "top": 873,
+    "width": 250,
+    "height": 376
+  },
+  "skill-e": {
+    "left": 903,
+    "top": 873,
+    "width": 251,
+    "height": 376
+  }
+}

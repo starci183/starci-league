@@ -46,7 +46,7 @@ type Hit = { kind: Hop["kind"] | "status"; sourceUid: string | null; targetUid: 
 type Move = { uid: string; from: number; to: number };
 /** A wave of slot marks (Sylvaren's arrows) detonating at a Standby: the owner's side, the enemy lane and the mark source. */
 type Wave = { side: Side; lane: number; source: string | null; owner: string | null };
-type Group = { casterUid: string | null; key: string | null; quick: boolean; targetUids?: string[]; hits: Hit[]; died: string[]; originUid?: string; answeredKey?: string; moves?: Move[]; wave?: Wave };
+type Group = { spellSide?: Side; costs?: { uid: string; amount: number; remaining: number; beforeHit: number }[]; /** The chain link (its place in the resolve order of this change, engine `linkResolving`) the group belongs to. */ link?: number; casterUid: string | null; key: string | null; quick: boolean; targetUids?: string[]; hits: Hit[]; died: string[]; originUid?: string; answeredKey?: string; moves?: Move[]; wave?: Wave };
 
 export type FxBoard = {
   host: PluginHost;
@@ -57,6 +57,11 @@ export type FxBoard = {
   slot: (side: Side, lane: number) => Pt;
   /** Redraws the board from `shown`. */
   redraw: () => void;
+  /**
+   * The chain stage (screens/chain-stage.ts), when the change resolves a chain of 2+ links: awaited before the effect of each
+   * link (its place in the resolve order), and with null once every link has played.
+   */
+  onLink?: (seq: number | null) => Promise<void>;
 };
 
 /** The hero whose skill this is (for the VFX key), and the skill's slot. */
@@ -124,14 +129,29 @@ const findShieldBreaks = (host: PluginHost, shown: GameState, events: GameEvent[
 const groupsOf = (host: PluginHost, events: GameEvent[]): Group[] => {
   const groups: Group[] = [];
   let open: Group = { casterUid: null, key: null, quick: false, hits: [], died: [] };
+  // the chain link resolving now (engine `linkResolving`, counted in this change), stamped on every group pushed
+  let seq = -1;
+  const push = (g: Group): void => {
+    groups.push(seq >= 0 ? { ...g, link: seq } : g);
+  };
   const close = (casterUid: string | null, key: string | null, quick: boolean): void => {
-    if (open.hits.some((h) => h.kind !== "status") || key) groups.push({ ...open, casterUid: casterUid ?? open.casterUid, key, quick });
+    if (open.hits.some((h) => h.kind !== "status") || key) push({ ...open, casterUid: casterUid ?? open.casterUid, key, quick });
     open = { casterUid: null, key: null, quick: false, hits: [], died: [] };
   };
   for (const e of events) {
+    if (e.type === "hpPaid") {
+      (open.costs ??= []).push({ uid: e.unit.uid, amount: e.amount, remaining: e.remaining, beforeHit: open.hits.length });
+      continue;
+    }
+    if (e.type === "linkResolving") {
+      // what the previous link left open (hits with no closing event) stays with that link; lone statuses ride on
+      if (open.hits.some((h) => h.kind !== "status")) close(null, null, false);
+      seq++;
+      continue;
+    }
     // The engine's damageDealt carries no damage type: a basic attack is physical, a skill takes its caster's damage type,
     // a slot-mark wave its own (patched below); true damage is only known for those waves (no engine change, 2026-12-06).
-    if (e.type === "damageDealt" && e.amount > 0) open.hits.push({ kind: "damage", sourceUid: e.source?.uid ?? null, targetUid: e.target.uid, amount: e.amount, skillId: e.skillId, dmg: e.skillId === null ? "physical" : (e.source?.damageType ?? "physical"), absorbed: e.shieldAbsorbed });
+    if (e.type === "damageDealt" && (e.amount > 0 || e.shieldAbsorbed > 0)) open.hits.push({ kind: "damage", sourceUid: e.source?.uid ?? null, targetUid: e.target.uid, amount: e.amount, skillId: e.skillId, dmg: e.skillId === null ? "physical" : (e.source?.damageType ?? "physical"), absorbed: e.shieldAbsorbed });
     else if (e.type === "crit") {
       const last = [...open.hits].reverse().find((h) => h.kind === "damage" && h.targetUid === e.target.uid);
       if (last) last.crit = true;
@@ -161,15 +181,15 @@ const groupsOf = (host: PluginHost, events: GameEvent[]): Group[] => {
       const waveHit = open.hits[at];
       if (waveHit && waveHit.kind === "damage") waveHit.dmg = e.damageType;
       const before = open.hits.slice(0, at);
-      if (before.some((h) => h.kind !== "status")) groups.push({ ...open, hits: before, died: [] });
+      if (before.some((h) => h.kind !== "status")) push({ ...open, hits: before, died: [] });
       const wave: Wave = { side: e.side, lane: e.lane, source: e.markSource, owner: e.source?.heroId ?? null };
-      groups.push({ casterUid: e.source?.uid ?? null, key: "sylvaren_mark", quick: false, hits: open.hits.slice(at), died: open.died, wave });
+      push({ casterUid: e.source?.uid ?? null, key: "sylvaren_mark", quick: false, hits: open.hits.slice(at), died: open.died, wave });
       open = { casterUid: null, key: null, quick: false, hits: [], died: [] };
     }
     else if (e.type === "spellResolved") {
       // A spell has no caster: its effect plays on its targets (neutral palette, "spell_<id>" key).
       const quick = host.spells.get(e.spellId)?.speed === "quick";
-      groups.push({ ...open, casterUid: null, key: `spell_${e.spellId}`, quick, targetUids: e.targets.map((u) => u.uid) });
+      push({ ...open, casterUid: null, spellSide: e.side, key: `spell_${e.spellId}`, quick, targetUids: e.targets.map((u) => u.uid) });
       open = { casterUid: null, key: null, quick: false, hits: [], died: [] };
     } else if (e.type === "skillResolved") {
       const owner = ownerOf(host, e.skillId);
@@ -325,7 +345,7 @@ const starburst = (parent: Node, r: number, color: Color): void => {
  * magic crimson, true white; a critical is 1.6x, tilted, with a starburst behind; heal green; Shield pale blue. While other
  * numbers still float on the same card it steps aside (0, -40, +40, ...).
  */
-export const floatNumber = (layer: Node, at: Pt, value: string, look: NumLook = "physical", lift = 0, crit = false): void => {
+export const floatNumber = (layer: Node, at: Pt, value: string, look: NumLook = "physical", lift = 0, crit = false, lifetime = crit ? 1.25 : 1.05): void => {
   (globalThis as Record<string, unknown>).__lastNumber = Date.now(); // test aid: screenshots catch a number in flight
   const key = `${Math.round(at.x)},${Math.round(at.y)}`;
   const n = floating.get(key) ?? 0;
@@ -336,7 +356,7 @@ export const floatNumber = (layer: Node, at: Pt, value: string, look: NumLook = 
   const [dx, dy] = SPOT[n % SPOT.length] as [number, number];
   // at the card's top-right (board final 2026-12-06)
   const x = at.x + 52 + dx;
-  const y0 = Math.min(at.y + NUM_LIFT, 410) + lift + dy + Math.floor(n / SPOT.length) * 50;
+  const y0 = Math.min(386, Math.min(at.y + NUM_LIFT, 410) + lift + dy + Math.floor(n / SPOT.length) * 50);
   const color = NUM[look];
   const holder = new Node("dmg-number");
   holder.layer = layer.layer;
@@ -349,7 +369,7 @@ export const floatNumber = (layer: Node, at: Pt, value: string, look: NumLook = 
     starburst(burst, 78, NUM.physical);
   }
   const size = look === "status" ? 26 : crit ? 76 : 48;
-  const node = text(holder, crit ? `${value}!` : value, 0, 0, { size, title: true, color });
+  const node = text(holder, crit ? `${value}!` : value, 0, 0, { size, num: look !== "status", title: look === "status", color });
   const label = node.getComponent(Label);
   if (label) {
     label.enableOutline = true;
@@ -369,7 +389,7 @@ export const floatNumber = (layer: Node, at: Pt, value: string, look: NumLook = 
     .to(0.1, { scale: new Vec3(1, 1, 1) })
     .start();
   let done = false;
-  void engineOf(layer).after(crit ? 1.25 : 1.05, (t) => {
+  void engineOf(layer).after(lifetime, (t) => {
     if (holder.isValid) holder.setPosition(x, y0 + 48 * Math.min(1, t * 1.2));
     if (fade.isValid && t > 0.65) fade.opacity = Math.round(255 * Math.max(0, 1 - (t - 0.65) / 0.35));
     if (t >= 1 && !done) {
@@ -381,9 +401,9 @@ export const floatNumber = (layer: Node, at: Pt, value: string, look: NumLook = 
 };
 
 /** The number(s) of one damage hit: the HP lost in its type colour, and what a Shield absorbed as a pale blue "(-N)". */
-const damageNumbers = (layer: Node, p: Pt, hit: Hit): void => {
-  floatNumber(layer, p, `-${Math.round(hit.amount)}`, hit.dmg ?? "physical", 0, !!hit.crit);
-  if (hit.absorbed && hit.absorbed > 0) floatNumber(layer, p, `(-${Math.round(hit.absorbed)})`, "shield");
+const damageNumbers = (layer: Node, p: Pt, hit: Hit, lifetime?: number): void => {
+  if (hit.amount > 0) floatNumber(layer, p, `-${Math.round(hit.amount)}`, hit.dmg ?? "physical", 0, !!hit.crit, lifetime);
+  if (hit.absorbed && hit.absorbed > 0) floatNumber(layer, p, `(-${Math.round(hit.absorbed)})`, "shield", 0, false, lifetime);
 };
 
 /**
@@ -541,15 +561,21 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
   const copiedBy = new Set<string>();
   const dodgesShown = new Set<object>();
   for (const [gi, group] of list.entries()) {
+    // the chain stage brings this group's link to the centre (and plays the fizzled links before it) first
+    if (board.onLink && group.link !== undefined) await board.onLink(group.link);
+    // The stage tears the actual negated spell. Do not split a second generic
+    // spell card on the battlefield before the rejected link is shown.
+    if (board.onLink && group.key === "spell_counterspell") continue;
     const caster = unitOf(group.casterUid) ?? unitOf(group.hits[0]?.sourceUid ?? null);
     if (group.wave) {
       await playWave(group, caster);
       await playBreaks(group.hits.flatMap((h) => hitBreaks.get(h) ?? []));
       continue;
     }
-    const from = (caster && board.slot(caster.side, caster.lane)) ?? at(group.hits[0]?.targetUid ?? group.targetUids?.[0] ?? null);
+    const from = (caster && board.slot(caster.side, caster.lane)) ?? at(group.hits[0]?.targetUid ?? group.targetUids?.[0] ?? null)
+      ?? (group.key === "spell_foresight" && group.spellSide ? board.slot(group.spellSide,2) : null);
     if (!from) continue;
-    const side: Side = caster?.side ?? "A";
+    const side: Side = caster?.side ?? group.spellSide ?? "A";
     const other: Side = side === "A" ? "B" : "A";
     const rows: Rows = { ally: [0, 1, 2, 3, 4].map((l) => board.slot(side, l)), foe: [0, 1, 2, 3, 4].map((l) => board.slot(other, l)) };
     // statuses are beats only inside a reaction (Malus's Pest mark); in a link they are the board's looks and marks
@@ -571,15 +597,17 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
       if (foe) to.push(foe);
     }
     const heroId = caster?.heroId ?? "";
+    const separate = !reacting && hasCustom("sangrath_price") &&
+      ["basic_sangrath", "sangrath_q", "sangrath_e", "sangrath_r"].includes(group.key ?? "");
     // The caster gathers its power first (owner, 2026-11-30: a skill should read as a whole cast): a ring in its palette
     // closes on its card and flashes, then the skill plays. A basic attack skips it.
-    if (caster && group.key && !group.key.startsWith("basic_") && !reacting) {
+    if (caster && group.key && !group.key.startsWith("basic_") && !reacting && !separate) {
       const pal = paletteOf(heroId);
       ring(layer, from, [pal.main, pal.core], 170, 70, 0.45);
       flash(layer, from, [pal.core, pal.main], 40, 120, 0.4, 0.8);
       await wait(layer, 0.4);
     }
-    if (group.quick && caster) await quickRing(layer, from, paletteOf(heroId));
+    if (group.quick && caster && !separate) await quickRing(layer, from, paletteOf(heroId));
     // A link that resolved with no hit and no key (dodged, negated) shows the shared negate motif on its caster.
     // Owner 2026-12-03: a hero with its own dodge effect (OWN_DODGE) shows only that; the shared motif stays for everyone else.
     if (!group.key && !group.hits.length) {
@@ -642,13 +670,13 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
       // a reaction that heals (an Apple eaten) ends the crowd control it answered: the board drops what `after` no longer has
       if (reacting) dropGone(target);
       if (hit.kind === "damage") {
-        const absorbed = Math.min(target.shield, hit.amount);
+        const absorbed = Math.min(target.shield, hit.absorbed ?? 0);
         target.shield -= absorbed;
-        target.hp = Math.max(0, target.hp - (hit.amount - absorbed));
-        damageNumbers(layer, beside(p, 1), hit);
+        target.hp = Math.max(0, target.hp - hit.amount);
+        damageNumbers(layer, beside(p, 1), hit, separate ? .3 : undefined);
       } else if (hit.kind === "heal") {
         target.hp = Math.min(target.base.maxHp, target.hp + hit.amount);
-        floatNumber(layer, beside(p, 1), `+${Math.round(hit.amount)}`, "heal");
+        floatNumber(layer, beside(p, 1), `+${Math.round(hit.amount)}`, "heal", 0, false, separate ? .46 : undefined);
       } else {
         target.shield += hit.amount;
         floatNumber(layer, beside(p, 1), `+${Math.round(hit.amount)}`, "shield", 52);
@@ -692,7 +720,34 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
     const copying = !!caster && !reacting && !!keyHero && keyHero !== heroId;
     // a Quick answer that negated a link: that link's VFX key (meta.negated, Clasp E shows the countered card's real face)
     const negatedLink = group.quick && caster && !reacting ? (() => { const r = events.find((e) => e.type === "chainResolved"); const l = r && r.type === "chainResolved" ? r.links.find((x) => !!x.mod?.negate && x.casterUid !== caster.uid) : undefined; const o = l ? ownerOf(host, l.skillId) : null; return o ? skillKey(o.hero, o.slot) : undefined; })() : undefined;
-    if (!copying && !reacting && caster && group.key === skillKey(heroId, "r") && copiedBy.has(caster.uid)) {
+    if (separate && caster && group.key) {
+      // One awaited effect per event. A heal is never synthesized from net HP.
+      const payments = group.costs ?? [];
+      let lastTarget = at(group.targetUids?.[0] ?? null) ?? from;
+      let played = false;
+      for (let j = 0; j <= group.hits.length; j++) {
+        for (const cost of payments.filter(v => v.beforeHit === j)) {
+          const owner = unitOf(cost.uid);
+          if (!owner) continue;
+          const origin = board.slot(owner.side, owner.lane);
+          await playSkill(layer, "sangrath_price", origin, [origin], rows, { onBeat: () => {
+            owner.hp = cost.remaining;
+            floatNumber(layer, origin, "-" + cost.amount, "magic", 0, false, .32);
+            board.redraw();
+          } });
+        }
+        const h = group.hits[j];
+        if (!h) continue;
+        const target = at(h.targetUid) ?? from;
+        if (h.kind === "damage") lastTarget = target;
+        const healing = h.kind === "heal";
+        if (healing && !(h.amount > 0)) continue;
+        const key = healing ? "sangrath_return" : group.key;
+        await playSkill(layer, key, healing ? lastTarget : from, [target], rows, { onBeat: () => beat(j) });
+        played = true;
+      }
+      if (!played && payments.length) await playSkill(layer, group.key, from, [lastTarget], rows);
+    } else if (!copying && !reacting && caster && group.key === skillKey(heroId, "r") && copiedBy.has(caster.uid)) {
       copiedBy.delete(caster.uid);
     } else if (copying && caster) {
       const src = shown.units.find((u) => u.heroId === keyHero && u.side !== caster.side);
@@ -709,7 +764,7 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
       await playSkill(layer, group.key ?? basicKey(heroId), from, to, rows, { hops: hops.length ? hops : undefined, meta: { forced: forcedHopsOf(group), form: heroId === "pyrra" && caster?.stacks?.["pyrra.gun"] === 1 ? "cannon" : undefined, answer: group.quick || undefined, answered: reacting ? group.answeredKey : undefined, negated: negatedLink, below: reacting ? undefined : list.slice(gi + 1).filter((g) => !g.reaction && !g.wave).length, statuses: ownStatuses.length ? ownStatuses : undefined, protect, attacker, count: group.key === "noctua_r" ? spentAttacksOf(group, list.slice(gi + 1).filter((g) => !g.reaction && !g.wave && !!g.key?.startsWith("basic_") && (g.targetUids ?? []).includes(group.casterUid ?? "")).length) : burnCountOf(group) }, onBeat: beat });
     }
     // a passive that procs on the caster's own link plays its beat once AFTER the link's VFX, never inside it (AFTER_LINK, opt-in)
-    const afterKey = !reacting && caster ? AFTER_LINK[group.key ?? ""] : undefined;
+    const afterKey = !separate && !reacting && caster ? AFTER_LINK[group.key ?? ""] : undefined;
     if (afterKey && hasCustom(afterKey)) await playSkill(layer, afterKey, from, to, rows);
     // a dodge (OWN_DODGE, owner 2026-12-05): a negated link leaves no event of its own, so the link this Quick answer negated plays the
     // dodger's own dodge right after the answer (vfx/registry.ts setDodgeHook); once per link
@@ -757,6 +812,8 @@ export const playChangeFx = async (board: FxBoard, events: GameEvent[], after: G
     }
   }
   await playBreaks(looseBreaks);
+  // the stage plays the links left (fizzled ones at the end of the chain) and leaves
+  if (board.onLink) await board.onLink(null);
   // A lasting state that ENDED in this change (look.md "Every state change has a VFX; a dent does not", owner 2026-12-05 final):
   // each engine `statusRemoved` plays `<status id, "." -> "_">_<reason>` once on its unit (reasons break / expire / consume /
   // dispel; e.g. orrund_wall_break), its icon going only after it. match-fx only dispatches: the art lives in the hero who made the

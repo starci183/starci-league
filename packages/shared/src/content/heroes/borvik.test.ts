@@ -38,7 +38,7 @@ const setup = (): { world: World; enemy: Unit; guard: Unit; ally: Unit; far: Uni
       { id: "test.double", name: "Double", harmful: false, beforeHitDealt: (_w, _u, hit) => { hit.amount *= 2; } },
       { id: "test.cancel", name: "Cancel", harmful: false, beforeHitTaken: (_w, _u, hit) => { hit.cancelled = true; } },
     ],
-    spells: [{ id: "test.spell", name: "Spell", speed: "normal", cost: 0, target: "oneEnemy", resolve: () => {} }],
+    spells: [{ id: "test.spell", name: "Spell", speed: "normal", target: "oneEnemy", resolve: () => {} }],
   });
   const world = createGame(host, { seed: 7, rosters: { A: ["probe"], B: ["borvik"] } });
   chooseSummon(world, "A", { heroId: "probe", lane: 2 });

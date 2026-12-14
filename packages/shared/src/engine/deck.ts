@@ -2,9 +2,10 @@ import type { PluginHost } from "./host.ts";
 import { RULES } from "./rules.ts";
 
 /**
- * One card of a deck, before the game gives it an id: a spell or an item component (owner, 2026-12-02: no basic attacks
- * any more). Hero skill cards and basic attacks are not deck cards: the Draw Phase `skill` choice creates them
- * (`chooseDraw`). Finished items are made in play (`combineItems`), never put in a deck.
+ * One card of a deck, before the game gives it an id: a spell or an item component (owner, 2026-12-02: no basic attacks;
+ * owner, 2026-12-10: still none, the short 2026-12-09 "attacks in the deck" change is reverted). Hero skill cards and basic
+ * attacks are not deck cards: the automatic Draw Phase skill pile creates them (`drawSkillPile`). Finished items are made
+ * in play (`combineItems`), never put in a deck.
  */
 export type DeckCard = { kind: "spell"; spellId: string } | { kind: "item"; itemId: string };
 
@@ -32,7 +33,8 @@ export const validateDeck = (host: PluginHost, cards: readonly DeckCard[]): stri
       if (!item) errors.push(`Không có trang bị "${card.itemId}"`);
       else if (!item.component) errors.push(`${item.name} là đồ hoàn chỉnh: bộ bài chỉ chứa mảnh ghép`);
     }
-    // A deck sent by a client is not trusted to match the type: a basic attack or anything else is refused.
+    // A deck sent by a client is not trusted to match the type: a basic attack (owner, 2026-12-10), a skill card or anything
+    // else is refused.
     if (card.kind !== "spell" && card.kind !== "item") errors.push("Bộ bài chỉ chứa phép và mảnh ghép");
     const key = copyKey(card);
     if (!key) continue;

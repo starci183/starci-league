@@ -1,0 +1,10 @@
+cue	target	kind	duration_ms	painted	code
+P cost	self	current HP paid once	420	red ruby drop pulls down	timing and HP
+basic	locked opposite	light melee	580	short diagonal red cut, sparks	arc fade hold
+Q	locked opposite	heavy melee	880	crimson crescent, bone tip, sparks	rotate and stop
+P return	self from wounded target	lifesteal if healed	620	returning crimson wisp and upward warm strands	curved path and heal
+E	self only	Quick shield	850	red dome catching a spark	grow then fade
+E break	self	only on depletion	410	broken red shell	fade outward
+R	self	demon form	1390	asymmetric torn wings flare out, ruby heart	scale and hold
+R consume	self	prevent lethal once	920	rekindle heart, wings fold away	fade
+R expire	self	end naturally	520	fading folded wings	scale and fade

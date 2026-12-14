@@ -3,6 +3,8 @@
  * (`starci-league-2/docs/LUAT_THE_BAI.md`) with the owner's changes noted inline.
  */
 export const RULES = {
+  /** Chain response timing is independent of the cards in hand (match UX 4.3). */
+  chainAnswer: { playerSeconds: 5, botMs: 1500 },
   /** Lives each side has; losing them all loses the game. */
   lives: 7,
   /** Cards in a fresh hand, dealt before the first summon. */
@@ -15,18 +17,21 @@ export const RULES = {
    */
   handLimit: 6,
   /**
-   * The Draw Phase choice (owner, 2026-12-02, replacing "draw 1 per turn": the game was slow and skills and basic attacks
-   * were unbalanced). Every turn except a side's first, the Draw Phase waits for the side to choose (`chooseDraw`) one of:
-   * `skill`: one of its own living heroes on the board receives 1 lasting skill card of that hero, its slot rolled with
-   * `skillDrawOdds`, plus 1 lasting basic-attack card (both created, the deck holds neither); or `deck`: draw `deckDraw`
-   * cards from the deck (running out of deck on a draw still loses).
+   * The Draw Phase (owner, 2026-12-10: automatic, no choice; it replaced the 2026-12-02 choice between "a skill card plus a
+   * basic attack" and "2 deck cards", which replaced "draw 1 per turn"). Every turn except a side's first, the side draws
+   * `deckDraw` card from its deck (running out of deck on this draw still loses) AND 1 card of the skill pile: with
+   * `skillPileSkillChance` 1 lasting skill card of one of its own living heroes on the board (the hero picked uniformly among
+   * those with a card slot, its slot rolled with `skillDrawOdds`), else 1 lasting basic-attack card (both created: the deck
+   * holds neither). No living hero with a card slot = the basic attack.
    */
-  deckDraw: 2,
+  deckDraw: 1,
+  /** The share of skill cards in the Draw Phase skill pile (owner, 2026-12-10: 50% skill card, 50% basic attack). */
+  skillPileSkillChance: 0.5,
   /** Odds of the slot of a Draw-Phase skill card (owner, 2026-12-02); a cardless slot gives its share to the others. */
   skillDrawOdds: { Q: 0.4, E: 0.4, R: 0.2 } as const,
   // No reward cards (owner, 2026-11-30: "bỏ cơ chế thưởng đi"): the free basic attack every turn and the item or gold card
-  // every 3 turns are gone; items come only from the deck, attacks only from the Draw Phase `skill` choice (owner,
-  // 2026-12-02). There is no gold card any more (combining needs none).
+  // every 3 turns are gone; items come only from the deck, skill cards and attacks from the Draw Phase skill pile (owner,
+  // 2026-12-10). There is no gold card any more (combining needs none).
   // No attack limit (owner, 2026-11-29): attacks are bounded by cards, the fighter's cardless attack and attack speed.
   /** Rounds a dead hero waits before it respawns. Owner, 2026-11-29: 3 (was 2), so a winning team can sweep. */
   respawnRounds: 3,
@@ -38,7 +43,7 @@ export const RULES = {
   /** The order lanes open in, one per summon round: middle first, then outward. */
   laneOrder: [2, 1, 3, 0, 4] as const,
   // No skill cards in the deck any more (owner, 2026-12-02; was `skillCopies` Q 8, E 8, R 2 per hero): skill cards are
-  // created by the Draw Phase choice, the mage's temporary card and the support's summon cards.
+  // created by the Draw Phase skill pile, the mage's temporary card and the support's summon cards.
   /**
    * Owner, 2026-12-02: each living mage gets one temporary Q/E card at the start of its side's turn (no R).
    * Preserve the previous Q:E weighting of 2:1;
@@ -71,8 +76,8 @@ export const RULES = {
   supportRChance: 0.2,
   /** Basic-attack multiplier by role. */
   roleAttack: { fighter: 1, tank: 1, assassin: 2, marksman: 1.5, mage: 1, support: 1 } as const,
-  /** A fighter's cardless attack: share of its basic attack, once per turn per fighter. */
-  fighterCardlessMult: 0.66,
+  /** Roll once per eligible fighter at the start of its own turn. */
+  fighterOpeningChance: 0.5,
   /** One mana pool per side, shared by its heroes. Owner, 2026-11-30: +5 per turn (was +20), so mana is a real choice. */
   mana: { max: 200, start: 80, regen: 5 } as const,
   /** Attack speed 1 = 100%: one sure hit; every extra 100% is one more sure hit, the remainder is the chance of one more. */
@@ -87,8 +92,9 @@ export const RULES = {
   critDamage: 2.25,
   /**
    * A deck (owner, 2026-11-30: "mỗi user dc xếp 10 deck, vô trận chọn 1 deck"): the cards a side brings, spells and item
-   * components only (owner, 2026-12-02: no basic attacks and no skill cards; was at least 12 basic attacks, and the drafted
-   * heroes' skill cards shuffled in). Exactly `size` cards, at most `maxCopies` of any one spell or item (`validateDeck`).
+   * components only (owner, 2026-12-02: no basic attacks and no skill cards; owner, 2026-12-10: still no basic attacks, the
+   * 2026-12-09 "attacks in the deck" change is reverted: the Draw Phase skill pile gives them). Exactly `size` cards, at
+   * most `maxCopies` of any one spell or item (`validateDeck`).
    */
   deck: { size: 40, maxCopies: 3 } as const,
 } as const;

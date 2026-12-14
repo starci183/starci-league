@@ -1,0 +1,31 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>StarCi League · Dấu ấn & trang bị</title><style>/*FONTS*/
+:root{color-scheme:dark;--titleColor:#f8d891;--aqua:#89f3d6;--line:#34415b;--ink:#0c1425}
+*{box-sizing:border-box}body{margin:0;background:#060b14;color:#eef3fc;font:14px/1.45 Body,sans-serif}
+button,select,a{font:inherit;color:#d6e2f4;padding:7px 12px;border:1px solid #303e54;border-radius:7px;background:#121d30;cursor:pointer;text-decoration:none}
+button:hover,a:hover,button:focus-visible{border-color:var(--titleColor);color:#ffe7ae}button:disabled{opacity:.44;cursor:default}
+button[aria-pressed=true],.gold{background:linear-gradient(#ffecbc,#dfaf60);border-color:#ffda83;color:#30200a}
+.gold:hover{color:#301608;filter:brightness(1.1)}
+header,nav,footer,.bar,.row,#beats{display:flex;align-items:center;gap:8px}
+header,footer,.bar{justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2,h3{font:24px/1.32 Title,serif;color:var(--titleColor)}
+main{max-width:1920px;margin:auto;min-height:100dvh;display:flex;align-items:center;justify-content:center;flex-direction:column}
+header,footer,.bar{padding:10px 18px;width:100%;max-width:max(1070px,calc((100dvh - 185px)*16/9));flex-wrap:wrap}
+nav,#beats{flex-wrap:wrap;gap:6px}h1{font-size:21px}
+#stage{position:relative;width:min(100vw,calc((100dvh - 179px)*16/9));max-width:100%;min-width:min(100vw,790px);margin:auto 0;box-shadow:0 0 38px #03040a}
+canvas{display:block;width:100%;touch-action:manipulation}#tip{position:fixed;width:min(296px,88vw);z-index:8;pointer-events:none;white-space:pre-line;border:1px solid #bda16e;background:linear-gradient(145deg,#17253a,#090e1efc);box-shadow:0 8px 26px #000a;border-radius:12px;padding:15px;line-height:1.6;font-size:13px}
+#tip h3{font-size:21px}#tip div{color:var(--aqua);margin:3px 0 7px}
+footer{border-top:1px solid #24314b;font-size:13px;color:#becce0;gap:6px}#message{flex:1;min-width:min(425px,95%)}#headline{display:block;font:20px/1.35 Title;color:var(--titleColor)}#beats button{border-radius:5px;padding:5px 10px;font-size:13px}
+#beats button[aria-pressed=true]{background:#153432;color:var(--aqua);border-color:#58bba8}
+/*UI*/
+</style></head><body><main>
+<header><h1>StarCi League</h1><nav id="tabs"></nav><a id="other" href="field.html">17 VFX sân ↗</a></header>
+<div id="stage"><canvas width="1920" height="1080" aria-label="Sân đấu thử hiệu ứng và trang bị"></canvas><div id="tip" hidden><h3></h3><div></div><p></p></div></div>
+<section class="bar"><div class="row"><button id="replay">Từ đầu</button><button id="pause">Dừng</button><select id="speed" aria-label="Tốc độ"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option></select></div><div id="beats"></div></section>
+<footer><div id="message" aria-live="polite"><span id="headline">Đang nạp sân…</span><span id="detail"></span></div><button id="reset">Đặt lại</button><button id="open" class="gold">Ghép đồ 8×8</button></footer></main>
+<dialog id="menu" aria-label="Xưởng trang bị"><div id="inner"><header><h2>StarCi League</h2><nav><button id="mix">Ghép đồ</button><button id="worn">Đang đeo</button></nav><button id="close" aria-label="Về sân">×</button></header>
+<section id="forge"><div class="half"><h3>Bảng ghép 8 × 8</h3><div id="table" aria-label="64 công thức ghép"></div><div class="legend"><span><i class="dot"></i> Đủ mảnh trên tay</span><button id="resetHand">Đặt lại tay mẫu</button></div></div><aside class="half">
+<h3>Kết quả ghép</h3><div id="result"><div class="pedestal"><img id="mainPic" alt=""></div><h3 id="product"></h3><div id="stats"></div></div>
+<div class="row" id="recipe"></div><p id="desc"></p>
+<div id="inventory"><small id="amount"></small><div id="hand"></div><p id="notice"></p><button class="gold" id="confirm">Ghép vào tay</button><button id="wearPiece">Đeo riêng mảnh</button><button id="supply">Thử cặp này</button><p id="labNote">Thử cặp này thay tay mẫu bằng đúng hai mảnh. Đồ đã đeo vẫn giữ nguyên.</p></div></aside></section>
+<section id="wardrobe" hidden><div class="half"><h3>Chọn tướng và trang bị</h3><div id="owners"></div><h3 id="owner"></h3><div id="sockets"></div><p id="cap"></p><div id="bag"></div></div>
+<aside class="half"><h3 id="operation">Tháo trang bị</h3><div id="preview"></div><div id="compare"></div><p id="explain" aria-live="polite"></p><div id="decide"><button id="cancelGear">Hủy</button><button id="applyGear">Tháo về tay</button></div></aside></section></div></dialog>
+<script>/*APP*/</script></body></html>

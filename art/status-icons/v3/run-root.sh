@@ -1,0 +1,6 @@
+#!/bin/bash
+# Xích Chân icon redo (owner 2026-12-10 "khóa sửa xíu đi nhìn xích hơi thô"), set A look. usage: run-root.sh <k> "<subject>"
+cd "$(dirname "$0")"; K=$1; d=_w-root-$K; mkdir -p $d; cp -f A-stun.png A-silence.png A-charm.png malus-q.png $d/; cd $d
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write --image=A-stun.png --image=A-silence.png --image=A-charm.png --image=malus-q.png -C . \
+"With the built-in \$imagegen paint ONE square status icon, 1024x1024. SUBJECT: $2 LOOK: exactly the same hand and finish as the attached icons A-stun.png, A-silence.png, A-charm.png (one family): stylized painterly fantasy ability icon, sfumato, soft planar rendering, chiaroscuro, the subject glowing softly on a DARK near-black background tinted steel-green, darker at the corners, luminous atmospheric glow, a few motes; no impasto, no grain. The chain links must be clean, evenly sized, smoothly forged oval links that clearly interlock, elegant, not lumpy, not melted. ONE bold simple silhouette filling about 70 percent of the square, centred, readable at 24 px. NO text, NO frame. Save as out.png. Reply with the path only." < /dev/null > log.txt 2>&1
+[ -f out.png ] && cp -f out.png ../root-$K.png && echo OK

@@ -5,6 +5,19 @@ description: Make a hero's in-match VFX (basic attack, P, Q, E, R) for starci-le
 
 # vfx-gen: in-match VFX for a hero
 
+Before making the poster or sheets, read the dated single-event rule in
+`.claude/concepts/vfx/look.md`. Split each skill into ordered, conditional executions
+in the spec. Check the last frame of each and the first frame of the next on the real
+board. Include a test where an optional event is absent.
+Read the fixed-page rule in the same file. Verify physical PNG width and height,
+cell size, transparent unused space, JSON bounds, non-overlap and aspect ratio.
+Paint sheets and mockups are inputs. Verify the result in a Cocos Creator build
+after synchronizing the shared rules, art and runtime variant. Check both the URL
+and the actual loaded scene. Record which build and variant the owner is seeing.
+Inspect alpha inside every light tile as well as the unused cells. Use the light key
+from `scripts/art/vfx_cut.py`. Check the effect on a bright portrait at peak intensity
+to catch opaque black rectangles even when the JSON declares additive blend.
+
 **Gate list (owner lock 2026-12-04): every job passes `.claude/concepts/art/checklist.md`: concept, identity, references, geometry, Blender, paint, depth and fit, technical checks, aesthetic critique, fix, deliver, install.**
 
 

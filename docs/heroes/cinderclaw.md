@@ -8,8 +8,8 @@ làm nhà; Cinderclaw nhặt lá chiêu đã vào mộ làm chiêu của mình. 
   Cinderclaw là pháp sư **mạnh dần về cuối ván**: mọi chiêu cộng sát thương và Khiên theo Phế Liệu.
 - **Cả 3 chiêu tự nạp mộ:** Q và E vứt 1 lá chiêu, R vứt 3 lá chiêu của các tướng phe mình thẳng vào mộ (lá tạo mới, không lấy
   từ bộ bài), **ưu tiên chiêu chưa có trong mộ**, rồi mới tính số theo Phế Liệu mới. Mộ vừa dày thêm vừa có thêm lựa chọn Vỏ.
-- **Nội tại ăn vào lượt rút chiêu:** tới lượt chọn rút chiêu cho Cinderclaw, hắn không nhận lá mới của mình mà nhặt 1 lá Q hoặc E
-  trong mộ lên làm **Vỏ**. Vỏ rẻ hơn, mạnh thêm theo Phế Liệu, nên cuối ván Vỏ là đòn chính của hắn.
+- **Nội tại ăn vào lượt rút chiêu:** khi chồng CHIÊU ở Draw Phase ra lá của Cinderclaw, hắn không nhận lá mới của mình mà nhặt lá Q
+  hoặc E đắt nhất trong mộ lên làm **Vỏ**. Vỏ rẻ hơn, mạnh thêm theo Phế Liệu, nên cuối ván Vỏ là đòn chính của hắn.
 
 Thầy chốt 05/12/2026: "3 chiêu vứt chiêu xuống mộ, passive đổi thành thay vì tới lượt lấy chiêu thì lấy passive lên, giảm dame 3
 chiêu để buff cho nội tại".
@@ -23,7 +23,7 @@ Luật chung: Q và E ngang sức (thầy, 02/12/2026; trước đó Q luôn y�
 
 | Ô | Tên | Tốc độ | Mana | Mục tiêu | Hiệu ứng |
 |---|---|---|---|---|---|
-| Passive | Vỏ Phế Liệu | | | | Liên tục: Phế Liệu = số lá chiêu trong Mộ của bạn. Trong Draw Phase của bạn, khi bạn chọn rút chiêu cho tướng này: thay vì nhận 1 lá chiêu mới của tướng này, chọn 1 lá chiêu Q hoặc E (không phải R) trong Mộ của bạn, thêm nó lên tay thành lá Vỏ (vẫn nhận 1 lá Đánh thường như thường lệ; Mộ không có lá Q hay E thì rút chiêu như thường). Vỏ rẻ hơn {p1} mana (sàn 0), được tung như chiêu của tướng này nhưng bỏ mọi khống chế; sát thương, Khiên và hồi máu của Vỏ nhân (1 + {p2} × Phế Liệu); dùng xong thì biến mất, không về Mộ |
+| Passive | Vỏ Phế Liệu | | | | Liên tục: Phế Liệu = số lá chiêu trong Mộ của bạn. Trong Draw Phase của bạn, khi chồng CHIÊU cho bạn 1 lá chiêu của tướng này: thay vì nhận 1 lá chiêu mới của tướng này, thêm lá chiêu Q hoặc E (không phải R) đắt nhất trong Mộ của bạn lên tay thành lá Vỏ (Mộ không có lá Q hay E thì rút chiêu như thường). Vỏ rẻ hơn {p1} mana (sàn 0), được tung như chiêu của tướng này nhưng bỏ mọi khống chế; sát thương, Khiên và hồi máu của Vỏ nhân (1 + {p2} × Phế Liệu); dùng xong thì biến mất, không về Mộ |
 | Q | Ống Lửa | thường | {q0} | tối đa {q1} địch | Chọn tối đa {q1} tướng địch; tạo {q5} lá chiêu mới thẳng vào Mộ của bạn (mỗi lá là chiêu Q, E hoặc R của một tướng phe bạn trên sân, còn sống hay đã chết; ưu tiên ngẫu nhiên trong các cặp tướng + ô chưa có trong Mộ, có đủ hết thì ngẫu nhiên trong mọi cặp), rồi gây cho mỗi tướng {q2 + q4 × Phế Liệu + q3 × Phép} sát thương phép (Phế Liệu tính sau khi tạo) |
 | E | Vỏ Dung Nham | Quick khi Cinderclaw bị nhắm | {e0} | bản thân | Nhanh: khi một chiêu hoặc đòn đánh của đối thủ chọn tướng này làm mục tiêu: tạo {e5} lá chiêu mới thẳng vào Mộ của bạn (mỗi lá là chiêu Q, E hoặc R của một tướng phe bạn trên sân, còn sống hay đã chết; ưu tiên ngẫu nhiên trong các cặp tướng + ô chưa có trong Mộ, có đủ hết thì ngẫu nhiên trong mọi cặp), rồi tướng này nhận {e1 + e3 × Phế Liệu + e2 × Phép} Khiên (Phế Liệu tính sau khi tạo), rồi nhận trạng thái Vỏ Dung Nham đến hết lượt đối thủ: khi một tướng địch đánh vỡ Khiên của tướng này, gây cho tướng đó {e4} lượng Khiên bị phá sát thương phép |
 | R | Phun Trào | thường | {r0} | mọi địch | Chọn mọi tướng địch; tạo {r1} lá chiêu mới thẳng vào Mộ của bạn (mỗi lá là chiêu Q, E hoặc R của một tướng phe bạn trên sân, còn sống hay đã chết; ưu tiên ngẫu nhiên trong các cặp tướng + ô chưa có trong Mộ, có đủ hết thì ngẫu nhiên trong mọi cặp), rồi gây cho mỗi tướng địch {r2 + r4 × Phế Liệu + r3 × Phép} sát thương phép (Phế Liệu tính sau khi tạo) |
@@ -74,8 +74,8 @@ Phế Liệu trong bảng là số lúc chiêu tính số, tức là đã gồm 
 | 10 | 20 | 50 | 125 | 120 | × 1,4 |
 | 15 | 35 | 65 | 170 | 165 | × 1,7 |
 
-Ví dụ Vỏ: mộ phe mình có lá Q Đòn Câm Lặng của Valbrand. Tới Draw Phase, thầy chọn rút chiêu cho Cinderclaw và nhặt lá đó làm
-Vỏ (cộng 1 lá Đánh thường). Đòn Câm Lặng gốc: 56 + 140% × max(Công 60, Phép 0) = 140, giá 0 mana nên Vỏ cũng 0 mana:
+Ví dụ Vỏ: mộ phe mình có lá Q Đòn Câm Lặng của Valbrand. Tới Draw Phase, chồng CHIÊU ra lá chiêu của Cinderclaw nên lá đó lên
+tay làm Vỏ. Đòn Câm Lặng gốc: 56 + 140% × max(Công 60, Phép 0) = 140, giá 0 mana nên Vỏ cũng 0 mana:
 - **Phế Liệu 10:** 140 × (1 + 0,02 × 10) = **168** sát thương phép (trước Kháng; Valbrand Kháng 30 còn 129), không Câm Lặng.
 - **Phế Liệu 20:** 140 × 1,4 = **196** sát thương phép (Valbrand còn 151).
 
@@ -84,10 +84,10 @@ không nhặt được.
 
 ## Luật của Vỏ
 
-- Chỉ có một cách lấy Vỏ: lựa chọn **rút chiêu cho Cinderclaw** trong Draw Phase. Hành động "Nhặt Vỏ" mỗi lượt cũ (vứt 1 lá trên tay,
+- Chỉ có một cách lấy Vỏ: chồng CHIÊU của Draw Phase (tự động từ 10/12/2026, không còn lựa chọn) ra **lá chiêu của Cinderclaw**. Hành động "Nhặt Vỏ" mỗi lượt cũ (vứt 1 lá trên tay,
   nhặt 1 lá trong mộ) đã bỏ (thầy 05/12/2026).
-- Chỉ lấy **lá chiêu Q hoặc E** của bất kỳ tướng nào phe mình, **không bao giờ lấy R** (thầy chốt 30/11), trong mộ **phe mình**. Người
-  chơi chọn lá nào; bot lấy lá đắt nhất. Lá nhặt rời mộ (Phế Liệu bớt 1). Mộ không có lá Q hay E thì Cinderclaw rút chiêu như mọi tướng.
+- Chỉ lấy **lá chiêu Q hoặc E** của bất kỳ tướng nào phe mình, **không bao giờ lấy R** (thầy chốt 30/11), trong mộ **phe mình**. Không ai
+  chọn: luôn lấy lá đắt nhất (10/12/2026, Draw Phase tự động). Lá nhặt rời mộ (Phế Liệu bớt 1). Mộ không có lá Q hay E thì Cinderclaw rút chiêu như mọi tướng.
 - Vỏ là lá đặc biệt trên tay: tính vào giới hạn tay 6 lá, **không** biến mất cuối lượt (khác lá tạm), không về mộ, bị Clasp cướp thì
   biến mất.
 - Tung Vỏ: `origin: recycled`. Theo luật mượn: đọc max(Công, Phép) của Cinderclaw, sát thương thành phép, dùng số của chiêu gốc,
@@ -120,7 +120,7 @@ không nhặt được.
 - **Lá vào mộ là ngẫu nhiên:** không chọn được chiêu nào được tạo. Lá tạo ra có thể là R (Vỏ không lấy R) hay chiêu yếu của đội, nên
   Phế Liệu tăng chắc nhưng lựa chọn Vỏ tốt thì không chắc; đội ít tướng trên sân thì ít chiêu để tạo, mộ nhanh có đủ mọi cặp.
 - **Vỏ không có khống chế:** dùng lại chiêu Choáng của đồng đội chỉ còn phần sát thương.
-- **Lấy Vỏ tốn lượt rút:** chọn rút chiêu cho Cinderclaw là bỏ lượt rút 2 lá từ bộ.
+- **Vỏ tùy may rủi:** Draw Phase tự động (10/12/2026): chỉ 50% lượt ra lá chiêu, và chia đều cho các tướng còn sống phe mình.
 - **Máu 330, pháp sư:** hạ sớm trước khi mộ đầy. Clasp cướp Vỏ thì Vỏ biến mất.
 
 ## Code
@@ -128,8 +128,8 @@ không nhặt được.
 Đã code (29/11/2026, làm lại 05/12/2026) trong `packages/shared/src/content/heroes/cinderclaw.ts`. Mọi số đọc từ
 `BALANCE.cinderclaw` (không có bậc chiêu). Số lá Q, E, R tạo vào mộ là `q5`, `e5`, `r1` theo đơn vị X,Y (`rollCount`), qua
 `fillGraveFor` (dùng `fillGrave`: cặp tướng + ô lấy từ các tướng phe người tung trên sân, `cardSlots`; bộ bài không bị đụng tới).
-- Nội tại: `HeroDef.drawPick` (engine, 05/12/2026): `shellOptions` liệt kê lá Q/E trong mộ (mỗi chiêu một lá, đắt nhất trước), lựa
-  chọn Draw Phase là `{ kind: "skill", heroId: "cinderclaw", pick: <id lá trong mộ> }`; `takeShell` đưa lá đó lên tay thành Vỏ
+- Nội tại: `HeroDef.drawPick` (engine, 05/12/2026): `shellOptions` liệt kê lá Q/E trong mộ (mỗi chiêu một lá, đắt nhất trước), khi
+  chồng CHIÊU ra lá của Cinderclaw, `drawHeroSkill` lấy lựa chọn đầu tiên; `takeShell` đưa lá đó lên tay thành Vỏ
   (`shell: true`, `discount` = `p1`). Danh sách rỗng thì engine rút chiêu như thường. Hành động `pickShell` cũ đã xóa.
 - Hệ số Vỏ: `HeroDef.recycledPower` (engine, 05/12/2026) = `shellPower` = 1 + `p2` × Phế Liệu, nhân vào `amp` khi Vỏ giải.
 - Engine có sẵn: `origin: "recycled"` (bỏ trạng thái có cờ `crowdControl`), lá Vỏ dùng xong biến mất. Lá E vừa tung đã nằm trong mộ

@@ -94,20 +94,6 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
     list.push({ action: { type: "discard", cardIds: lasting.slice(0, state.pendingDiscard.count).map((c) => c.cid) } });
     return list;
   }
-  // The Draw Phase waits for the side's draw choice: it is the only move then (a skill card for each own living hero, or
-  // the deck).
-  if (state.step === "draw") {
-    if (state.turn !== side || state.chain.length > 0) return list;
-    list.push({ action: { type: "chooseDraw", choice: { kind: "deck" } } });
-    for (const unit of state.units) {
-      if (unit.side !== side || unit.token || unit.respawnRound !== null) continue;
-      // A hero with its own draw rule (Cinderclaw's Shell) offers one choice per option, best first; none = the normal roll.
-      const picks = host.heroes.get(unit.heroId)?.drawPick?.options(world, unit) ?? [];
-      if (picks.length === 0) list.push({ action: { type: "chooseDraw", choice: { kind: "skill", heroId: unit.heroId } } });
-      for (const pick of picks) list.push({ action: { type: "chooseDraw", choice: { kind: "skill", heroId: unit.heroId, pick } } });
-    }
-    return list;
-  }
   // A Standby that waits for a choice (Pyrra's gun, a Standby trigger) can be ended; any Main move ends it too.
   if (state.step === "standby" && state.turn === side && state.chain.length === 0) list.push({ action: { type: "endStandby" } });
   // Every living unit of each side, whatever kind it is: the engine refuses the ones a move may not use.
@@ -163,7 +149,12 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
   // Items, on the side's own turn with no chain: wear an item card on a hero with a free slot, or combine two components
   // that make a finished item (no gold needed).
   if (!chainOpen) {
-    for (const card of distinct(player.hand, (c) => c.kind === "item")) {
+    for (const unit of allies) {
+      if (!unit.token) unit.items?.forEach((itemId, slot) => {
+        list.push({ action: { type: "unequip", unitUid: unit.uid, slot, itemId, cardId: unit.itemCardIds?.[slot] ?? "" } });
+      });
+    }
+    for (const card of player.hand.filter((c) => c.kind === "item")) {
       for (const unit of allies) {
         if (!unit.token && (unit.items?.length ?? 0) < RULES.itemSlots) list.push({ action: { type: "equip", cardId: card.cid, unitUid: unit.uid } });
       }
@@ -185,7 +176,6 @@ const candidates = (world: World, side: Side): { action: Action; expand?: (base:
     for (const attacker of allies) {
       for (const target of enemies) {
         if (attackCard) list.push({ action: { type: "attack", attackerUid: attacker.uid, targetUid: target.uid, cardId: attackCard.cid } });
-        if (attacker.role === "fighter" && !attacker.cardlessUsed) list.push({ action: { type: "attack", attackerUid: attacker.uid, targetUid: target.uid, cardId: null } });
       }
     }
     // Hero actions: those without HeroAction.options get the shapes that can be built from the state: none, one unit,

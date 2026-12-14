@@ -29,7 +29,8 @@ mkdirSync(frames, { recursive: true });
 const CHROME = process.env.CHROME_EXE ?? "C:/Users/Hi/AppData/Local/ms-playwright/chromium-1255/chrome-win64/chrome.exe";
 const PORT = Number(process.env.CDP_PORT ?? 9338);
 const proc = spawn(CHROME, [
-  `--remote-debugging-port=${PORT}`, "--window-size=1280,720", "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
+  `--remote-debugging-port=${PORT}`, "--window-size=1440,960", "--force-device-scale-factor=1",
+  ...(argv.includes("--gpu") ? ["--use-angle=d3d11", "--enable-gpu"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]),
   "--ignore-gpu-blocklist", "--headless=new", `--user-data-dir=${join(frames, ".chrome")}`, "about:blank",
 ], { stdio: "ignore" });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -47,6 +48,9 @@ const waiting = new Map();
 let onFrame = null;
 ws.addEventListener("message", (e) => {
   const m = JSON.parse(e.data);
+  if (m.method === "Runtime.exceptionThrown") console.warn("Cocos error:", m.params.exceptionDetails.exception?.description?.slice(0,400));
+  if (m.method === "Runtime.consoleAPICalled" && ["error","warning"].includes(m.params.type))
+    console.warn("Cocos:", m.params.args.map(a=>a.value ?? a.description).join(" ").slice(0,260));
   if (m.id && waiting.has(m.id)) (waiting.get(m.id))(m), waiting.delete(m.id);
   if (m.method === "Page.screencastFrame") {
     send("Page.screencastFrameAck", { sessionId: m.params.sessionId });
@@ -57,11 +61,20 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiti
 const evalJs = async (expr) => (await send("Runtime.evaluate", { expression: expr, returnByValue: true })).result?.result?.value;
 await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
 await send("Page.enable");
-const url = `http://localhost:7457/index.html?vfx&hero=${hero}` + (variant && variant !== "-" ? `&variant=${variant}` : "");
-await send("Page.navigate", { url });
+await send("Runtime.enable");
+const url = `http://127.0.0.1:${Number(process.env.VFX_PORT ?? 7457)}/index.html?vfx&hero=${hero}` + (variant && variant !== "-" ? `&variant=${variant}` : "");
+const navigation = await send("Page.navigate", { url });
+if (navigation.error || navigation.result?.errorText) {
+  proc.kill();
+  throw Error(navigation.result?.errorText ?? navigation.error.message);
+}
 for (let i = 0; i < 120; i++) {
   await sleep(500);
   if (await evalJs("typeof window.__vfxPlay === 'function'")) break;
+}
+if (!await evalJs("typeof window.__vfxPlay === 'function'")) {
+  proc.kill();
+  throw Error("Gallery did not start");
 }
 await sleep(3000);
 const keys = keyArgs.length
@@ -75,7 +88,7 @@ if (!keys.length) { console.error("no keys: pass key:seconds arguments"); proces
 const callOf = (k) => (k.startsWith("scenario:") ? `window.__vfxScenario(${JSON.stringify(k.slice(9))})` : `window.__vfxPlay(${JSON.stringify(k)}, 2)`);
 const idle = async () => (await evalJs("window.__vfxIdle === true")) === true;
 await evalJs(`window.__vfxSetSpeed && window.__vfxSetSpeed(1); 0`);
-for (const [k] of keys) { await evalJs(`${callOf(k)}; 0`); await sleep(2500); } // warm textures
+if (!argv.includes("--warm-first")) for (const [k] of keys) { await evalJs(`${callOf(k)}; 0`); await sleep(2500); } // warm textures
 await evalJs(`window.__vfxSetSpeed && window.__vfxSetSpeed(${SPEED}); 0`);
 const segments = [];
 for (const [k, span] of keys) {
@@ -83,9 +96,8 @@ for (const [k, span] of keys) {
   onFrame = (p) => shots.push({ t: p.metadata.timestamp, data: p.data });
   // wait until the previous run is over, so no frame of it opens this segment
   for (let i = 0; i < 100 && !(await idle()); i++) await sleep(200);
-  await send("Page.startScreencast", { format: "jpeg", quality: 85, everyNthFrame: 1 });
-  await sleep(300);
   await evalJs(`window.__vfxScale = ${SPEED}; ${callOf(k)}; window.__vfxScale = ${SPEED}; 0`);
+  await send("Page.startScreencast", { format: "jpeg", quality: 94, everyNthFrame: 1 });
   const cap = (k.startsWith("scenario:") ? span : span / SPEED) * 1000 + 600;
   const t0 = Date.now();
   await sleep(800);
@@ -101,11 +113,16 @@ for (const [k, span] of keys) {
     const f = join(dir, `${String(i).padStart(5, "0")}.jpg`);
     writeFileSync(f, Buffer.from(s.data, "base64"));
     const d = i + 1 < shots.length ? Math.max(0.01, shots[i + 1].t - s.t) : 0.1;
-    list += `file '${f.replace(/\\/g, "/")}'\nduration ${d.toFixed(3)}\n`;
+    list += `file '${f.replace(/\\/g, "/")}'\noption framerate 1000\nduration ${d.toFixed(3)}\n`;
   });
   writeFileSync(join(dir, "list.txt"), list);
   segments.push({ k, dir, n: shots.length });
   console.log(tag, k, shots.length, "frames");
+  if (shots.length < 2 || !(await idle())) {
+    ws.close();
+    proc.kill();
+    throw Error("Incomplete scene " + k);
+  }
 }
 const errs = await evalJs("(window.__errs||[]).join('\\n')");
 if (errs) console.log("page errors:", errs);
@@ -131,11 +148,13 @@ im.save(${JSON.stringify(card.replace(/\\/g, "/"))})`]);
   for (let attempt = 0; attempt < 2 && !(existsSync(seg) && statSync(seg).size > 0); attempt++) spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-loop", "1", "-t", "1.2", "-i", card, "-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"),
     "-filter_complex", `[0:v]scale=1280:720,setsar=1,fps=30[a];[1:v]crop=${CROP},scale=1280:720,setsar=1,fps=30[b];[a][b]concat=n=2:v=1[v]`, "-map", "[v]",
     "-c:v", "libx264", "-pix_fmt", "yuv420p", seg]);
+  if (!existsSync(seg) || !statSync(seg).size) throw Error("Empty recording: " + seg);
   parts.push(seg);
 }
 const listAll = join(frames, "all.txt");
 writeFileSync(listAll, parts.map((p) => `file '${p.replace(/\\/g, "/")}'`).join("\n"));
 const mp4 = join(out, `${tag}.mp4`);
 spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listAll, "-c", "copy", mp4], { stdio: "inherit" });
+if (!existsSync(mp4) || !statSync(mp4).size) throw Error("No encoded clip: " + mp4);
 console.log("clip:", mp4);
 process.exit(0);

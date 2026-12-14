@@ -1,5 +1,4 @@
 import { pass } from "../engine/game.ts";
-import { RULES } from "../engine/rules.ts";
 import type { World } from "../engine/host.ts";
 import { otherSide, type GameState, type Side } from "../engine/types.ts";
 import { applyAction, canAct, type Action } from "./action.ts";
@@ -72,6 +71,7 @@ const followUpGain = (settled: World, side: Side, seed: number, look: EvaluateOp
   const now = evaluate(settled, side, look);
   let bestNext = now;
   for (const next of expandActions(settled, side, { seed })) {
+    if (next.action.type === "unequip") continue;
     if (next.action.type === "endTurn") continue;
     bestNext = Math.max(bestNext, evaluate(settle(next.after), side, look));
   }
@@ -88,29 +88,6 @@ const scoreSummon = (world: World, side: Side, action: Action, seed: number, loo
   // A unit facing a living enemy can fight at once (only marksmen hit across lanes).
   if (action.type === "summon" && world.state.units.some((u) => u.side === opponent && u.lane === action.lane && u.respawnRound === null)) score += 20;
   return score;
-};
-
-/** Below this many lasting skill cards in hand for a living hero, the bot takes the Draw Phase skill choice for it. */
-const FEW_SKILL_CARDS = 2;
-
-/**
- * The bot's Draw Phase choice (a forced move, the same at every level): the `skill` choice for the own living hero holding
- * the fewest lasting skill cards when it holds fewer than `FEW_SKILL_CARDS` (or when the deck could not cover the draw),
- * else the `deck`. A hero with several `pick` choices (Cinderclaw's Shell) is listed best first, and a strict `<` keeps the
- * first one seen, so the bot takes its best pick (the most expensive graveyard Q/E).
- */
-const drawPick = (world: World, side: Side, options: Expanded[]): Action | null => {
-  const player = world.state.players[side];
-  const held = (heroId: string): number => player.hand.filter((c) => c.kind === "skill" && !c.temp && c.heroId === heroId).length;
-  let pick: { action: Action; held: number } | null = null;
-  for (const { action } of options) {
-    if (action.type !== "chooseDraw" || action.choice.kind !== "skill") continue;
-    const n = held(action.choice.heroId);
-    if (!pick || n < pick.held) pick = { action, held: n };
-  }
-  const deck = options.find((o) => o.action.type === "chooseDraw" && o.action.choice.kind === "deck")?.action ?? null;
-  if (pick && (pick.held < FEW_SKILL_CARDS || player.deck.length < RULES.deckDraw)) return pick.action;
-  return deck ?? pick?.action ?? null;
 };
 
 /** Picks the best scored candidate; ties are broken by the bot's generator. */
@@ -131,12 +108,11 @@ export const chooseAction = (world: World, side: Side, level: BotLevel = "normal
   if (!canAct(world, side)) return null;
   const random = botRandom(world.state, side);
   const seed = Math.floor(random() * 0x7fffffff);
-  const options: Expanded[] = expandActions(world, side, { seed });
+  // Until the bot plans transfers, never let it loop between wearing and returning the same item.
+  const options: Expanded[] = expandActions(world, side, { seed }).filter(o => o.action.type !== "unequip");
   if (options.length === 0) return null;
   // The End-Phase discard (hand limit) is a forced move: legalActions lists exactly one, never weighed against ending the turn.
   if (world.state.pendingDiscard) return options[0]?.action ?? null;
-  // The Draw Phase choice is forced too: a heuristic, not a simulation.
-  if (world.state.step === "draw" && world.state.phase === "main") return drawPick(world, side, options);
   if (level === "easy") return options[Math.floor(random() * options.length)]?.action ?? null;
   // Hard also prices the basic attacks each side threatens, so lanes, threats and focus fire matter to it.
   const look: EvaluateOptions = { threat: level === "hard" };
@@ -184,7 +160,7 @@ export const playTurn = (world: World, side: Side, level: BotLevel = "normal", m
   const played: Action[] = [];
   while (canAct(world, side)) {
     let action: Action | null;
-    if (played.length >= maxActions && world.state.phase === "main" && !world.state.pendingDiscard && world.state.step !== "draw") {
+    if (played.length >= maxActions && world.state.phase === "main" && !world.state.pendingDiscard) {
       action = world.state.chain.length > 0 ? { type: "pass" } : { type: "endTurn" };
       applyAction(world, side, action);
     } else {

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
+import { passOpening } from "../../../test/opening.ts";
 import { test } from "node:test";
 import { legalActions } from "../../bot/legal-moves.ts";
 import { resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, emit, kill } from "../../engine/combat.ts";
-import { attack, chooseSummon, createGame, discardCards, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, discardCards, drawSkillPile, endTurn as endTurnRaw, heroAction, pass, playSkill } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import { RULES } from "../../engine/rules.ts";
 import type { Side, Unit } from "../../engine/types.ts";
@@ -13,19 +14,17 @@ import { LUMEN, manaThisTurn, study } from "./aurelle.ts";
 
 
 /**
- * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
- * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
- * turn still waiting there, after a summon round).
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6). The next turn's
+ * Draw Phase runs on its own (owner, 2026-12-10).
  */
 const endTurn = (world: World, side: Side): void => {
-  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
   endTurnRaw(world, side);
   const pending = world.state.pendingDiscard;
   if (pending?.side === side) {
     const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
     discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
   }
-  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
+  passOpening(world);
 };
 
 const B = BALANCE.aurelle;
@@ -132,7 +131,8 @@ test("Root rule: Xích Ánh Sáng answering a basic attack makes the Rooted atta
   nextTurn(world);
   assert.equal(world.state.turn, "B");
   // Valbrand's cardless attack (fighter) on Aurelle, link 1; Aurelle answers with Q on Valbrand, link 2.
-  attack(world, "B", valbrand.uid, aurelle.uid, null);
+  world.state.players.B.hand.push({ cid: "test-basic", kind: "attack" });
+  attack(world, "B", valbrand.uid, aurelle.uid, "test-basic");
   playSkill(world, "A", giveSkill(world, "A", "aurelle.q", "aurelle"), aurelle.uid, [valbrand.uid]);
   const hp = aurelle.hp;
   resolveAll(world);
@@ -247,24 +247,26 @@ test("Tia Nắng: refused when silenced or on a target that is not a pickable en
   assert.equal(world.state.players.A.mana, 200);
 });
 
-test("cardless R: Aurelle never gets an R card as a mage's temporary card nor from the Draw Phase skill choice", () => {
+test("cardless R: Aurelle never gets an R card as a mage's temporary card nor from the Draw Phase skill pile", () => {
   const { world } = duel("aurelle", "valbrand");
   let temps = 0;
   let drawn = 0;
   for (let i = 0; i < 40 && !world.state.winner; i++) {
     const side = world.state.turn;
+    passOpening(world);
     endTurnRaw(world, side);
     const pending = world.state.pendingDiscard;
     if (pending) discardCards(world, side, world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp)).slice(0, pending.count).map((c) => c.cid));
-    if (world.state.step === "draw") {
-      const turn = world.state.turn;
-      chooseDraw(world, turn, turn === "A" ? { kind: "skill", heroId: "aurelle" } : { kind: "deck" });
-      if (turn === "A") drawn++;
-    }
+    if (world.state.turn === "A") drawn++;
     const hand = world.state.players.A.hand;
     assert.ok(!hand.some((c) => c.kind === "skill" && c.skillId === "aurelle.r"));
     temps += hand.filter((c) => c.kind === "skill" && c.temp).length;
   }
   assert.ok(temps > 0, "she still gets her Q and E temporary cards");
-  assert.ok(drawn > 10, "the skill choice was taken many times");
+  assert.ok(drawn > 10, "A drew many times");
+  // The skill pile itself, many times: skill cards of Aurelle, never her R.
+  const before = world.state.players.A.hand.length;
+  const given = Array.from({ length: 200 }, () => drawSkillPile(world, "A")).filter((h) => h === "aurelle").length;
+  assert.ok(given > 50, `${given} skill cards of Aurelle`);
+  assert.ok(!world.state.players.A.hand.slice(before).some((c) => c.kind === "skill" && c.skillId === "aurelle.r"));
 });

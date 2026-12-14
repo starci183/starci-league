@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { passOpening } from "../../../test/opening.ts";
 import { test } from "node:test";
 import { hasStatus, kill } from "../../engine/combat.ts";
-import { attack, chooseSummon, createGame, endTurn as endTurnRaw, pass, playSkill, chooseDraw, discardCards } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn as endTurnRaw, pass, playSkill, discardCards } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import { isTempCard, type Side, type Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -10,18 +11,17 @@ import { allPlugins } from "../index.ts";
 import { JADE_EDGE, R_HITS, SHADOW } from "./ravessa.ts";
 
 /**
- * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
- * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on.
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6). The next turn's
+ * Draw Phase runs on its own (owner, 2026-12-10).
  */
 const endTurn = (world: World, side: Side): void => {
-  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
   endTurnRaw(world, side);
   const pending = world.state.pendingDiscard;
   if (pending?.side === side) {
     const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
     discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
   }
-  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
+  passOpening(world);
 };
 
 const B = BALANCE.ravessa;

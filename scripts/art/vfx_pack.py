@@ -143,10 +143,8 @@ def main(imgfx: str, out: str, preview: str | None = None) -> None:
                     break
         for si in range(len(sheets)):
             ks = [k for k in placed if placed[k][0] == si]
-            ncols = max(placed[k][1][0] + rects[k][7] for k in ks)
-            nrows = max(placed[k][1][1] + rects[k][8] for k in ks)
-            sheet = Image.new("RGBA", (ncols * CELL, nrows * CELL), (0, 0, 0, 0))
-            meta = {"cell": CELL, "items": {}}
+            sheet = Image.new("RGBA", (COLS * CELL, MAXROWS * CELL), (0, 0, 0, 0))
+            meta = {"cell": CELL, "columns": COLS, "rows": MAXROWS, "items": {}}
             for k in sorted(ks):
                 name, kind, w, i, p, bw, bh, cw, ch, up, blend, extra = rects[k]
                 cx, cy = placed[k][1]

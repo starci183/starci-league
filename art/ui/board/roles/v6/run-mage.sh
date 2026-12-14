@@ -1,0 +1,6 @@
+#!/bin/bash
+# Set A mage icon redo (the plain orb read weak). Matches a-tank.png / a-support.png. Output: a-mage-2.png (1024 square on magenta)
+R=D:/Repositories/starci-league/art/ui/board/roles/v6; d=$R/_work/mage; rm -rf $d; mkdir -p $d; cd $d; cp $R/sheet-a.png ref-set.png
+codex exec -m gpt-6.1-sol -c model_reasoning_effort="medium" --skip-git-repo-check --sandbox workspace-write --image=ref-set.png -C . \
+"With the built-in \$imagegen paint ONE role icon, 1024x1024, in EXACTLY the style of the six icons in ref-set.png (solid polished warm gold silhouette with soft painterly shading and a crisp darker gold edge, centred on a plain round dark navy disc #121a33 with a thin gold rim; the disc fills about 85 percent of the image; same weight and size as the shield and goblet there). SUBJECT: MAGE = a short MAGIC STAFF held upright (a slim straight gold shaft) topped by a crescent-moon cradle holding a small glowing round gem, with a tiny four-point star spark beside it. ONE bold silhouette, at most 2-3 inner lines, instantly readable at 28 px, clearly different from the shield, swords, dagger, bow and goblet. NO TEXT. BACKGROUND outside the disc: perfectly flat pure magenta #FF00FF. Save as out.png. Reply with the path only." < /dev/null > log.txt 2>&1
+[ -f out.png ] && cp -f out.png $R/a-mage-2-raw.png && echo OK || echo FAIL

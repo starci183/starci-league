@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, dealDamage, hasStatus, isAlive, removeStatus, summonToken, swapLanes } from "../../engine/combat.ts";
 import type { GameEvent } from "../../engine/events.ts";
-import { attack, chooseDraw, chooseSummon, createGame, endTurn, pass, playSkill, skillCost } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn, pass, playSkill, skillCost } from "../../engine/game.ts";
 import { createHost, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import type { TargetSpec } from "../../engine/skill.ts";
 import type { Side, Unit } from "../../engine/types.ts";
@@ -205,7 +205,9 @@ test("Blood Guard pays through existing Shield, has no damage/heal events and us
   assert.equal(ua.shield, 173, "42 × (1 + 3.2 × 0.6) = 122.64 → 123 added");
   assert.equal(bonusAd(ua), 44.4);
   assert.equal(lifestealFrac(ua), 0.64);
-  assert.deepEqual(events.map((e) => e.type), ["shielded", "skillResolved"]);
+  assert.deepEqual(events.map((e) => e.type), ["hpPaid", "shielded", "skillResolved"]);
+  const cost = events[0];
+  assert.ok(cost?.type === "hpPaid" && cost.amount === 42 && cost.remaining === 168);
 });
 
 test("Q damage and E Shield stay within 10% across half to full HP against the 32-armor benchmark", () => {
@@ -336,7 +338,6 @@ test("Demon Rebirth expires after two own turns and removes its bonus without re
   let ownEnds = 0;
   for (let turn = 0; turn < 4 && ownEnds < 2; turn++) {
     const side = world.state.turn;
-    if (world.state.step === "draw") chooseDraw(world, side, { kind: "deck" });
     world.state.players[side].hand = [];
     endTurn(world, side);
     if (side === "A") ownEnds++;

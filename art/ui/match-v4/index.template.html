@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>StarCi League · Thử sân đấu</title>
+<style>/*FONTS*/
+*{box-sizing:border-box}body{margin:0;background:#070c14;color:#eef3ff;font:14px Body,sans-serif}
+main{max-width:1920px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+nav,footer{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 16px;width:100%;flex-wrap:wrap}
+nav strong{font:21px Title;color:#f7dfac}nav section{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+button{font:inherit;background:#151d29;border:1px solid #283245;color:#d6dfec;border-radius:7px;padding:7px 13px;cursor:pointer}
+nav button:hover,nav button:focus-visible{border-color:#f5da9a}nav button[aria-pressed=true]{color:#1d1723;background:#ebd19a;border-color:#ebd19a}
+canvas{display:block;max-width:100%;width:min(100vw,calc((100dvh - 120px)*16/9));height:auto;touch-action:none;user-select:none}
+canvas:fullscreen{width:100vw;height:100vh;object-fit:contain;background:#030610}
+footer{font-size:13px;color:#bac8dc}label{white-space:nowrap}input{accent-color:#58d2ff;vertical-align:middle;width:110px}output{display:inline-block;width:59px}
+#info{max-width:780px} @media(max-width:1160px){button{padding:6px 9px;font-size:12px}nav,footer{gap:5px;padding:6px 8px}nav strong{display:none}footer{font-size:12px}}
+@media(max-width:850px){canvas{width:100vw}main{justify-content:flex-start}nav{justify-content:center}button{padding:5px 7px}footer{justify-content:center}}
+</style></head><body><main><nav><strong>StarCi League</strong><section id="themes"></section><section id="scenes"></section><section><button id="restart">Thử lại</button><button id="full">Toàn màn hình</button></section></nav>
+<canvas width="1920" height="1080" aria-label="Sân đấu thử nghiệm" tabindex="0"></canvas>
+<footer><div id="info" aria-live="polite">Đang nạp sân đấu…</div><label>Thử mana <input type="range" min="0" max="200" value="80" id="mana"><output id="value">80 / 200</output></label></footer></main><script>/*APP*/</script></body></html>

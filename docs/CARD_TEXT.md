@@ -18,7 +18,7 @@ Dấu `;` tách phần **chọn** (xảy ra khi đánh lá) với phần **giả
 | Nội tại kích hoạt | `Khi <sự kiện>:` | `Khi tướng này gây sát thương cho một tướng địch: đặt {p1} dấu Vết Khía lên tướng đó (không giới hạn).` |
 | Đầu lượt | `Trong Standby Phase của bạn:` | `Trong Standby Phase của bạn: đặt 1 dấu Táo lên tướng này (bỏ Táo cũ chưa dùng).` |
 | Hành động của tướng | `Một lần mỗi lượt, trong Main Phase của bạn:` | `Một lần mỗi lượt, trong Main Phase của bạn: trả {r0} mana, tung chiêu cuối của tướng này mà không cần lá.` |
-| Thay lựa chọn rút chiêu | `Trong Draw Phase của bạn, khi bạn chọn rút chiêu cho tướng này:` | `Trong Draw Phase của bạn, khi bạn chọn rút chiêu cho tướng này: thay vì nhận 1 lá chiêu mới, chọn 1 lá chiêu Q hoặc E trong Mộ của bạn, thêm nó lên tay thành lá Vỏ.` |
+| Thay lá chiêu rút được | `Trong Draw Phase của bạn, khi chồng CHIÊU cho bạn 1 lá chiêu của tướng này:` | `Trong Draw Phase của bạn, khi chồng CHIÊU cho bạn 1 lá chiêu của tướng này: thay vì nhận 1 lá chiêu mới, thêm lá chiêu Q hoặc E đắt nhất trong Mộ của bạn lên tay thành lá Vỏ.` |
 
 ## Từ dùng thống nhất
 

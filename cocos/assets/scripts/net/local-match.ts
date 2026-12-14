@@ -5,14 +5,14 @@
 import { allPlugins } from "../shared/content/index";
 import { STARTER_DECKS } from "../shared/content/starter-decks";
 import type { GameEvent } from "../shared/engine/events";
-import { createGame, RuleError, type DeckCard, type GameState, type PluginHost, type Side, type World } from "../shared/engine/index";
+import { createGame, RuleError, RULES, type DeckCard, type GameState, type PluginHost, type Side, type World } from "../shared/engine/index";
 import { applyAction, canAct, chooseAction, legalActions, type Action, type BotLevel } from "../shared/bot/index";
 import { recordingHost } from "../shared/online";
 
 export type MatchMode = { kind: "bot"; level: BotLevel } | { kind: "hotseat" } | { kind: "watch"; level: BotLevel };
 
 /** How the match screen labels the sides: a local mode, or an online match seen from side `me` against `foe` (a name). */
-export type ScreenMode = MatchMode | { kind: "online"; me: Side; foe: string; vsBot: BotLevel | null };
+export type ScreenMode = MatchMode | { kind: "online"; me: Side; foe: string; vsBot: BotLevel | null; cardBacks?: Record<Side, string> };
 
 /** One change of the match: who acted, what, the state before, and the engine events in the order they happened. */
 export type Change = { side: Side; action: Action; before: GameState; events: GameEvent[] };
@@ -51,7 +51,8 @@ export const randomStarterDeck = (): DeckCard[] => (STARTER_DECKS[Math.floor(Mat
 const BOT_PACE_MS = 650;
 
 /** Starts a local match with the rosters the draft produced and each side's deck (a starter deck: see deck-pick.ts). */
-export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>, decks: Record<Side, DeckCard[]>, seed?: number): LocalMatch => {
+export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>, decks: Record<Side, DeckCard[]>, seed?: number,
+  opening?: (world: World, side: Side) => Action | undefined): LocalMatch => {
   const { host, record } = recording();
   // A fixed seed (the dev board scenarios) replays the same shuffles, crits and dodges on every load.
   const world = createGame(host, { seed: seed ?? Math.floor(Math.random() * 2 ** 31), rosters, deck: decks });
@@ -93,7 +94,8 @@ export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>
     if (!side) return;
     // `__botPace` in the browser console changes the pace for testing.
     // Watching two bots runs a little slower, so each card can be read.
-    const pace = Number((globalThis as Record<string, unknown>).__botPace ?? (mode.kind === "watch" ? BOT_PACE_MS * 1.5 : BOT_PACE_MS));
+    const defaultPace = world.state.chain.length ? RULES.chainAnswer.botMs : mode.kind === "watch" ? BOT_PACE_MS * 1.5 : BOT_PACE_MS;
+    const pace = Number((globalThis as Record<string, unknown>).__botPace ?? defaultPace);
     const delay = world.state.phase === "summon" ? 120 : pace;
     timer = setTimeout(() => {
       // Wait for the screen to finish what it plays, then act.
@@ -102,38 +104,18 @@ export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>
         if (stopped) return;
         const now = botToAct();
         if (!now) return;
-        const action = chooseAction(world, now, levelOf());
+        const action = opening?.(world, now) ?? chooseAction(world, now, levelOf());
         try {
           if (action) apply(now, action);
         } catch (err) {
           // A bot move the engine refuses is a bot bug: log it and pass or end the turn so the game goes on.
           console.warn("bot move refused", action, err);
-          const fallback = legalActions(world, now).find((x) => x.type === "pass" || x.type === "endTurn" || x.type === "skipSummon" || x.type === "chooseDraw");
+          const fallback = legalActions(world, now).find((x) => x.type === "pass" || x.type === "endTurn" || x.type === "skipSummon" || x.type === "endStandby");
           if (fallback) apply(now, fallback);
         }
-        autoPass();
         runBot();
       });
     }, delay);
-  };
-
-  /**
-   * When the person's only legal move is to pass on an open chain (no Quick card to answer with), pass for them after a
-   * short pause, so they do not click "pass" on every link they cannot answer.
-   */
-  const autoPass = (): void => {
-    if (stopped || world.state.winner || world.state.chain.length === 0) return;
-    const side = controlled();
-    if (!side) return;
-    const legal = legalActions(world, side);
-    if (legal.length !== 1 || legal[0]?.type !== "pass") return;
-    setTimeout(() => {
-      void busy.then(() => {
-        if (stopped || controlled() !== side || world.state.chain.length === 0) return;
-        const now = legalActions(world, side);
-        if (now.length === 1 && now[0]?.type === "pass") match.act(now[0]);
-      });
-    }, 350);
   };
 
   const match: LocalMatch = {
@@ -153,7 +135,6 @@ export const startLocalMatch = (mode: MatchMode, rosters: Record<Side, string[]>
         if (err instanceof RuleError) return err.message;
         throw err;
       }
-      autoPass();
       runBot();
       return null;
     },

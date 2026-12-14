@@ -71,7 +71,7 @@ export const hiddenFor = (hidden: Record<Side, HiddenPick | null>, side: Side): 
  * event reaches several units, so it is kept once. `record(fn)` returns the events `fn` caused, in engine order. The local
  * client and the server both use it, so a change carries the same events in both.
  */
-export const recordingHost = (plugins: readonly Plugin[]): { host: PluginHost; record: (fn: () => void) => GameEvent[] } => {
+export const recordingHost = (plugins: readonly Plugin[], onLinkStart?: (n: number, state: GameState) => void): { host: PluginHost; record: (fn: () => void) => GameEvent[] } => {
   let heard: GameEvent[] | null = null;
   const seen = new WeakSet<object>();
   const listening = (hero: HeroDef): HeroDef => ({
@@ -82,6 +82,7 @@ export const recordingHost = (plugins: readonly Plugin[]): { host: PluginHost; r
         if (heard && !seen.has(event)) {
           seen.add(event);
           heard.push(event);
+          if (event.type === "linkResolving") onLinkStart?.(event.n, world.state);
         }
         hero.passive?.onEvent?.(world, carrier, event);
       },
@@ -106,13 +107,26 @@ export const recordingHost = (plugins: readonly Plugin[]): { host: PluginHost; r
 /** A deck as the server lists it for a player. */
 export type DeckSummary = { id: string; name: string; theme: string; cards: DeckCard[] };
 
-/** `GET /decks`: the player's decks (the 10 starter decks on first sight) and the guest name the server gave them. */
-export type DecksResponse = { name: string; decks: DeckSummary[] };
+/** Guest profile presets. Uploaded avatars stay outside game messages. */
+export const AVATARS = { sangrath: "Sangrath", lirien: "Lirien", pyrra: "Pyrra", sylvaren: "Sylvaren", orrund: "Orrund" } as const;
+export type AvatarId = keyof typeof AVATARS;
+export const DEFAULT_AVATAR: AvatarId = "sangrath";
+export const isAvatarId = (v: unknown): v is AvatarId => typeof v === "string" && Object.prototype.hasOwnProperty.call(AVATARS, v);
+
+export const CARD_BACKS = {
+  a: "Nhật thực", b: "Sen ngọc", c: "Thạch anh", d: "Song ngư", e: "Mầm sao",
+  f: "Băng tinh", g: "Hồng gai", h: "Cát thời gian", i: "Điệp mộng", j: "Nguyệt khuyết",
+} as const;
+export type CardBack = keyof typeof CARD_BACKS;
+export const isCardBack = (v: unknown): v is CardBack => typeof v === "string" && Object.prototype.hasOwnProperty.call(CARD_BACKS, v);
+export const DEFAULT_BACK: CardBack = "c";
+export const BOT_BACK: CardBack = "a";
+export type DecksResponse = { name: string; decks: DeckSummary[]; cardBack: CardBack };
 
 /** Options of `joinOrCreate` / `create` on the `match` room. */
 export type JoinOptions = { token: string; deckId?: string; vsBot?: BotLevel };
 
-export type SeatMessage = { side: Side; names: Record<Side, string>; vsBot: BotLevel | null };
+export type SeatMessage = { side: Side; names: Record<Side, string>; cardBacks: Record<Side, CardBack>; vsBot: BotLevel | null };
 export type DraftMessage = { draft: Draft };
 export type StartMessage = { view: GameView; legal: Action[]; hidden: Record<Side, HiddenPick | null> };
 export type ChangeMessage = { side: Side; action: Action; before: GameView; events: GameEvent[]; view: GameView; legal: Action[] };

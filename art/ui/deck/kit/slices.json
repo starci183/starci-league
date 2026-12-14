@@ -1,0 +1,266 @@
+{
+ "cards/card-frame": {
+  "file": "cards/card-frame.png",
+  "w": 479,
+  "h": 670,
+  "insets": {
+   "left": 123,
+   "right": 105,
+   "top": 129,
+   "bottom": 150
+  }
+ },
+ "cards/card-frame-on": {
+  "file": "cards/card-frame-on.png",
+  "w": 486,
+  "h": 678,
+  "insets": {
+   "left": 129,
+   "right": 113,
+   "top": 134,
+   "bottom": 156
+  }
+ },
+ "controls/deck-row": {
+  "file": "controls/deck-row.png",
+  "w": 968,
+  "h": 126,
+  "insets": {
+   "left": 242,
+   "right": 79,
+   "top": 25,
+   "bottom": 27
+  }
+ },
+ "controls/search": {
+  "file": "controls/search.png",
+  "w": 937,
+  "h": 108,
+  "insets": {
+   "left": 65,
+   "right": 63,
+   "top": 36,
+   "bottom": 31
+  }
+ },
+ "controls/gem": {
+  "file": "controls/gem.png",
+  "w": 178,
+  "h": 175,
+  "insets": {
+   "left": 49,
+   "right": 49,
+   "top": 49,
+   "bottom": 49
+  }
+ },
+ "controls/count": {
+  "file": "controls/count.png",
+  "w": 204,
+  "h": 99,
+  "insets": {
+   "left": 45,
+   "right": 45,
+   "top": 34,
+   "bottom": 33
+  }
+ },
+ "controls/bar": {
+  "file": "controls/bar.png",
+  "w": 66,
+  "h": 311,
+  "insets": {
+   "left": 20,
+   "right": 20,
+   "top": 99,
+   "bottom": 95
+  }
+ },
+ "kinds-b/spell": {
+  "file": "kinds-b/spell.png",
+  "w": 519,
+  "h": 921,
+  "insets": {
+   "left": 85,
+   "right": 86,
+   "top": 197,
+   "bottom": 384
+  }
+ },
+ "kinds-b/spell-quick": {
+  "file": "kinds-b/spell-quick.png",
+  "w": 520,
+  "h": 920,
+  "insets": {
+   "left": 87,
+   "right": 87,
+   "top": 196,
+   "bottom": 384
+  }
+ },
+ "kinds-a/attack": {
+  "file": "kinds-a/attack.png",
+  "w": 491,
+  "h": 887,
+  "insets": {
+   "left": 79,
+   "right": 79,
+   "top": 195,
+   "bottom": 383
+  }
+ },
+ "kinds-a/item": {
+  "file": "kinds-a/item.png",
+  "w": 490,
+  "h": 887,
+  "insets": {
+   "left": 85,
+   "right": 84,
+   "top": 196,
+   "bottom": 383
+  }
+ },
+ "kinds-q/spell-quick": {
+  "file": "kinds-q/spell-quick.png",
+  "w": 421,
+  "h": 712,
+  "insets": {
+   "left": 68,
+   "right": 67,
+   "top": 165,
+   "bottom": 298
+  }
+ },
+ "kinds-skill/skill-q": {
+  "file": "kinds-skill/skill-q.png",
+  "w": 384,
+  "h": 685,
+  "insets": {
+   "left": 65,
+   "right": 66,
+   "top": 142,
+   "bottom": 297
+  }
+ },
+ "kinds-skill/skill-e": {
+  "file": "kinds-skill/skill-e.png",
+  "w": 397,
+  "h": 703,
+  "insets": {
+   "left": 69,
+   "right": 67,
+   "top": 173,
+   "bottom": 300
+  }
+ },
+ "kinds-skill/skill-r": {
+  "file": "kinds-skill/skill-r.png",
+  "w": 418,
+  "h": 727,
+  "insets": {
+   "left": 55,
+   "right": 54,
+   "top": 183,
+   "bottom": 306
+  }
+ },
+ "kinds-skill/quick-badge": {
+  "file": "kinds-skill/quick-badge.png",
+  "w": 184,
+  "h": 179,
+  "insets": {
+   "left": 46,
+   "right": 47,
+   "top": 48,
+   "bottom": 47
+  }
+ },
+ "skill-one-b/skill-q": {
+  "file": "skill-one-b/skill-q.png",
+  "w": 416,
+  "h": 774,
+  "insets": {
+   "left": 47,
+   "right": 53,
+   "top": 126,
+   "bottom": 3
+  }
+ },
+ "skill-one-b/skill-e": {
+  "file": "skill-one-b/skill-e.png",
+  "w": 416,
+  "h": 774,
+  "insets": {
+   "left": 48,
+   "right": 54,
+   "top": 126,
+   "bottom": 3
+  }
+ },
+ "skill-one-b/skill-r": {
+  "file": "skill-one-b/skill-r.png",
+  "w": 416,
+  "h": 774,
+  "insets": {
+   "left": 48,
+   "right": 55,
+   "top": 3,
+   "bottom": 3
+  }
+ },
+ "deck-one-c/attack": {
+  "file": "deck-one-c/attack.png",
+  "w": 414,
+  "h": 776,
+  "insets": {
+   "left": 70,
+   "right": 68,
+   "top": 189,
+   "bottom": 344
+  }
+ },
+ "deck-one-c/spell": {
+  "file": "deck-one-c/spell.png",
+  "w": 414,
+  "h": 775,
+  "insets": {
+   "left": 75,
+   "right": 75,
+   "top": 187,
+   "bottom": 344
+  }
+ },
+ "deck-one-c/item": {
+  "file": "deck-one-c/item.png",
+  "w": 414,
+  "h": 775,
+  "insets": {
+   "left": 77,
+   "right": 77,
+   "top": 186,
+   "bottom": 344
+  }
+ },
+ "back-one/deck": {
+  "file": "back-one/deck.png",
+  "w": 465,
+  "h": 884,
+  "insets": {
+   "left": 36,
+   "right": 37,
+   "top": 137,
+   "bottom": 39
+  }
+ },
+ "back-one/skill": {
+  "file": "back-one/skill.png",
+  "w": 465,
+  "h": 884,
+  "insets": {
+   "left": 38,
+   "right": 38,
+   "top": 179,
+   "bottom": 43
+  }
+ }
+}

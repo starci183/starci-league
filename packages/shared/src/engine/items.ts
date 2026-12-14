@@ -26,8 +26,11 @@ export const wornStats = (item: ItemDef): Partial<Stats> => {
  * Adds an item's worn stats to a unit's base stats (so every formula and hero hook that reads `base` sees them). Max HP rises
  * with current HP; attack speed and crit start from their defaults when the hero has none.
  */
-export const addItemStats = (unit: Unit, item: ItemDef): void => {
+export const addItemStats = (unit: Unit, item: ItemDef, direction: 1 | -1 = 1): void => {
   const s = wornStats(item);
+  if (direction === -1) {
+    for (const key of Object.keys(s) as (keyof Stats)[]) s[key] = -(s[key] ?? 0);
+  }
   const b = unit.base;
   b.maxHp += s.maxHp ?? 0;
   unit.hp += s.maxHp ?? 0;

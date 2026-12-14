@@ -18,13 +18,13 @@ const spells = (id: string, n: number): DeckCard[] => Array.from({ length: n }, 
 /** A legal 40-card deck: 3 copies each of the first 13 spells, then 1 more spell. */
 const legal = (): DeckCard[] => [...host.spells.keys()].slice(0, 14).flatMap((id, i) => spells(id, i < 13 ? 3 : 1));
 
-test("deck rules (owner, 2026-12-02): 40 cards of spells and item components only, at most 3 copies of a spell or item", () => {
+test("deck rules (owner, 2026-12-02, again 2026-12-10): 40 cards of spells and item components only, at most 3 copies of a spell or item", () => {
   assert.deepEqual(RULES.deck, { size: 40, maxCopies: 3 });
   assert.equal(legal().length, 40);
   assert.deepEqual(validateDeck(host, legal()), []);
   assert.deepEqual(validateDeck(host, legal().slice(1)), ["Bộ bài phải có đúng 40 lá (đang có 39)"]);
   assert.deepEqual(validateDeck(host, [...legal().slice(4), ...spells("heal", 4)]), ["Tối đa 3 lá Hồi Máu (đang có 4)"]);
-  // A basic attack (or any other kind) sent by a client is refused: the Draw Phase choice creates them.
+  // A basic attack (or any other kind) sent by a client is refused (owner, 2026-12-10): the Draw Phase skill pile creates them.
   const withAttack = [...legal().slice(1), { kind: "attack" } as unknown as DeckCard];
   assert.deepEqual(validateDeck(host, withAttack), ["Bộ bài chỉ chứa phép và mảnh ghép"]);
 });

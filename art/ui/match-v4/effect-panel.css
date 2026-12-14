@@ -1,0 +1,47 @@
+.fx-life{order:2;display:grid;grid-template-columns:1fr 1.08fr auto;gap:.7em 1.5em;align-items:center;width:min(1250px,98%);font:14px Body;padding:.9em;background:linear-gradient(90deg,#19112b,#230e31,#15132c);border-block:1px solid #695037}
+.fx-life-display{display:grid;grid-template-columns:auto 1fr;gap:.4em;align-items:center}
+.fx-life-display h3{font:1.4em Title}
+.fx-read{text-align:right;font:1.35em Digits}
+.fx-track,.fx-legend{grid-column:1/3;display:flex}
+.fx-legend{gap:.42em 1em;flex-wrap:wrap;font-size:.91em;min-height:1.45em}
+.fx-track{isolation:isolate;position:relative;overflow:hidden;border-radius:7px;background:#0c0919;box-shadow:0 0 0 1px #b68947;height:24px}
+.fx-track span{background-image:linear-gradient(#ffffff66,transparent 32%,#14153244 92%)}
+.fx-track i{position:absolute;top:0;width:2px;height:42%;background:#100828a8}
+.fx-loss{transform-origin:left;animation:recede .46s .16s ease-in-out forwards}
+.fx-controls{display:grid;gap:.45em}
+.fx-options{display:grid;grid-template-columns:repeat(3,1fr);gap:.42em}
+.fx-options button,.fx-restart{border-color:#87634a;background:#1e172b;color:#f5e7c9;font:inherit;padding:.64em .34em}
+.fx-options button:hover{background:#4a2555}
+.fx-report{grid-column:1/-1;color:#ffe0a2}
+.fx-restart{grid-column:3;grid-row:1;padding:.65em}
+.density main{justify-content:flex-start}
+.density .bar,.density footer{max-width:1250px;padding:5px 12px}
+.density .bar{justify-content:center}
+.density #stage{margin:0 auto}
+.density #message{font-size:.95em}
+.density nav{justify-content:center}
+.density .bar .row{display:none}
+@keyframes recede{to{transform:scaleX(0)}}
+@media(max-width:940px){
+ .fx-life{grid-template-columns:1fr;gap:.6em;font-size:13px}
+ .fx-restart{grid-column:1;grid-row:auto}
+}
+@media(max-width:760px){
+ .density main>header{justify-content:center}
+ .density main>header nav{display:none}
+ .density .bar{order:-1}
+ .density main>header{order:-2}
+ .density #beats{justify-content:center}
+ .density .bar button{padding:6px 9px}
+ .fx-options button{font-size:.94em;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.fx-loss{animation:none;visibility:hidden}}
+@media(min-width:941px) and (max-height:860px){
+ .density .fx-life{font-size:13px;gap:.38em 1.25em;padding:.6em}
+ .density .fx-options button{padding:.52em .2em}
+ .density #beats button{padding:.43em .8em}
+ .density .bar,.density footer{padding-block:2px}
+ .density footer{border-top:0}
+ .density footer #headline{font-size:16px}
+ .density header{padding-block:3px}
+}

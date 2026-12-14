@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Sảnh StarCi League</title>
+<style>
+@font-face{font-family:Al;src:url(../../../../cocos/assets/resources/fonts/Alegreya-Variable.ttf)}
+@font-face{font-family:AlSC;src:url(../../../../cocos/assets/resources/fonts/AlegreyaSC-Bold.ttf)}
+:root{--gold:#e8be60;--gold2:#96763a;--teal:#54d6c4;--ink:#080b16;--text:#ece8dc;--muted:#969cb2;--panel:rgba(26,32,54,.86)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;background:#0e1220;font-family:Al,serif;color:var(--text)}
+.sc{position:relative;width:1920px;height:1080px;overflow:hidden;background:url(bg.jpg) center/cover}
+.sc::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 52%,rgba(8,11,22,.55) 72%,rgba(8,11,22,.75));pointer-events:none}
+.top{position:absolute;left:0;right:0;top:0;height:96px;background:rgba(8,11,22,.78);border-bottom:2px solid rgba(232,190,96,.45);display:flex;align-items:center;padding:0 40px;gap:18px;z-index:2}
+.gem{width:40px;height:40px;transform:rotate(45deg);background:radial-gradient(circle at 35% 35%,#fff3c4,var(--gold) 40%,#7a5a1c);border:2px solid #f6dc95;box-shadow:0 0 18px rgba(232,190,96,.6)}
+.logo{font-family:AlSC;font-size:46px;color:var(--gold);letter-spacing:1px;text-shadow:0 0 18px rgba(232,190,96,.35)}
+.sp{flex:1}
+.ghost{font-family:AlSC;font-size:19px;color:var(--text);border:2px solid #3a4f75;border-radius:10px;padding:10px 22px;background:rgba(14,18,32,.8)}
+.prof{display:flex;align-items:center;gap:14px;border:2px solid var(--gold2);border-radius:34px;padding:6px 26px 6px 6px;background:var(--panel)}
+.prof img{width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
+.prof b{font-family:AlSC;font-size:24px;display:block}.prof small{font-size:17px;color:var(--muted)}
+.hero{position:absolute;left:387px;top:155px;width:566px;z-index:2}
+.tag{position:absolute;left:50%;top:-58px;transform:translateX(-50%);font-family:AlSC;font-size:20px;color:var(--gold);border:2px solid var(--gold);border-radius:22px;padding:7px 26px;background:rgba(8,11,22,.9);white-space:nowrap}
+.card{position:relative;width:566px;height:566px;border:5px solid var(--gold);border-radius:14px;overflow:hidden;box-shadow:0 0 0 18px rgba(232,190,96,.13),0 0 80px 30px rgba(84,214,196,.18)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.plate{position:absolute;left:0;right:0;bottom:0;padding:70px 0 22px;text-align:center;background:linear-gradient(transparent,rgba(8,11,22,.92) 55%)}
+.plate h2{font-family:AlSC;font-size:64px;color:var(--gold);line-height:1}.plate p{font-size:24px;margin-top:8px}
+.arr{position:absolute;top:251px;width:64px;height:64px;border-radius:50%;border:2px solid var(--gold2);background:rgba(8,11,22,.85);color:var(--gold);font-family:AlSC;font-size:42px;display:grid;place-items:center;line-height:1}
+.count{text-align:center;color:var(--text);font-size:22px;margin-top:14px;text-shadow:0 2px 6px #000}
+.panel{position:absolute;left:1200px;top:150px;width:640px;height:820px;border:3px solid var(--gold2);border-radius:18px;background:linear-gradient(rgba(20,25,44,.93),rgba(10,13,26,.95));box-shadow:inset 0 0 0 6px rgba(8,11,22,.8),inset 0 0 0 8px rgba(232,190,96,.25),0 20px 60px rgba(0,0,0,.6);padding:34px 40px;z-index:2}
+.panel h3{font-family:AlSC;font-size:40px;color:var(--gold);text-align:center}
+.div{height:2px;margin:14px 40px 22px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.tile{position:relative;border:2px solid #46527a;border-radius:14px;background:var(--panel);padding:12px 24px 12px 30px;margin-bottom:12px;height:96px}
+.tile b{font-family:AlSC;font-size:28px;display:block}.tile span{font-size:19px;color:var(--muted)}
+.tile.on{border:3px solid var(--gold);background:rgba(40,34,18,.92);height:160px}
+.tile.on::before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:8px;border-radius:4px;background:var(--gold)}
+.tile.on b{color:var(--gold)}.tile.on span{color:var(--text)}
+.chips{display:flex;gap:6px;margin-top:12px}
+.chip{width:118px;text-align:center;font-family:AlSC;font-size:19px;border:2px solid var(--gold2);border-radius:22px;padding:8px 0;background:rgba(8,11,22,.86)}
+.chip.on{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.play{position:absolute;left:50px;right:50px;bottom:66px;height:104px;border-radius:16px;font-family:AlSC;font-size:52px;color:#1a1204;display:grid;place-items:center;letter-spacing:4px;
+  background:linear-gradient(#ffe7a0,#e8be60 45%,#b98a33);border:3px solid #fff0c0;box-shadow:0 0 0 6px rgba(232,190,96,.25),0 0 40px rgba(232,190,96,.55),inset 0 -6px 0 rgba(120,80,20,.5)}
+.sum{position:absolute;left:0;right:0;bottom:26px;text-align:center;color:var(--muted);font-size:20px}
+.bot{position:absolute;left:0;right:0;bottom:0;height:70px;background:rgba(8,11,22,.82);border-top:2px solid rgba(232,190,96,.35);display:flex;align-items:center;gap:16px;padding:0 60px;z-index:2;font-size:21px}
+.tip{font-family:AlSC;font-size:18px;color:var(--teal);border:2px solid var(--teal);border-radius:17px;padding:3px 16px;background:rgba(84,214,196,.15)}
+.ver{margin-left:auto;color:var(--muted);font-size:18px}
+.n{position:absolute;z-index:5;width:58px;height:58px;border-radius:50%;background:#e0453a;border:4px solid #fff;color:#fff;font-family:AlSC;font-size:32px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+.legend{padding:50px 70px 60px;display:grid;grid-template-columns:1fr 1fr;gap:26px 50px;background:#0e1220}
+.legend h1{grid-column:1/-1;font-family:AlSC;font-size:52px;color:var(--gold)}
+.legend .sub{grid-column:1/-1;font-size:26px;color:var(--muted);margin-top:-14px}
+.it{display:flex;gap:22px;align-items:flex-start;background:#161c30;border:2px solid #2c3656;border-radius:16px;padding:22px 26px}
+.it .n{position:static;flex:none}
+.it h4{font-family:AlSC;font-size:30px;color:var(--text);margin-bottom:6px}.it p{font-size:24px;line-height:1.35;color:#c9c6bc}.it em{color:var(--teal);font-style:normal}
+
+/* painted sfumato kit (art/ui/lobby/kit), 9-slice by border-image */
+.top{background:none;border:0;border-style:solid;border-width:12px 88px 26px 193px;border-image:url(../kit/controls/top-bar.png) 12 88 26 193 fill stretch}
+.prof{border:0;border-style:solid;border-width:13px 60px 12px 60px;border-image:url(../kit/controls/tag.png) 13 84 12 84 fill stretch;border-radius:0;background:none;padding:0 6px}
+.ghost{border:0;border-style:solid;border-width:13px 50px 12px 50px;border-image:url(../kit/controls/tag.png) 13 84 12 84 fill stretch;background:none;padding:0 4px}
+.panel{background:none;border:0;box-shadow:none;border-radius:0;padding:40px 40px}
+.panel>*{position:relative}
+.panel::before{content:"";position:absolute;left:-14px;right:-14px;top:-62px;bottom:-14px;border-style:solid;border-width:163px 88px 102px 88px;border-image:url(../kit/frames/panel.png) 163 76 102 88 fill stretch}
+.panel .play{position:absolute}.panel .sum{position:absolute}
+.pin{position:absolute;left:-48px;right:-48px;top:-110px;bottom:-70px}
+.tile{background:none;border:0;border-style:solid;border-width:30px 60px 34px 60px;border-image:url(../kit/controls/tile.png) 30 96 34 79 fill stretch;padding:0 0 0 0;border-radius:0}
+.tile .in{margin:-14px -30px 0 -30px}
+.tile.on{border:0;border-style:solid;border-width:46px 70px 42px 70px;border-image:url(../kit/controls/tile-on.png) 46 93 42 85 fill stretch;background:none}
+.tile.on::before{display:none}
+.tile.on .in{margin:-30px -40px 0 -40px}
+.chip{border:0;border-style:solid;border-width:24px 46px 25px 46px;border-image:url(../kit/controls/chip.png) 24 42 25 50 fill stretch;background:none;padding:0;height:52px;line-height:4px;width:124px}
+.chip.on{border-image:url(../kit/controls/chip-on.png) 22 52 26 47 fill stretch;background:none;color:#1a1204}
+.play{background:none;border:0;box-shadow:0 0 50px rgba(232,190,96,.35);border-style:solid;border-width:34px 125px 38px 125px;border-image:url(../kit/controls/play.png) 34 129 38 125 fill stretch;border-radius:60px}
+.arr{border:0;background:url(../kit/controls/arrow.png) center/contain no-repeat;width:76px;height:76px}
+.tag{border:0;border-style:solid;border-width:13px 70px 12px 70px;border-image:url(../kit/controls/tag.png) 13 80 12 84 fill stretch;background:none;padding:0 0;line-height:28px}
+.card{border:0;box-shadow:0 0 80px 30px rgba(84,214,196,.16);border-radius:0;overflow:visible;width:560px;height:518px;margin-top:40px}
+.card>img{width:560px;height:518px;object-fit:cover;object-position:50% 20%}
+.frame{position:absolute;left:-60px;top:-131px;width:679px;height:700px;pointer-events:none}
+.plate{bottom:0}
+
+.card img.frame{width:679px;height:700px;object-fit:fill}
+.chip{white-space:nowrap;font-size:18px}
+.bot{background:none;border:0}
+.bot::before{content:"";position:absolute;inset:0;transform:scaleY(-1);border-style:solid;border-width:12px 88px 26px 193px;border-image:url(../kit/controls/top-bar.png) 12 88 26 193 fill stretch;z-index:-1}
+.bot{z-index:3}
+.count{display:inline-block;position:relative;left:50%;transform:translateX(-50%);margin-top:34px;border-style:solid;border-width:13px 50px 12px 50px;border-image:url(../kit/controls/tag.png) 13 84 12 84 fill stretch;line-height:20px;padding:0 6px;color:var(--gold)}
+.card>img:first-child{margin-top:-22px;height:540px}
+
+/* owner 2026-12-09 "khung 1 size hẹp thôi": slim top bar */
+.top{height:64px;border-width:8px 58px 17px 126px;padding:0 24px;gap:12px}
+.logo{font-size:32px}.gem{width:26px;height:26px}
+.prof{border-width:9px 40px 8px 40px}.prof img{width:38px;height:38px}.prof b{font-size:19px;line-height:1}.prof small{font-size:14px}
+.ghost{border-width:9px 34px 8px 34px;font-size:16px}
+
+/* owner 2026-12-09 "kiểu border 1 width nhé": one thin even gold line (painted bar-slim) */
+.top{border-width:8px 9px 8px 9px;border-image:url(../kit/bar/bar-slim.png) 12 14 12 14 fill stretch}
+.bot{height:64px}
+.bot::before{transform:none;border-width:8px 9px 8px 9px;border-image:url(../kit/bar/bar-slim.png) 12 14 12 14 fill stretch}
+</style></head><body>
+<div class="sc">
+  <div class="top"><div class="gem"></div><div class="logo">StarCi League</div><div class="sp"></div><div class="ghost">Xem VFX</div>
+    <div class="prof"><img src="avatar.jpg"><div><b>Khách</b><small>Tài khoản khách</small></div></div></div>
+  <div class="hero"><div class="tag">Tướng nổi bật</div>
+    <div class="card"><img src="hero.jpg"><img class="frame" src="../kit/frames/hero-frame.png"><div class="plate"><h2>Solenne</h2><p>Đỡ đòn · Sát thương vật lý</p></div></div>
+    <div class="arr" style="left:-112px;top:262px">‹</div><div class="arr" style="right:-112px;top:262px">›</div>
+    <div class="count">15 / 25</div></div>
+  <div class="panel"><h3>Chọn chế độ</h3><div class="div"></div>
+    <div class="tile"><div class="in"><b>Đấu online</b><span>Ghép trận với người chơi khác</span></div></div>
+    <div class="tile on"><div class="in"><b>Đấu với Bot</b><span>Luyện tập, chọn độ khó</span>
+      <div class="chips"><div class="chip">Dễ</div><div class="chip on">Thường</div><div class="chip">Khó</div><div class="chip">Máy chủ</div></div></div></div>
+    <div class="tile"><div class="in"><b>Hai người · chung máy</b><span>Chuyền máy cho bạn bè</span></div></div>
+    <div class="tile"><div class="in"><b>Xem Bot đấu Bot</b><span>Xem một trận mẫu để học luật</span></div></div>
+    <div class="play">CHƠI</div><div class="sum">Đấu với Bot · Thường</div></div>
+  <div class="bot"><span class="tip">Mẹo</span>Lá Quick đáp lại ngay khi đối thủ dùng chiêu: các lá nối nhau thành chuỗi, lá vào sau giải quyết trước.<span class="ver">Bản thử nghiệm</span></div>
+  <div class="n" style="left:420px;top:4px;transform:scale(.8)">1</div>
+  <div class="n" style="left:330px;top:150px">2</div>
+  <div class="n" style="left:1150px;top:130px">3</div>
+  <div class="n" style="left:1205px;top:845px">4</div>
+  <div class="n" style="left:20px;top:1016px">5</div>
+  <div class="n" style="left:1300px;top:4px;transform:scale(.8)">6</div>
+</div>
+<div class="legend">
+  <h1>Sảnh StarCi League · UX/UI</h1>
+  <div class="sub">Học từ màn chính của LoL, Tốc Chiến, Marvel Snap, Master Duel, Clash Royale: một nút Chơi nổi nhất, chọn chế độ tách riêng, tướng làm nhân vật chính, phần phụ nằm ở rìa.</div>
+  <div class="it"><div class="n">1</div><div><h4>Thanh trên</h4><p>Logo bên trái, hồ sơ người chơi góc phải (như KARDS, Marvel Snap). Sau này thêm cấp và tiền tệ ở đây.</p></div></div>
+  <div class="it"><div class="n">2</div><div><h4>Tướng nổi bật trên bệ triệu hồi</h4><p>Card art lớn đứng trên bệ sáng của nền. Tự đổi tướng mỗi 7 giây, bấm ‹ › để xem. Như màn chính Master Duel, Runeterra: <em>tướng là nhân vật chính của sảnh.</em></p></div></div>
+  <div class="it"><div class="n">3</div><div><h4>Bảng chọn chế độ</h4><p>4 ô lớn thay cho 7 nút cũ. Ô đang chọn viền vàng; ô Bot mở chip độ khó Dễ · Thường · Khó · Máy chủ. Như Tốc Chiến: <em>chọn chế độ trước, rồi mới bấm Chơi.</em></p></div></div>
+  <div class="it"><div class="n">4</div><div><h4>Nút CHƠI duy nhất</h4><p>Vàng, to nhất màn, phát sáng; dòng nhỏ dưới ghi chế độ đang chọn. Như nút Play của LoL, Battle của Clash Royale. Lựa chọn được nhớ cho lần sau.</p></div></div>
+  <div class="it"><div class="n">5</div><div><h4>Mẹo luật xoay vòng</h4><p>Thanh dưới đổi mẹo mỗi 9 giây: chuỗi Quick, rút 2 nguồn, tay 6 lá, thứ tự đội hình, chạm để nhắm. Người mới học luật ngay ở sảnh.</p></div></div>
+  <div class="it"><div class="n">6</div><div><h4>Xem VFX</h4><p>Nút phụ cho dev, nằm gọn trên thanh trên, không tranh chỗ với nút Chơi.</p></div></div>
+</div>
+</body></html>

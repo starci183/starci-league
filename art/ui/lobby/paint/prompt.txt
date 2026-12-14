@@ -1,0 +1,12 @@
+Use the imagegen tool to paint ONE image and save it as lobby-bg.png in the current folder. Size 1920x1080 (16:9, landscape).
+
+Subject: the main lobby background of an original fantasy card-battle game, the "Hall of Stars" arena antechamber. Same world, palette and painterly finish as the attached ref-menu.jpg (night-blue marble, gold lanterns, teal star-magic, starry sky through gothic arches), but grander and more dramatic, like the home screen of a premium MOBA/card game client.
+
+Composition (strict, the UI goes on top):
+- LEFT HALF (x 0-1000): a raised circular stone summoning dais in the foreground-middle, with a glowing teal-gold rune circle on its floor and a soft vertical column of light rising from it, EMPTY (no character, no statue, no figure): a featured hero card will be shown standing on it.
+- RIGHT THIRD (x 1250-1920): calmer, darker, low detail (deep shadowed colonnade, soft bokeh of lanterns), so a menu panel reads clearly over it.
+- TOP 110 px and BOTTOM 120 px: darker and simple (a top bar and a bottom bar go there).
+- Background: huge gothic arch open to a night sky with a teal-and-violet nebula and a distant floating castle silhouette; hanging teal-and-gold banners with a plain four-point star sigil; gold lanterns; polished dark marble floor reflecting the light.
+- Light: warm gold from lanterns, cool teal from the dais and nebula; gentle atmospheric glow and floating dust motes; depth fog.
+
+Style: soft painterly digital painting, clean but alive, rich brushwork, cinematic. NO text, NO letters, NO logos, NO UI, NO people, NO creatures, NO weapons.

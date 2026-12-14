@@ -8,7 +8,12 @@ const B = ["pyrra", "zephyra", "valbrand", "noctua", "mirri"];
 
 defineScenarios("sangrath", [
   { name: "Đánh thường · trả Máu, chém kẻ đối diện, hút máu", slot: "basic", board: { A, B }, chains: [[{ side: "A", hero: "sangrath", key: "basic", target: { side: "B", lane: 2 } }]] },
-  { name: "Q · Crimson Cleave đâm kẻ đối diện", slot: "q", board: { A, B }, chains: [[{ side: "A", hero: "sangrath", key: "Q" }]] },
+  { name: "Q · Blood Slash", slot: "q", board: { A, B }, chains: [[{ side: "A", hero: "sangrath", key: "Q" }]] },
+  { name: "P + R · Blood Price & Demon Reborn", slot: "p", board: { A, B }, chains: [
+    [{ side: "A", hero: "sangrath", key: "basic", target: { side: "B", lane: 2 } }],
+    [{ side: "A", hero: "sangrath", key: "R" }],
+  ] },
+  { name: "Q · Khiên chặn hết, không hồi", slot: "q", board: { A, B }, setup: ({ unit }) => { unit("B", "valbrand").shield = 500; }, chains: [[{ side: "A", hero: "sangrath", key: "Q" }]] },
   {
     name: "Q · ở nửa Máu (Công và hút máu cao)",
     slot: "q",

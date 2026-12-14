@@ -23,7 +23,7 @@ export const LATEST: Record<string, string> = {
   pyrra: "pyrra-lead", // handoff (file variants/pyrra.ts)
   ravessa: "ravessa", // lead D 2026-12-06 (sealed)
   rinka: "rinka", // uncertain: rinka.ts (lead, 12-05) newer than rinka-vc, no handoff
-  sangrath: "sangrath", // handoff
+  sangrath: "sangrath-a", // Moon study. The sealed match variant remains available by name.
   seluna: "seluna", // handoff
   solenne: "solenne", // handoff
   sylvaren: "sylvaren", // docs/heroes/sylvaren.md

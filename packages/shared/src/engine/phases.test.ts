@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
+import { passOpening } from "../../test/opening.ts";
 import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
 import { CANNON, GUN, RATTLER } from "../content/heroes/pyrra.ts";
 import { ISOLATED_PREY } from "../content/heroes/kaszhra.ts";
 import { HUNGER } from "../content/heroes/krillmaw.ts";
 import { hasStatus } from "./combat.ts";
-import { activateTrigger, attack, chooseSummon, createGame, discardCards, endStandby, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw, RuleError } from "./game.ts";
+import { activateTrigger, attack, chooseSummon, createGame, discardCards, endStandby, endTurn as endTurnRaw, heroAction, pass, playSkill, RuleError } from "./game.ts";
 import { RULES } from "./rules.ts";
 import { createHost, loadPlugin, type HeroDef, type PluginHost, type World } from "./host.ts";
 import type { SkillModule } from "./skill.ts";
@@ -14,19 +15,17 @@ import type { Side, Unit } from "./types.ts";
 
 
 /**
- * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
- * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
- * turn still waiting there, after a summon round).
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6). The next turn's
+ * Draw Phase runs on its own (owner, 2026-12-10).
  */
 const endTurn = (world: World, side: Side): void => {
-  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
   endTurnRaw(world, side);
   const pending = world.state.pendingDiscard;
   if (pending?.side === side) {
     const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
     discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
   }
-  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
+  passOpening(world);
 };
 
 const contentHost = (): PluginHost => {
@@ -73,7 +72,7 @@ const probeHost = (seen: string[]): PluginHost => {
   const probe = (id: string): HeroDef => ({
     id,
     name: "Probe",
-    role: "fighter",
+    role: "tank",
     damageType: "physical",
     stats: { maxHp: 500, ad: 50, ap: 0, armor: 0, mr: 0 },
     passive: {
@@ -181,7 +180,7 @@ test("Pyrra chooses her gun only in her side's Standby Phase; the Standby waits 
 });
 
 test("Main-Phase hero actions: one taken from the Standby ends it; a refused one leaves the Standby as it was", () => {
-  // Cinderclaw's once-a-turn Shell pick was the content example; it became his Draw Phase choice (owner, 2026-12-05), so a
+  // Cinderclaw's once-a-turn Shell pick was the content example; it became part of his Draw Phase skill-pile card (owner, 2026-12-05), so a
   // content-free hero with a Main-Phase action stands in for it.
   const host = contentHost();
   const skill = (slot: "Q" | "E" | "R"): SkillModule => ({ id: `mainprobe.${slot}`, slot, name: slot, speed: "normal", cost: 0, target: { kind: "self" }, resolve: () => {} });

@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { passOpening } from "../../test/opening.ts";
 import { test } from "node:test";
 import { applyStatus } from "../engine/combat.ts";
 import { attack, chooseSummon, createGame, endTurn, pass, playSkill, playSpell } from "../engine/game.ts";
 import { createHost, loadPlugin, type World } from "../engine/host.ts";
 import type { Side, Unit } from "../engine/types.ts";
+import { recordingHost } from "../online.ts";
 import { allPlugins } from "./index.ts";
 import { SPELL_BALANCE, SPELL_STATUS } from "./spells.ts";
 
@@ -14,6 +16,7 @@ const duel = (a = "valbrand", b = "lirien"): { world: World; ua: Unit; ub: Unit 
   const world = createGame(host, { seed: 5, rosters: { A: [a], B: [b] } });
   chooseSummon(world, "A", { heroId: a, lane: 2 });
   chooseSummon(world, "B", { heroId: b, lane: 2 });
+  passOpening(world);
   world.state.players.A.mana = 200;
   world.state.players.B.mana = 200;
   const [ua, ub] = world.state.units as [Unit, Unit];
@@ -38,7 +41,7 @@ test("spells: Heal restores 100 + 10% max HP, pays its mana and goes to the grav
   ua.hp = 100;
   const cid = give(world, "A", "heal");
   playSpell(world, "A", cid, [ua.uid]);
-  assert.equal(world.state.players.A.mana, 200 - SPELL_BALANCE.heal.cost);
+  assert.equal(world.state.players.A.mana, 200, "spells cost no mana (owner, 2026-12-09)");
   resolve(world);
   assert.equal(ua.hp, Math.min(ua.base.maxHp, 100 + Math.round(SPELL_BALANCE.heal.base + ua.base.maxHp * SPELL_BALANCE.heal.maxHp)));
   assert.ok(world.state.players.A.grave.some((c) => c.cid === cid));
@@ -75,13 +78,35 @@ test("spells: Root blocks the target's basic attacks until the end of its next t
 
 test("engine rule: a basic-attack link whose attacker is Rooted when it resolves misses (owner, 2026-12-02)", () => {
   const { world, ua, ub } = duel();
-  // Valbrand (fighter) attacks without a card; Root lands on him before the link resolves.
-  attack(world, "A", ua.uid, ub.uid, null);
+  // Valbrand (fighter) attacks with a card; Root lands on him before the link resolves.
+  world.state.players.A.hand.push({ cid: "test-basic", kind: "attack" });
+  attack(world, "A", ua.uid, ub.uid, "test-basic");
   applyStatus(world, ua, SPELL_STATUS.root, 1);
   const hp = ub.hp;
   resolve(world);
   assert.equal(ub.hp, hp);
-  assert.ok(world.state.log.some((l) => String(l).includes("người đánh bị Xích Chân")));
+  assert.ok(world.state.log.some((l) => /bị hụt: .* đang Xích Chân/.test(String(l))));
+});
+
+test("engine events: each resolving link sends linkResolving, a stopped one linkFizzled with the status that stopped it", () => {
+  const { host, record } = recordingHost(allPlugins);
+  const world = createGame(host, { seed: 5, rosters: { A: ["valbrand"], B: ["lirien"] } });
+  chooseSummon(world, "A", { heroId: "valbrand", lane: 2 });
+  chooseSummon(world, "B", { heroId: "lirien", lane: 2 });
+  passOpening(world);
+  const [ua, ub] = world.state.units as [Unit, Unit];
+  world.state.players.A.hand.push({ cid: "test-basic", kind: "attack" });
+  attack(world, "A", ua.uid, ub.uid, "test-basic");
+  applyStatus(world, ua, SPELL_STATUS.root, 1);
+  const events = record(() => resolve(world));
+  const at = events.findIndex((e) => e.type === "linkResolving");
+  assert.ok(at >= 0, "linkResolving sent");
+  const fizzled = events.find((e) => e.type === "linkFizzled");
+  assert.ok(fizzled && fizzled.type === "linkFizzled");
+  assert.equal(fizzled.n, 1);
+  assert.equal(fizzled.cause, "status");
+  assert.equal(fizzled.statusId, SPELL_STATUS.root);
+  assert.ok(events.indexOf(fizzled) > at);
 });
 
 test("spells: Stealth answers an enemy single-target skill aimed at our hero and negates it", () => {
@@ -139,6 +164,7 @@ test("spells: Taunt forces the enemy's basic attacks and single-target skills on
   const world = createGame(host, { seed: 9, rosters: { A: ["valbrand", "borvik"], B: ["lirien"] } });
   chooseSummon(world, "A", { heroId: "valbrand", lane: 2 });
   chooseSummon(world, "B", { heroId: "lirien", lane: 2 });
+  passOpening(world);
   world.state.players.A.mana = 200;
   const valbrand = world.state.units.find((u) => u.heroId === "valbrand") as Unit;
   playSpell(world, "A", give(world, "A", "taunt"), [valbrand.uid]);

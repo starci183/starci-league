@@ -96,7 +96,8 @@ test("Momentum: each multi-hit attack hit gains 1.0 and boosts the following hit
 test("Momentum: no-cast turns build through the cardless attack; turn boundaries do not break it", () => {
   const { world, ua, ub } = duel();
   seedChain(world, ua, ub, 0);
-  attack(world, "A", ua.uid, ub.uid, null);
+  world.state.players.A.hand.push({ cid: "test-basic", kind: "attack" });
+  attack(world, "A", ua.uid, ub.uid, "test-basic");
   settle(world);
   const built = ua.stacks[MOMENTUM] ?? 0;
   within(built, lo, hi, "one cardless hit");

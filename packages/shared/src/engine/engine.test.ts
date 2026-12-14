@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
+import { passOpening } from "../../test/opening.ts";
 import { test } from "node:test";
 import { allPlugins } from "../content/index.ts";
-import { attack, attackTargets, chooseSummon, createGame, discardCards, endTurn as endTurnRaw, heroAction, pass, playSkill, chooseDraw } from "./game.ts";
+import { attack, attackTargets, chooseSummon, createGame, discardCards, drawHeroSkill, endTurn as endTurnRaw, heroAction, pass, playSkill } from "./game.ts";
 import { createHost, loadPlugin, loadPluginSource, type HeroDef, type PluginHost, type World } from "./host.ts";
 import { applyStatus, attackSpeedOf, dealDamage, detonateSlotMarks, hasStatus, healUnit, kill, removeStatus, shieldUnit, summonToken, tokenOf } from "./combat.ts";
 import { oppositeOf, pickTargets, resolveSkill } from "./cast.ts";
@@ -12,24 +13,21 @@ import { PRISM } from "../content/heroes/lirien.ts";
 import { scrapOf } from "../content/heroes/cinderclaw.ts";
 import { SOULS } from "../content/heroes/mordrek.ts";
 import { CANNON, FRENZY, GUN } from "../content/heroes/pyrra.ts";
-import { TOKEN_LANE, type Side, type Unit } from "./types.ts";
-import { chooseAction, legalActions } from "../bot/index.ts";
+import { isTempCard, TOKEN_LANE, type Side, type Unit } from "./types.ts";
 
 
 /**
- * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
- * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
- * turn still waiting there, after a summon round).
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6). The next turn's
+ * Draw Phase runs on its own (owner, 2026-12-10).
  */
 const endTurn = (world: World, side: Side): void => {
-  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
   endTurnRaw(world, side);
   const pending = world.state.pendingDiscard;
   if (pending?.side === side) {
     const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
     discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
   }
-  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
+  passOpening(world);
 };
 
 const contentHost = (): PluginHost => {
@@ -52,6 +50,7 @@ const duel = (a: string, b: string, host = contentHost()): { world: World; ua: U
  * long loops of turns go on as before the owner's 8-card hand limit (2026-11-30).
  */
 const nextTurn = (world: World): void => {
+  passOpening(world);
   const side = world.state.turn;
   endTurn(world, side);
   const pending = world.state.pendingDiscard;
@@ -135,7 +134,7 @@ test("Khiên Pha Lê: Valbrand's R retains 67% damage and returns three Prism sh
 
 test("Khiên Pha Lê answers only a skill that selects one champion of Lirien's side", () => {
   const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
-  attack(world, "A", valbrand.uid, lirien.uid, null);
+  attack(world, "A", valbrand.uid, lirien.uid, giveAttack(world, "A"));
   const ward = giveSkill(world, "B", "lirien.e", "lirien");
   assert.throws(() => playSkill(world, "B", ward, lirien.uid), /chưa dùng được/, "a basic attack is not a skill");
   const { world: w2, ub: l2 } = duel("valbrand", "lirien");
@@ -205,7 +204,7 @@ test("a carrier that dies loses its Prisms", () => {
 
 test("normal skills cannot answer a chain", () => {
   const { world, ua, ub } = duel("valbrand", "lirien");
-  attack(world, "A", ua.uid, ub.uid, null);
+  attack(world, "A", ua.uid, ub.uid, giveAttack(world, "A"));
   const bolt = giveSkill(world, "B", "lirien.q", "lirien");
   assert.throws(() => playSkill(world, "B", bolt, ub.uid, [ua.uid]), /Quick/);
 });
@@ -249,7 +248,7 @@ test("Bắt Chước cannot be played against another Bắt Chước (recursion 
   assert.throws(() => playSkill(world, "A", cid, ua.uid), /chưa dùng được/);
 });
 
-test("no reward cards (owner, 2026-11-30): a turn with the deck choice draws RULES.deckDraw cards and regenerates RULES.mana.regen mana, nothing else", () => {
+test("no reward cards (owner, 2026-11-30): a turn draws RULES.deckDraw deck card plus 1 skill-pile card and regenerates RULES.mana.regen mana, nothing else", () => {
   const { world } = duel("valbrand", "lirien");
   const a = world.state.players.A;
   for (let i = 0; i < 3; i++) {
@@ -259,7 +258,7 @@ test("no reward cards (owner, 2026-11-30): a turn with the deck choice draws RUL
     do endTurn(world, world.state.turn);
     while (world.state.turn !== "A");
     assert.equal(world.state.phase, "main");
-    assert.equal(a.hand.filter((c) => !(c.kind === "skill" && c.temp)).length, RULES.deckDraw, "only the draw");
+    assert.equal(a.hand.filter((c) => !(c.kind === "skill" && c.temp)).length, RULES.deckDraw + 1, "only the draw");
     assert.equal(a.mana, 50 + RULES.mana.regen);
   }
 });
@@ -338,57 +337,69 @@ test("Cinderclaw's Scrap: Ống Lửa adds 1 per skill card in his side's gravey
   assert.equal(before - valbrand.hp, 32);
 });
 
-/** Brings side A from its Main Phase to its next Draw Phase, where the turn waits for `chooseDraw`. */
-const toOwnDraw = (world: World): void => {
+/** Brings side A from its Main Phase to the Main Phase of its next turn (its Draw Phase drew on its own, owner 2026-12-10). */
+const toOwnTurn = (world: World): void => {
   endTurnRaw(world, "A");
-  for (let guard = 0; !(world.state.turn === "A" && world.state.step === "draw"); guard++) {
-    assert.ok(guard < 20, "A's Draw Phase never came");
-    const side = world.state.turn;
+  for (let guard = 0; !(world.state.turn === "A" && world.state.step === "main"); guard++) {
+    assert.ok(guard < 20, "A's next turn never came");
     const pending = world.state.pendingDiscard;
     if (pending) discardCards(world, pending.side, world.state.players[pending.side].hand.filter((c) => !(c.kind === "skill" && c.temp)).slice(0, pending.count).map((c) => c.cid));
-    else if (world.state.step === "draw") chooseDraw(world, side, { kind: "deck" });
-    else endTurnRaw(world, side);
+    else { passOpening(world); if (world.state.turn !== "A") endTurnRaw(world, world.state.turn); }
   }
 };
 
-test("Scrap Shell: his Draw Phase skill choice takes a chosen graveyard Q/E as a Shell (never R), plus the attack card", () => {
+test("Scrap Shell: a skill card of his from the skill pile is the best graveyard Q/E as a Shell (never R); no choice", () => {
   const { world, ua: cinder } = duel("cinderclaw", "valbrand");
-  toOwnDraw(world);
+  toOwnTurn(world);
   const player = world.state.players.A;
   const [palm] = toGrave(world, "A", "mirri.q", "mirri");
   const [feast] = toGrave(world, "A", "mirri.e", "mirri");
   toGrave(world, "A", "mirri.q", "mirri"); // a second copy of the same skill is not a second option
-  const [ult] = toGrave(world, "A", "lirien.r", "lirien");
+  toGrave(world, "A", "lirien.r", "lirien");
   const options = world.host.heroes.get("cinderclaw")?.drawPick?.options(world, cinder);
   // Best first: Tiệc Gương (10 mana) before Chưởng Bùa (5); the R is never offered (owner, 2026-11-30).
   assert.deepEqual(options, [feast, palm]);
-  // The bot and the client read the same options: one draw choice per pick, and the bot takes the first (the most expensive).
-  const draws = legalActions(world, "A").filter((a) => a.type === "chooseDraw" && a.choice.kind === "skill");
-  assert.deepEqual(draws.map((a) => (a.type === "chooseDraw" && a.choice.kind === "skill" ? a.choice.pick : null)), [feast, palm]);
-  assert.deepEqual(chooseAction(world, "A", "normal"), { type: "chooseDraw", choice: { kind: "skill", heroId: "cinderclaw", pick: feast } });
-  assert.throws(() => chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: ult as string }), /Không chọn được/);
+  // The Draw Phase has no choice (owner, 2026-12-10): the first (best) option is taken, as the bot always did.
   const ownCards = player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.shell && !c.temp).length;
-  const attacks = player.hand.filter((c) => c.kind === "attack" && !c.temp).length;
-  chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: palm as string });
+  drawHeroSkill(world, "A", cinder);
   const shell = player.hand.find((c) => c.kind === "skill" && c.shell);
-  assert.ok(shell && shell.kind === "skill" && shell.skillId === "mirri.q" && shell.heroId === "cinderclaw");
+  assert.ok(shell && shell.kind === "skill" && shell.skillId === "mirri.e" && shell.heroId === "cinderclaw");
   assert.equal(shell.discount, BALANCE.cinderclaw.p1);
-  assert.ok(!player.grave.some((c) => c.cid === palm), "the picked card left the graveyard");
+  assert.ok(!player.grave.some((c) => c.cid === feast), "the taken card left the graveyard");
+  assert.ok(player.grave.some((c) => c.cid === palm));
   assert.equal(player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.shell && !c.temp).length, ownCards, "no new card of his own");
-  assert.equal(player.hand.filter((c) => c.kind === "attack" && !c.temp).length, attacks + 1, "plus the lasting basic-attack card");
+});
+
+test("Scrap Shell in the automatic Draw Phase: the skill pile gives him a Shell or a basic attack", () => {
+  const seen = { shell: 0, attack: 0 };
+  for (let seed = 1; seed <= 30; seed++) {
+    const host = contentHost();
+    const world = createGame(host, { seed, rosters: { A: ["cinderclaw"], B: ["valbrand"] } });
+    chooseSummon(world, "A", { heroId: "cinderclaw", lane: 2 });
+    chooseSummon(world, "B", { heroId: "valbrand", lane: 2 });
+    const player = world.state.players.A;
+    toGrave(world, "A", "mirri.e", "mirri");
+    const hand = new Set(player.hand);
+    toOwnTurn(world);
+    const added = player.hand.filter((c) => !hand.has(c) && !isTempCard(c));
+    // 1 deck card (the filler deck holds attacks) and 1 skill-pile card.
+    assert.equal(added.length, 2, JSON.stringify(added));
+    if (added.some((c) => c.kind === "skill" && c.shell)) {
+      seen.shell++;
+      assert.equal(player.grave.length, 0, "the Shell left the graveyard");
+    } else seen.attack++;
+  }
+  assert.ok(seen.shell > 0 && seen.attack > 0, JSON.stringify(seen));
 });
 
 test("Scrap Shell with no Q/E in the graveyard falls back to the normal skill roll", () => {
-  const { world } = duel("cinderclaw", "valbrand");
-  toOwnDraw(world);
+  const { world, ua: cinder } = duel("cinderclaw", "valbrand");
+  toOwnTurn(world);
   const player = world.state.players.A;
   toGrave(world, "A", "lirien.r", "lirien"); // only an R: nothing to take
-  assert.throws(() => chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: "g-none" }), /Không chọn được/);
-  assert.deepEqual(legalActions(world, "A").filter((a) => a.type === "chooseDraw" && a.choice.kind === "skill"), [
-    { type: "chooseDraw", choice: { kind: "skill", heroId: "cinderclaw" } },
-  ]);
+  assert.deepEqual(world.host.heroes.get("cinderclaw")?.drawPick?.options(world, cinder), []);
   const before = player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.temp).length;
-  chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw" });
+  drawHeroSkill(world, "A", cinder);
   const own = player.hand.filter((c) => c.kind === "skill" && c.heroId === "cinderclaw" && !c.temp);
   assert.equal(own.length, before + 1, "a new card of his own");
   assert.ok(own.every((c) => c.kind === "skill" && !c.shell), "not a Shell");
@@ -397,11 +408,12 @@ test("Scrap Shell with no Q/E in the graveyard falls back to the normal skill ro
 
 test("Shell cast: cheaper by p1, × (1 + p2 × Scrap), no crowd control, and it vanishes instead of going to the graveyard", () => {
   const { world, ua: cinder, ub: valbrand } = duel("cinderclaw", "valbrand");
-  toOwnDraw(world);
+  toOwnTurn(world);
   const player = world.state.players.A;
-  const [strike] = toGrave(world, "A", "valbrand.q", "valbrand");
+  player.grave = player.grave.filter((c) => c.kind !== "skill");
+  toGrave(world, "A", "valbrand.q", "valbrand");
   toGrave(world, "A", "lirien.r", "lirien", 10);
-  chooseDraw(world, "A", { kind: "skill", heroId: "cinderclaw", pick: strike as string });
+  drawHeroSkill(world, "A", cinder);
   const shell = player.hand.find((c) => c.kind === "skill" && c.shell);
   assert.ok(shell && shell.kind === "skill" && shell.skillId === "valbrand.q");
   assert.equal(scrapOf(world, "A"), 10, "the picked card left: 10 Scrap");
@@ -525,7 +537,7 @@ test("Mordrek: a basic attack burns p1 card; Lễ Tiễn Đưa adds r4 true dama
   const { world, ua: mordrek, ub: valbrand } = duel("mordrek", "valbrand");
   const B = BALANCE.mordrek;
   const deckBefore = world.state.players.B.deck.length;
-  attack(world, "A", mordrek.uid, valbrand.uid, null);
+  attack(world, "A", mordrek.uid, valbrand.uid, giveAttack(world, "A"));
   pass(world, "B");
   pass(world, "A");
   assert.equal(deckBefore - world.state.players.B.deck.length, B.p1);
@@ -601,15 +613,15 @@ test("Pyrra's Drum Cannon splashes a basic attack onto other enemies, and Q stay
 test("Pyrra E Nòng Đôi: Quick when she is shot, the hit deals e1 and she fires back e2 of it", () => {
   const { world, ua: valbrand, ub: pyrra } = duel("valbrand", "pyrra");
   const B = BALANCE.pyrra;
-  attack(world, "A", valbrand.uid, pyrra.uid, null);
+  attack(world, "A", valbrand.uid, pyrra.uid, giveAttack(world, "A"));
   playSkill(world, "B", giveSkill(world, "B", "pyrra.e", "pyrra"), pyrra.uid);
   const pBefore = pyrra.hp;
   const vBefore = valbrand.hp;
   pass(world, "A");
   pass(world, "B");
-  // Cardless attack uses 105 AD including the empty-slot bonus, then E's reduction and Pyrra's armor.
+  // Attack uses 105 AD including the empty-slot bonus, then E's reduction and Pyrra's armor.
   const lost = pBefore - pyrra.hp;
-  assert.equal(lost, Math.round((105 * 0.66 * B.e1 * 100) / 128));
+  assert.equal(lost, Math.round((105 * B.e1 * 100) / 128));
   // Fire back keeps the legacy single-hit reflection, through Valbrand's own armor.
   assert.equal(vBefore - valbrand.hp, Math.round((Math.round((lost / B.e1) * B.e2) * 100) / 136));
 });
@@ -815,7 +827,7 @@ test("a support's first summon also brings 1 R card with RULES.supportRChance (o
   assert.ok(withR > games * 0.1 && withR < games * 0.3, `R in ${withR} of ${games}`);
 });
 
-test("summon slot: one token per side, fighters cannot attack it; other roles and all-enemy skills can; expiry and death cost no life", () => {
+test("summon slot: one token per side, only marksmen and all-enemy skills can; expiry and death cost no life", () => {
   const { world, ua: valbrand, ub: lirien } = duel("valbrand", "lirien");
   const first = summonToken(world, lirien, { kind: "test.wisp", maxHp: 50, expiresTurns: 2 });
   assert.equal(tokenOf(world, "B"), first);
@@ -826,7 +838,7 @@ test("summon slot: one token per side, fighters cannot attack it; other roles an
   assert.deepEqual(attackTargets(world, valbrand), [lirien], "fighters attack opposite only; the token has no opposite");
   assert.throws(() => attack(world, "A", valbrand.uid, token.uid, null), /mục tiêu/);
   for (const role of ["mage", "marksman", "support", "tank", "assassin"] as const) {
-    assert.ok(attackTargets(world, { ...valbrand, role }).includes(token), `${role} can attack a token`);
+    assert.equal(attackTargets(world, { ...valbrand, role }).includes(token), role === "marksman", role);
   }
   assert.deepEqual(pickTargets(world, valbrand, { kind: "oneEnemy" }, [token]), []);
   assert.deepEqual(pickTargets(world, valbrand, { kind: "oneEnemy" }, [token], true), [token], "unless the skill targetsTokens");

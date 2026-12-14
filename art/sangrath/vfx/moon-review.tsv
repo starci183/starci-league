@@ -1,0 +1,10 @@
+event	source	target	condition	window_s	footprint	blend	reference
+HP price	caster	caster	actual HP debit	0–0.40	1x1 seal, glow and wisps	add	Moon P and Sangrath p-1
+Basic	caster	opposite	damage	0–0.51	1x1 cut and four 1x1 hits	add	Moon basic and Sangrath basic-3
+Blood Slash	caster	opposite	Q damage	0–0.74	2x2 cleave, 3x2 swirl and 1x1 spray	add	Moon Q, Sangrath q-2 and basic-3
+Return	wounded target	caster	heal event only	0–0.56	1x1 stream and glow	add	Moon return and Sangrath p-1
+Sanguine Guard	caster	caster	shield gain	0–0.78	2x2 shell and four 2x2 bubble frames	add	Moon E and Sangrath e-1
+Break	wearer	wearer	shield exhausted	0–0.46	four 3x3 bursts	add	Sangrath ebreak-1
+Demon Reborn	caster	caster	form gained	0–1.18	4x2 wings, four 2x3 flames and 1x1 embers	normal wings, add light	Moon R and Sangrath r-1
+Expiry	caster	caster	form lost	0–0.52	4x2 wings and 1x1 core	normal and add	Moon R
+Survival	caster	caster	lethal avoided	0–0.86	1x1 core and 1x1 glow	add	Moon R and Sangrath p-1

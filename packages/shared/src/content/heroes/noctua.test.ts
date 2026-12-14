@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { resolveSkill } from "../../engine/cast.ts";
 import { dealDamage, mitigate } from "../../engine/combat.ts";
-import { attack, chooseSummon, createGame, endTurn as endTurnRaw, pass, playSkill, skillCost, chooseDraw, discardCards } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, endTurn as endTurnRaw, pass, playSkill, skillCost, discardCards } from "../../engine/game.ts";
 import { createHost, getSkill, loadPlugin, type PluginHost, type World } from "../../engine/host.ts";
 import type { Side, Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -11,19 +11,16 @@ import { dodgeChance, NEEDLE_THRUST, NIGHT_GLIDE, ROLL } from "./noctua.ts";
 
 
 /**
- * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6); when the next turn
- * waits in its Draw Phase (owner, 2026-12-02), takes the `deck` choice so the turn goes on as the old "draw 1" did (also for a
- * turn still waiting there, after a summon round).
+ * Ends a side's turn (discarding its first lasting cards when the End Phase asks for it, hand limit 6). The next turn's
+ * Draw Phase runs on its own (owner, 2026-12-10).
  */
 const endTurn = (world: World, side: Side): void => {
-  if (world.state.step === "draw" && world.state.turn === side) chooseDraw(world, side, { kind: "deck" });
   endTurnRaw(world, side);
   const pending = world.state.pendingDiscard;
   if (pending?.side === side) {
     const lasting = world.state.players[side].hand.filter((c) => !(c.kind === "skill" && c.temp));
     discardCards(world, side, lasting.slice(0, pending.count).map((c) => c.cid));
   }
-  if (world.state.step === "draw" && !world.state.winner) chooseDraw(world, world.state.turn, { kind: "deck" });
 };
 
 const B = BALANCE.noctua;

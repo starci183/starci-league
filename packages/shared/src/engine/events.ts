@@ -3,8 +3,13 @@ import type { ChainLink, DamageType, GameState, Origin, SlotMarkSource, Unit } f
 /** Why a status entry left its unit (event `statusRemoved`). */
 export type StatusEndReason = "break" | "expire" | "consume" | "dispel" | "death" | "removed";
 
+/** Why a link did nothing when it resolved (event `linkFizzled`). */
+export type LinkFizzleCause = "negated" | "dodged" | "dead" | "noTarget" | "status";
+
 /** Events plugins listen to. Each carries the units involved so a listener can filter on "is this me". */
 export type GameEvent =
+  /** A life cost is paid directly, never absorbed by shields or counted as damage. */
+  | { type: "hpPaid"; unit: Unit; amount: number; remaining: number }
   | { type: "chainLinkAdded"; link: ChainLink; length: number }
   | { type: "skillResolved"; caster: Unit; skillId: string; origin: Origin; targets: Unit[]; damageDealt: number }
   /** `amount` is the HP lost; `shieldAbsorbed` is what the target's plain Shield took from this hit (0 when none). */
@@ -43,6 +48,7 @@ export type GameEvent =
   | { type: "crit"; source: Unit; target: Unit; skillId: string | null }
   /** A hero put on an item (its stats are already added). */
   | { type: "itemEquipped"; unit: Unit; itemId: string }
+  | { type: "itemUnequipped"; unit: Unit; itemId: string; cardId: string; slot: number }
   /**
    * A status landed on a unit (new or refreshed), after every `beforeStatusTaken` hook let it through. `turns` is the entry's
    * duration now; `sourceUid` / `skillId` are what `applyStatus` received. Malus's Harvest eats crowd control here.
@@ -65,5 +71,17 @@ export type GameEvent =
    * `links` is the chain as it stood, in link order (index 0 = link 1), with each link's answer mods. Ravessa's Fallen Blades.
    */
   | { type: "chainResolved"; links: ChainLink[] }
+  /**
+   * One link of the chain starts resolving (sent before any of its own events): `n` is its link number (1 = the bottom link).
+   * The client cuts a chain's events into links with it (match UX lock: the centre stage of a chain of 2+ links).
+   */
+  | { type: "linkResolving"; link: ChainLink; n: number }
+  /**
+   * A link did nothing when it resolved (match UX lock section 5): `cause` says why: "negated" an answer cancelled it,
+   * "dodged" every target dodged it, "dead" its caster is gone, "noTarget" an attack's target is gone, "status" a status of its caster stopped it (`statusId`, the
+   * first status carrying the blocking flag: stun, silence, root...). `byLink` = the number of the chain link that put that
+   * status on, when it is in this chain. `reason` is the log / tooltip line.
+   */
+  | { type: "linkFizzled"; link: ChainLink; n: number; cause: LinkFizzleCause; statusId?: string; byLink?: number; reason: string }
   /** A side's turn is ending, before its statuses count down. */
   | { type: "turnEnd"; side: GameState["turn"] };

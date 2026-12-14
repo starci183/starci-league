@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { oppositeOf, resolveSkill } from "../../engine/cast.ts";
 import { applyStatus, emit, kill, mitigate, summonToken, swapLanes } from "../../engine/combat.ts";
-import { attack, chooseDraw, chooseSummon, createGame, discardCards, endTurn, equipItem, pass, playSkill, strike } from "../../engine/game.ts";
+import { attack, chooseSummon, createGame, discardCards, endTurn, equipItem, pass, playSkill, strike } from "../../engine/game.ts";
 import { createHost, loadPlugin, type HeroDef, type World } from "../../engine/host.ts";
 import { RULES } from "../../engine/rules.ts";
 import { isTempCard, type Side, type Unit } from "../../engine/types.ts";
@@ -71,7 +71,6 @@ const nextTurn = (world: World): void => {
   endTurn(world, world.state.turn);
   const pending = world.state.pendingDiscard;
   if (pending) discardCards(world, pending.side, world.state.players[pending.side].hand.filter((c) => !isTempCard(c)).slice(0, pending.count).map((c) => c.cid));
-  if (world.state.step === "draw") chooseDraw(world, world.state.turn, { kind: "deck" });
 };
 const physical = (target: Unit, amount: number): number => Math.round(mitigate(target, amount, "physical"));
 
@@ -95,7 +94,8 @@ test("Steadfast grants HP/AD per empty slot, preserves item stats and clamps cur
 test("skill-free own turns ready one attack; attacks, other heroes and an off-turn E do not disqualify the next turn", () => {
   const { world, ua, ub } = duel();
   cast(world, addUnit(world, "A", "probe", 1), "probe.q", [ub]);
-  attack(world, "A", ua.uid, ub.uid, null);
+  world.state.players.A.hand.push({ cid: "test-basic", kind: "attack" });
+  attack(world, "A", ua.uid, ub.uid, "test-basic");
   settle(world);
   assert.equal(ua.stacks[ATTACK_READY] ?? 0, 0);
   nextTurn(world);
@@ -173,10 +173,11 @@ for (const cardless of [false, true]) {
     nextTurn(world);
     ua.base.crit = 1;
     ua.base.attackSpeed = 2;
-    const amount = 105 * RULES.critDamage * (cardless ? RULES.fighterCardlessMult : 1) * 0.6;
-    assert.equal(strike(world, ua, ub, { cardless, scale: 0.6 }), 2 * physical(ub, amount * (1 + B.p3)));
+    const amount = 105 * RULES.critDamage * 0.6;
+    const count = cardless ? 1 : 2;
+    assert.equal(strike(world, ua, ub, { cardless, scale: 0.6 }), count * physical(ub, amount * (1 + B.p3)));
     assert.equal(ua.stacks[ATTACK_READY], 0);
-    assert.equal(strike(world, ua, ub, { cardless, scale: 0.6 }), 2 * physical(ub, amount));
+    assert.equal(strike(world, ua, ub, { cardless, scale: 0.6 }), count * physical(ub, amount));
   });
 }
 
@@ -346,8 +347,9 @@ test("basic attacks never hit tokens or off-lane item targets; a target moved aw
   const token = summonToken(world, ub, { kind: "test", maxHp: 150 });
   assert.equal(strike(world, ua, token), 0);
   equip(world, ua, "test-reach");
+  const before = world.state.players.A.actsThisTurn;
   assert.throws(() => attack(world, "A", ua.uid, other.uid, null), /mục tiêu/);
-  assert.equal(ua.cardlessUsed, false, "illegal off-lane targeting spends no action");
+  assert.equal(world.state.players.A.actsThisTurn, before, "illegal off-lane targeting spends no action");
   assert.equal(other.hp, 420);
   const card = world.state.players.A.hand.find((c) => c.kind === "attack");
   assert.ok(card);

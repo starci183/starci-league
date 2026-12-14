@@ -27,6 +27,7 @@ import "./sylvaren";
 import "./sangrath-v1";
 import "./sangrath-vc";
 import "./sangrath";
+import "./sangrath-moon";
 import "./krillmaw-v1";
 import "./krillmaw-v2";
 import "./krillmaw-v3";

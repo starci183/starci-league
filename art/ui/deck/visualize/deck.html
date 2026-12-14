@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Xây bộ bài · StarCi League</title>
+<style>
+@font-face{font-family:Al;src:url(../../../../cocos/assets/resources/fonts/Alegreya-Variable.ttf)}
+@font-face{font-family:AlSC;src:url(../../../../cocos/assets/resources/fonts/AlegreyaSC-Bold.ttf)}
+:root{--gold:#e8be60;--gold2:#96763a;--teal:#54d6c4;--ink:#080b16;--text:#ece8dc;--muted:#9aa0b6;--red:#e0453a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;background:#0e1220;font-family:Al,serif;color:var(--text)}
+.sc{position:relative;width:1920px;height:1080px;overflow:hidden;background:url(../../../../cocos/assets/resources/bg/lobby.jpg) center/cover}
+.sc::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 34% 55%,rgba(8,11,22,.55),rgba(8,11,22,.86) 75%);pointer-events:none;z-index:0}
+.sc>*{z-index:2}
+/* painted lobby kit (art/ui/lobby/kit) */
+.top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:12px;padding:0 24px;
+  border-style:solid;border-width:8px 58px 17px 126px;border-image:url(../../lobby/kit/controls/top-bar.png) 12 88 26 193 fill stretch;z-index:4}
+.gem{width:26px;height:26px;transform:rotate(45deg);background:radial-gradient(circle at 35% 35%,#fff3c4,var(--gold) 40%,#7a5a1c);border:2px solid #f6dc95;box-shadow:0 0 18px rgba(232,190,96,.6)}
+.logo{font-family:AlSC;font-size:32px;color:var(--gold)}
+.crumb{font-family:AlSC;font-size:22px;color:var(--muted);margin-left:14px}.crumb b{color:var(--text)}
+.sp{flex:1}
+.tag{display:inline-block;border-style:solid;border-width:9px 40px 8px 40px;border-image:url(../../lobby/kit/controls/tag.png) 13 84 12 84 fill stretch;font-family:AlSC;font-size:17px;line-height:22px;padding:0 4px;white-space:nowrap;color:var(--text)}
+.prof{display:flex;align-items:center;gap:10px}.prof img{width:38px;height:38px;border-radius:50%;object-fit:cover}
+.prof b{font-family:AlSC;font-size:19px;line-height:1;display:block}.prof small{font-size:14px;color:var(--muted)}
+.chip{display:inline-grid;place-items:center;height:52px;min-width:124px;border-style:solid;border-width:24px 46px 25px 46px;border-image:url(../../lobby/kit/controls/chip.png) 24 42 25 50 fill stretch;
+  font-family:AlSC;font-size:19px;line-height:4px;white-space:nowrap;color:var(--text)}
+.chip.on{border-image:url(../../lobby/kit/controls/chip-on.png) 22 52 26 47 fill stretch;color:#1a1204}
+.flt .chip{min-width:96px;font-size:17px;border-width:24px 36px 25px 36px}
+.chip i{font-style:normal;font-family:Al;font-size:16px;opacity:.75;margin-left:6px}
+/* deck kit (art/ui/deck/kit) */
+.search{position:absolute;height:56px;border-style:solid;border-width:20px 34px 18px 34px;border-image:url(../kit/controls/search.png) 36 63 31 65 fill stretch;display:flex;align-items:center;font-size:20px;color:var(--muted)}
+.search .lens{font-family:AlSC;color:var(--gold);margin-right:12px;font-size:22px}
+.mgem{position:relative;display:inline-grid;place-items:center;width:54px;height:54px;background:url(../kit/controls/gem.png) center/contain no-repeat;font-family:AlSC;font-size:21px;color:#fff;text-shadow:0 0 4px #04342e,0 1px 2px #000}
+.mgem.off{filter:saturate(.25) brightness(.62)}
+.mgem.on{filter:drop-shadow(0 0 12px rgba(84,214,196,.95)) brightness(1.15);transform:scale(1.14)}
+.lbl{font-family:AlSC;font-size:20px;color:var(--gold)}
+/* collection card: one painted frame per kind (art/ui/deck/kit/kinds), 519x921 source; art window 36..481 x 140..556 */
+.card{position:absolute;width:176px;height:312px}
+.card .art{position:absolute;left:12px;top:50px;width:152px;height:140px;object-fit:cover;object-position:50% 40%}
+.card .fr{position:absolute;inset:0;width:176px;height:312px}
+.card .nm{position:absolute;left:14px;right:14px;top:193px;height:22px;display:grid;place-items:center;text-align:center;font-family:AlSC;font-size:15px;line-height:15px;color:#fff3d6;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);white-space:nowrap}
+.card .ty{position:absolute;left:18px;right:18px;top:222px;text-align:center;font-family:AlSC;font-size:11px;letter-spacing:.5px;color:var(--kc)}
+.card .fx{position:absolute;left:22px;right:22px;top:236px;height:44px;display:grid;place-items:center;text-align:center;font-size:11.5px;line-height:13px;color:#e9e4d6}
+.card .cnt2{position:absolute;left:73px;top:283px;width:30px;height:26px;display:grid;place-items:center;font-family:AlSC;font-size:14px;color:#8c90a6}
+.card.in .cnt2{color:var(--teal);text-shadow:0 0 6px rgba(84,214,196,.9)}
+.card.full .cnt2{color:var(--gold);text-shadow:0 0 6px rgba(232,190,96,.9)}
+.card.in{filter:drop-shadow(0 0 10px rgba(84,214,196,.55))}
+.card.sel{filter:drop-shadow(0 0 20px rgba(232,190,96,.85));transform:translateY(-8px)}
+.card .own{position:absolute;left:0;right:0;top:-24px;text-align:center;font-family:AlSC;font-size:14px;color:var(--muted)}
+.k-attack{--kc:#f0a39a}.k-spell{--kc:#8fe39f}.k-quick{--kc:#ffe06a}.k-item{--kc:#f0b880}
+.cnt{position:absolute;display:grid;place-items:center;width:74px;height:36px;border-style:solid;border-width:12px 18px 12px 18px;border-image:url(../kit/controls/count.png) 34 45 33 45 fill stretch;font-family:AlSC;font-size:18px;line-height:2px;color:var(--gold)}
+.cnt.full{color:#1a1204}
+/* detail strip on the lobby tile plate */
+.detail{position:absolute;left:36px;top:812px;width:1214px;height:228px;border-style:solid;border-width:30px 60px 34px 60px;border-image:url(../../lobby/kit/controls/tile.png) 30 96 34 79 fill stretch}
+.detail .big{position:absolute;left:-30px;top:-14px;width:180px;height:180px}
+.detail .big img{width:180px;height:180px;object-fit:cover;display:block}
+.detail .big .fr{position:absolute;left:-6px;top:-7px;width:192px;height:194px;border-style:solid;border-width:12px;border-image:url(../kit/cards/card-frame.png) 34 26 34 26 stretch}
+.detail h4{position:absolute;left:180px;top:-12px;font-family:AlSC;font-size:36px;color:var(--gold)}
+.detail .meta{position:absolute;left:180px;top:34px;font-size:21px;color:var(--muted)}.detail .meta b{color:var(--text);font-weight:600}
+.detail .fx{position:absolute;left:180px;top:72px;width:640px;font-size:24px;line-height:1.3}
+.detail .hint{position:absolute;left:180px;top:142px;font-size:17px;color:var(--muted)}
+.detail .acts{position:absolute;right:-20px;top:-6px;width:300px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.detail .acts .cnt{position:static;width:170px;height:46px;font-size:22px;line-height:2px}
+.detail .acts .row{display:flex;gap:10px}
+.chip.dis{filter:grayscale(.8) brightness(.55)}
+/* right deck panel (lobby panel frame) */
+.panel{position:absolute;left:1296px;top:120px;width:590px;height:920px;padding:0 36px}
+.panel::before{content:"";position:absolute;left:-14px;right:-14px;top:-52px;bottom:-14px;border-style:solid;border-width:163px 88px 102px 88px;border-image:url(../../lobby/kit/frames/panel.png) 163 76 102 88 fill stretch;z-index:-1}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-top:34px;padding:0 44px 0 8px}
+.dname{font-family:AlSC;font-size:34px;color:var(--gold)}.dname small{font-family:Al;font-size:18px;color:var(--muted);margin-left:8px}
+.total{font-family:AlSC;font-size:34px;color:var(--teal)}.total small{font-size:20px;color:var(--muted)}
+.kinds{font-size:19px;color:var(--muted);margin-top:0;padding-left:8px}.kinds b{color:var(--text)}
+.curve{position:relative;height:134px;margin-top:4px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 10px 30px}
+.col{position:relative;width:40px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:104px}
+.col .v{font-family:AlSC;font-size:17px;color:var(--text);margin-bottom:2px}
+.col .b{width:30px;border-style:solid;border-width:14px 9px;border-image:url(../kit/controls/bar.png) 34 20 34 20 fill stretch}
+.col .k{position:absolute;bottom:-28px;font-family:AlSC;font-size:16px;color:var(--muted);white-space:nowrap}
+.col .k{color:var(--kc)}
+.col.zero .b{display:none}.col.zero .v{color:#5c6280}
+.sec{display:flex;justify-content:space-between;font-family:AlSC;font-size:17px;color:var(--gold);margin:6px 6px 2px;border-bottom:1px solid rgba(232,190,96,.0)}
+.list{margin-top:4px}
+.row{position:relative;height:35px;margin-bottom:-1px;border-style:solid;border-width:9px 26px 9px 80px;border-image:url(../kit/controls/deck-row.png) 25 79 27 242 fill stretch;display:flex;align-items:center}
+.row .th{position:absolute;left:-60px;top:-5px;width:56px;height:23px;object-fit:cover;object-position:50% 40%;border-radius:3px;opacity:.95}
+.row .crest{position:absolute;left:-108px;top:-14px;width:44px;height:44px;object-fit:contain}
+.row .pc{position:absolute;left:-102px;top:-3px;font-family:AlSC;font-size:13px;color:var(--gold);width:36px;text-align:center}
+.row .nm2{font-family:AlSC;font-size:19px;line-height:1;margin-left:8px}
+.row .q{font-size:15px;color:var(--teal);margin-left:8px}.row .s{font-size:15px;color:var(--muted);margin-left:8px}
+.row .x{margin-left:auto;font-family:AlSC;font-size:20px;color:var(--gold)}
+.list .row{margin-left:44px}
+.valid{margin-top:8px;text-align:center;font-size:18px;color:var(--teal)}
+.acts2{position:absolute;left:30px;right:30px;bottom:30px;display:flex;align-items:center;gap:10px}
+.play{flex:1;height:80px;display:grid;place-items:center;font-family:AlSC;font-size:30px;letter-spacing:1px;white-space:nowrap;color:#1a1204;border-style:solid;border-width:24px 56px 26px 56px;border-image:url(../../lobby/kit/controls/play.png) 34 129 38 125 fill stretch;line-height:2px;filter:drop-shadow(0 0 22px rgba(232,190,96,.45))}
+.n{position:absolute;z-index:9;width:52px;height:52px;border-radius:50%;background:var(--red);border:4px solid #fff;color:#fff;font-family:AlSC;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.6)}
+/* legend */
+.legend{padding:50px 70px 60px;display:grid;grid-template-columns:1fr 1fr;gap:24px 46px;background:#0e1220}
+.legend h1{grid-column:1/-1;font-family:AlSC;font-size:52px;color:var(--gold)}
+.legend .sub{grid-column:1/-1;font-size:25px;color:var(--muted);margin-top:-14px;line-height:1.35}
+.it{display:flex;gap:22px;align-items:flex-start;background:#161c30;border:2px solid #2c3656;border-radius:16px;padding:22px 26px}
+.it .n{position:static;flex:none}
+.it h4{font-family:AlSC;font-size:29px;color:var(--text);margin-bottom:6px}.it p{font-size:23px;line-height:1.35;color:#c9c6bc}.it em{color:var(--teal);font-style:normal}.it u{text-decoration:none;color:var(--gold)}
+.box{grid-column:1/-1;background:#161c30;border:2px solid #2c3656;border-radius:16px;padding:24px 30px}
+.box h3{font-family:AlSC;font-size:32px;color:var(--gold);margin-bottom:10px}.box.q h3{color:#f08a7e}
+.box li{font-size:23px;line-height:1.4;color:#c9c6bc;margin-left:26px;margin-bottom:4px}.box code{font-family:Consolas,monospace;font-size:19px;color:#8fb3d9}
+</style></head><body>
+<div class="sc" id="sc">
+  <div class="top"><div class="gem"></div><div class="logo">StarCi League</div><div class="crumb">› Bộ bài của bạn › <b>Cuồng Phong</b></div>
+    <div class="sp"></div><div class="tag">‹ Về sảnh</div>
+    <div class="tag prof"><img src="../../lobby/visualize/avatar.jpg"><div><b>Khách</b><small>Tài khoản khách</small></div></div></div>
+
+  <!-- filters -->
+  <div class="flt" style="position:absolute;left:52px;top:82px;display:flex;gap:0;align-items:center">
+    <div class="chip on">Tất cả</div><div class="chip" style="min-width:170px">Đánh thường</div><div class="chip">Phép</div><div class="chip" style="min-width:150px">Mảnh ghép</div>
+    <div style="width:10px"></div><div class="chip">Nhanh</div><div class="chip">Thường</div></div>
+  <div class="search" style="left:1030px;top:80px;width:230px"><span class="lens">⌕</span>Tìm tên lá…</div>
+  <div style="position:absolute;left:880px;top:16px;display:flex;gap:10px;align-items:center;z-index:5"><span class="tag">39 lá</span><span class="tag">Xếp: Loại · Tên</span></div>
+
+  <div id="grid" style="position:absolute;inset:0;z-index:2"></div>
+
+  <div class="detail">
+    <div class="big"><img src="../../../../cocos/assets/resources/art/cards/frenzy.png"><div class="fr"></div></div>
+    <h4>Cuồng Nộ</h4>
+    <div class="meta"><b style="color:#8fe39f">Phép Thường</b> · không tốn mana · mục tiêu: 1 tướng mình</div>
+    <div class="fx">+30% sát thương lượt này, nhận thêm 20%.</div>
+    <div class="hint">Chạm lá trong lưới để thêm 1 bản · giữ để đọc lá · chạm dòng bên phải để bớt 1 bản</div>
+    <div class="acts"><div class="cnt full" style="border-image:url(../../lobby/kit/controls/chip-on.png) 22 52 26 47 fill stretch;border-width:16px 34px 18px 34px;width:220px;height:52px">3 / 3 trong bộ</div>
+      <div style="display:flex;gap:10px"><div class="chip dis">+ Thêm</div><div class="chip">− Bớt</div></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><div class="dname">Cuồng Phong<small>✎ đổi tên</small></div><div class="total">40<small> / 40</small></div></div>
+    <div class="kinds"><b>Đánh 12</b> · <b>Phép 16</b> · <b>Mảnh ghép 12</b> · tối đa 3 bản mỗi phép/mảnh</div>
+    <div class="curve" id="curve"></div>
+    <div class="list" id="list"></div>
+    <div class="valid">✓ Bộ bài hợp lệ: 40 lá, không phép hay mảnh nào quá 3 bản</div>
+    <div class="acts2"><div class="chip">Tự điền</div><div class="play">LƯU BỘ BÀI</div><div class="chip">Xóa hết</div></div>
+  </div>
+
+  <div class="n" style="left:92px;top:6px;transform:scale(.8)">1</div>
+  <div class="n" style="left:8px;top:80px;transform:scale(.8)">2</div>
+  <div class="n" style="left:1236px;top:56px;transform:scale(.8)">3</div>
+  <div class="n" style="left:820px;top:12px;transform:scale(.8)">4</div>
+  <div class="n" style="left:4px;top:180px">5</div>
+  <div class="n" style="left:8px;top:820px">6</div>
+  <div class="n" style="left:1268px;top:96px">7</div>
+  <div class="n" style="left:1268px;top:226px">8</div>
+  <div class="n" style="left:1268px;top:430px">9</div>
+  <div class="n" style="left:1268px;top:966px">10</div>
+</div>
+
+<div class="legend">
+  <h1>Trang xây bộ bài · UX/UI</h1>
+  <div class="sub">Bên trái là kho lá (lọc, tìm, lưới lá, chi tiết lá), bên phải là bộ bài đang sửa. Theo luật mới của bạn (09/12): <em>phép không tốn mana</em>, và bộ 40 lá gồm <em>Đánh thường + phép + mảnh ghép</em>. Nên trang không còn ngọc mana, lọc mana hay đường mana. Mỗi loại lá có một khung vẽ riêng: Đánh thường thép bạc, Phép Thường vàng-lục bảo, Phép Nhanh vàng-tia sét, Mảnh ghép đồng.</div>
+  <div class="it"><div class="n">1</div><div><h4>Thanh trên mảnh</h4><p>Cao 64 px như sảnh. Đường dẫn “Bộ bài của bạn › Cuồng Phong”, nút ‹ Về sảnh, hồ sơ. Như đường dẫn của Master Duel và Hearthstone: <em>luôn biết đang sửa bộ nào.</em></p></div></div>
+  <div class="it"><div class="n">2</div><div><h4>Lọc loại lá</h4><p>Tất cả 39 · Đánh thường 1 · Phép 30 · Mảnh ghép 8, rồi Nhanh 11 · Thường 19. Thay cho tab lớp của Hearthstone và tab vùng của Runeterra.</p></div></div>
+  <div class="it"><div class="n">3</div><div><h4>Ô tìm lá</h4><p>Gõ tên lá, kết hợp với mọi bộ lọc khác. Như ô tìm của Hearthstone.</p></div></div>
+  <div class="it"><div class="n">4</div><div><h4>Đếm và xếp</h4><p>Số lá đang hiện và cách xếp (Loại · Tên). Hàng lọc mana cũ đã bỏ vì phép không tốn mana.</p></div></div>
+  <div class="it"><div class="n">5</div><div><h4>Lưới lá</h4><p>Lá đứng trong khung theo loại: huy hiệu trên đỉnh (kiếm chéo, lá xanh, tia sét, đe rèn), ảnh, băng tên, dòng loại, ô chữ hiệu ứng, ô tròn đếm <u>đã có / 3</u> (Đánh thường đếm không giới hạn). Lá đã trong bộ sáng xanh, đủ 3 thì vàng. Như lá của Hearthstone và Runeterra: đọc được hiệu ứng ngay trong lưới.</p></div></div>
+  <div class="it"><div class="n">6</div><div><h4>Chi tiết lá</h4><p>Lá đang chọn hiện to: loại, mục tiêu, hiệu ứng (lấy từ <u>docs/SPELLS.md</u>), số bản trong bộ, nút + Thêm / − Bớt. Như chạm-để-xem của Marvel Snap và Master Duel, người mới đọc lá mà không cần rời trang.</p></div></div>
+  <div class="it"><div class="n">7</div><div><h4>Tên bộ và đếm lá</h4><p>Tên sửa được, số 40/40 lớn, tách Đánh 12 · Phép 16 · Mảnh ghép 12. Thiếu hay thừa thì số chuyển đỏ. Như bộ đếm của Runeterra: <em>vẫn lưu được bộ chưa đủ 40, chỉ không vào trận được.</em></p></div></div>
+  <div class="it"><div class="n">8</div><div><h4>Cơ cấu bộ</h4><p>Bốn cột thay đường mana: Đánh · Phép Thường · Phép Nhanh · Mảnh. Nhìn là biết bộ thiên về đánh, phép hay đồ.</p></div></div>
+  <div class="it"><div class="n">9</div><div><h4>Danh sách bộ bài</h4><p>Mỗi dòng: huy hiệu loại, dải ảnh, tên, ×số bản; Đánh thường trên cùng, rồi phép, rồi mảnh ghép kèm chỉ số. Chạm dòng để bớt 1 bản. Như danh sách bộ bài của Hearthstone và Runeterra.</p></div></div>
+  <div class="it"><div class="n">10</div><div><h4>Lưu · Tự điền · Xóa hết</h4><p>Nút vàng LƯU BỘ BÀI là thứ sáng nhất bên phải. Tự điền lấp chỗ trống theo lối chơi của bộ, Xóa hết làm lại từ đầu. Như nút hoàn thành bộ của Hearthstone, nút lưu của Clash Royale.</p></div></div>
+  <div class="box"><h3>Luật bộ bài (code đã sửa theo bạn, 09/12)</h3><ul>
+    <li>Đúng <b>40 lá</b>: Đánh thường (không giới hạn bản), phép và mảnh ghép (tối đa <b>3 bản</b> mỗi lá): <code>RULES.deck</code>, <code>validateDeck</code> (engine/deck.ts).</li>
+    <li><b>Phép không tốn mana</b>: <code>playSpell</code> không trừ mana nữa; phép đáp trả chỉ cần điều kiện (<code>usable</code>). Mana chỉ dùng cho chiêu tướng.</li>
+    <li>Lá chiêu Q/E/R vẫn chỉ đến từ Draw Phase (rút chiêu 1 tướng + 1 Đánh thường, hoặc rút 2 lá từ bộ).</li>
+    <li>10 bộ khởi đầu có 4 đến 12 Đánh thường tùy lối chơi (Cuồng Phong 12, Phép Nhanh 4).</li>
+  </ul></div>
+  <div class="box q"><h3>Câu hỏi mở cho bạn</h3><ul>
+    <li>Có sưu tập / mở khóa lá không, hay ai cũng có đủ? Bản vẽ coi như có đủ.</li>
+    <li>Mỗi người giữ tối đa bao nhiêu bộ? Máy chủ chưa có API lưu bộ.</li>
+    <li>Bộ khởi đầu sửa thẳng hay “Sao chép rồi sửa”? Có lưu được bộ chưa đủ 40 lá không?</li>
+  </ul></div>
+</div>
+<script>
+const A='../../../../cocos/assets/resources/art/cards/', K='../kit/kinds/';
+const TY={attack:'Đòn đánh',spell:'Phép Thường',quick:'Phép Nhanh',item:'Mảnh ghép'};
+const FR={attack:'attack',spell:'spell',quick:'spell-quick',item:'item'};
+const cards=[
+ ['basic-attack','Đánh Thường','attack','Đánh kẻ đối diện bằng Công của tướng',12],
+ ['frenzy','Cuồng Nộ','spell','+30% sát thương lượt này, nhận thêm 20%',3,'sel'],
+ ['haste','Liên Kích','spell','1 tướng mình đánh thêm 1 đòn lượt này',3],
+ ['exhaust','Kiệt Sức','quick','1 tướng địch gây ít hơn 40% sát thương tới hết lượt kế',1],
+ ['barrier','Lá Chắn','quick','Khiên 80 + 10% máu tối đa',0],
+ ['blood-moon','Trăng Máu','spell','Mọi tướng địch bị Vết Thương Sâu tới hết lượt kế',3],
+ ['long-sword','Kiếm Dài','item','+15 Công · ghép 2 mảnh thành đồ',3],
+ ['recurve-bow','Cung Gỗ','item','+20% Tốc đánh · ghép 2 mảnh thành đồ',3],
+ ['true-sight','Mắt Thần','quick','Lật mọi thứ úp của địch, gỡ Ẩn Thân',0],
+ ['heal','Hồi Máu','spell','1 tướng mình hồi 100 + 10% máu tối đa',0],
+ ['ignite','Thiêu Đốt','spell','40 sát thương mỗi lượt trong 2 lượt',1],
+ ['giants-belt','Đai Khổng Lồ','item','+80 Máu · ghép 2 mảnh thành đồ',3]];
+const grid=document.getElementById('grid');
+cards.forEach((c,i)=>{const [id,name,k,fx,n,f]=c;const x=44+(i%6)*202,y=170+Math.floor(i/6)*318;
+ const max=k==='attack'?0:3;
+ const d=document.createElement('div');d.className=`card k-${k}`+(n?' in':'')+(max&&n===max?' full':'')+(f==='sel'?' sel':'');d.style.left=x+'px';d.style.top=y+'px';
+ d.innerHTML=`<img class="art" src="${A}${id}.png"><img class="fr" src="${K}${FR[k]}.png"><div class="nm">${name}</div><div class="ty">${TY[k]}</div><div class="fx">${fx}</div><div class="cnt2">${max?n+'/'+max:n}</div>`;
+ grid.appendChild(d)});
+const curve=[['Đánh',12,'attack'],['Thường',15,'spell'],['Nhanh',1,'quick'],['Mảnh',12,'item']];
+const cv=document.getElementById('curve');cv.style.justifyContent='space-around';
+curve.forEach(([k,v,t])=>{const c=document.createElement('div');c.className='col k-'+t+(v?'':' zero');c.style.width='90px';c.innerHTML=`<div class="v">${v}</div><div class="b" style="height:${Math.max(24,v*5.4)}px"></div><div class="k">${k}</div>`;cv.appendChild(c)});
+const rows=[['sec','Đánh thường','12'],['basic-attack','Đánh Thường','',12,'attack'],
+ ['sec','Phép','16'],['frenzy','Cuồng Nộ','',3,'spell'],['haste','Liên Kích','',3,'spell'],['smite','Trừng Phạt','',3,'spell'],['blood-moon','Trăng Máu','',3,'spell'],
+ ['exhaust','Kiệt Sức','Nhanh',1,'quick'],['flash','Hoán Vị','',1,'spell'],['ignite','Thiêu Đốt','',1,'spell'],['root','Xích Chân','',1,'spell'],
+ ['sec','Mảnh ghép','12'],['long-sword','Kiếm Dài','+15 Công',3,'item'],['recurve-bow','Cung Gỗ','+20% Tốc đánh',3,'item'],['glove','Găng Đấu Tập','+15% Chí mạng',3,'item'],['giants-belt','Đai Khổng Lồ','+80 Máu',3,'item']];
+const L=document.getElementById('list');
+rows.forEach(r=>{if(r[0]==='sec'){L.insertAdjacentHTML('beforeend',`<div class="sec"><span>${r[1]}</span><span>${r[2]}</span></div>`);return}
+ const [id,name,sub,n,k]=r;const row=document.createElement('div');row.className='row k-'+k;
+ row.innerHTML=`<img class="crest" src="${K}crest-${FR[k]}.png"><img class="th" src="${A}${id}.png"><span class="nm2">${name}</span>`+(k==='quick'?`<span class="q" style="color:#ffe06a">${sub}</span>`:sub?`<span class="s">${sub}</span>`:'')+`<span class="x">×${n}</span>`;
+ L.appendChild(row)});
+</script>
+</body></html>

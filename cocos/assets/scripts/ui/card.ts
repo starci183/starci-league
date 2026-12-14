@@ -2,8 +2,8 @@
 // art/frames/cards.json: every rect is given on a 500×700 card, and each card type has a theme of colours. A card is
 // built at any width; `k = width / 500` scales the spec. Cocos Graphics has no gradients, so the background gradient is
 // drawn as stacked translucent bands and the gem as stacked circles.
-import { Color, Graphics, Label, Node, UITransform } from "cc";
-import { box, image, text } from "./kit";
+import { Color, Graphics, Label, Mask, Node, UITransform } from "cc";
+import { box, image, skin, text } from "./kit";
 
 /** The colours of one card type (cards.json "themes"). */
 type Theme = { c1: string; c2: string; rim: string; rim2: string; glow: string; plate: string; accent: string };
@@ -45,6 +45,8 @@ const mix = (a: Color, b: Color, t: number): Color =>
 
 /** What a face-up card shows. */
 export type CardFace = {
+  /** A temporary card ("Tạm" tag on the short card). */
+  temp?: boolean;
   theme: CardTheme;
   /** Image under assets/resources for the square art window (path without extension). */
   art?: string;
@@ -279,65 +281,69 @@ export const drawCard = (parent: Node, face: CardFace, width: number, x = 0, y =
   return node;
 };
 
-/** Draws the back of a card: navy, gold double inner border, a gold four-point star in a ring, a teal crystal core. */
-export const drawCardBack = (parent: Node, width: number, x = 0, y = 0): Node => {
-  const k = width / 500;
-  const w = 500 * k;
-  const h = 700 * k;
-  const node = box("card-back", parent, w, h, x, y);
-  const g = node.addComponent(Graphics);
-  // Radial navy: stacked circles from the edge colour to the centre colour, clipped by the card shape (drawn first).
-  g.fillColor = hex("#070a1d");
-  g.roundRect(-w / 2, -h / 2, w, h, 36 * k);
+/** A single geometry for the hand, grave and face-down cards. */
+export const BACK_RATIO = 1.46;
+export const drawCardBack = (parent: Node, width: number, x = 0, y = 0, art = "skin/moon/back-a"): Node => {
+  const node = box("card-back", parent, width, width * BACK_RATIO, x, y);
+  image(node, art, width, width * BACK_RATIO);
+  skin(node, "moon/card", width, width * BACK_RATIO, 0, 0, width / 340);
+  return node;
+};
+
+/** Match the two inward top corners of the 9-slice. The portrait and the frame
+ * share the same clear silhouette, even when a card is lifted over its neighbours. */
+export const moonArt = (parent: Node, art: string, w: number, h: number, y: number, k = 1): Node => {
+  const clip = box("illustration", parent, w, h, 0, y);
+  clip.addComponent(Mask).type = Mask.Type.GRAPHICS_STENCIL;
+  const g = clip.getComponent(Graphics)!;
+  const l = -w/2, r = w/2, top = h/2, bottom = -h/2, bend = 11*k;
+  g.clear();
+  g.moveTo(l, bottom);
+  g.lineTo(l, top-bend);
+  g.quadraticCurveTo(l+bend*.83, top-bend*.83, l+bend, top);
+  g.lineTo(r-bend, top);
+  g.quadraticCurveTo(r-bend*.83, top-bend*.83, r, top-bend);
+  g.lineTo(r, bottom);
+  g.close();
   g.fill();
-  const steps = 6;
-  for (let i = 0; i < steps; i++) {
-    const t = i / (steps - 1);
-    g.fillColor = mix(hex("#0c1233"), hex("#1d2c63"), t);
-    g.roundRect(-w / 2 + (i * w) / 14, -h / 2 + (i * h) / 14, w - (2 * i * w) / 14, h - (2 * i * h) / 14, 36 * k);
-    g.fill();
+  const side = Math.max(w,h);
+  if (art) image(clip,art,side,side);
+  const shade = box("fade",clip,w,h).addComponent(Graphics);
+  const step = 1.5*k;
+  for(let i=0;i<24;i++){
+    shade.fillColor = new Color(15,16,29,Math.round(140*(1-i/24)));
+    shade.rect(l,bottom+i*step,w,step);
+    shade.fill();
   }
-  // Gold double border inset 14.
-  g.lineWidth = 3 * k;
-  g.strokeColor = hex("#d9b45a");
-  g.roundRect(-w / 2 + 28 * k, -h / 2 + 28 * k, w - 56 * k, h - 56 * k, 24 * k);
-  g.stroke();
-  g.strokeColor = hex("#d9b45a", 115);
-  g.roundRect(-w / 2 + 41 * k, -h / 2 + 41 * k, w - 82 * k, h - 82 * k, 20 * k);
-  g.stroke();
-  // Ring.
-  g.fillColor = hex("#7896ff", 40);
-  g.circle(0, 0, 170 * k);
-  g.fill();
-  g.lineWidth = 3 * k;
-  g.strokeColor = hex("#d9b45a");
-  g.circle(0, 0, 150 * k);
-  g.stroke();
-  // Four-point star.
-  g.fillColor = hex("#f5d77e");
-  const R = 116 * k;
-  const r = 22 * k;
-  g.moveTo(0, R);
-  g.lineTo(r, r);
-  g.lineTo(R, 0);
-  g.lineTo(r, -r);
-  g.lineTo(0, -R);
-  g.lineTo(-r, -r);
-  g.lineTo(-R, 0);
-  g.lineTo(-r, r);
-  g.close();
-  g.fill();
-  // Teal crystal core.
-  g.fillColor = hex("#0b6b63");
-  const c = 22 * k;
-  g.moveTo(0, c);
-  g.lineTo(c, 0);
-  g.lineTo(0, -c);
-  g.lineTo(-c, 0);
-  g.close();
-  g.fill();
-  g.fillColor = hex("#43d6c4");
-  g.circle(-4 * k, 4 * k, 10 * k);
-  g.fill();
+  shade.fillColor = new Color(215,187,148);
+  shade.rect(l,bottom,w,1.4*k);
+  shade.fill();
+  return clip;
+};
+
+export const drawShortCard = (parent: Node, face: CardFace, width: number, x = 0, y = 0): Node => {
+  const h = width * BACK_RATIO;
+  const k = width / 150;
+  const node = skin(parent, "moon/label", width, h, x, y, 0.45 * k);
+  moonArt(node,face.art ?? "",width - 4*k,h - 43*k,19.5*k,k);
+  skin(node, "moon/card", width, h, 0, 0, 0.45 * k);
+  const disc = (px: number, py: number) => image(node, "skin/moon/medal", 34 * k, 34 * k, px * k, py * k);
+  const badge = (v: string, py: number) => text(disc(-54, py), v, 0, 0, { size: 19 * k, title: true, color: new Color(255, 239, 212) });
+  if (face.theme === "basic") image(node, "skin/roles/fighter", 35 * k, 35 * k, -54 * k, 89 * k);
+  else if (face.key) badge(face.key, 89);
+  else image(disc(-54, 89), "skin/moon/spark", 21 * k, 21 * k);
+  if (face.quick) image(disc(54, 89), "skin/moon/quick", 22 * k, 22 * k);
+  if (face.hero) {
+    const portrait = box("caster", disc(54, -48), 29 * k, 29 * k);
+    portrait.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+    image(portrait, face.hero, 29 * k, 29 * k);
+  }
+  if (face.mana !== undefined && face.theme.startsWith("skill")) badge(face.mana === "?" ? "X" : String(face.mana), -48);
+  if (face.temp) text(skin(node, "moon/label", 47 * k, 23 * k, 0, 88 * k, 0.22 * k), "Tạm", 0, 0, { title: true, size: 14 * k });
+  const name = text(node, face.name, 0, -85 * k, { size: 20 * k, title: true, color: new Color(255, 239, 212), width: 130 * k });
+  const label = name.getComponent(Label)!;
+  label.enableWrapText = false;
+  label.overflow = Label.Overflow.SHRINK;
+  name.getComponent(UITransform)!.setContentSize(130 * k, 30 * k);
   return node;
 };

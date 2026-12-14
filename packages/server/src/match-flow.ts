@@ -1,15 +1,15 @@
 import { allPlugins } from '@starci-league/shared/src/content/index.ts';
 import { STARTER_DECKS } from '@starci-league/shared/src/content/starter-decks.ts';
 import { createDraft, draftBotChoice, draftChoose, draftDone, draftTurn, draftViewFor, type Draft } from '@starci-league/shared/src/draft.ts';
-import { createGame, otherSide, RuleError, type GameState, type Side, type World } from '@starci-league/shared/src/engine/index.ts';
+import { createGame, otherSide, RuleError, RULES, type GameState, type Side, type World } from '@starci-league/shared/src/engine/index.ts';
 import { applyAction, canAct, chooseAction, legalActions, type Action, type BotLevel } from '@starci-league/shared/src/bot/index.ts';
-import { hiddenFor, recordingHost, redactAction, viewFor, type ChangeMessage, type DeckSummary, type DraftMessage, type ErrorMessage, type SeatMessage, type StartMessage, type ViewMessage } from '@starci-league/shared/src/online.ts';
+import { BOT_BACK, DEFAULT_BACK, type CardBack, hiddenFor, recordingHost, redactAction, viewFor, type ChangeMessage, type DeckSummary, type DraftMessage, type ErrorMessage, type SeatMessage, type StartMessage, type ViewMessage } from '@starci-league/shared/src/online.ts';
 
 /** Where a match stands: waiting for its second player, drafting, playing, or over. */
 export type FlowPhase = 'waiting' | 'draft' | 'game' | 'over';
 
 /** One seat of a match: the player's name and chosen deck, or the bot. */
-export type Seat = { name: string; deck: DeckSummary; bot: boolean };
+export type Seat = { name: string; deck: DeckSummary; cardBack: CardBack; bot: boolean };
 
 /** Every message the flow sends, by type (see shared/online.ts). */
 export type Outgoing = { seat: SeatMessage; draft: DraftMessage; start: StartMessage; change: ChangeMessage; view: ViewMessage; error: ErrorMessage };
@@ -68,17 +68,18 @@ export const createMatchFlow = (options: FlowOptions) => {
   // ---------------------------------------------------------------- seats
 
   /** Seats a player; with both seats taken (or the bot's), the draft starts. */
-  const seat = (side: Side, name: string, deck: DeckSummary): void => {
+  const seat = (side: Side, name: string, deck: DeckSummary, cardBack: CardBack = DEFAULT_BACK): void => {
     if (phase !== 'waiting' || seats[side]) throw new Error(`flow: seat ${side} is not free`);
-    seats[side] = { name, deck, bot: false };
+    seats[side] = { name, deck, cardBack, bot: false };
     if (bot && !seats.B) {
       const deck = STARTER_DECKS[Math.floor(random() * STARTER_DECKS.length)] ?? STARTER_DECKS[0];
       if (!deck) throw new Error('flow: no starter deck');
-      seats.B = { name: 'Bot', deck: { id: deck.id, name: deck.name, theme: deck.theme, cards: deck.cards }, bot: true };
+      seats.B = { name: 'Bot', cardBack: BOT_BACK, deck: { id: deck.id, name: deck.name, theme: deck.theme, cards: deck.cards }, bot: true };
     }
     if (!seats.A || !seats.B) return;
     const names = { A: seats.A.name, B: seats.B.name };
-    for (const s of people()) send(s, 'seat', { side: s, names, vsBot: bot });
+    const cardBacks = { A: seats.A.cardBack, B: seats.B.cardBack };
+    for (const s of people()) send(s, 'seat', { side: s, names, cardBacks, vsBot: bot });
     startDraft();
   };
 
@@ -184,15 +185,15 @@ export const createMatchFlow = (options: FlowOptions) => {
       const action = chooseAction(w, 'B', bot);
       const refused = action ? apply('B', action) : 'Bot không có nước đi';
       if (refused) {
-        // A bot move the engine refuses is a bot bug: pass, end the turn, skip the summon or draw so the game goes on.
+        // A bot move the engine refuses is a bot bug: pass, end the turn, skip the summon or the Standby so the game goes on.
         console.warn('match: bot move refused', action, refused);
         const fallback = legalActions(w, 'B').find(
-          (x) => x.type === 'pass' || x.type === 'endTurn' || x.type === 'skipSummon' || x.type === 'endStandby' || x.type === 'chooseDraw',
+          (x) => x.type === 'pass' || x.type === 'endTurn' || x.type === 'skipSummon' || x.type === 'endStandby',
         );
         if (fallback) apply('B', fallback);
       }
       runBot();
-    }, w.state.phase === 'summon' ? 0 : BOT_PACE_MS);
+    }, w.state.phase === 'summon' ? 0 : w.state.chain.length ? RULES.chainAnswer.botMs : BOT_PACE_MS);
   };
 
   /**

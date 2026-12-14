@@ -1,6 +1,5 @@
-// The match screen, laid out after the old game's approved mockups (starci-league-2/docs/mockups/match/chain.png and
-// targeting.png):
-//   left   the inspector of the selected hero (stats, skills, statuses) and the match log
+// Moon match, shared by the live game, scenario tests and the VFX gallery.
+//   centre overlay   tap to inspect a hero, tap the backdrop to return to play
 //   top    each side's name, lives and team mana pool; the round, whose turn, the enemy hand as card backs
 //   centre the board: five lanes, enemy row on top, own row below; a closed lane is dimmed
 //   right of the board: each side's deck and graveyard
@@ -8,108 +7,102 @@
 //   bottom the hand
 // HP bars show HP and, after it, the plain Shield (white), the physical Shield (yellow) and the magic Shield (blue).
 // It knows no hero: every choice it offers comes from the legal actions of the shared bot module.
-import { Graphics, Label, Mask, Node, tween, UIOpacity, Vec3 } from "cc";
-import { chooseAction, type Action } from "../shared/bot/index";
+import { EventTouch, Graphics, Label, Mask, Node, tween, UIOpacity, UITransform, Vec3 } from "cc";
+import { critChanceOf } from "../shared/engine/index";
+import { chooseAction, tryAction, type Action } from "../shared/bot/index";
 import type { HiddenPick } from "../shared/draft";
 import { ccLook } from "../vfx/cc-looks";
 import { tokenArt, tokenName, tokenSlotOf } from "../ui/token-slot";
 import { isTempCard, recipeResult, RULES, TOKEN_LANE, type Stats, type Card, type ChainLink, type GameState, type Side, type SlotMark, type Unit } from "../shared/engine/index";
 import type { Change, LocalMatch } from "../net/local-match";
+import { drills, PRACTICE, type Drill } from "../net/board-scenario";
+import { cue, warmCues } from "../vfx/card-cues";
 import { engineOf } from "../vfx/particles";
 import { floatNumber, playChangeFx } from "./match-fx";
+import { chainStage, type StageLink } from "./chain-stage";
 import { stackReactions, statusReactions } from "../vfx/reactions";
-import { C, alpha, box, clear, image, kit, kitBar, kitButton, onTap, rect, skin, text } from "../ui/kit";
-import { drawCard, drawCardBack, type CardFace } from "../ui/card";
+import { C, alpha, arenaButton, box, clear, image, kit, moonRule, onTap, rect, skin, text } from "../ui/kit";
+import { manaOrb } from "../ui/mana-orb";
+import { BACK_RATIO, drawCardBack, drawShortCard, moonArt, type CardFace } from "../ui/card";
+import { BOT_BACK, DEFAULT_BACK, isCardBack } from "../shared/online";
 import { SKILL_TEXT } from "../data/skill-text";
+import { SKILL_NAMES, ITEM_NAMES, SHEET_MANA, SANGRATH_STUDY } from "../data/moon-names";
 import { explain } from "../ui/skill-text";
 import { Color } from "cc";
 
 /** Speed of effects in a match (1 = the gallery's speed; lower is slower). */
-const VFX_MATCH_SPEED = 0.6;
+const VFX_MATCH_SPEED = 1;
 /** Pause after a change's effects before the next action (ms). */
-const PAUSE_AFTER_EFFECTS_MS = 1200;
+const PAUSE_AFTER_EFFECTS_MS = 280;
 
-// ---------- layout (board v3, Yu-Gi-Oh duel field, art/ui/board/LOOP.md) ----------
-// 1920×1080, centre origin, y up. One painted mat fills the screen (skin/board/mat); its glowing divider sits on MID_Y.
-// Field (5 lanes, enemy row on top, ours below) in the middle; card stacks beside it on the left (theirs top, ours bottom);
-// player plates in the left corners; chain, log and the action button in the right column; the hand fanned on the bottom edge.
-/** Column centres: left (plates, stacks), centre (field, hand), right (chain, log, actions). */
-const COL = { left: -720, centre: 50, right: 775 } as const;
+// 1920×1080, centre origin, y up. The chain takes the place of the two stacks when responding.
+const COL = { left: -720, centre: 0, right: 765 } as const;
 /** The field's middle line (the mat's divider). */
 const MID_Y = 130;
 /** Width of a card in the hand. */
-const HAND_CARD_W = 184;
+const HAND_CARD_W = 150;
 /** y of the hand cards' centres: on the bottom edge, a little cut off. */
-const HAND_Y = -420;
+const HAND_Y = -386;
 /** The counter + hint line between our row and the hand. */
-const HINT_Y = -228;
-/** How far the selected hand card rises: its top stays below the hint line (HAND_Y + lift + card half-height < HINT_Y - 14). */
-const SELECTED_LIFT = 30;
+const HINT_Y = -206;
+const SELECTED_LIFT = 40;
 /** How long the board stays on the final state before the win/lose screen (after the last change has finished playing). */
 const RESULT_DELAY_MS = 800;
 /** x of the i-th of n cards in the hand (overlapping fan). */
-const handX = (n: number, i: number): number => COL.centre + (i - (n - 1) / 2) * Math.min(196, 1000 / Math.max(1, n));
-/** Fan tilt (degrees) and drop of the i-th of n hand cards. */
-const handTilt = (n: number, i: number): number => (n > 1 ? ((n - 1) / 2 - i) * Math.min(3.2, 14 / n) : 0);
-const handDrop = (n: number, i: number): number => (n > 1 ? Math.abs(i - (n - 1) / 2) ** 2 * Math.min(4, 24 / n) : 0);
+const handX = (n: number, i: number): number => COL.centre + (i - (n - 1) / 2) * Math.min(168, (1000 - HAND_CARD_W) / Math.max(1, n - 1));
 /** Durations of the card animations (s). */
-const ANIM = { draw: 0.55, toShowcase: 0.45, hold: 0.55, toChain: 0.35, castGlow: 0.5 } as const;
+const ANIM = { draw: 0.56, toShowcase: 0.23, hold: 0.24, toChain: 0.22 } as const;
 
 /** Pause after a change without effects (a card put on the chain, a summon) before the next action (ms). */
-const PAUSE_AFTER_PLAY_MS = 500;
+const PAUSE_AFTER_PLAY_MS = 180;
 
-/** Lane centres on the field, 0–4 from left to right (step 212). */
-const LANE_X = [-374, -162, 50, 262, 474];
+/** Lane centres on the field, 0–4 from left to right. */
+const LANE_X = [-494, -247, 0, 247, 494];
 /** x of a lane's centre. */
 export const laneX = (lane: number): number => LANE_X[lane] ?? -700;
 /**
  * y of each row's slot point (the VFX aim here, a little above the card centre, on the hero's face): enemy row on top, own
  * row below. The card itself is centred CARD_DY below it.
  */
-export const ROW_Y: Record<"top" | "bottom", number> = { top: 318, bottom: -26 };
+export const ROW_Y: Record<"top" | "bottom", number> = { top: 320, bottom: -22 };
 /** From a slot point to its hero card's centre. */
 const CARD_DY = -20;
 /** A hero card on the field (full art, sized to its zone). */
-const CARD_W = 196;
-const CARD_H = 272;
-/** A card zone drawn into the mat under each card. */
+const CARD_W = 186;
+const CARD_H = 264;
 const ZONE_W = 212;
 const ZONE_H = 290;
+const NAME_Y = -86;
+const HP_BAR = { w: 150, h: 16, y: -113 } as const;
+const ROLE_AT = { x: -67, y: 106 } as const;
 /** A slot's size, for screens that draw a unit as a card (the VFX gallery). */
 export const SLOT_W = 150;
 export const SLOT_H = 190;
 const BOARD_X = COL.centre;
 /** The hover detail panel floats over the left column. */
 const LEFT_X = -740;
-/** Card stacks beside the field: ours (deck, skill pile, grave) at the bottom row, theirs (deck, grave) at the top row. */
-const STACK = { w: 104, h: 144 } as const;
-// pushed left (board final 2026-12-06) so a field medallion fits between them and lane 1
-const PILE = { deck: { x: -872, y: -52 }, skill: { x: -760, y: -52 }, grave: { x: -648, y: -52 }, foeDeck: { x: -860, y: 300 }, foeGrave: { x: -740, y: 300 } } as const;
-/**
- * The enemy hand (Yu-Gi-Oh Master Duel, owner 2026-12-06 "hand 2 bên như yugioh"): card backs fanned along the TOP edge,
- * centred over their row and partly off-screen, mirroring ours on the bottom edge.
- */
-const FOE_HAND = { x: COL.centre, y: 512, w: 104 };
+/** Each side has one physical deck and one grave. Skills and basic attacks are created. */
+const STACK = { w: 90, h: 132 } as const;
+const PILE = { deck: { x: 694, y: -55 }, grave: { x: 814, y: -55 }, foeDeck: { x: 694, y: 285 }, foeGrave: { x: 814, y: 285 } } as const;
+const FOE_HAND = { x: 540, y: 486, w: 62 };
 /** Where a played card is shown big before it joins the chain, and where the chain's top link sits. */
 const SHOWCASE = { x: BOARD_X, y: MID_Y };
-const CHAIN_TOP = { x: COL.right, y: 398 };
+const CHAIN_TOP = { x: COL.right, y: 372 };
 /** Chain links: width, height, step, y of the newest. */
-const LINK = { w: 330, h: 60, step: 64, top: 398 } as const;
+const LINK = { w: 306, h: 60, step: 66, top: 372 } as const;
 /**
  * The right column (board final, art/ui/board/final/board.png): three framed panels stacked under the step strip, with no
  * empty gap: CHUỖI (title + count, links, status line), NHẬT KÝ (latest lines), NÚT HÀNH ĐỘNG (timer ring + main button,
  * Huỷ, Bỏ qua, Kết thúc lượt). Each is `{ top, bottom }` in board y.
  */
-const PANEL_W = 356;
-const RIGHT = { chain: { top: 468, bottom: 92 }, log: { top: 78, bottom: -238 }, actions: { top: -252, bottom: -530 } } as const;
+const PANEL_W = 330;
+const RIGHT = { chain: { top: 448, bottom: -200 }, actions: { top: -232, bottom: -530 } } as const;
 /** v4: with no chain the chain panel shrinks to its title, one hint and the status line; the log takes the space. */
-const CHAIN_EMPTY_H = 122;
-const rightSpans = (chainOpen: boolean): typeof RIGHT | { chain: { top: number; bottom: number }; log: { top: number; bottom: number }; actions: (typeof RIGHT)["actions"] } =>
-  chainOpen ? RIGHT : { chain: { top: RIGHT.chain.top, bottom: RIGHT.chain.top - CHAIN_EMPTY_H }, log: { top: RIGHT.chain.top - CHAIN_EMPTY_H - 14, bottom: RIGHT.log.bottom }, actions: RIGHT.actions };
+const rightSpans = (_chainOpen: boolean): typeof RIGHT => RIGHT;
 /** Links the chain panel shows before "+N lá cũ hơn". */
-const LINKS_SHOWN = 4;
-/** Seconds to answer an open chain before the game passes for you (UX.md "Answer timer"). */
-const ANSWER_SECONDS = 10;
+const LINKS_SHOWN = 8;
+/** The screen owns the full response window, even when passing is the only legal move. */
+const ANSWER_SECONDS = RULES.chainAnswer.playerSeconds;
 /** Colours of the canvas. */
 const V = {
   bg: new Color(11, 20, 38, 255),
@@ -125,14 +118,12 @@ const V = {
   orange: new Color(240, 138, 60, 255),
   ink: new Color(26, 18, 4, 255),
 } as const;
-const PHASES = ["Rút bài", "Chuẩn bị", "Chính", "Kết thúc"] as const;
-const STEP_INDEX: Record<string, number> = { draw: 0, standby: 1, main: 2, end: 3 };
 
 
 const ROLE: Record<string, string> = { fighter: "Đấu sĩ", tank: "Đỡ đòn", assassin: "Sát thủ", marksman: "Xạ thủ", mage: "Pháp sư", support: "Hỗ trợ" };
 /** What each role may do (the rules panel's "Vai trò" block), for the role icon's detail. */
 const ROLE_TEXT: Record<string, string> = {
-  fighter: "Mỗi lượt được 1 lần Đánh không lá.",
+  fighter: "Đầu lượt có 50% cơ hội tự đánh tướng đối diện 1 lần với 100% Công.",
   tank: "Mỗi lượt câu 1 chiêu đơn của địch về mình.",
   assassin: "Sát thủ: dồn sát thương lên một mục tiêu.",
   marksman: "Mỗi lượt nhận 1 lá Đánh Thường Tạm; đánh thường được bất kỳ địch nào.",
@@ -210,17 +201,28 @@ type Selection = { kind: "card"; cardId: string } | { kind: "unit"; uid: string 
  * Builds the match screen under `root` and keeps it in sync with the match until `onExit`. `hidden` holds each side's
  * face-down last pick from the draft: the viewer sees the other side's as a card back until it is summoned.
  */
-export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hidden: Record<Side, HiddenPick | null> = { A: null, B: null }, onReplay?: () => void): void => {
+export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hidden: Record<Side, HiddenPick | null> = { A: null, B: null }, onReplay?: () => void, inspectVisible?: (visible: boolean) => void, practice?: {name:Drill;open:(name:Drill)=>void}): void => {
+  void warmCues();
   /** The board is redrawn on every change; the VFX layer above it keeps playing across redraws. */
   const board = box("board", root, 1920, 1080);
   /** The left detail panel (Yu-Gi-Oh Master Duel style): redrawn alone when the pointer moves over something. */
   const detail = box("detail", root, 1920, 1080);
+  /** The centre stage of a resolving chain of 2+ links (screens/chain-stage.ts): over the board, under the VFX. */
+  const stageLayer = box("stage", root, 1920, 1080);
   const fx = box("fx", root, 1920, 1080);
+  const inspector = box("hero-inspector", root, 1920, 1080);
   /** Effects that pass BEHIND the cards (a column, a fan of streams): re-parented into the board after its background on every redraw. */
   const under = box("fx-under", root, 1920, 1080);
   /** The state shown while a change's effects play (HP drops beat by beat); null shows the live state. */
   let shown: GameState | null = null;
   const S = (): GameState => shown ?? match.world.state;
+  /** True while the chain stage plays: its link cards have left the chain column (they are on the stage). */
+  let staging = false;
+  /** The stage's raise layer (hero cards and status icons drawn above its dim), and the units the playing link is about. */
+  let liftNode: Node | null = null;
+  let focus: string[] | null = null;
+  /** The hero card node of each unit drawn by the last render (the stage raises some of them). */
+  const unitCards = new Map<string, Node>();
   /** Input stays locked a moment after every change (owner, 2026-11-30: things moved too fast to follow). */
   let locked = false;
   /**
@@ -237,7 +239,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         resolve();
       }, ms),
     );
-  // Effects play slower in a match than in the gallery, so a whole skill can be followed (VfxEngine reads __vfxScale).
+  // Match and gallery share authored timing.
   (globalThis as Record<string, unknown>).__vfxScale = VFX_MATCH_SPEED;
   const leave = (): void => {
     match.stop();
@@ -247,8 +249,6 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const { world } = match;
   const host = world.host;
   let selection: Selection = null;
-  /** A card or unit action with every field chosen, waiting for "Dùng" (canvas: select, light targets, then confirm). */
-  let ready: Action | null = null;
   let picks: Pick[] = [];
   let notice = "";
   /** When a unit offers several kinds of action, the kind the person chose. */
@@ -261,10 +261,17 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
 
   // a token kind ("malus.tree") is not a hero: its name comes from ui/token-slot.ts
   const heroName = (heroId: string): string => host.heroes.get(heroId)?.name ?? (heroId.includes(".") ? tokenName(heroId) : heroId);
-  const skillOf = (skillId: string) => host.skills.get(skillId);
+  const skillOf = (skillId: string) => {
+    const def = host.skills.get(skillId);
+    return def && SKILL_NAMES[skillId] ? { ...def, name: SKILL_NAMES[skillId] } : def;
+  };
   const unitBy = (uid: string): Unit | undefined => S().units.find((u) => u.uid === uid);
   // Online (net/online-match.ts) the person sits on side `mode.me`, which may be B; its foe is a named player or the bot.
   const online = match.mode.kind === "online" ? match.mode : null;
+  const backArt = (side: Side): string => {
+    const id = online?.cardBacks?.[side];
+    return "skin/moon/back-" + (isCardBack(id) ? id : side === "A" ? DEFAULT_BACK : BOT_BACK);
+  };
   const bottomSide = (): Side => (online ? online.me : match.mode.kind === "hotseat" ? (match.controlled() ?? S().turn) : "A");
   const sideLabel = (side: Side): string =>
     online ? (side === online.me ? "Bạn" : online.foe) : match.mode.kind === "bot" ? (side === "A" ? "Bạn" : "Bot") : match.mode.kind === "watch" ? `Bot ${side}` : `Người chơi ${side}`;
@@ -275,7 +282,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (card.kind === "skill") return `${heroName(card.heroId)} · ${skillOf(card.skillId)?.name ?? card.skillId}`;
     if (card.kind === "attack") return "Đánh thường";
     if (card.kind === "spell") return host.spells.get(card.spellId)?.name ?? card.spellId;
-    return host.items.get(card.itemId)?.name ?? card.itemId;
+    return ITEM_NAMES[card.itemId] ?? host.items.get(card.itemId)?.name ?? card.itemId;
   };
   /** The stats a hero's skills read now: its unit on the board (items and all), else the hero's base stats. */
   const statsOf = (heroId: string, side?: Side): Stats | null =>
@@ -285,7 +292,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const skillLines = (skillId: string, heroId: string, side?: Side): string[] => {
     const skill = skillOf(skillId);
     if (!skill) return [skillId];
-    const cost = typeof skill.cost === "number" ? `${skill.cost} mana` : "mana theo lúc dùng";
+    const mana = typeof skill.cost === "number" ? skill.cost : SHEET_MANA[skill.id];
+    const cost = mana === undefined ? "Mana theo lúc dùng" : mana + " mana";
     return [`${skill.slot} · ${skill.name}`, `${heroName(heroId)} · ${cost}${skill.speed === "quick" ? " · Quick" : ""}`, explain(SKILL_TEXT[skillId], statsOf(heroId, side))];
   };
 
@@ -320,7 +328,6 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     selection = null;
     picks = [];
     onlyType = null;
-    ready = null;
   };
 
   /** Candidate actions of the current selection, before picks. */
@@ -331,14 +338,14 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const cardId = selection.cardId;
       return preferPlain(
         legal.filter(
-          (a) =>
+          (a) => (!onlyType || a.type === onlyType) && (
             ((a.type === "skill" || a.type === "attack" || a.type === "spell" || a.type === "equip") && a.cardId === cardId) ||
-            (a.type === "combine" && a.cardIds.includes(cardId)),
+            (a.type === "combine" && a.cardIds.includes(cardId))),
         ),
       );
     }
     const uid = selection.uid;
-    return legal.filter((a) => ((a.type === "attack" && a.cardId === null && a.attackerUid === uid) || (a.type === "heroAction" && a.unitUid === uid)) && (!onlyType || a.type === onlyType));
+    return legal.filter((a) => a.type === "heroAction" && a.unitUid === uid && (!onlyType || a.type === onlyType));
   };
 
   const play = (action: Action): void => {
@@ -355,7 +362,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
    */
   const aimField = (a: Action | undefined): string | null => {
     if (!a) return null;
-    if (a.type === "attack") return "targetUid";
+    if (a.type === "attack") return S().units.find(u => u.uid === a.attackerUid)?.role === "marksman" ? "targetUid" : null;
     if (a.type === "equip") return "unitUid";
     if ((a.type === "skill" || a.type === "spell") && (fieldOf(a, "targetUids") as string[] | undefined)?.length) return "targetUids";
     return null;
@@ -369,12 +376,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const advance = (): void => {
     const cands = narrow(baseCandidates(match.legal()), picks);
     if (cands.length > 0 && new Set(cands.map((a) => a.type)).size === 1 && openField(cands) === null && !(selection && selection.kind !== "summon" && needsAim(cands))) {
-      // cards and unit actions wait for "Dùng"; a summon plays at once
-      if (selection && selection.kind !== "summon") ready = cands[0] as Action;
-      else {
-        play(cands[0] as Action);
-        return;
-      }
+      play(cands[0] as Action);
+      return;
     }
     if (cands.length === 0) reset();
     render();
@@ -387,7 +390,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
 
   // ---------- drawing helpers ----------
 
-  /** An HP bar: HP, then plain (white), physical (yellow) and magic (blue) Shield, over a dark track (the inspector). */
+  const lastHp = new Map<string,number>();
+  /** HP, then plain (white), physical (yellow) and magic (blue) shield. */
   const hpBar = (parent: Node, unit: Unit, w: number, h: number, x: number, y: number, hpColor: Color): void => {
     const shields = [unit.shield, unit.shieldPhysical ?? 0, unit.shieldMagic ?? 0];
     const total = Math.max(unit.base.maxHp, unit.hp + shields[0] + shields[1] + shields[2]);
@@ -403,11 +407,32 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     seg(shields[0] as number, SHIELD_PLAIN);
     seg(shields[1] as number, SHIELD_PHYSICAL);
     seg(shields[2] as number, SHIELD_MAGIC);
+    if (parent.name === "health") {
+      const prev = lastHp.get(unit.uid) ?? unit.hp;
+      lastHp.set(unit.uid,unit.hp);
+      // Only the actual changed span flashes. Keep shield segments readable.
+      const lost = prev > unit.hp;
+      const lo = Math.min(prev,unit.hp);
+      const hi = Math.min(lost ? total - shields.reduce((a,b)=>a+b,0) : total,Math.max(prev,unit.hp));
+      if (hi > lo && unit.hp > 0) {
+        const length = w*(hi-lo)/total;
+        const leftEdge = x-w/2+w*lo/total;
+        const segment = rect(parent,length,h,leftEdge+length/2,y,lost ? new Color(249,83,68) : new Color(184,255,171),undefined,0,0);
+        const opacity = segment.addComponent(UIOpacity);
+        tween(opacity).delay(.075).to(.18,{opacity:0}).start();
+        if (lost) tween(segment).delay(.075).to(.18,{scale:new Vec3(0,1,1),position:new Vec3(leftEdge,y,0)}).start();
+      }
+    }
+    for (let hp = 100; hp < total; hp += 100) {
+      rect(parent, 2, h * 0.55, x + w * (hp / total - 0.5), y + h * 0.225, alpha(C.bg, 165), undefined, 0, 0);
+    }
   };
 
   const render = (): void => {
     if (under.parent === board) under.setParent(root);
     clear(board);
+    unitCards.clear();
+    if (liftNode?.isValid) clear(liftNode);
     hideTooltip();
     peek = null;
     const state = S();
@@ -416,10 +441,9 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     // While effects play, and a moment after, nothing is clickable.
     const legal = shown || locked ? [] : match.legal();
     if (!selection && state.phase === "summon" && legal.some((a) => a.type === "summon")) selection = { kind: "summon" };
-    if (ready && !legal.some((a) => JSON.stringify(a) === JSON.stringify(ready))) ready = null;
     const cands = narrow(baseCandidates(legal), picks);
     const types = new Set(cands.map((a) => a.type));
-    const field = ready ? null : types.size === 1 ? (openField(cands) ?? (selection && selection.kind !== "summon" ? needsAim(cands) : null)) : null;
+    const field = types.size === 1 ? (openField(cands) ?? (selection && selection.kind !== "summon" ? needsAim(cands) : null)) : null;
     aiming = field === "targetUid" || field === "targetUids" || field === "unitUid";
 
     // Units (and empty slots for a summon) the person may click for the open field.
@@ -433,27 +457,20 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       for (const a of cands) if (a.type === "summon") clickLanes.set(a.lane, () => pick("lane", String(a.lane)));
     }
     if (!selection) {
-      // Own units with a cardless attack or a hero action open them when clicked.
+      // Own hero actions only. Fighter openings are automatic.
       for (const a of legal) {
-        if (a.type === "attack" && a.cardId === null) clickUnits.set(a.attackerUid, () => ((selection = { kind: "unit", uid: a.attackerUid }), advance()));
         if (a.type === "heroAction") clickUnits.set(a.unitUid, () => ((selection = { kind: "unit", uid: a.unitUid }), advance()));
       }
     }
-    // Units already chosen for the selection (gold), from the picks and the action waiting for "Dùng".
+    // Keep a selected target highlighted until the final choice.
     const chosen = new Set<string>(picks.filter((p) => p.field === "targetUid" || p.field === "targetUids" || p.field === "unitUid").map((p) => p.value));
-    if (ready) for (const f of ["targetUid", "targetUids", "unitUid"]) {
-      const v = fieldOf(ready, f);
-      if (typeof v === "string") chosen.add(v);
-      else if (Array.isArray(v)) for (const uid of v) chosen.add(String(uid));
-    }
     const targeting = !!selection && selection.kind !== "summon";
     /** Chain links aiming at each unit (gold tag on its card, owner 2026-12-06). */
     chainAims = new Map<string, number[]>();
     state.chain.forEach((link, i) => link.targetUids.forEach((uid) => chainAims.set(uid, [...(chainAims.get(uid) ?? []), i + 1])));
 
-    // The duel mat: one painted picture over the whole screen, its divider on the field's middle line.
     rect(board, 1920, 1080, 0, 0, V.bg);
-    image(board, "skin/board/mat", 1920, 1280, 0, MID_Y);
+    image(board, "skin/moon/grove", 1920, 1080);
 
     under.setParent(board); // above the background, below every card and bar drawn from here on
     // Lanes: a card zone drawn into the mat for each side; a closed lane is a sealed zone (lock + the round it opens).
@@ -462,31 +479,25 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const open = state.openLanes.includes(lane as never);
       const order = (RULES.laneOrder as readonly number[]).indexOf(lane);
       const opens = RULES.summonRounds[order];
+      if (!open && opens) {
+        const plaque = skin(board, "moon/label", 124, 44, x, MID_Y, 0.42);
+        text(plaque, "Vòng " + opens, 0, 0, { size: 19, color: new Color(251, 237, 222) });
+      }
       for (const [row, side] of [["top", foe], ["bottom", me]] as const) {
         const cy = ROW_Y[row] + CARD_DY;
         if (!open) {
-          const sealed = image(board, "skin/board/zone-locked", ZONE_W, ZONE_H, x, cy);
-          sealed.addComponent(UIOpacity).opacity = row === "bottom" ? 130 : 95;
-          // the round it opens: the same number on both rows of the lane
-          if (opens) {
-            const tag = rect(board, 96, 26, x, cy - 46, alpha(V.bg, 200), alpha(V.gold, 90), 13, 1);
-            text(tag, `Vòng ${opens}`, 0, 0, { size: 15, title: true, color: new Color(214, 190, 140, 255) });
-          }
+          image(board, "skin/moon/seal", CARD_W, CARD_H, x, cy).addComponent(UIOpacity).opacity = 141;
           continue;
         }
-        image(board, side === me ? "skin/board/zone-ally" : "skin/board/zone-enemy", ZONE_W, ZONE_H, x, cy);
         const unit = state.units.find((u) => u.side === side && u.lane === lane && !u.token);
-        if (unit) floorGlow(unit, x, cy);
+        if (!unit) skin(board, "moon/panel", CARD_W, CARD_H, x, cy, 0.33).addComponent(UIOpacity).opacity = 100;
         if (unit) drawUnit(unit, x, ROW_Y[row], side === me, clickUnits.get(unit.uid), { targeting, chosen: chosen.has(unit.uid) });
         else if (side === me && clickLanes.has(lane)) {
-          const slot = kit(board, "cards/hand-playable", CARD_W, CARD_H, x, cy, 0.4);
+          const slot = skin(board, "moon/selection", CARD_W, CARD_H, x, cy);
           text(slot, "Đặt tướng ở đây", 0, 0, { size: 18, title: true, color: V.teal, width: CARD_W - 30 });
           onTap(slot, clickLanes.get(lane) as () => void);
         }
       }
-      // the lane number on the mat's divider
-      const label = rect(board, 64, 22, x, MID_Y, alpha(V.bg, open ? 220 : 150), alpha(V.gold, open ? 140 : 60), 11, 1);
-      text(label, `Đường ${lane + 1}`, 0, 0, { size: 12, title: true, color: open ? new Color(214, 190, 140, 255) : V.dim });
     }
     // Lane-slot marks (owner, 2026-12-05): round badges by each lane's cards.
     drawSlotMarks(state, me);
@@ -500,13 +511,49 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       drawUnit(unit, p.x, p.y, unit.side === me, clickUnits.get(unit.uid), { targeting, chosen: chosen.has(unit.uid) });
     }
     drawDoubled();
-    drawChain(state);
-    drawChainArrows(state);
-    drawLog(state);
+    drawChain(state, legal);
+    if (!shown && !staging) drawChainArrows(state);
     if (state.phase === "summon" && legal.some((a) => a.type === "summon" || a.type === "skipSummon")) drawSummonTray(state, me, legal);
     else drawHand(state, me, legal);
     drawActions(legal, cands, field, types);
+    if(practice && !shown && !locked && !state.winner && !selection && !state.pendingDiscard){
+      const {name,open}=practice;
+      const switchTo=(to:Drill)=>{
+        if(locked || !board.isValid)return;
+        match.stop();
+        engineOf(fx).clearAll();
+        open(to);
+      };
+      const hasCard=(id:string)=>state.players.A.hand.some(c=>c.cid==="lesson-"+id);
+      const hints = {
+        chain8: hasCard("sangrathQ") ? "Mở chuỗi bằng Blood Slash của Sangrath." : "Bấm Thử lại để đổi cách đáp.",
+        duel: hasCard("sangrathQ") ? "Đánh Blood Slash. Khi bot đáp, chọn Phá Phép." : "Bấm Sangrath để xem nội tại và các chiêu.",
+        guard:"Bấm Thử lại để đổi cách đỡ đòn của Valbrand.",
+        draw:hasCard("sacrifice") ? "Dùng Hiến Tế lên Cây Hộ Vệ, rồi kết thúc lượt." : "Kết thúc lượt để thử bỏ bài và rút đầu lượt.",
+        grave:"Thử kéo bài với Clasp hoặc đào Mộ với Mordrek.",
+        gear:S().units.some(u=>u.side==="A" && u.items?.length)
+          ? "Bấm tướng, chọn món đang đeo rồi gỡ về tay."
+          : "Kéo đồ vào tướng. Bấm lá để chọn ghép đồ.",
+      };
+      const rail=skin(board,"moon/panel",254,514,-774,85,.43);
+      text(rail,"Luyện tập",0,217,{title:true,size:30,color:V.gold});
+      drills.forEach((d,i)=>arenaButton(rail,PRACTICE[d],206,47,0,161-i*53,()=>switchTo(d),d===name?"gold":"ghost",true,21));
+      arenaButton(rail,"Thử lại",206,47,0,-168,()=>switchTo(name),"ghost",true,20);
+      text(rail,"Chơi với bot",0,-219,{size:16,color:V.dim});
+      if(legal.length && (state.round===6 || name==="grave" || name==="gear")){
+        const top=state.chain.at(-1);
+        const prompt=name==="chain8" && top?.skillId==="valbrand.e" && hasCard("sangrathE") ? "Đáp Steel Cyclone bằng Sanguine Guard."
+          : name==="chain8" && top?.skillId==="exhaust" && hasCard("barrier") ? "Chọn Lá Chắn rồi bấm Sangrath."
+          : name==="chain8" && state.chain.length===8 ? "Bỏ qua để giải từ lá số 8 về lá số 1."
+          : top?.skillId==="silence" && hasCard("counterspell") ? "Dùng Phá Phép để ngắt Câm Lặng."
+          : top?.skillId==="valbrand.q" ? "Đáp bằng Sanguine Guard hoặc Crystal Ward."
+          : top ? "Bấm Bỏ qua hoặc đợi hết 5 giây để giải chuỗi." : hints[name];
+        const hint=skin(board,"moon/label",676,44,0,-242,.38);
+        text(hint,prompt,0,0,{size:20,width:630,color:C.text});
+      }
+    }
     drawDetail();
+    raiseOverStage();
 
     if (notice) {
       const toast = rect(board, 640, 40, BOARD_X, MID_Y, alpha(V.bg, 240), V.red, 20, 2);
@@ -518,7 +565,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
 
   /** A labelled zone box of the canvas: a kit panel with the small gold tag on its top-left edge. */
   const zone = (parent: Node, tag: string, w: number, h: number, x: number, y: number, tone: "gold" | "red" | "blue" = "gold", piece = "panels/panel"): Node => {
-    const node = kit(parent, piece, w, h, x, y, 0.4);
+    const node = skin(parent, "moon/panel", w, h, x, y, 0.4);
     const tagColor = tone === "red" ? V.red : tone === "blue" ? V.blue : V.gold;
     const tw = tag.length * 7.5 + 18;
     const t = rect(node, tw, 18, -w / 2 + 16 + tw / 2, h / 2 - 2, tagColor, undefined, 4, 0);
@@ -526,34 +573,21 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     return node;
   };
 
-  /** Seven pips (lives left lit, lost ones dark) starting at x. */
-  const pips = (parent: Node, lost: number, x: number, y: number, color: Color): void => {
-    for (let i = 0; i < RULES.lives; i++) rect(parent, 14, 14, x + i * 19, y, i < RULES.lives - lost ? color : new Color(42, 32, 48, 255), i < RULES.lives - lost ? undefined : alpha(color, 90), 7, 1);
-  };
-
   let showRules = false;
   let showLog = false;
 
-  /** The thin strip over the field: round, whose turn, the 4 numbered steps; menu and "?" in the top-right corner. */
   const drawTopStrip = (state: GameState, me: Side, foe: Side): void => {
-    // compact, top-right: the top edge's middle belongs to the enemy hand (Master Duel layout, 2026-12-06)
-    const strip = kit(board, "panels/top-bar", 500, 56, 600, 508, 0.4);
-    const turnText =
-      state.phase === "summon" ? "Triệu hồi úp" : state.phase === "over" ? "Hết trận" : state.turn === me ? (personSide ? "Lượt của bạn" : `Lượt ${sideLabel(me)}`) : `Lượt ${sideLabel(foe)}`;
-    const answering = state.chain.length > 0 && state.priority === me && state.turn !== me;
-    text(strip, `Vòng ${state.round}`, -172, 9, { size: 15, title: true, color: V.gold, align: "left", width: 110 });
-    text(strip, answering ? "Bạn trả lời" : turnText, -172, -11, { size: 12, title: true, align: "left", width: 110, color: state.turn === me ? new Color(143, 240, 226, 255) : new Color(255, 179, 182, 255) });
-    const current = state.phase === "main" && state.step ? (STEP_INDEX[state.step] ?? -1) : -1;
-    PHASES.forEach((label, i) => {
-      const on = i === current;
-      const pill = kit(strip, on ? "bars/phase-on" : "bars/phase-off", 86, 30, -76 + i * 90, 0, 0.28);
-      text(pill, `${i + 1} ${label}`, 0, 0, { size: 12, title: true, color: on ? V.ink : V.muted, width: 84 });
-    });
-    const menu = kit(board, "buttons/icon-btn", 46, 46, 868, 510);
-    text(menu, "≡", 0, 2, { size: 26, color: C.text, system: true });
-    onTap(menu, leave);
-    const help = kit(board, "buttons/icon-btn", 46, 46, 922, 510);
-    text(help, "?", 0, 1, { size: 22, title: true });
+    const turn = state.phase === "summon" ? "Triệu hồi úp" : state.phase === "over" ? "Hết trận" :
+      personSide && state.chain.length && state.priority === me && !shown ? "Bạn trả lời" :
+      state.turn === me && personSide ? "Lượt bạn" : "Lượt " + sideLabel(state.turn === me ? me : foe);
+    const strip = skin(board, "moon/label", 410, 74, 0, 485, 0.5);
+    moonRule(strip, 410, 74, new Color(255,230,184));
+    text(strip, "Vòng " + state.round + "   ·   " + turn, 0, 7, { size: 33, title: true, color: new Color(255, 236, 203), width: 380 });
+    const menu = image(board, "skin/moon/medal", 60, 60, 786, 474);
+    text(menu, "≡", 0, 2, { size: 32, system: true });
+    onTap(menu, () => ((showLog = true), render()));
+    const help = image(board, "skin/moon/medal", 60, 60, 858, 474);
+    text(help, "?", 0, 2, { size: 28, title: true });
     onTap(help, () => ((showRules = true), render()));
   };
 
@@ -576,28 +610,11 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       drawDetail();
     };
     node.on(Node.EventType.MOUSE_ENTER, show);
-    node.on(Node.EventType.MOUSE_LEAVE, () => ((peek = { kind: "unit", uid }), drawDetail()));
-    node.on(Node.EventType.TOUCH_END, (e: { propagationStopped: boolean }) => ((e.propagationStopped = true), show()));
+    node.on(Node.EventType.MOUSE_LEAVE, () => ((peek = null), drawDetail()));
+    // Let a tap bubble to its hero, including while aiming a card.
   };
 
   /** A square outline drawn in short dashes (an empty item slot). */
-  const dashedSquare = (parent: Node, size: number, x: number, y: number, color: Color): Node => {
-    const node = box("dashed", parent, size, size, x, y);
-    const g = node.addComponent(Graphics);
-    g.lineWidth = 2;
-    g.strokeColor = color;
-    const h = size / 2;
-    const dash = 4;
-    for (let t = -h; t < h; t += dash * 2) {
-      const e = Math.min(h, t + dash);
-      for (const [ax, ay, bx, by] of [[t, h, e, h], [t, -h, e, -h], [-h, t, -h, e], [h, t, h, e]]) {
-        g.moveTo(ax as number, ay as number);
-        g.lineTo(bx as number, by as number);
-      }
-    }
-    g.stroke();
-    return node;
-  };
 
   /**
    * Effect layers (owner 2026-12-06, final: art/ui/board/icon-list/LIST.md). Three places, never the same icon pasted on
@@ -768,8 +785,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const shownFx = list.length <= 3 ? list : list.slice(0, 2);
     const bind = (node: Node): void => {
       node.on(Node.EventType.MOUSE_ENTER, () => showFxTip(list, tip[0], tip[1]));
+      if (parent.name !== "hero-card") node.on(Node.EventType.TOUCH_END, (e: EventTouch) => ((e.propagationStopped = true), showFxTip(list, tip[0], tip[1])));
       node.on(Node.EventType.MOUSE_LEAVE, hideFxTip);
-      node.on(Node.EventType.TOUCH_END, (e: { propagationStopped: boolean }) => ((e.propagationStopped = true), showFxTip(list, tip[0], tip[1])));
     };
     shownFx.forEach((f, i) => {
       const [x, y] = at(i);
@@ -844,11 +861,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         const hi = laneX(Math.max(...lanes)) + ZONE_W / 2 + out;
         const color = l.harmful ? FIELD_DEBUFF : FIELD_BUFF;
         const bh = ZONE_H + 2 * out;
-        const band = box("layer-band", board, hi - lo, bh, (lo + hi) / 2, rowY).addComponent(Graphics);
-        band.lineWidth = 4;
-        band.strokeColor = alpha(color, 220);
-        band.roundRect(-(hi - lo) / 2, -bh / 2, hi - lo, bh, 16);
-        band.stroke();
+        // arena look (2026-12-10): no outline band around the cells (not in the approved mockup); the icon chip stays
+        void color;
         // the chip on the band's top edge, clear of the first card's role icon (top-left corner); one chip per band, stepped
         const cx = lo + 84 + i * 48;
         const cy = rowY + bh / 2;
@@ -962,43 +976,23 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     }
     // hard crowd control: no border tint, the shared status VFX loop (cc-looks) already reads from across the board
     const card = box("hero-card", board, CARD_W, CARD_H, x, cy);
+    unitCards.set(unit.uid, card);
     // only while a target is being chosen: a card that needs no target (Trăng Máu) leaves the board bright
     if (look.targeting && aiming && !click && !look.chosen) card.addComponent(UIOpacity).opacity = 115;
-    // Full-art portrait filling the card (the square portrait cropped at the sides), framed by the painted gold frame.
-    const IW = CARD_W - 14;
-    const IH = CARD_H - 14;
-    const clip = box("portrait-clip", card, IW, IH, 0, 0);
-    clip.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
-    rect(clip, IW, IH, 0, 0, new Color(12, 18, 34, 255), undefined, 0, 0);
-    image(clip, `art/heroes/${unit.heroId}/portrait`, IH, IH, 0, 0);
-    // the bottom plate: name + HP bar, below the face
-    const plateH = 72;
-    rect(clip, IW, plateH + 34, 0, -IH / 2 + (plateH + 34) / 2, alpha(new Color(8, 12, 24, 255), 90), undefined, 0, 0);
-    rect(clip, IW, plateH, 0, -IH / 2 + plateH / 2, alpha(new Color(8, 12, 24, 255), 220), undefined, 0, 0);
-    if (dead) rect(clip, IW, IH, 0, 0, alpha(new Color(20, 24, 34, 255), 200), undefined, 0, 0);
-    image(card, mine ? "skin/board/frame-ally" : "skin/board/frame-enemy", CARD_W + 10, CARD_H + 12, 0, 0);
+    skin(card, "moon/label", CARD_W, CARD_H);
+    const clip = moonArt(card, "art/heroes/" + unit.heroId + "/card", CARD_W - 4, 200, 30, 1.1);
+    if (dead) rect(clip, CARD_W, 198, 0, 0, alpha(C.bg, 200), undefined, 0, 0);
+    skin(card, "moon/card", CARD_W, CARD_H);
     drawStatusLook(unit, x, y + 20, 140);
     // the shared look of each crowd control (vfx/cc-looks.ts), whatever caused it
     ccLook(board, unit.statuses.map((st) => st.id), x, y + 20, 140);
     const uid = unit.uid;
     // the role at the top-left: the painted round role icon ONLY (owner 2026-12-07 "không cần nói đấu sĩ"); its name is in
     // the hover / tap help and the detail panel. Loaded by file name (resources/skin/roles/<role>.png) so a new set drops in.
-    // v4 (owner: "an orange blob at small size"): 46 px, the painted file cropped in x1.24 inside a round mask (its baked
-    // ring and outer haze fall outside), on a dark disc with one thin gold rim, so the shield / sword / bow fills the circle
-    const RD = 48;
-    const role = box("role", card, RD + 4, RD + 4, -CARD_W / 2 + 28, CARD_H / 2 - 28);
-    const disc = role.addComponent(Graphics);
-    disc.fillColor = new Color(8, 10, 20, 255);
-    disc.circle(0, 0, RD / 2 + 1);
-    disc.fill();
-    const roleClip = box("role-clip", role, RD - 2, RD - 2, 0, 0);
-    roleClip.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
-    image(roleClip, `skin/roles/${unit.role}`, (RD - 2) * 1.24, (RD - 2) * 1.24, 0, 0);
-    const roleRim = box("role-rim", role, RD + 4, RD + 4, 0, 0).addComponent(Graphics);
-    roleRim.lineWidth = 2;
-    roleRim.strokeColor = new Color(232, 190, 96, 255);
-    roleRim.circle(0, 0, RD / 2);
-    roleRim.stroke();
+    // v6 set A (owner pick 2026-12-10 "vẽ lại đơn giản" -> A, art/ui/board/roles/v6): a gold symbol on its own painted dark disc
+    // with a gold rim, so it is drawn as is, filling the frame's socket
+    const RD = 38;
+    const role = image(card, `skin/roles/${unit.role}`, RD, RD, ROLE_AT.x, ROLE_AT.y);
     peekIcon(role, () => ({ icon: `skin/roles/${unit.role}`, title: ROLE[unit.role] ?? unit.role, sub: `Vai trò · ${DAMAGE[unit.damageType] ?? ""}`, body: `${ROLE_TEXT[unit.role] ?? ""}\n${DAMAGE_TEXT[unit.damageType] ?? ""}` }), uid);
     // 3 worn items: always RULES.itemSlots squares down the left edge (an empty one is a dim dashed outline)
     const IS = 30;
@@ -1007,12 +1001,9 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const iy = 10 - i * (IS + 4);
       const ix = -CARD_W / 2 + 22;
       const itemId = worn[i];
-      if (!itemId) {
-        rect(card, IS, IS, ix, iy, alpha(new Color(8, 12, 24, 255), 170), undefined, 4, 0);
-        dashedSquare(card, IS - 2, ix, iy, alpha(new Color(214, 190, 140, 255), 190));
-        continue;
-      }
-      const cell = rect(card, IS + 2, IS + 2, ix, iy, new Color(12, 16, 30, 255), V.gold, 4, 1.5);
+      if (flying.has(unit.itemCardIds?.[i] ?? "")) continue;
+      if (!itemId) continue; // frame B (owner 2026-12-10): an empty item slot draws nothing
+      const cell = rect(card, IS + 2, IS + 2, ix, iy, new Color(12, 16, 30, 255), V.gold, 0, 1.5);
       image(cell, `art/cards/${itemId}`, IS - 3, IS - 3, 0, 0);
       peekIcon(cell, () => ({ kind: "card", card: { cid: `worn-${itemId}`, kind: "item", itemId }, side: unit.side }), uid);
     }
@@ -1039,39 +1030,32 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const list = [...own.filter((e) => e.kind === "helpful"), ...own.filter((e) => e.kind === "stack"), ...own.filter((e) => e.kind === "harmful")].map(toFx);
     const sx = CARD_W / 2 - 25;
     fxSlots(card, list, (i) => [sx, 40 - i * 39], 36, false, [x + sx + 60, cy + 40]);
-    const base = -IH / 2;
-    // 6 bottom plate: name, HP bar (Shield appended pale blue), "khiên N" by the HP number; dead = rounds to respawn
-    text(card, heroName(unit.heroId), 0, base + 52, { size: 19, title: true, width: CARD_W - 20 });
-    const total = Math.max(unit.base.maxHp, unit.hp + sh);
-    const bw = CARD_W - 26;
-    const frame = kit(card, "bars/hp-frame", bw, 22, 0, base + 24, 0.2);
-    const inner = bw - 10;
-    const hpW = dead ? 0 : (inner * unit.hp) / total;
-    if (hpW > 0) kit(frame, mine ? "bars/hp-fill-green" : "bars/hp-fill-red", Math.max(10, hpW), 13, -inner / 2 + Math.max(10, hpW) / 2, 0, 0.25);
-    const shW = dead ? 0 : (inner * sh) / total;
-    if (shW > 0) rect(frame, Math.max(6, shW), 13, -inner / 2 + hpW + Math.max(6, shW) / 2, 0, SHIELD_PALE, undefined, 3, 0);
+    text(card, heroName(unit.heroId), 0, NAME_Y, { size: 23, title: true, color: new Color(255, 243, 214), width: 168 });
+    const bw = HP_BAR.w;
+    const frame = box("health", card, bw, HP_BAR.h, 0, HP_BAR.y);
+    if (!dead) hpBar(frame, unit, bw, HP_BAR.h, 0, 0, mine ? new Color(46, 159, 96) : new Color(197, 53, 61));
     const left = dead ? Math.max(0, (unit.respawnRound as number) - S().round) : 0;
-    const hpLine = dead ? (left > 0 ? `Hồi sinh sau ${left} vòng` : "Hồi sinh vòng này") : `${Math.round(unit.hp)} / ${unit.base.maxHp}${sh > 0 ? ` · khiên ${Math.round(sh)}` : ""}`;
-    const hpText = text(frame, hpLine, 0, 0, { size: sh > 0 || dead ? 13 : 14, title: true, width: bw - 6 });
-    const hpLabel = hpText.getComponent(Label);
-    if (hpLabel) ((hpLabel.enableOutline = true), (hpLabel.outlineColor = new Color(0, 0, 0, 255)), (hpLabel.outlineWidth = 2));
+    const hpLine = dead ? (left > 0 ? `Hồi sinh sau ${left} vòng` : "Hồi sinh vòng này") : sh > 0 ? `${Math.round(unit.hp)}/${unit.base.maxHp} +${Math.round(sh)}` : `${Math.round(unit.hp)} / ${unit.base.maxHp}`;
+    text(frame, hpLine, 0, 0, dead ? { size: 12, bold: true, width: bw - 6, outline: 2 } : { size: sh > 0 ? 15 : 17, num: true, width: bw - 6, outline: 2 });
     // the chosen target: gold ring (above) + "MỤC TIÊU"; a chain link aiming here: gold "MỤC TIÊU · LÁ n" (outside the top edge)
-    const aims = chainAims.get(unit.uid);
+    const aims = shown || staging ? undefined : chainAims.get(unit.uid);
     // v4: the tag sits INSIDE the card's top frame, right of the role icon (outside the top edge it covered the cell-mark
     // outline, the zone bands and the lane labels); it never reaches the face
     const TAG_X = 24;
-    const TAG_Y = CARD_H / 2 - 20;
+    const TAG_Y = 104; // the frame's top bar, between the art window and the crest
     if (!look.chosen && click && look.targeting && aiming) {
       const tag = rect(card, 112, 24, TAG_X, TAG_Y, V.teal, new Color(6, 35, 31, 255), 6, 1.5);
-      text(tag, "CHẠM ĐỂ NHẮM", 0, 0, { size: 12, title: true, color: new Color(6, 35, 31, 255) });
+      text(tag, "Chạm để nhắm", 0, 0, { size: 13, title: true, color: new Color(6, 35, 31, 255) });
     } else if (look.chosen || aims) {
-      const label = look.chosen ? "MỤC TIÊU" : `MỤC TIÊU · LÁ ${aims?.join(", ")}`;
+      const label = look.chosen ? "Mục tiêu" : `Mục tiêu · lá ${aims?.join(", ")}`;
       const w = Math.min(CARD_W - 60, label.length * 7.6 + 18);
       const tag = rect(card, w, 24, CARD_W / 2 - 10 - w / 2, TAG_Y, V.gold, V.ink, 6, 1.5);
-      text(tag, label, 0, 0, { size: 12, title: true, color: V.ink, width: w - 6 });
+      text(tag, label, 0, 0, { size: 13, title: true, color: V.ink, width: w - 6 });
     }
-    peekAt(card, () => ({ kind: "unit", uid: unit.uid }));
-    if (click) onTap(card, click);
+    onTap(card, () => {
+      if (look.targeting) click?.();
+      else openHero(unit, click);
+    });
   };
 
 
@@ -1080,8 +1064,9 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
 
   /** Painted status icons (resources/status/, docs/VFX.md "Luật trình bày trạng thái"): they win over the source skill's icon. */
   const STATUS_ICON: Record<string, string> = {
-    stun: "status/stun", silence: "status/silence", root: "status/root", blind: "status/blind", charm: "status/charm",
-    "borvik.frostmark": "status/frost", "ravessa.shadow": "status/shadow", "malus.pollen": "status/pollen",
+    // set A (owner pick 2026-12-10, art/status-icons/v3): round painted badges; old object icons stay for cc-looks.ts
+    stun: "status/badge/stun", silence: "status/badge/silence", root: "status/badge/root", blind: "status/badge/blind", charm: "status/badge/charm",
+    "borvik.frostmark": "status/badge/frost", "ravessa.shadow": "status/shadow", "malus.pollen": "status/pollen",
   };
   /** Statuses an item applies (source = the wearer, no skill id), by the items that apply them (LIST.md). */
   const ITEM_STATUS: Record<string, string[]> = { grievous: ["quy_thu"], "item.mat_na_liandry.ashes": ["mat_na_liandry"] };
@@ -1350,91 +1335,63 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
    * A card stack beside the field (Yu-Gi-Oh deck / graveyard): a pile zone in the mat, the stack's thickness by its count,
    * a card back (or the grave's top card face up) and its count; a label under it.
    */
-  const pile = (parent: Node, x: number, y: number, w: number, h: number, back: "deck" | "skill" | "grave" | "foe", count: number, label: string, top?: Card, side?: Side, sub?: string): Node => {
-    image(parent, "skin/board/zone-pile", w + 16, h + 20, x, y);
-    const layers = back === "skill" ? 3 : Math.min(6, Math.ceil(count / 6));
-    for (let i = layers; i > 0; i--) rect(parent, w - 4, h - 4, x + i * 1.6, y - i * 2.2, new Color(10, 12, 22, 255), alpha(V.gold, 120), 6, 1);
-    let node: Node;
-    if (back === "grave") {
-      node = box("grave", parent, w, h, x, y);
-      if (top) {
-        drawCard(node, faceOf(top), w - 4, 0, 0);
-        if (side) peekAt(node, () => ({ kind: "card", card: top, side }));
-      } else {
-        rect(node, w - 8, h - 8, 0, 0, alpha(V.bg, 120), alpha(V.line, 200), 6, 1);
-        text(node, "Trống", 0, 0, { size: 14, color: V.dim });
+  const pile = (parent: Node, x: number, y: number, w: number, h: number, back: "deck" | "grave" | "foe", count: number, label: string, top?: Card, side?: Side): Node => {
+    const node = box("pile-" + back, parent, w, h, x, y);
+    if (back !== "grave") {
+      const me = bottomSide();
+      const owner = back === "foe" ? (me === "A" ? "B" : "A") : me;
+      for (let i = Math.min(3, Math.ceil(count / 8)); i >= 0; i--) {
+        if (count) drawCardBack(node, w, -i * 2, i * 3, backArt(owner));
+        else skin(node, "moon/panel", w, h, 0, 0, 0.26);
       }
-      const badge = rect(node, 56, 22, 0, -h / 2 + 16, alpha(V.bg, 235), alpha(V.gold, 160), 11, 1);
-      text(badge, `${count} lá`, 0, 0, { size: 13, title: true });
-    } else {
-      node = kit(parent, back === "skill" ? "cards/back-skill" : "cards/back-deck", w, h, x, y, 0.3);
-      if (back === "foe") rect(node, w - 8, h - 8, 0, 0, alpha(new Color(90, 20, 30, 255), 110), undefined, 6, 0);
-      const plate = rect(node, w * 0.72, 32, 0, 0, alpha(V.bg, 215), alpha(V.gold, 150), 8, 1);
-      text(plate, back === "skill" ? "Q E R" : String(count), 0, 0, { size: back === "skill" ? 18 : 24, title: true });
-    }
-    text(parent, label, x, y - h / 2 - 16, { size: 13, title: true, color: back === "foe" ? new Color(255, 179, 182, 255) : new Color(214, 190, 140, 255) });
-    if (sub) text(parent, sub, x, y - h / 2 - 32, { size: 12, color: V.muted, width: 130 });
+    } else if (top) {
+      drawShortCard(node, faceOf(top), w);
+      if (side) peekAt(node, () => ({ kind: "card", card: top, side }));
+    } else skin(node, "moon/panel", w, h, 0, 0, 0.26);
+    const badge = image(node, "skin/moon/medal", 45, 45, 0, count ? -h / 2 + 10 : 0);
+    text(badge, String(count), 0, 0, { size: 22, num: true });
+    text(parent, label, x, y - h / 2 - 29, { size: 21, title: true, color: new Color(255, 240, 212) });
     return node;
   };
 
-  /** A player plate in a corner: lead portrait, name, lives, mana (ours big, with the regen). */
-  const plate = (side: Side, me: Side, x: number, y: number, w: number, h: number): void => {
-    const state = S();
-    const mine = side === me;
-    const p = state.players[side];
-    const color = mine ? V.blue : V.red;
-    rect(board, w, h, x, y, alpha(new Color(8, 12, 26, 255), 225), alpha(color, 160), 14, 2);
-    image(board, "skin/board/plate", w + 8, h + 8, x, y).addComponent(UIOpacity).opacity = 120;
-    const lead = p.roster[0];
-    const r = mine ? 40 : 34;
-    const fx = x - w / 2 + r + 16;
-    const fy = mine ? y + 26 : y + 4;
-    const face = rect(board, r * 2 + 4, r * 2 + 4, fx, fy, V.bg, color, r + 2, 3);
-    if (lead) {
-      const clip = box("face-clip", face, r * 2, r * 2, 0, 0);
-      clip.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
-      image(clip, `art/heroes/${lead}/portrait`, r * 2, r * 2, 0, 0);
-    }
-    const lx = fx + r + 14;
-    const tw = w - (lx - (x - w / 2)) - 14;
-    text(board, sideLabel(side), lx + tw / 2, fy + 20, { size: 20, title: true, align: "left", width: tw });
-    text(board, `Mạng ${RULES.lives - p.livesLost}/${RULES.lives}`, lx + tw / 2, fy - 4, { size: 13, title: true, color: mine ? new Color(169, 203, 255, 255) : new Color(255, 179, 182, 255), align: "left", width: tw });
-    pips(board, p.livesLost, lx + 104, fy - 4, color);
-    const barW = mine ? w - 40 : tw;
-    const bx = mine ? x : lx + tw / 2;
-    const by = mine ? y - 52 : fy - 28;
-    kitBar(board, "bars/mana-frame", "bars/mana-fill", barW, mine ? 22 : 14, bx, by, p.mana / RULES.mana.max, 0.25);
-    if (mine) {
-      text(board, `MANA ĐỘI  ${p.mana} / ${RULES.mana.max}`, x - w / 2 + 20 + 110, by + 24, { size: 15, title: true, align: "left", width: 220, color: new Color(169, 203, 255, 255) });
-      text(board, `+${RULES.mana.regen} mỗi lượt`, x + w / 2 - 20 - 80, by + 24, { size: 13, color: V.muted, align: "right", width: 160 });
-    } else text(board, `Mana ${p.mana}/${RULES.mana.max}`, x + w / 2 - 70, fy + 20, { size: 13, title: true, color: new Color(169, 203, 255, 255), align: "right", width: 120 });
+  /** Lives as kit5 hearts (owner lock 1: same pips both sides, lost lives dark), from x, `size` px each. */
+  const hearts = (lost: number, x: number, y: number, size = 21): void => {
+    for (let i = 0; i < RULES.lives; i++) kit(board, i < RULES.lives - lost ? "kit5/bar/pip-on" : "kit5/bar/pip-off", size, size, x + size / 2 + i * (size + 3), y);
   };
 
-  /** Both sides beside the field: plates in the left corners, card stacks next to the field, the enemy hand, token slots. */
+  const levels: Record<Side, { value?: number }> = { A: {}, B: {} };
+  const plate = (side: Side, x: number, y: number): void => {
+    const p = S().players[side];
+    skin(board, "moon/label", 328, 86, x, y);
+    const ring = image(board, "skin/moon/medal", 106, 106, x - 154, y);
+    const lead = p.roster[0];
+    if (lead) {
+      const clip = box("face-clip", ring, 94, 94);
+      clip.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
+      image(clip, "art/heroes/" + lead + "/portrait", 94, 94);
+    }
+    text(board, ellipsize(sideLabel(side), 14), x + 6, y + 16, { size: 25, title: true, color: new Color(255, 236, 207), align: "left", width: 190 });
+    hearts(p.livesLost, x - 89, y - 17, 22);
+    manaOrb(board, p.mana, RULES.mana.max, x + 157, y, 0.71, levels[side]);
+  };
+
   const drawSides = (state: GameState, me: Side, foe: Side): void => {
     const p = state.players[foe];
-    plate(foe, me, COL.left, 470, 440, 92);
-    plate(me, me, COL.left, -452, 440, 156);
-    // enemy hand: card backs fanned along the TOP edge, centred over their row, partly off-screen (mirror of ours)
+    plate(foe, -739, 479);
+    plate(me, -739, -436);
     const n = p.hand.length;
-    const step = Math.min(92, 560 / Math.max(1, n));
+    const step = Math.min(46, 310 / Math.max(n - 1, 1));
     for (let i = 0; i < n; i++) {
-      const mid = i - (n - 1) / 2;
-      const back = drawCardBack(board, FOE_HAND.w, FOE_HAND.x + mid * step, FOE_HAND.y + mid * mid * Math.min(4, 24 / Math.max(1, n)));
-      back.angle = 180 + mid * Math.min(3.2, 14 / Math.max(1, n));
+      const offset = i - (n - 1) / 2;
+      const back = drawCardBack(board, FOE_HAND.w, FOE_HAND.x + offset * step, FOE_HAND.y + Math.abs(offset) * 3, backArt(foe));
+      back.angle = offset * 3;
     }
-    if (n > 0) {
-      const chip = rect(board, 150, 24, FOE_HAND.x - ((n - 1) / 2) * step - FOE_HAND.w / 2 - 84, 500, alpha(new Color(8, 12, 26, 255), 220), alpha(V.red, 160), 12, 1);
-      text(chip, `Tay đối thủ · ${n} lá`, 0, 0, { size: 13, title: true, color: new Color(255, 179, 182, 255), width: 146 });
-    }
-    pile(board, PILE.foeDeck.x, PILE.foeDeck.y, STACK.w, STACK.h, "foe", p.deck.length, "BỘ BÀI");
-    pile(board, PILE.foeGrave.x, PILE.foeGrave.y, STACK.w, STACK.h, "grave", p.grave.length, "MỘ", p.grave.at(-1), foe);
-    // ours: the two draw piles (two-source Draw Phase) and the grave
-    const drawing = match.legal().some((a) => a.type === "chooseDraw") && !shown && !locked;
-    if (drawing) for (const at of [PILE.deck, PILE.skill]) rect(board, STACK.w + 22, STACK.h + 26, at.x, at.y, alpha(V.teal, 60), V.teal, 12, 3);
-    pile(board, PILE.deck.x, PILE.deck.y, STACK.w, STACK.h, "deck", state.players[me].deck.length, "BỘ BÀI", undefined, undefined, `${RULES.deckDraw} phép / đồ`);
-    pile(board, PILE.skill.x, PILE.skill.y, STACK.w, STACK.h, "skill", 0, "CHIÊU", undefined, undefined, "1 chiêu + 1 đánh");
-    pile(board, PILE.grave.x, PILE.grave.y, STACK.w, STACK.h, "grave", state.players[me].grave.length, "MỘ", state.players[me].grave.at(-1), me);
+    if (state.chain.length && !shown && !staging) return;
+    pile(board, PILE.foeDeck.x, PILE.foeDeck.y, STACK.w, STACK.h, "foe", p.deck.length, "Bộ bài");
+    pile(board, PILE.foeGrave.x, PILE.foeGrave.y, STACK.w, STACK.h, "grave", p.grave.length, "Mộ", p.grave.at(-1), foe);
+    // The extra card is generated, so only the real deck has a draw pile.
+    pile(board, PILE.deck.x, PILE.deck.y, STACK.w, STACK.h, "deck", state.players[me].deck.length, "Bộ bài");
+    pile(board, PILE.grave.x, PILE.grave.y, STACK.w, STACK.h, "grave", state.players[me].grave.length, "Mộ", state.players[me].grave.at(-1), me);
   };
 
   /** A hero that is not on the board (the bench, the draft) as a unit-shaped record for the detail panel. */
@@ -1468,9 +1425,9 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   /** A card shown big in the left panel with its whole text, numbers worked out for its caster. */
   const drawCardDetail = (card: Card, side: Side): void => {
     rect(detail, 320, 750, LEFT_X, 80, alpha(V.bg, 250), undefined, 16, 0);
-    const panel = skin(detail, "panel", 330, 760, LEFT_X, 80, 0.35);
+    const panel = skin(detail, "moon/panel", 330, 760, LEFT_X, 80, 0.35);
     const face = faceOf(card);
-    drawCard(panel, { ...face, desc: undefined }, 250, 0, 160);
+    drawShortCard(panel, face, 250, 0, 160);
     let full = face.desc ?? "";
     let header = face.type ?? "";
     if (card.kind === "skill") {
@@ -1479,7 +1436,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       full = body ?? "";
     } else if (card.kind === "spell") {
       const spell = host.spells.get(card.spellId);
-      header = `${spell?.speed === "quick" ? "Phép Nhanh" : "Phép Thường"} · ${typeof spell?.cost === "number" ? `${spell.cost} mana` : "mana theo lúc dùng"}`;
+      header = `${spell?.speed === "quick" ? "Phép Nhanh" : "Phép Thường"} · không tốn mana`;
       full = SKILL_TEXT[`spell:${card.spellId}`] ?? "";
     }
     if (card.kind === "item") {
@@ -1503,78 +1460,175 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   /** One icon of a card explained in the left panel: the icon big, its name, what it is, what it does. */
   const drawInfoDetail = (info: Info): void => {
     rect(detail, 320, 460, LEFT_X, 120, alpha(V.bg, 250), undefined, 16, 0);
-    const panel = skin(detail, "panel", 330, 470, LEFT_X, 120, 0.35);
+    const panel = skin(detail, "moon/panel", 330, 470, LEFT_X, 120, 0.35);
     if (info.icon) image(panel, info.icon, 112, 112, 0, 140);
     text(panel, info.title, 0, info.icon ? 60 : 160, { size: 24, title: true, color: C.gold, width: 290 });
     if (info.sub) text(panel, info.sub, 0, info.icon ? 28 : 128, { size: 15, color: C.muted, width: 290 });
     if (info.body) text(panel, info.body, 0, (info.icon ? -10 : 90) - Math.max(0, Math.ceil(info.body.length / 34) - 1) * 10, { size: 16, width: 290, align: "left" });
   };
 
-  const drawInspector = (unit: Unit | undefined): void => {
-    rect(detail, 320, 750, LEFT_X, 80, alpha(V.bg, 250), undefined, 16, 0);
-    const panel = skin(detail, "panel", 330, 760, LEFT_X, 80, 0.35);
-    if (!unit) {
-      text(panel, "Rê chuột lên một lá hoặc một tướng để xem", 0, 0, { size: 18, color: C.muted, width: 280 });
-      return;
-    }
+  const drawInspector = (unit: Unit): void => {
+    const preview = skin(detail, "moon/panel", 310, 454, LEFT_X, 80);
+    image(preview, "art/heroes/" + unit.heroId + "/card", 270, 270, 0, 68);
+    text(preview, heroName(unit.heroId), 0, -102, { title: true, size: 32 });
+    text(preview, ROLE[unit.role], 0, -146, { italic: true, size: 23 });
+    text(preview, "Máu " + unit.base.maxHp + "   ·   Công " + unit.base.ad, 0, -186, { size: 19 });
+  };
+
+  // One inspector for the portrait, role, worn item and status taps.
+  const openHero = (unit: Unit, action?: () => void): void => {
     const hero = host.heroes.get(unit.heroId);
-    const plate = rect(panel, 270, 36, 0, 345, alpha(C.bg, 220), C.gold, 16, 1);
-    text(plate, (hero?.name ?? unit.heroId).toUpperCase(), 0, 0, { size: 18, title: true, color: C.gold });
-    skin(panel, unit.side === bottomSide() ? "slot-ally" : "slot-enemy", 112, 112, -90, 255, 0.3);
-    image(panel, `art/heroes/${unit.heroId}/portrait`, 100, 100, -90, 255);
-    text(panel, hero?.name ?? unit.heroId, 50, 290, { size: 24, title: true });
-    image(panel, `skin/roles/${unit.role}`, 28, 28, 2, 262);
-    text(panel, ROLE[unit.role] ?? unit.role, 62, 262, { size: 16, color: C.gold });
-    text(panel, DAMAGE[unit.damageType] ?? "", 50, 238, { size: 13, color: C.muted });
-    text(panel, sideLabel(unit.side), 50, 216, { size: 13, color: unit.side === bottomSide() ? C.ally : C.enemy });
-    hpBar(panel, unit, 270, 14, 0, 180, unit.side === bottomSide() ? C.teal : C.enemy);
-    const sh = [unit.shield, unit.shieldPhysical ?? 0, unit.shieldMagic ?? 0];
-    text(panel, `${Math.round(unit.hp)}/${unit.base.maxHp} máu${sh[0] ? ` · khiên ${Math.round(sh[0])}` : ""}${sh[1] ? ` · khiên VL ${Math.round(sh[1])}` : ""}${sh[2] ? ` · khiên phép ${Math.round(sh[2])}` : ""}`, 0, 158, { size: 13, width: 290 });
-    const stats: [string, number][] = [["Công", unit.base.ad], ["Phép", unit.base.ap], ["Giáp", unit.base.armor], ["KPhép", unit.base.mr]];
-    rect(panel, 280, 62, 0, 108, alpha(C.bg, 180), C.line, 6, 1);
-    stats.forEach(([label, v], i) => {
-      const sx = -105 + i * 70;
-      text(panel, label, sx, 124, { size: 13, color: C.muted });
-      text(panel, String(Math.round(v)), sx, 98, { size: 22, title: true });
-    });
-    // Worn items (RULES.itemSlots): an icon each, hovering shows the item in the left panel's card view.
-    const worn = unit.items ?? [];
+    if (!hero || staging || shown || selection && selection.kind !== "summon") return;
+    clear(detail);
+    peek = null;
+    hideFxTip();
+    hideTooltip();
+    const close = (): void => {
+      clear(inspector);
+      inspectVisible?.(false);
+    };
+    close();
+    inspectVisible?.(true);
+    const shade = veil(inspector, close, 194);
+    const opacity = shade.addComponent(UIOpacity);
+    opacity.opacity = 0;
+    tween(opacity).to(0.16, { opacity: 255 }).start();
+    const panel = skin(inspector, "moon/panel", 1500, 860);
+    panel.on(Node.EventType.TOUCH_END, (e: EventTouch) => { e.propagationStopped = true; });
+    panel.setScale(0.955, 0.955);
+    tween(panel).to(0.2, { scale: new Vec3(1, 1, 1) }, { easing: "cubicOut" }).start();
+    const ivory = new Color(250, 232, 205);
+    const art = "art/heroes/" + unit.heroId + "/";
+    const portrait = box("illustration", panel, 638, 816, -409, 0);
+    portrait.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+    image(portrait, art + (unit.heroId === "sangrath" && SANGRATH_STUDY ? "splash" : "card"), 816, 816);
+    // Soft falloff behind the name and the gear without a second nested frame.
+    const fade = box("falloff", portrait, 638, 816).addComponent(Graphics);
+    for (let i = 0; i < 80; i++) {
+      fade.fillColor = new Color(12, 12, 26, Math.round(244 * Math.pow(1 - i / 80, 0.94)));
+      fade.rect(-319, -408 + i * 9, 638, 9);
+      fade.fill();
+    }
+    skin(panel, "moon/rim", 1500, 860);
+    const cross = box("close", panel, 74, 74, 700, 377);
+    text(cross, "×", 0, 0, { system: true, color: ivory, size: 46 });
+    onTap(cross, close);
+    text(panel, hero.name, -400, -90, { size: 73, title: true, width: 556, align: "left", color: ivory, outline: 1 });
+    text(panel, ROLE[unit.role] + "  ·  Ô " + (unit.lane + 1) + "  ·  " + sideLabel(unit.side), -400, -158, { size: 31, italic: true, width: 556, align: "left", color: ivory });
+    const sh = unit.shield + (unit.shieldMagic ?? 0) + (unit.shieldPhysical ?? 0);
+    hpBar(panel, unit, 472, 36, -442, -221, unit.side === bottomSide() ? new Color(43, 146, 86) : C.enemy);
+    text(panel, Math.round(unit.hp) + " / " + unit.base.maxHp + (sh ? "  +" + Math.round(sh) : ""), -442, -220, { num: true, size: 26 });
+    const copy = box("description", panel, 735, 205, 316, -149);
+    let restoreSkill = (): void => {};
+    const describe = (name: string, sub: string, body: string): void => {
+      clear(copy);
+      text(copy, name, -100, 62, { size: name.length > 25 ? 28 : 37, italic: true, color: ivory, align: "left", width: 526 });
+      text(copy, sub, 265, 62, { size: 23, color: ivory, width: 198, align: "right" });
+      const desc = text(copy, body, 0, -40, { size: 23, width: 728, align: "left" });
+      const label = desc.getComponent(Label)!;
+      label.overflow = Label.Overflow.SHRINK;
+      label.verticalAlign = Label.VerticalAlign.TOP;
+      desc.getComponent(UITransform)!.setContentSize(728, 130);
+    };
     for (let i = 0; i < RULES.itemSlots; i++) {
-      const itemId = worn[i];
-      const ix = 60 + i * 44;
-      const slot = rect(panel, 38, 38, ix, 55, alpha(C.bg, 220), itemId ? C.gold : C.line, 6, 1);
-      if (itemId) {
-        image(slot, `art/cards/${itemId}`, 34, 34, 0, 0);
-        peekAt(slot, () => ({ kind: "card", card: { cid: `worn-${itemId}`, kind: "item", itemId }, side: unit.side }));
-      }
+      const id = unit.items?.[i];
+      const cell = rect(panel, 94, 94, -631 + i * 111, -322, new Color(19, 19, 33, 195), alpha(ivory, id ? 220 : 90), 0, 2);
+      if (!id) continue;
+      image(cell, "art/cards/" + id, 90, 90);
+      onTap(cell, () => {
+        const item = faceOf({ kind: "item", itemId: id, cid: "worn-" + i });
+        focus.setPosition(-631 + i * 111, -322);
+        const remove = match.legal().find(a => a.type === "unequip" && a.unitUid === unit.uid && a.slot === i && a.itemId === id);
+        const preview = remove && tryAction(match.world, unit.side, remove);
+        const next = preview?.state.units.find(u => u.uid === unit.uid);
+        if (!remove || !next) {
+          const mine = unit.side === personSide;
+          const why = unit.hp <= Math.round((world.host.items.get(id)?.stats.maxHp ?? 0) * RULES.itemScale.maxHp)
+            ? "Không đủ Máu để gỡ." : "Gỡ trong lượt của mình khi chuỗi đã kết thúc.";
+          describe(item.name, "Trang bị", (mine ? why + "\n" : "") + (item.desc ?? ""));
+          return;
+        }
+        const values = (u: Unit) => [
+          u.base.ad, u.base.ap, u.base.armor, u.base.mr, u.hp, u.base.maxHp,
+          u.base.attackSpeed ?? RULES.baseAttackSpeed, Math.round(100 * critChanceOf(world, u))
+        ].map(v => Number(v.toFixed(2)));
+        const a = values(unit), b = values(next);
+        const changes = ["Công", "Phép", "Giáp", "Kháng phép", "Máu", "Máu tối đa", "Tốc đánh", "Chí mạng"]
+          .flatMap((name, j) => {
+            const suffix = j === 7 ? "%" : "";
+            return a[j] === b[j] ? [] : [name + " " + a[j] + suffix + " → " + b[j] + suffix];
+          });
+        clear(copy);
+        text(copy, item.name, -191, 62, { size: 30, italic: true, color: ivory, width: 344, align: "left" });
+        arenaButton(copy, "Hủy", 112, 60, 78, 61, restoreSkill, "ghost", true, 23);
+        arenaButton(copy, "Gỡ về tay", 212, 60, 256, 61, () => { close(); play(remove); }, "gold", true, 24);
+        const detail = text(copy, changes.join("     ·     ") || "Trang bị sẽ trở về tay.", 0, -7, { size: 24, width: 728, align: "left" });
+        detail.getComponent(Label)!.overflow = Label.Overflow.SHRINK;
+        detail.getComponent(UITransform)!.setContentSize(728, 64);
+        const info = text(copy, item.desc ?? "", 0, -66, { size: 21, width: 728, align: "left", color: alpha(ivory, 207) });
+        info.getComponent(Label)!.overflow = Label.Overflow.SHRINK;
+        info.getComponent(UITransform)!.setContentSize(728, 52);
+      });
     }
-    text(panel, "KỸ NĂNG", -95, 55, { size: 18, title: true, color: C.gold });
-    const slots: ["p" | "q" | "e" | "r", string, string][] = [["p", "Nội tại", ""]];
-    if (hero) for (const slot of ["Q", "E", "R"] as const) {
-      const s = hero.skills[slot];
-      slots.push([slot.toLowerCase() as "q" | "e" | "r", `${slot} · ${s.name}`, `${typeof s.cost === "number" ? `${s.cost} mana` : "mana theo lúc dùng"}${s.speed === "quick" ? " · Quick" : ""}`]);
-    }
-    slots.forEach(([slot, title, sub], i) => {
-      const y = 10 - i * 66;
-      skin(panel, "slot-steel", 56, 56, -120, y, 0.25);
-      image(panel, `art/heroes/${unit.heroId}/${slot}`, 50, 50, -120, y);
-      text(panel, title, 30, y + 10, { size: 16, title: true, align: "left", width: 210 });
-      if (sub) text(panel, sub, 30, y - 14, { size: 13, color: C.muted, align: "left", width: 210 });
-      // Hovering a row explains the skill with this unit's numbers.
-      const row = rect(panel, 300, 60, 0, y, alpha(C.bg, 1), undefined, 4);
-      const skillId = slot === "p" ? `${unit.heroId}.p` : hero?.skills[slot.toUpperCase() as "Q" | "E" | "R"].id;
-      if (skillId) {
-        hover(
-          row,
-          () => (slot === "p" ? ["Nội tại", explain(SKILL_TEXT[skillId], unit.base)] : skillLines(skillId, unit.heroId, unit.side)),
-          LEFT_X + 200,
-          120 + y,
-        );
-      }
+    if (action) arenaButton(panel, "Hành động", 208, 58, -237, -322, () => { close(); action(); });
+    const rule = (y: number): void => { rect(panel, 730, 1, 316, y, alpha(ivory, 120), undefined, 0, 0); };
+    const b = unit.base;
+    const stats = [
+      ["Công kích", b.ad], ["Tốc độ đánh", Number((b.attackSpeed ?? RULES.baseAttackSpeed).toFixed(2)) + "×"],
+      ["Phép thuật", b.ap], ["Chí mạng", Math.round(100 * critChanceOf(world, unit)) + "%"],
+      ["Giáp", b.armor], ["Máu tối đa", b.maxHp], ["Kháng phép", b.mr], ["Sát thương", unit.damageType === "magic" ? "Phép" : "Vật lý"]
+    ] as const;
+    stats.forEach(([name, value], i) => {
+      const x = -48 + i % 2 * 383;
+      const y = 344 - Math.floor(i / 2) * 51;
+      text(panel, name, x + 102, y, { title: true, size: 26, width: 204, align: "left" });
+      text(panel, String(typeof value === "number" ? Math.round(value) : value), x + 268, y, { title: true, color: ivory, size: 28, width: 119, align: "right" });
     });
-    text(panel, "HIỆU ỨNG ĐANG CHỊU", -50, -268, { size: 16, title: true, color: C.gold });
-    const effects = unit.statuses.map((s) => `${host.statuses.get(s.id)?.name ?? s.id}${s.turns > 99 ? "" : ` (${s.turns} lượt)`}`);
-    text(panel, effects.join(" · ") || "Không có", 0, -300, { size: 14, color: effects.length ? C.teal : C.muted, width: 290 });
+    rule(154);
+    const focus = skin(panel, "moon/selection", 119, 119, 226, 75);
+    (["P", "Q", "E", "R"] as const).forEach((key, i) => {
+      const x = 46 + 180 * i;
+      const icon = rect(panel, 98, 98, x, 75, V.bg, alpha(ivory, 190), 0, 2);
+      image(icon, art + key.toLowerCase(), 94, 94);
+      text(panel, key, x, 4, { title: true, size: 26, color: ivory });
+      const show = (): void => {
+        restoreSkill = show;
+        focus.setPosition(x, 75);
+        const skill = key === "P" ? null : hero.skills[key];
+        const id = skill?.id ?? unit.heroId + ".p";
+        const mana = typeof skill?.cost === "number" ? skill.cost : SHEET_MANA[id];
+        const cost = !skill ? "Nội tại" : mana === undefined ? "Theo lúc dùng" : mana + " mana";
+        describe(SKILL_NAMES[id] ?? skill?.name ?? "Nội tại " + hero.name, cost, explain(SKILL_TEXT[id], b) || "");
+      };
+      onTap(icon, show);
+      if (key === "Q") show();
+    });
+    rule(-24);
+    const layers = effectLayers(S()).filter(l => l.uids.includes(unit.uid));
+    const own = effectsOf(unit).filter(e => !(e.key && groupedMarks(S(), unit).has(e.key)) && !(e.src && layers.some(l => l.key === unit.side + "|" + e.src)));
+    const marks = (S().slotMarks ?? []).filter(m => m.side !== unit.side && m.lane === unit.lane).map(m => {
+      const owner = unitBy(m.ownerUid);
+      const slot = m.source === "passive" ? "p" : (m.source ?? skillOf(m.skillId)?.slot ?? "P").toLowerCase();
+      return { icon: owner ? "art/heroes/" + owner.heroId + "/" + slot : null, name: skillOf(m.skillId)?.name ?? "Dấu Tên", detail: Math.round(m.amount) + " sát thương vào đầu pha Chuẩn bị." };
+    });
+    const groups = [
+      { title: "Tướng", entries: own },
+      { title: "Ô " + (unit.lane + 1), entries: marks },
+      { title: "Sân", entries: layers.map(l => ({ icon: l.icon, name: l.name, detail: l.body })) },
+    ].filter(group => group.entries.length);
+    groups.forEach(({ title, entries }, row) => {
+      const y = -242 - row * 64;
+      rule(y + 33);
+      text(panel, title, 9, y, { title: true, color: ivory, width: 114, size: 25, align: "left" });
+      const gap = Math.min(60, 584 / entries.length);
+      entries.forEach((entry, i) => {
+        const d = gap - 6;
+        const tile = rect(panel, d, d, 101 + gap * i, y, V.bg, alpha(ivory, 168), 1, 1);
+        if (entry.icon) image(tile, entry.icon, d - 3, d - 3);
+        else text(tile, entry.name[0], 0, 0, { title: true });
+        onTap(tile, () => { restoreSkill(); describe(entry.name, title, entry.detail ?? ""); });
+      });
+    });
   };
 
   /**
@@ -1595,22 +1649,10 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const colPanel = (span: { top: number; bottom: number }, title: string, note?: string, noteColor: Color = V.muted): number => {
     const h = span.top - span.bottom;
     const cy = (span.top + span.bottom) / 2;
-    rect(board, PANEL_W, h, COL.right, cy, alpha(new Color(8, 12, 26, 255), 215), alpha(V.gold, 110), 12, 1.5);
-    text(board, title, COL.right - PANEL_W / 2 + 16 + 90, span.top - 20, { size: 15, title: true, color: V.gold, align: "left", width: 180 });
-    if (note) text(board, note, COL.right + PANEL_W / 2 - 16 - 80, span.top - 20, { size: 12, title: true, color: noteColor, align: "right", width: 160 });
+    skin(board, "moon/panel", PANEL_W + 12, h, COL.right, cy);
+    text(board, title, COL.right - PANEL_W / 2 + 22 + 90, span.top - 22, { size: 21, gold: true, align: "left", width: 180 });
+    void note, noteColor; // show, don't tell (lock 2b): no notes beside the panel titles
     return cy;
-  };
-
-  /** The log (right column): as many latest lines as fit; "Xem cả trận" opens the whole match. */
-  const drawLog = (state: GameState): void => {
-    const span = rightSpans(state.chain.length > 0).log;
-    colPanel(span, "NHẬT KÝ");
-    const more = text(board, "Xem cả trận ›", COL.right + PANEL_W / 2 - 16 - 60, span.top - 20, { size: 12, title: true, color: V.teal, align: "right", width: 120 });
-    onTap(more, () => ((showLog = true), render()));
-    const rows = Math.floor((span.top - span.bottom - 50) / 24);
-    const lines = state.log.slice(-rows);
-    lines.forEach((line, i) => text(board, ellipsize(prettyLog(line), 46), COL.right, span.top - 52 - i * 24, { size: 13, width: PANEL_W - 32, color: new Color(205, 212, 226, 255), align: "left" }));
-    if (!lines.length) text(board, "Chưa có gì", COL.right, (span.top + span.bottom) / 2 - 10, { size: 13, color: V.dim });
   };
 
   /** The answer timer: when it started for which chain, and the nodes the 1-second tick updates. */
@@ -1652,7 +1694,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const { ring, label, status } = timerNodes;
     if (ring?.isValid) drawRing(ring, left);
     if (label?.isValid) (label.getComponent(Label) as Label).string = String(left);
-    if (status?.isValid) (status.getComponent(Label) as Label).string = aiming ? `Chọn mục tiêu: chạm 1 tướng đang sáng · còn ${left} giây` : `Tới bạn trả lời · còn ${left} giây`;
+    if (status?.isValid) (status.getComponent(Label) as Label).string = "Chọn mục tiêu";
     if (left <= 0 && !shown && !locked) {
       const pass = match.legal().find((a) => a.type === "pass");
       answer = null;
@@ -1664,39 +1706,99 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     }
   }, 250);
 
+  /**
+   * While the chain stage is up (lock 4.5, reference c4 v=4): every status icon on a hero, and the whole cards of the units the
+   * playing link is about (its caster and targets), move above the stage's dim, keeping their place on screen.
+   */
+  const raiseOverStage = (): void => {
+    if (!staging || !liftNode?.isValid) return;
+    const lift = liftNode;
+    const slots = (n: Node): Node[] => n.children.flatMap((c) => (c.name === "fx-slot" ? [c] : slots(c)));
+    for (const [uid, card] of unitCards) {
+      if (focus?.includes(uid)) card.setParent(lift, true);
+      else for (const slot of slots(card)) slot.setParent(lift, true);
+    }
+  };
+
+  /** "Phép của bạn" / "Phép của Bot": who played a spell link (lock section 3). */
+  const spellOwner = (side: Side): string => {
+    const label = sideLabel(side);
+    return `Phép của ${label === "Bạn" ? "bạn" : label}`;
+  };
+  /** Who played a link, as a face chip: the caster hero's portrait (round), or the player's avatar (rounded square) for a spell. */
+  const linkChip = (link: ChainLink, state: GameState): { path: string; round: boolean } | null => {
+    if (link.spell) {
+      const lead = state.players[link.side].roster[0];
+      return lead ? { path: `art/heroes/${lead}/portrait`, round: false } : null;
+    }
+    const heroId = state.units.find((u) => u.uid === link.casterUid)?.heroId;
+    return heroId && host.heroes.has(heroId) ? { path: `art/heroes/${heroId}/portrait`, round: true } : null;
+  };
+  /** The card face a chain link shows on the stage: the card played for it, else a face built from the link. */
+  const linkFace = (link: ChainLink, state: GameState): CardFace => {
+    const cards = (["A", "B"] as const).flatMap((sd) => [...state.players[sd].grave, ...state.players[sd].hand]);
+    const played = link.cardCid ? cards.find((c) => c.cid === link.cardCid) : undefined;
+    if (played) return { ...faceOf(played), nameScale: 1.55 };
+    if (link.attack) return { ...faceOf({ cid: "", kind: "attack" } as Card), nameScale: 1.55 };
+    if (link.spell) return { ...faceOf({ cid: "", kind: "spell", spellId: link.skillId } as Card), nameScale: 1.55 };
+    const trigger = link.trigger ? host.triggers.get(link.skillId) : undefined;
+    const heroId = state.units.find((u) => u.uid === link.casterUid)?.heroId ?? skillHero(link.skillId);
+    if (trigger || !skillOf(link.skillId)) return { theme: "skill", art: `art/heroes/${heroId}/p`, name: trigger?.name ?? link.skillId, nameScale: 1.55 };
+    return { ...faceOf({ cid: "", kind: "skill", skillId: link.skillId, heroId } as Card), nameScale: 1.55 };
+  };
+  /**
+   * The stage links of a change that resolves a chain of 2+ links (engine `linkResolving` / `linkFizzled`), in resolve order;
+   * null for anything else (a chain of one link resolves on the board, lock 4.4).
+   */
+  const stageLinksOf = (change: Change): StageLink[] | null => {
+    const before = change.before;
+    const out: StageLink[] = [];
+    for (const e of change.events) {
+      if (e.type === "linkResolving") {
+        const link = e.link;
+        const row = Math.min(LINKS_SHOWN - 1, Math.max(0, before.chain.length - e.n));
+        const uids = [link.casterUid, ...link.targetUids].filter((uid) => !!uid);
+        out.push({ seq: out.length, n: e.n, ours: link.side === bottomSide(), face: linkFace(link, before), chip: linkChip(link, before), fizzle: null, from: { x: COL.right, y: LINK.top - row * LINK.step }, uids });
+      } else if (e.type === "linkFizzled" && out.length) {
+        const caster = before.units.find((u) => u.uid === e.link.casterUid);
+        out[out.length - 1].fizzle = { icon: e.cause === "status" && e.statusId ? (STATUS_ICON[e.statusId] ?? null) : null, from: caster ? slotOf(caster.side, caster.lane) : null };
+      }
+    }
+    // a lone link plays here only when it fizzled (the same pieces, smaller, by the chain column); else it resolves on the board
+    return out.length >= 2 || out[0]?.fizzle ? out : null;
+  };
+
   /** The chain panel (right column, beside the field): title + count, the links newest on top (numbered), the status line. */
-  const drawChain = (state: GameState): void => {
+  const drawChain = (state: GameState, legal: Action[]): void => {
     const x = COL.right;
     const chain = state.chain;
     const me = bottomSide();
-    const span = rightSpans(chain.length > 0).chain;
     timerNodes = { ring: null, label: null, status: null };
-    colPanel(span, `CHUỖI · ${chain.length} LÁ`, chain.length ? "mới nhất ở trên" : undefined);
+    if (!chain.length || staging || shown) {
+      answer = null;
+      return;
+    }
+    const span = { top: RIGHT.chain.top, bottom: LINK.top - Math.min(chain.length, LINKS_SHOWN) * LINK.step - 36 };
+    colPanel(span, `Chuỗi · ${chain.length} lá`);
     const statusY = span.bottom + 26;
     const statusLine = (line: string, bg: Color, fg: Color): Node => {
       const bar = rect(board, PANEL_W - 24, 36, x, statusY, bg, undefined, 10, 0);
       return text(bar, line, 0, 0, { size: 14, title: true, color: fg, width: PANEL_W - 44 });
     };
-    if (!chain.length) {
-      answer = null;
-      text(board, "Chuỗi trống · lá đầu tiên được dùng sẽ mở chuỗi", x, span.top - 52, { size: 13, color: V.muted, width: PANEL_W - 32 });
-      const mine = state.turn === me;
-      statusLine(mine ? `Bước ${PHASES[STEP_INDEX[state.step ?? "main"] ?? 2]} của bạn` : `${sideLabel(state.turn)} đang đi…`, mine ? new Color(18, 61, 58, 255) : new Color(40, 30, 48, 255), mine ? new Color(143, 240, 226, 255) : new Color(220, 200, 230, 255));
-      return;
-    }
     const resolving = !!shown;
     const order = [...chain].reverse();
-    const shownLinks = order.slice(0, LINKS_SHOWN);
+    const shownLinks = staging ? [] : order.slice(0, LINKS_SHOWN);
     shownLinks.forEach((link: ChainLink, i) => {
       const n = chain.length - i;
       const y = LINK.top - i * LINK.step;
       const mine = link.side === me;
-      const slot = kit(board, mine ? "panels/chain-slot-ours" : "panels/chain-slot-theirs", LINK.w, LINK.h, x, y, 0.4);
+      // a link row in the arena look (mockup `.lk`): dark violet, rimmed in the side's colour
+      const slot = rect(board, LINK.w, LINK.h, x, y, alpha(new Color(20, 8, 34, 255), 205), alpha(mine ? V.blue : V.red, 200), 10, 2);
       if (resolving && i === 0) rect(slot, LINK.w + 4, LINK.h + 4, 0, 0, alpha(V.gold, 40), V.gold, 10, 3);
       const played = link.cardCid ? state.players[link.side].grave.find((c) => c.cid === link.cardCid) : undefined;
       if (played) peekAt(slot, () => ({ kind: "card", card: played, side: link.side }));
-      const badge = rect(slot, 30, 30, -LINK.w / 2 + 24, 0, mine ? V.blue : V.red, undefined, 15, 0);
-      text(badge, String(n), 0, 0, { size: 16, title: true });
+      const badge = rect(slot, 34, 34, -LINK.w / 2 + 24, 0, mine ? new Color(47, 127, 224, 255) : new Color(224, 87, 74, 255), new Color(255, 255, 255, 255), 17, 2);
+      text(badge, String(n), 0, 1, { size: 20, num: true });
       const caster = unitBy(link.casterUid);
       const spell = link.spell ? host.spells.get(link.skillId) : undefined;
       const skill = link.attack || link.spell ? null : skillOf(link.skillId);
@@ -1706,33 +1808,38 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       else image(slot, "art/cards/basic-attack", 44, 44, ix, 0);
       const trigger = link.trigger ? host.triggers.get(link.skillId) : undefined;
       // a basic attack reads "Đánh thường" whether it came from a card or not (owner 2026-12-06)
-      const what = link.attack ? "Đánh thường" : trigger ? `Kích hoạt: ${trigger.name}` : (spell?.name ?? skill?.name ?? link.skillId);
-      const who = spell ? `Phép · ${sideLabel(link.side)}` : caster ? heroName(caster.heroId) : "?";
-      const tx = ix + 34 + 105;
-      text(slot, what, tx, 10, { size: 16, title: true, align: "left", width: 210 });
+      const what = link.attack ? "Đánh thường" : trigger ? `Kích hoạt: ${trigger.name}` : (spell?.name ?? SKILL_NAMES[link.skillId] ?? skill?.name ?? link.skillId);
+      // lock section 3: "<Who> dùng <card> → <target>"; who = the hero, or "Phép của bạn / Bot" for spells
+      const who = spell ? spellOwner(link.side) : caster ? `${heroName(caster.heroId)} dùng` : "?";
+      const tx = ix + 34 + 95;
+      text(slot, what, tx, 10, { size: 17, title: true, align: "left", width: 190 });
       const targets = link.targetUids.map((uid) => heroName(unitBy(uid)?.heroId ?? "")).filter(Boolean).join(", ");
-      text(slot, ellipsize(`${who}${targets ? ` › ${targets}` : ""}`, 30), tx, -12, { size: 13, align: "left", width: 210, color: new Color(205, 212, 226, 255) });
+      text(slot, ellipsize(`${who}${targets ? ` → ${targets}` : ""}`, 28), tx, -12, { size: 13, align: "left", width: 190, color: new Color(205, 212, 226, 255) });
+      // who played it: the hero's portrait (round) for skills and attacks, the player's avatar (rounded square) for spells
+      const chip = linkChip(link, state);
+      if (chip) {
+        const d = 34;
+        const frame = rect(slot, d + 4, d + 4, LINK.w / 2 - 24, 0, V.bg, mine ? V.blue : V.red, chip.round ? (d + 4) / 2 : 7, 2);
+        const clip = box("chip-clip", frame, d, d, 0, 0);
+        clip.addComponent(Mask).type = chip.round ? Mask.Type.GRAPHICS_ELLIPSE : Mask.Type.GRAPHICS_RECT;
+        image(clip, chip.path, d, d, 0, 0);
+      }
     });
-    if (order.length > LINKS_SHOWN) text(board, `+${order.length - LINKS_SHOWN} lá cũ hơn`, x, LINK.top - LINKS_SHOWN * LINK.step + LINK.step / 2 - 4, { size: 12, color: V.dim });
-    else if (!resolving) text(board, "Lá Nhanh trả lời sẽ nằm trên lá 1 và giải trước.", x, LINK.top - shownLinks.length * LINK.step + 20, { size: 12, color: V.muted, width: PANEL_W - 40 });
-    // Status line at the panel's foot: who answers, the seconds left, or resolving (the action panel does not repeat it).
-    const canPass = !resolving && !locked && match.legal().some((a) => a.type === "pass");
-    const key = `${chain.length}:${chain.at(-1)?.cardCid ?? chain.at(-1)?.skillId ?? ""}`;
+    if (order.length > LINKS_SHOWN && !staging) text(board, `+${order.length - LINKS_SHOWN} lá cũ hơn`, x, LINK.top - LINKS_SHOWN * LINK.step + LINK.step / 2 - 4, { size: 12, color: V.dim });
+    // The panel's foot carries only a prompt that needs the player (lock 2b: "Chọn mục tiêu"); the answer seconds live in the
+    // timer ring of the action panel, who is answering in the side-coloured links.
+    const canPass = legal.some((a) => a.type === "pass");
+    const key = `${state.priority}:${chain.length}:${chain.at(-1)?.cardCid ?? chain.at(-1)?.skillId ?? ""}`;
     if (canPass && (!answer || answer.key !== key)) answer = { key, deadline: Date.now() + ANSWER_SECONDS * 1000 };
     if (!canPass) answer = null;
-    const [bg, fg, line] = resolving
-      ? [new Color(74, 58, 18, 255), new Color(255, 224, 138, 255), "Đang giải chuỗi…"]
-      : canPass
-        ? [new Color(18, 61, 58, 255), new Color(143, 240, 226, 255), aiming ? `Chọn mục tiêu: chạm 1 tướng đang sáng · còn ${secondsLeft()} giây` : `Tới bạn trả lời · còn ${secondsLeft()} giây`]
-        : [new Color(74, 28, 34, 255), new Color(255, 179, 182, 255), state.priority && state.priority !== me ? `${sideLabel(state.priority)} đang trả lời…` : "Đang chờ trả lời…"];
-    const label = statusLine(line, bg, fg);
-    if (canPass) timerNodes.status = label;
+    if (canPass && aiming) timerNodes.status = statusLine("Chọn mục tiêu", new Color(18, 61, 58, 235), new Color(143, 240, 226, 255));
+    void me;
   };
 
   /** A gold arrow from the newest chain link (right column) to each unit it aims at on the board (owner 2026-12-06). */
   const drawChainArrows = (state: GameState): void => {
     const top = state.chain.at(-1);
-    if (!top) return;
+    if (!top || staging) return;
     const from = { x: COL.right - LINK.w / 2 - 4, y: LINK.top };
     const g = box("chain-arrows", board, 1920, 1080).addComponent(Graphics);
     g.lineWidth = 4;
@@ -1766,7 +1873,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
 
   /** The summon tray (in the hand panel while a summon is legal): roster heroes waiting, tap one, then a glowing lane. */
   const drawSummonTray = (state: GameState, me: Side, legal: Action[]): void => {
-    const z = zone(board, "TRIỆU HỒI ÚP", 1040, 254, BOARD_X, -400);
+    const z = box("summon", board, 1040, 254, BOARD_X, -400);
     const summons = new Set(legal.filter((a) => a.type === "summon").map((a) => (a.type === "summon" ? a.heroId : "")));
     const chosenHero = picks.find((p) => p.field === "heroId")?.value;
     const waiting = state.players[me].roster.filter((heroId) => !state.units.some((u) => u.side === me && u.heroId === heroId && !u.token));
@@ -1774,10 +1881,10 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     waiting.forEach((heroId, i) => {
       const x = (i - (waiting.length - 1) / 2) * 150;
       const can = summons.has(heroId);
-      const frame = chosenHero === heroId ? "cards/hand-selected" : can ? "cards/hand-playable" : "cards/hand-normal";
-      const holder = kit(z, frame, 120, 150, x, -10, 0.3);
-      image(holder, `art/heroes/${heroId}/portrait`, 100, 100, 0, 14);
-      text(holder, heroName(heroId), 0, -54, { size: 14, title: true, width: 116 });
+      const holder = skin(z, "moon/label", 130, 166, x, -10, 0.35);
+      image(holder, "art/heroes/" + heroId + "/portrait", 122, 122, 0, 18);
+      skin(holder, chosenHero === heroId ? "moon/selection" : "moon/card", 130, 166, 0, 0, 0.38);
+      text(holder, heroName(heroId), 0, -59, { size: 19, title: true, width: 116 });
       if (!can) holder.addComponent(UIOpacity).opacity = 110;
       peekAt(holder, () => ({ kind: "hero", heroId, side: me }));
       if (can) onTap(holder, () => ((selection = { kind: "summon" }), (picks = [{ field: "heroId", value: heroId }]), advance()));
@@ -1789,7 +1896,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     if (card.kind === "skill") {
       const skill = skillOf(card.skillId);
       const owner = skillHero(card.skillId);
-      const cost = typeof skill?.cost === "number" ? Math.max(0, skill.cost - (card.discount ?? 0)) : "?";
+      const mana = typeof skill?.cost === "number" ? skill.cost : SHEET_MANA[card.skillId];
+      const cost = card.fixedCost ?? (mana === undefined ? "?" : Math.max(0, mana - (card.discount ?? 0)));
       const extra = `${card.temp ? " · tạm" : ""}${card.shell ? " · Vỏ" : ""}${card.stolen ? " · cướp" : ""}`;
       return {
         theme: skill?.speed === "quick" ? "skill-quick" : "skill",
@@ -1813,7 +1921,6 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         name: spell?.name ?? card.spellId,
         type: quick ? "Phép · Nhanh" : "Phép · Thường",
         desc: SKILL_TEXT[`spell:${card.spellId}`],
-        mana: typeof spell?.cost === "number" ? spell.cost : "?",
         quick,
       };
     }
@@ -1828,7 +1935,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     return {
       theme: item?.component ? "item" : "item-combined",
       art: `art/cards/${card.itemId}`,
-      name: item?.name ?? card.itemId,
+      name: ITEM_NAMES[card.itemId] ?? item?.name ?? card.itemId,
       type: item?.component ? "Mảnh ghép" : "Đồ hoàn chỉnh",
       desc: [stats, effect && effect !== "Không có nội tại." ? effect : ""].filter(Boolean).join(". ") || undefined,
       mana: 0,
@@ -1850,18 +1957,10 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const canAct = playable.size > 0;
     const lasting = hand.filter((c) => !isTempCard(c)).length;
     const sel = selection?.kind === "card" ? selection.cardId : null;
-    const selCard = sel ? hand.find((c) => c.cid === sel) : undefined;
-    const hint = selCard ? (aiming ? "Chọn mục tiêu: chạm 1 tướng đang sáng trên sân" : `Đang chọn: ${cardLabel(selCard)}`) : state.chain.length && canAct ? "Chỉ lá Nhanh sáng xanh được dùng lúc này" : canAct ? "Lá sáng xanh dùng được ngay" : "";
-    // one line over the hand: the counter left, the hint right (between our row and the hand)
-    const line = rect(board, hint ? 900 : 440, 28, BOARD_X, HINT_Y, alpha(new Color(8, 12, 26, 255), 170), undefined, 14, 0);
-    // Above the limit is legal mid-turn (docs/ENGINE.md: the discard is due at the end of the End Phase): say so, in red.
     const over = lasting - RULES.handLimit;
-    const count = over > 0 ? `Tay ${lasting}/${RULES.handLimit} · bỏ ${over} cuối lượt` : `Tay ${lasting}/${RULES.handLimit} lá`;
-    text(line, `${count}${hand.length > lasting ? ` · +${hand.length - lasting} Tạm (không tính)` : ""}`, -230, 0, { size: 14, title: true, color: lasting > RULES.handLimit ? C.enemy : new Color(214, 190, 140, 255), align: "left", width: 420 });
-    if (!hint) line.children.forEach((c) => c.setPosition(c.position.x + 230, 0));
-    if (hint) text(line, hint, 210, 0, { size: 14, title: !!selCard, color: selCard ? V.gold : V.teal, align: "right", width: 460 });
+    if (!sel && hand.length) text(board, "Tay " + lasting + "/" + RULES.handLimit + (over > 0 ? " · bỏ " + over : ""), 0, practice ? -198 : HINT_Y, { size: 19, bold: true, color: over > 0 ? C.enemy : C.text, outline: 2 });
     const w = HAND_CARD_W;
-    const h = w * 1.4;
+    const h = w * BACK_RATIO;
     // the selected card is drawn last so it rises above its neighbours
     const order = hand.map((card, i) => ({ card, i })).sort((a, b) => Number(a.card.cid === sel) - Number(b.card.cid === sel));
     order.forEach(({ card, i }) => {
@@ -1869,26 +1968,56 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const x = handX(hand.length, i);
       const selected = sel === card.cid;
       const can = playable.has(card.cid);
-      // the selected card rises SELECTED_LIFT: its top (and glow) stays under the hint line (test video 2026-12-07: a 70 lift hid it)
-      const lift = selected ? SELECTED_LIFT : can && canAct ? 14 : 0;
-      const y = HAND_Y - handDrop(hand.length, i) + lift;
-      const holder = box("hand-card", board, w + 30, h + 30, x, y);
-      holder.angle = selected ? 0 : handTilt(hand.length, i);
-      if (selected) kit(holder, "cards/hand-selected", w + 26, h + 26, 0, 0, 0.3);
-      else if (can) kit(holder, "cards/hand-playable", w + 24, h + 24, 0, 0, 0.3);
-      const node = hiddenHand ? drawCardBack(holder, w, 0, 0) : drawCard(holder, { ...faceOf(card), nameScale: 1.55 }, w, 0, 0);
-      if (!hiddenHand && canAct && !can && !selected) node.addComponent(UIOpacity).opacity = 120;
-      if (!hiddenHand) {
-        peekAt(node, () => ({ kind: "card", card, side }));
-        const tags: [string, Color, Color][] = [];
-        if (isQuick(card)) tags.push(["Nhanh", V.teal, new Color(6, 35, 31, 255)]);
-        if (isTempCard(card)) tags.push(["Tạm", V.orange, new Color(42, 18, 4, 255)]);
-        tags.forEach(([label, bg, fg], k) => {
-          const tag = rect(holder, 56, 22, -w / 2 + 74 + k * 60, h / 2 + 4, bg, undefined, 5, 0);
-          text(tag, label, 0, 0, { size: 13, title: true, color: fg });
-        });
+      const lift = selected ? SELECTED_LIFT : can && canAct ? 10 : 0;
+      const holder = box("hand-card", board, w, h, x, HAND_Y + lift);
+      if (!hiddenHand && (selected || (can && answer))) skin(holder, "moon/selection", w + 16, h + 16);
+      const node = hiddenHand ? drawCardBack(holder, w, 0, 0, backArt(side)) : drawShortCard(holder, { ...faceOf(card), temp: isTempCard(card) }, w, 0, 0);
+      if (!hiddenHand && (canAct || answer) && !can && !selected) node.addComponent(UIOpacity).opacity = answer ? 98 : 163;
+      if (!hiddenHand) peekAt(node, () => ({ kind: "card", card, side }));
+      if (!can || hiddenHand) return;
+      const select = (): void => {
+        selection = selected ? null : { kind: "card", cardId: card.cid };
+        picks = [];
+        onlyType = null;
+        notice = "";
+        advance();
+      };
+      if (card.kind !== "item") {
+        onTap(node, select);
+        return;
       }
-      if (can) onTap(node, () => ((selection = selected ? null : { kind: "card", cardId: card.cid }), (picks = []), (ready = null), (notice = ""), advance()));
+      const targets = legal.filter((a): a is Extract<Action, {type: "equip"}> => a.type === "equip" && a.cardId === card.cid);
+      let ghost: Node | null = null;
+      const drag = (e: EventTouch): void => {
+        const p = e.getUILocation();
+        if (!ghost && e.getUIStartLocation().subtract(p).length() < 10) return;
+        if (!ghost) {
+          peek = null;
+          drawDetail();
+          ghost = box("equipment-drag", board, 1920, 1080);
+          for (const target of targets) {
+            const spot = unitCards.get(target.unitUid)?.position;
+            if (spot) skin(ghost, "moon/selection", CARD_W + 16, CARD_H + 16, spot.x, spot.y);
+          }
+          drawShortCard(ghost, faceOf(card), 120);
+        }
+        const pos = board.getComponent(UITransform)!.convertToNodeSpaceAR(new Vec3(p.x, p.y));
+        ghost.children[ghost.children.length - 1]?.setPosition(pos);
+      };
+      const drop = (e: EventTouch): void => {
+        if (!ghost) {
+          if (e.type === Node.EventType.TOUCH_END) select();
+          return;
+        }
+        ghost.destroy();
+        ghost = null;
+        const target = targets.find(a => unitCards.get(a.unitUid)?.getComponent(UITransform)?.hitTest(e.getLocation()));
+        if (target && !locked && !shown) play(target);
+      };
+      node.on(Node.EventType.TOUCH_MOVE, drag);
+      node.on(Node.EventType.TOUCH_END, drop);
+      // Cocos sends CANCEL on release outside the source card.
+      node.on(Node.EventType.TOUCH_CANCEL, drop);
     });
   };
 
@@ -1899,21 +2028,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     return node;
   };
 
-  /** What a ready action costs, for "Dùng · N mana". */
-  const costOf = (action: Action): number => {
-    if (action.type === "skill" && typeof action.spend === "number") return action.spend;
-    const cid = "cardId" in action ? (action as { cardId?: string | null }).cardId : null;
-    const card = cid ? findCard(cid) : undefined;
-    const m = card ? faceOf(card).mana : 0;
-    return typeof m === "number" ? m : 0;
-  };
-
-  /**
-   * The action panel (bottom right, board final): always the same four rows, so nothing jumps and no area stays empty:
-   *   1. the main button (what the current state asks for), with the answer timer ring at its left while a chain waits on you;
-   *   2. "Huỷ lá đã chọn"; 3. "Bỏ qua" (pass on the chain, or skip the summon); 4. "Kết thúc lượt".
-   * A row that does not apply now is shown disabled (UX.md "States of the action area").
-   */
+  /** Context-sensitive actions. A played card does not require a second confirmation. */
   const drawActions = (legal: Action[], cands: Action[], field: string | null, types: Set<string>): void => {
     const span = RIGHT.actions;
     const has = (type: Action["type"]) => legal.find((a) => a.type === type);
@@ -1925,75 +2040,63 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     // nothing to press (effects playing, the short lock after a change, the opponent acting): say whose move it is
     const myTurn = state.turn === bottomSide();
     // the idle label says what is happening now (test video 2026-12-07: "Đang dùng lá…" showed with an empty chain)
-    const idle = !myTurn ? "Đối thủ đang đi…" : state.chain.length ? "Đang giải chuỗi…" : shown ? "Đang diễn hiệu ứng…" : `Bước ${PHASES[STEP_INDEX[state.step ?? "main"] ?? 2]} của bạn`;
+    // button labels stay at three words or fewer (lock 2b)
+    const idle = !myTurn ? "Lượt đối thủ" : state.chain.length ? "Đang giải chuỗi" : shown ? "Đang diễn" : "Lượt của bạn";
     let main: { label: string; go?: () => void; kind: "gold" | "teal" | "red" | "ghost"; size?: number } = { label: idle, kind: "ghost" };
     const passAction = has("pass");
     const answering = !!passAction && state.chain.length > 0;
     if (state.winner) (hint = "Trận đã kết thúc"), (main = { label: "Trận đã kết thúc", kind: "ghost" });
-    else if (has("chooseDraw")) (hint = "Bước Rút bài"), (main = { label: "Chọn cách rút trước", kind: "ghost" });
     else if (state.pendingDiscard && state.pendingDiscard.side === side) (hint = "Bước Kết thúc · tay quá giới hạn"), (main = { label: "Chọn lá để bỏ", kind: "red" });
     else if (selection && selection.kind !== "summon") {
       const ask: Record<string, string> = {
-        casterUid: "Chọn tướng dùng chiêu", unitUid: "Chọn tướng để đeo đồ", attackerUid: "Chọn tướng đánh",
-        targetUid: "Chạm 1 tướng đang sáng", targetUids: "Chạm 1 tướng đang sáng", innerTargetUids: "Chọn mục tiêu cho chiêu copy",
+        casterUid: "Chọn tướng", unitUid: "Chọn tướng", attackerUid: "Chọn tướng đánh",
+        targetUid: "Chọn mục tiêu", targetUids: "Chọn mục tiêu", innerTargetUids: "Chọn mục tiêu",
       };
-      const first = ready ?? cands[0];
-      const cardId = selection.kind === "card" ? selection.cardId : null;
-      const card = cardId ? findCard(cardId) : undefined;
-      const what = card ? (card.kind === "skill" ? (skillOf(card.skillId)?.name ?? "lá") : card.kind === "attack" ? "Đánh thường" : cardLabel(card)) : "Đánh không lá";
-      const aimed = ready ? aimField(ready) : null;
-      const targetUid = aimed ? picks.find((p) => p.field === aimed)?.value : undefined;
-      const target = targetUid ? unitBy(targetUid) : undefined;
-      const r = ready;
-      hint = r ? `${what} · ${first ? costOf(first) : 0} mana` : `Đang chọn: ${what}`;
-      main = r
-        ? { label: target ? `Dùng ${what} lên ${heroName(target.heroId)}` : `Dùng ${what}`, go: () => play(r), kind: "gold", size: 16 }
-        : { label: aiming ? "Chạm 1 tướng đang sáng" : field ? (ask[field] ?? "Chọn") : types.size > 1 ? "Chọn cách dùng" : "Chọn", kind: "ghost", size: 16 };
-    } else if (answering) (hint = "Chỉ lá Nhanh sáng xanh trả lời được"), (main = { label: "Trả lời bằng lá Nhanh", go: () => ((notice = "Chọn một lá Nhanh sáng xanh trên tay để trả lời"), render()), kind: "teal", size: 17 });
-    else if (has("endStandby")) {
+      main = { label: aiming ? "Chọn mục tiêu" : field ? (ask[field] ?? "Chọn") : types.size > 1 ? "Chọn cách dùng" : "Chọn", kind: "ghost", size: 21 };
+    } else if (answering) {
+      // Tap a glowing Quick card to answer, or pass directly beside the countdown.
+      main = { label: "Bỏ qua", go: () => play(passAction), kind: "gold", size: 20 };
+    } else if (has("endStandby")) {
       const standby = has("endStandby") as Action;
       (hint = "Bước Chuẩn bị"), (main = { label: "Vào bước Chính", go: () => play(standby), kind: "gold" });
-    } else if (has("endTurn")) (hint = "Bước Chính của bạn"), (main = { label: "Chọn 1 lá trên tay hoặc 1 tướng", kind: "ghost", size: 16 });
-    else if (has("summon") && !has("skipSummon")) (hint = "Triệu hồi úp"), (main = { label: "Chọn tướng rồi chọn đường", kind: "ghost", size: 16 });
-    else if (has("skipSummon")) (hint = "Triệu hồi úp"), (main = { label: "Chọn tướng rồi chọn đường", kind: "ghost", size: 16 });
+    } else if (has("endTurn")) (hint = "Bước Chính của bạn"), (main = { label: "Chưa chọn lá", kind: "ghost", size: 18 });
+    else if (has("summon") && !has("skipSummon")) (hint = "Triệu hồi úp"), (main = { label: "Chọn tướng", kind: "ghost", size: 18 });
+    else if (has("skipSummon")) (hint = "Triệu hồi úp"), (main = { label: "Chọn tướng", kind: "ghost", size: 18 });
     else if (state.chain.length || !!shown || locked) hint = state.turn === bottomSide() ? "Lượt của bạn" : "Lượt đối thủ";
-    colPanel(span, "NÚT HÀNH ĐỘNG", hint ? ellipsize(hint, 26) : undefined);
-    // 1. main button (+ the ring while a chain waits on you)
-    const z = board;
+    if (shown || staging || !legal.length || state.winner) return;
+    const x = COL.right;
+    const end = has("endTurn");
+    const skip = has("skipSummon");
+    if (!selection && end && !answering) {
+      arenaButton(board, "Kết thúc lượt", 352, 84, 736, -414, () => play(end));
+      return;
+    }
     if (answering) {
-      const ring = box("timer", z, 64, 64, COL.right - W / 2 + 32, rowY(0));
-      kit(ring, "bars/timer-track", 64, 64);
+      const ring = image(board, "skin/moon/medal", 68, 68, x - W / 2 + 32, rowY(0));
       const g = box("timer-arc", ring, 64, 64).addComponent(Graphics);
       drawRing(g, secondsLeft());
       timerNodes.ring = g;
-      timerNodes.label = text(ring, String(secondsLeft()), 0, 0, { size: 20, title: true });
-      kitButton(z, main.label, W - 78, 56, COL.right + 39, rowY(0), main.go ?? (() => undefined), main.kind, !!main.go, main.size);
-    } else kitButton(z, main.label, W, 56, COL.right, rowY(0), main.go ?? (() => undefined), main.kind, !!main.go, main.size);
-    // 2. cancel the selection
-    kitButton(z, "Huỷ lá đã chọn", W, 50, COL.right, rowY(1), () => (reset(), render()), "ghost", !!selection && selection.kind !== "summon", 16);
-    // 3. pass on the chain / skip the summon
-    const skip = has("skipSummon");
-    const passOrSkip = answering ? passAction : skip;
-    kitButton(z, skip && !answering ? "Không triệu hồi" : "Bỏ qua", W, 50, COL.right, rowY(2), () => passOrSkip && play(passOrSkip), "gold", !!passOrSkip, 17);
-    // 4. end the turn (locked while a chain is open)
-    const endAction = has("endTurn");
-    kitButton(z, state.chain.length ? "Kết thúc lượt (khoá khi có chuỗi)" : "Kết thúc lượt", W, 50, COL.right, rowY(3), () => endAction && play(endAction), endAction && !selection ? "gold" : "ghost", !!endAction, 16);
+      timerNodes.label = text(ring, String(secondsLeft()), 0, 1, { size: 26, num: true });
+      arenaButton(board, main.label, W - 78, 60, x + 39, rowY(0), main.go ?? (() => undefined), main.kind, !!main.go, main.size);
+    } else if (selection || main.go || state.pendingDiscard) {
+      arenaButton(board, main.label, W, 62, x, rowY(0), main.go ?? (() => undefined), main.kind, !!main.go, main.size);
+    }
+    if (selection && selection.kind !== "summon") arenaButton(board, "Huỷ chọn", W, 52, x, rowY(1), () => (reset(), render()), "ghost");
+    if (skip) arenaButton(board, "Không triệu hồi", W, 54, x, rowY(2), () => play(skip), "ghost");
+    if (answering && selection) arenaButton(board, "Bỏ qua", W, 54, x, rowY(2), () => play(passAction));
   };
 
   /** Modals over the board: Draw Phase, End-Phase discard, kind / amount choices, the rules, the whole log. */
   const drawOverlays = (state: GameState, legal: Action[], cands: Action[], field: string | null, types: Set<string>): void => {
-    const draws = legal.filter((a): a is Extract<Action, { type: "chooseDraw" }> => a.type === "chooseDraw");
-    if (draws.length > 0) drawDrawPhase(state, draws);
-    else drawStage = "choice";
+    // The Draw Phase is automatic (owner, 2026-12-10): no draw modal; the drawn cards just arrive in the hand.
     const pending = state.pendingDiscard;
     if (pending && pending.side === match.controlled() && legal.some((a) => a.type === "discard")) drawDiscard(state, pending.side, pending.count);
     else if (discardPick.size) discardPick = new Set();
 
     // A unit selection that mixes kinds (cardless attack, hero actions, combine): one button per kind.
-    if (!ready && (types.size > 1 || (cands[0]?.type === "heroAction" && field) || (cands[0]?.type === "combine" && field))) {
+    if (types.size > 1 || (cands[0]?.type === "heroAction" && field) || (cands[0]?.type === "combine" && field)) {
       const options: { label: string; picksTo: () => void }[] = [];
       for (const a of cands) {
-        if (a.type === "attack" && !options.some((o) => o.label === "Đánh không lá")) options.push({ label: "Đánh không lá", picksTo: () => narrowTo("attack") });
         if (a.type === "equip" && !options.some((o) => o.label === "Đeo cho một tướng")) options.push({ label: "Đeo cho một tướng", picksTo: () => narrowTo("equip") });
         if (a.type === "combine") {
           const [x, y] = a.cardIds.map((cid) => findCard(cid));
@@ -2017,118 +2120,29 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const shownOptions = options.slice(0, 7);
       veil(board, () => (reset(), render()));
       const h = 130 + shownOptions.length * 60;
-      const m = kit(board, "panels/modal", 680, h, BOARD_X, 120, 0.4);
+      const m = skin(board, "moon/panel", 680, h, BOARD_X, 120, 0.4);
       text(m, "Chọn cách dùng", 0, h / 2 - 44, { size: 22, title: true });
-      shownOptions.forEach((o, i) => kitButton(m, o.label, 580, 50, 0, h / 2 - 100 - i * 60, o.picksTo, "gold", true, 16));
+      shownOptions.forEach((o, i) => arenaButton(m, o.label, 580, 50, 0, h / 2 - 100 - i * 60, o.picksTo, "gold", true, 16));
     }
     // A chosen-cost skill: one button per amount.
     if (field === "spend") {
       const amounts = [...new Set(cands.map((a) => (a.type === "skill" ? (a.spend ?? 0) : 0)))].sort((p, q) => p - q);
       veil(board, () => (reset(), render()));
-      const m = kit(board, "panels/modal", 700, 200, BOARD_X, 120, 0.4);
+      const m = skin(board, "moon/panel", 700, 200, BOARD_X, 120, 0.4);
       text(m, "Chọn số mana chi", 0, 50, { size: 22, title: true });
-      amounts.forEach((n, i) => kitButton(m, `${n}`, 100, 50, (i - (amounts.length - 1) / 2) * 112, -26, () => pick("spend", String(n)), "gold"));
+      amounts.forEach((n, i) => arenaButton(m, `${n}`, 100, 50, (i - (amounts.length - 1) / 2) * 112, -26, () => pick("spend", String(n)), "gold"));
     }
     if (showLog) drawLogModal(state);
     if (showRules) drawRules();
-  };
-
-  /** The Draw Phase: two big options, then (CHIÊU) a tray to pick the hero with its odds (UX.md flow 2). */
-  let drawStage: "choice" | "skill" = "choice";
-  let drawHero: string | null = null;
-  const drawDrawPhase = (state: GameState, draws: Extract<Action, { type: "chooseDraw" }>[]): void => {
-    const me = state.turn;
-    const p = state.players[me];
-    const deckAction = draws.find((a) => a.choice.kind === "deck");
-    const skillActions = draws.filter((a) => a.choice.kind === "skill");
-    const openSkill = (): void => ((drawStage = "skill"), (drawHero = null), render());
-    if (drawStage === "choice" || skillActions.length === 0) {
-      // A light veil: the field stays visible; the two real piles beside the field glow ABOVE it and can be tapped too.
-      veil(board, undefined, 170);
-      text(board, "Bước Rút bài · chọn một cách rút", BOARD_X, 400, { size: 36, title: true });
-      text(board, `Vòng ${state.round} · chạm một lựa chọn, hoặc chạm thẳng chồng BỘ BÀI / CHIÊU đang sáng bên trái`, BOARD_X, 356, { size: 17, color: V.muted, width: 1100 });
-      const option = (x: number, piece: string, tag: string, big: string, title: string, sub: string, note: string, enabled: boolean, go: () => void): void => {
-        rect(board, 360, 360, x, 80, new Color(13, 22, 43, 250), undefined, 12, 0);
-        const o = kit(board, piece, 380, 380, x, 80, 0.5);
-        if (!enabled) o.addComponent(UIOpacity).opacity = 90;
-        const t = rect(o, tag.length * 9 + 24, 22, 0, 190, piece.endsWith("deck") ? V.blue : new Color(154, 123, 240, 255), undefined, 4, 0);
-        text(t, tag, 0, 0, { size: 13, title: true });
-        kit(o, piece.endsWith("deck") ? "cards/back-deck" : "cards/back-skill", 110, 148, 0, 84, 0.3);
-        const plate = rect(o, 90, 34, 0, 84, alpha(V.bg, 220), undefined, 8, 0);
-        text(plate, big, 0, 0, { size: 21, title: true });
-        text(o, title, 0, -24, { size: 30, title: true });
-        text(o, sub, 0, -66, { size: 18, color: C.text, width: 330 });
-        text(o, note, 0, -116, { size: 14, color: V.muted, width: 330 });
-        if (enabled) onTap(o, go);
-      };
-      option(BOARD_X - 210, "panels/draw-option-deck", "BỘ BÀI", String(p.deck.length), "BỘ BÀI", `Rút ${RULES.deckDraw} lá phép / đồ`, "Từ bộ bài của bạn. Hết bài khi rút là thua.", !!deckAction, () => deckAction && play(deckAction));
-      const odds = RULES.skillDrawOdds;
-      option(BOARD_X + 210, "panels/draw-option-skill", "CHIÊU", "Q E R", "CHIÊU", "1 chiêu của 1 tướng + 1 Đánh Thường", `Chọn tướng còn sống trên sân. Q ${odds.Q * 100}% · E ${odds.E * 100}% · R ${odds.R * 100}%.`, skillActions.length > 0, openSkill);
-      // the piles on the field, lit above the veil
-      for (const [at, back, go, ok] of [[PILE.deck, "cards/back-deck", () => deckAction && play(deckAction), !!deckAction], [PILE.skill, "cards/back-skill", openSkill, skillActions.length > 0]] as const) {
-        if (!ok) continue;
-        rect(board, STACK.w + 14, STACK.h + 18, at.x, at.y, alpha(V.teal, 80), V.teal, 12, 4);
-        const pileCard = kit(board, back, STACK.w, STACK.h, at.x, at.y, 0.3);
-        const plate = rect(pileCard, STACK.w * 0.72, 32, 0, 0, alpha(V.bg, 215), alpha(V.gold, 150), 8, 1);
-        text(plate, back.endsWith("skill") ? "Q E R" : String(p.deck.length), 0, 0, { size: back.endsWith("skill") ? 18 : 24, title: true });
-        const tag = rect(board, 108, 24, at.x, at.y + STACK.h / 2 + 24, V.teal, undefined, 12, 0);
-        text(tag, "CHẠM ĐỂ RÚT", 0, 0, { size: 12, title: true, color: new Color(6, 35, 31, 255) });
-        onTap(pileCard, go);
-      }
-      const banner = rect(board, 760, 44, BOARD_X, -150, alpha(new Color(17, 29, 53, 255), 240), V.line, 22, 1);
-      text(banner, `ĐẦU LƯỢT · Mana ${p.mana} / ${RULES.mana.max} (+${RULES.mana.regen} mỗi lượt)`, 0, 0, { size: 16, title: true, color: new Color(195, 203, 218, 255), width: 740 });
-      return;
-    }
-    veil();
-    // CHIÊU: pick the hero; a hero with several options (a Shell pick) lists each.
-    text(board, "Rút CHIÊU cho tướng nào?", 0, 380, { size: 38, title: true });
-    text(board, "Nhận 1 lá chiêu (bốc theo tỉ lệ) và 1 lá Đánh Thường. Cả hai là lá lâu dài.", 0, 330, { size: 18, color: V.muted, width: 1200 });
-    rect(board, 1140, 450, BOARD_X, -45, new Color(13, 22, 43, 250), undefined, 12, 0);
-    const tray = kit(board, "panels/bottom-tray", 1160, 460, BOARD_X, -40, 0.6);
-    const tag = rect(tray, 120, 22, -500, 220, V.gold, undefined, 4, 0);
-    text(tag, "KHAY CHIÊU", 0, 0, { size: 13, title: true, color: V.ink });
-    const heroes = [...new Set(skillActions.map((a) => (a.choice.kind === "skill" ? a.choice.heroId : "")))];
-    if (!drawHero || !heroes.includes(drawHero)) drawHero = heroes[0] ?? null;
-    heroes.forEach((heroId, i) => {
-      const x = -440 + i * 150;
-      const on = heroId === drawHero;
-      const holder = kit(tray, on ? "cards/hand-selected" : "cards/hand-normal", 130, 170, x, 105, 0.3);
-      image(holder, `art/heroes/${heroId}/portrait`, 108, 108, 0, 18);
-      text(holder, heroName(heroId), 0, -54, { size: 15, title: true, width: 124 });
-      onTap(holder, () => ((drawHero = heroId), render()));
-    });
-    const hero = drawHero ? host.heroes.get(drawHero) : undefined;
-    if (hero) {
-      const slots = (["Q", "E", "R"] as const).filter((s) => hero.deckCopies?.[s] !== 0);
-      const total = slots.reduce((sum, s) => sum + RULES.skillDrawOdds[s], 0) || 1;
-      text(tray, `${hero.name} · tỉ lệ`, -420, -10, { size: 18, title: true, align: "left", width: 400 });
-      slots.forEach((s, i) => {
-        const pct = Math.round((RULES.skillDrawOdds[s] / total) * 100);
-        const y = -50 - i * 40;
-        image(tray, `art/heroes/${hero.id}/${s.toLowerCase()}`, 32, 32, -500, y);
-        text(tray, `${s} · ${hero.skills[s].name}`, -340, y, { size: 15, align: "left", width: 260 });
-        kitBar(tray, "bars/mana-frame", "bars/mana-fill", 240, 16, -60, y, pct / 100, 0.2);
-        text(tray, `${pct}%`, 100, y, { size: 15, title: true });
-      });
-      text(tray, "+ Đánh Thường (chắc chắn có)", -340, -50 - slots.length * 40, { size: 15, color: V.teal, align: "left", width: 400 });
-    }
-    const mine = skillActions.filter((a) => a.choice.kind === "skill" && a.choice.heroId === drawHero);
-    mine.slice(0, 3).forEach((a, i) => {
-      const pickCid = a.choice.kind === "skill" ? a.choice.pick : undefined;
-      const card = pickCid === undefined ? undefined : p.grave.find((c) => c.cid === pickCid);
-      const shell = card?.kind === "skill" ? (host.skills.get(card.skillId)?.name ?? card.skillId) : null;
-      kitButton(tray, shell ? `Nhặt Vỏ ${shell}` : "Rút", 280, 60, 380, 20 - i * 70, () => play(a), "gold", true, 20);
-    });
-    kitButton(tray, "Quay lại", 280, 50, 380, -170, () => ((drawStage = "choice"), render()), "ghost");
   };
 
   /** End-Phase discard (hand limit): only lasting cards are listed; tap to mark, the button unlocks at `count`. */
   const drawDiscard = (state: GameState, side: Side, count: number): void => {
     veil();
     const cards = state.players[side].hand.filter((c) => !isTempCard(c));
-    const m = kit(board, "panels/modal-danger", 1560, 640, 0, 20, 0.5);
+    const m = skin(board, "moon/panel", 1560, 640, 0, 20, 0.5);
     const tag = rect(m, 220, 22, -620, 318, V.red, undefined, 4, 0);
-    text(tag, "BỎ BÀI · BƯỚC KẾT THÚC", 0, 0, { size: 12, title: true });
+    text(tag, "Bỏ bài · Bước Kết thúc", 0, 0, { size: 12, title: true });
     text(m, `Tay có ${cards.length} lá, giữ tối đa ${RULES.handLimit}`, -300, 250, { size: 30, title: true, align: "left", width: 800 });
     text(m, `Đã chọn ${discardPick.size} / ${count}`, 560, 250, { size: 18, title: true, align: "right", width: 300, color: new Color(255, 179, 182, 255) });
     text(m, `Chạm để đánh dấu ${count} lá sẽ bỏ vào Mộ. Lá Tạm không tính và không bỏ được, nên không có ở đây.`, -110, 206, { size: 15, color: V.muted, align: "left", width: 1100 });
@@ -2138,7 +2152,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       const marked = discardPick.has(card.cid);
       const cy = marked ? 26 : 0;
       if (marked) rect(m, w + 16, w * 1.4 + 16, x, cy, alpha(V.red, 120), V.red, 12, 4);
-      const node = drawCard(m, { ...faceOf(card), nameScale: 1.5 }, w, x, cy);
+      const node = drawShortCard(m, faceOf(card), w, x, cy);
       peekAt(node, () => ({ kind: "card", card, side }));
       text(m, marked ? "Sẽ bỏ" : "Giữ", x, -w * 0.7 - 22, { size: 16, title: true, color: marked ? new Color(255, 179, 182, 255) : V.muted });
       onTap(node, () => {
@@ -2147,7 +2161,7 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
         render();
       });
     });
-    kitButton(m, `Bỏ ${count} lá`, 300, 60, 0, -255, () => {
+    arenaButton(m, `Bỏ ${count} lá`, 300, 60, 0, -255, () => {
       const cardIds = [...discardPick];
       discardPick = new Set();
       play({ type: "discard", cardIds });
@@ -2158,9 +2172,9 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const drawRules = (): void => {
     const close = (): void => ((showRules = false), render());
     veil(board, close);
-    const m = kit(board, "panels/modal", 1440, 820, 0, 0, 0.6);
+    const m = skin(board, "moon/panel", 1440, 820, 0, 0, 0.6);
     onTap(m, () => undefined);
-    const x = kit(m, "buttons/icon-btn", 48, 48, 670, 360);
+    const x = image(m, "skin/moon/medal", 48, 48, 670, 360);
     text(x, "X", 0, 1, { size: 20, title: true });
     onTap(x, close);
     text(m, "Luật chơi", -360, 340, { size: 40, title: true, align: "left", width: 600 });
@@ -2168,11 +2182,11 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const o = RULES.skillDrawOdds;
     const blocks: [string, string][] = [
       ["Lượt", `Mỗi lượt có 4 bước: Rút bài, Chuẩn bị, Chính, Kết thúc. Lá tốc thường chỉ dùng ở bước Chính khi chuỗi trống. Cuối lượt, tay giữ tối đa ${RULES.handLimit} lá; lá Tạm không tính.`],
-      ["Rút bài", `Chọn một: BỘ BÀI cho ${RULES.deckDraw} lá phép hoặc đồ; CHIÊU cho 1 lá chiêu của một tướng còn sống (Q ${o.Q * 100}%, E ${o.E * 100}%, R ${o.R * 100}%) cộng 1 Đánh Thường. Lượt đầu không rút.`],
-      ["Mana", `Cả đội dùng chung một thanh mana, tối đa ${RULES.mana.max}, bắt đầu ${RULES.mana.start}, mỗi lượt cộng ${RULES.mana.regen}. Mỗi lá ghi giá ở góc trái trên.`],
+      ["Rút bài", `Từ lượt thứ hai, rút ${RULES.deckDraw} lá phép hoặc trang bị từ bộ bài. Tạo thêm 1 lá trên tay. Có ${RULES.skillPileSkillChance * 100}% cơ hội nhận chiêu của một tướng còn sống (Q ${o.Q * 100}%, E ${o.E * 100}%, R ${o.R * 100}%). Các trường hợp khác nhận Đánh thường.`],
+      ["Mana", `Cả đội dùng chung một bình mana, tối đa ${RULES.mana.max}, bắt đầu ${RULES.mana.start}, mỗi lượt cộng ${RULES.mana.regen}. Giá chiêu nằm ở góc dưới bên trái hình minh họa.`],
       ["Chuỗi", "Đánh một lá là mở chuỗi. Bên kia được trả lời bằng lá Nhanh, lá mới chồng lên trên. Khi cả hai cùng bỏ qua, chuỗi giải từ trên xuống."],
-      ["Lá Nhanh", "Lá có nhãn Nhanh dùng được bất cứ lúc nào có chuỗi, kể cả lượt đối thủ. Lá dùng được sẽ sáng xanh; hết giờ trả lời thì tự bỏ qua."],
-      ["Vai trò", "Pháp sư: mỗi lượt 1 lá chiêu Tạm miễn phí, sức 70%. Xạ thủ: 1 Đánh Thường Tạm. Đỡ đòn: câu 1 chiêu đơn về mình mỗi lượt. Hỗ trợ: lần đầu ra sân mang theo lá Q và E."],
+      ["Lá Nhanh", "Khi đối thủ mở chuỗi, chọn một lá có viền sáng trong 5 giây. Hết giờ sẽ tự bỏ qua."],
+      ["Đánh thường", "Chỉ Xạ thủ chọn kẻ địch. Các vai trò khác đánh thẳng vào ô đối diện. Đầu lượt, mỗi Đấu sĩ có 50% cơ hội tự đánh một lần với 100% Công."],
     ];
     blocks.forEach(([title, body], i) => {
       const bx = -460 + (i % 3) * 460;
@@ -2190,13 +2204,14 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
   const drawLogModal = (state: GameState): void => {
     const close = (): void => ((showLog = false), render());
     veil(board, close);
-    const m = kit(board, "panels/modal", 1000, 820, 0, 0, 0.5);
+    const m = skin(board, "moon/panel", 1000, 860, 0, -10);
     onTap(m, () => undefined);
-    const x = kit(m, "buttons/icon-btn", 48, 48, 450, 360);
-    text(x, "X", 0, 1, { size: 20, title: true });
+    const x = image(m, "skin/moon/medal", 52, 52, 440, 350);
+    text(x, "✕", 0, 1, { size: 22, color: new Color(255, 231, 168, 255), system: true });
     onTap(x, close);
-    text(m, "Nhật ký cả trận", -140, 350, { size: 30, title: true, align: "left", width: 600 });
-    state.log.slice(-28).forEach((line, i) => text(m, prettyLog(line), 0, 300 - i * 23, { size: 14, color: new Color(195, 203, 218, 255), align: "left", width: 880 }));
+    text(m, "Nhật ký", -140, 330, { size: 32, gold: true, align: "left", width: 600 });
+    state.log.slice(-26).forEach((line, i) => text(m, prettyLog(line), 0, 280 - i * 23, { size: 15, color: new Color(232, 220, 255, 255), align: "left", width: 860 }));
+    arenaButton(m, "Rời trận", 240, 56, 0, -350, leave, "ghost", true, 20);
   };
 
   /** The result (Result canvas): outcome, summary, Về sảnh / Đấu lại. */
@@ -2207,12 +2222,12 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const title = won === null ? `${sideLabel(winner)} thắng` : won ? "Thắng" : "Thua";
     const color = won === false ? V.red : V.gold;
     image(board, won === false ? "skin/ornament/defeat-wings" : "skin/ornament/victory-wings", 1100, 275, 0, 280);
-    text(board, "KẾT THÚC TRẬN", 0, 340, { size: 18, title: true, color: V.muted });
+    text(board, "Kết thúc trận", 0, 340, { size: 18, title: true, color: V.muted });
     text(board, title, 0, 270, { size: 96, title: true, color });
     const loser = winner === "A" ? "B" : "A";
     const why = state.players[loser].livesLost >= RULES.lives ? "hết mạng" : "hết bài để rút";
     text(board, won === null ? `${sideLabel(loser)} ${why}.` : won ? `Đối thủ ${why}.` : `Bạn ${why}. Thử một bộ bài khác?`, 0, 180, { size: 22, color: C.text, width: 1000 });
-    const sum = zone(board, "TÓM TẮT", 560, 230, 0, -20);
+    const sum = zone(board, "Tóm tắt", 560, 230, 0, -20);
     const rows: [string, string][] = [
       ["Số vòng", String(state.round)],
       [personSide ? "Mạng của bạn" : `Mạng ${sideLabel(me)}`, `${RULES.lives - state.players[me].livesLost} / ${RULES.lives}`],
@@ -2223,8 +2238,8 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
       text(sum, k, -100, 70 - i * 44, { size: 18, color: V.muted, align: "left", width: 300 });
       text(sum, v, 150, 70 - i * 44, { size: 20, title: true, align: "right", width: 200 });
     });
-    kitButton(board, "Về sảnh", 260, 64, -150, -220, leave, "ghost", true, 20);
-    kitButton(board, "Đấu lại", 260, 64, 150, -220, onReplay ?? leave, "gold", true, 20);
+    arenaButton(board, "Về sảnh", 260, 64, -150, -220, leave, "ghost", true, 20);
+    arenaButton(board, "Đấu lại", 260, 64, 150, -220, onReplay ?? leave, "gold", true, 20);
   };
 
   /** Keeps only one kind of action in the current unit selection. */
@@ -2299,6 +2314,82 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
    */
   const animatePlay = async (change: Change): Promise<void> => {
     const { action, before, side } = change;
+    if (action.type === "unequip") {
+      const wearer = before.units.find(u => u.uid === action.unitUid);
+      if (!wearer) return;
+      const hand = match.world.state.players[side].hand;
+      const mine = side === bottomSide();
+      const idx = hand.findIndex(c => c.cid === action.cardId);
+      const index = idx < 0 ? hand.length - 1 : idx;
+      const cid = hand[index]?.cid ?? action.cardId;
+      flying.add(cid);
+      if (shown && mine) shown.players[side].hand = hand.slice();
+      render();
+      const hero = unitCards.get(wearer.uid);
+      const at = slotOf(side, wearer.lane);
+      const x = at.x, y = at.y + CARD_DY;
+      const offset = index - (hand.length - 1) / 2;
+      const endX = mine ? handX(hand.length, index) : FOE_HAND.x + offset * Math.min(46, 310 / Math.max(1, hand.length - 1));
+      const endY = mine ? HAND_Y : FOE_HAND.y + Math.abs(offset) * 3;
+      const component = world.host.items.get(action.itemId)?.component;
+      const wrap = box("gear-return", fx, 1, 1);
+      const flare = cue(wrap, "remove");
+      const node = drawShortCard(wrap, faceOf({ kind: "item", cid, itemId: action.itemId }), HAND_CARD_W);
+      const dir = x < COL.centre ? 1 : -1;
+      const edge = x + dir * CARD_W * .86;
+      const start = x - CARD_W / 2 + 22;
+      const top = y + 36;
+      hero?.setParent(fx);
+      let lifted = false;
+      try {
+        await engineOf(fx).after(1.02, t => {
+          const a = Math.min(1, t / .36);
+          const u = a * a * (3 - 2 * a);
+          const b = Math.max(0, (t - .36) / .64);
+          const v = b * b * (3 - 2 * b);
+          if (!lifted && a === 1) { wrap.setSiblingIndex(fx.children.length - 1); lifted = true; }
+          const px = start + (edge - start) * u + (endX - edge) * v;
+          const py = top + (10 - 34 * action.slot - 36) * (1 - u) + (endY - top) * v + Math.sin(Math.PI * v) * 65;
+          const scale = .24 + .54 * u + ((mine ? 1 : FOE_HAND.w / HAND_CARD_W) - .78) * v;
+          node.setPosition(px, py);
+          node.setScale(scale, scale, 1);
+          node.angle = -dir * 14 * Math.sin(Math.PI * t);
+          if (hero?.isValid) hero.setPosition(x, y + 20 * Math.sin(Math.PI * Math.min(1, t / .5)));
+          flare(px, py, component ? 265 : 366, (component ? .68 : 1) * Math.sin(Math.PI * t), t);
+        });
+      } finally {
+        if (hero?.isValid) { hero.setParent(board); hero.setPosition(x, y); }
+        wrap.destroy();
+        flying.delete(cid);
+      }
+      return;
+    }
+    if(action.type==="combine" && side===bottomSide() && (personSide===null || personSide===side)){
+      const hand=before.players[side].hand;
+      const wrap=box("combine",fx,1,1);
+      const parts=action.cardIds.map(cid=>{
+        const index=hand.findIndex(c=>c.cid===cid);
+        if(index<0)return null;
+        flying.add(cid);
+        return {node:drawShortCard(wrap,faceOf(hand[index]),HAND_CARD_W),x:handX(hand.length,index)};
+      });
+      const glow=cue(wrap,"craft");
+      render();
+      await engineOf(fx).after(.63,t=>{
+        const u=t*t*(3-2*t);
+        parts.forEach((part,i)=>{
+          if(!part)return;
+          const k=1-.94*u**4;
+          part.node.setPosition(part.x*(1-u),HAND_Y+122*Math.sin(Math.PI*u));
+          part.node.angle=(i?1:-1)*17*Math.sin(Math.PI*u);
+          part.node.setScale(k,k,1);
+        });
+        glow(0,HAND_Y+74,375,Math.sin(Math.PI*t*t));
+      });
+      wrap.destroy();
+      action.cardIds.forEach(cid=>flying.delete(cid));
+      return;
+    }
     const cardId = action.type === "skill" || action.type === "spell" || action.type === "equip" ? action.cardId : action.type === "attack" ? action.cardId : null;
     if (!cardId) return;
     const hand = before.players[side].hand;
@@ -2306,45 +2397,142 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     const card = hand[index];
     if (!card) return;
     const mine = side === bottomSide();
-    const from = mine ? { x: handX(hand.length, index), y: HAND_Y } : { x: FOE_HAND.x, y: FOE_HAND.y - 40 };
+    const from = mine ? { x: handX(hand.length, index), y: HAND_Y } : { x: FOE_HAND.x, y: FOE_HAND.y };
     flying.add(cardId);
     render();
-    const node = drawCard(fx, { ...faceOf(card), nameScale: 1.55 }, HAND_CARD_W, from.x, from.y);
+    const cast = box("cast-trail",fx,1,1);
+    const light = cue(cast,"play");
+    const landing = cue(cast,action.type==="equip" ? "equip" : "link");
+    const node = drawShortCard(fx, { ...faceOf(card), temp: isTempCard(card) }, HAND_CARD_W, from.x, from.y);
     node.setScale(mine ? 1 : 0.2, mine ? 1 : 0.2, 1);
+    const trail = engineOf(fx).after(ANIM.toShowcase+ANIM.hold+ANIM.toChain,t=>{
+      light(node.position.x,node.position.y,355,Math.sin(Math.PI*t),t);
+    });
     await glide(node, SHOWCASE.x, SHOWCASE.y, 1.25, ANIM.toShowcase);
     await new Promise((r) => setTimeout(r, ANIM.hold * 1000));
-    if (action.type === "equip") {
-      const unit = before.units.find((u) => u.uid === action.unitUid);
-      const to = unit ? slotOf(unit.side, unit.lane) : CHAIN_TOP;
-      await glide(node, to.x, to.y, 0.3, ANIM.toChain);
-    } else await glide(node, CHAIN_TOP.x, CHAIN_TOP.y, 0.45, ANIM.toChain);
+    const wearer = action.type==="equip" ? before.units.find(u=>u.uid===action.unitUid) : undefined;
+    const to=wearer ? slotOf(wearer.side,wearer.lane) : CHAIN_TOP;
+    if(wearer){
+      const hero=unitCards.get(wearer.uid);
+      await glide(node,to.x+CARD_W*.6,to.y+24,.78,.26);
+      if(hero?.isValid)hero.setParent(fx);
+      await engineOf(fx).after(.36,t=>{
+        const u=t*t*(3-2*t);
+        node.setPosition(to.x+CARD_W*.6*(1-u),to.y+24-64*u);
+        node.angle=-16*Math.sin(Math.PI*u);
+        node.setScale(.78-.46*u,.78-.46*u,1);
+        if(hero?.isValid)hero.setPosition(to.x,to.y+CARD_DY+Math.sin(Math.PI*t)*19);
+      });
+      if(hero?.isValid)hero.setParent(board);
+    }else await glide(node,to.x,to.y,.45,ANIM.toChain);
+    await trail;
     node.destroy();
+    await engineOf(fx).after(wearer ? .55 : .30,t=>{
+      landing(to.x,to.y,wearer?354:240,Math.sin(Math.PI*t),t);
+    });
+    cast.destroy();
     flying.delete(cardId);
   };
 
-  /** Cards that entered the viewer's hand (drawn, rewards, a mage's card): each flies from the deck, one after another. */
-  const animateDraws = async (change: Change): Promise<void> => {
-    const me = bottomSide();
-    const hiddenHand = personSide !== null && me !== personSide;
-    const old = new Set(change.before.players[me].hand.map((c) => c.cid));
-    const hand = match.world.state.players[me].hand;
-    const fresh = hand.filter((c) => !old.has(c.cid));
-    if (fresh.length === 0) return;
-    for (const c of fresh) flying.add(c.cid);
+  /** Only cards discarded by the player or expiring at end of turn leave
+   * this way. A played card already has a flight and a counter has its tear. */
+  const animateDepartures = async ({before,action,side}:Change):Promise<void>=>{
+    if(action.type!=="discard" && action.type!=="endTurn")return;
+    const me=bottomSide();
+    if(personSide!==null && personSide!==me)return;
+    const old=before.players[me].hand;
+    const kept=new Set(match.world.state.players[me].hand.map(c=>c.cid));
+    const lost=old.filter(c=>!kept.has(c.cid) && (action.type==="discard" ?
+      side===me && action.cardIds.includes(c.cid) : isTempCard(c)));
+    if(!lost.length)return;
+    lost.forEach(c=>flying.add(c.cid));
     render();
-    for (const c of fresh) {
-      const i = hand.findIndex((h) => h.cid === c.cid);
-      const node = hiddenHand ? drawCardBack(fx, HAND_CARD_W, PILE.deck.x, PILE.deck.y) : drawCard(fx, faceOf(c), HAND_CARD_W, PILE.deck.x, PILE.deck.y);
-      node.setScale(0.55, 0.55, 1);
-      await glide(node, handX(hand.length, i), HAND_Y, 1, ANIM.draw);
-      node.destroy();
+    await Promise.all(lost.map(async(c,i)=>{
+      const start=handX(old.length,old.indexOf(c));
+      const temp=isTempCard(c);
+      const wrap=box(temp?"expire":"discard",fx,1,1);
+      const card=drawShortCard(wrap,{...faceOf(c),temp},HAND_CARD_W,start,HAND_Y);
+      const smoke=cue(wrap,temp?"summon":"ash");
+      const op=card.getComponent(UIOpacity)??card.addComponent(UIOpacity);
+      const secs=temp ? .52 : .63;
+      await engineOf(fx).after(secs+i*.085,t=>{
+        const u=Math.max(0,(t*(secs+i*.085)-i*.085)/secs);
+        const p=u*u*(3-2*u),arc=Math.sin(Math.PI*u);
+        const x=temp?start:start+(PILE.grave.x-start)*p;
+        const y=temp?HAND_Y+94*p:HAND_Y+(PILE.grave.y-HAND_Y)*p+91*arc;
+        card.setPosition(x,y);
+        card.angle=(temp?-7:15)*arc;
+        card.setScale(1-.45*p,1-.45*p,1);
+        op.opacity=temp?Math.round(255*(1-p)):255;
+        smoke(x,y,246,arc*(temp ? .98 : .45),u);
+      });
+      wrap.destroy();
+      flying.delete(c.cid);
+    }));
+  };
+
+  /** A deck card starts face-down. Generated cards come from the caster,
+   * while returned cards already shown by a hero effect settle in place. */
+  const animateDraws = async (change:Change):Promise<void>=>{
+    const me=bottomSide();
+    const foe=me==="A"?"B":"A";
+    const before=change.before.players[me];
+    const hidden=personSide!==null && me!==personSide;
+    const old=new Set(before.hand.map(c=>c.cid));
+    const hand=match.world.state.players[me].hand;
+    const fresh=hand.filter(c=>!old.has(c.cid));
+    if(!fresh.length)return;
+    fresh.forEach(c=>flying.add(c.cid));
+    render();
+    await Promise.all(fresh.map(async(c,j)=>{
+      const x=handX(hand.length,hand.indexOf(c));
+      const returned=before.grave.some(g=>g.cid===c.cid);
+      const taken=change.before.players[foe].hand.some(h=>h.cid===c.cid) ||
+        change.before.players[foe].grave.some(g=>g.cid===c.cid);
+      const crafted=change.action.type==="combine";
+      const generated=!returned && !taken && (c.kind==="skill" || c.kind==="attack");
+      const hero=generated && !hidden && c.kind==="skill" ?
+        match.world.state.units.find(u=>u.side===me && u.heroId===c.heroId && !u.token && u.respawnRound===null) : undefined;
+      const deck=!(generated || taken || returned || crafted);
+      const from=hero ? slotOf(me,hero.lane) : deck ? PILE.deck : returned ? PILE.grave : {x:crafted?0:x,y:HAND_Y+70};
+      const wrap=box(deck?"deck-flight":returned?"reclaim":"hand-gain",fx,1,1);
+      const trail=cue(wrap,crafted?"craft":deck?"draw":"summon");
+      const front=hidden ? null : drawShortCard(wrap,{...faceOf(c),temp:isTempCard(c)},HAND_CARD_W);
+      const back=deck || hidden ? drawCardBack(wrap,HAND_CARD_W,0,0,backArt(me)) : null;
+      const glint=cue(wrap,"flare");
+      const delay=j*.095, duration=deck ? ANIM.draw : hero || returned ? .65 : .42;
+      wrap.active=false;
+      await engineOf(fx).after(duration+delay,t=>{
+        const u=Math.max(0,(t*(duration+delay)-delay)/duration);
+        if(!u)return;
+        wrap.active=true;
+        const p=u*u*(3-2*u), arc=Math.sin(Math.PI*p);
+        const px=from.x+(x-from.x)*p,py=from.y+(HAND_Y-from.y)*p+arc*(deck?124:44);
+        const flip=deck && !hidden ? Math.max(0,Math.min(1,(u-.36)/.38)):1;
+        const k=(deck || returned ? .56 : .08)*(1-p)+p+.19*arc;
+        if(front)front.active=flip>=.5;
+        if(back)back.active=hidden || flip<.5;
+        const card=hidden || flip<.5 ? back : front;
+        if(card){
+          card.setPosition(px,py);
+          card.angle=(deck ? 13 : -8)*arc;
+          card.setScale(k*Math.max(.025,Math.abs(Math.cos(flip*Math.PI))),k,1);
+        }
+        trail(px+(from.x-x)*.09*arc,py+25,330,arc,u);
+        glint(px,py+14,245,.72*Math.max(0,1-Math.abs(u-.55)*5));
+      });
+      wrap.destroy();
       flying.delete(c.cid);
       render();
-    }
+    }));
   };
 
   /** Plays a change: the played card's flight, the effects over the state before it, then the new state and the draws. */
   const onChange = (change: Change): void => {
+    if (inspector.children.length) {
+      clear(inspector);
+      inspectVisible?.(false);
+    }
     // A change that made the selection impossible (a bot acted, a card left the hand) clears it.
     const hands = [...match.world.state.players.A.hand, ...match.world.state.players.B.hand];
     if (selection?.kind === "card" && !hands.some((c) => c.cid === (selection as { cardId: string }).cardId)) reset();
@@ -2367,26 +2555,58 @@ export const buildMatch = (root: Node, match: LocalMatch, onExit: () => void, hi
     locked = true;
     shown = structuredClone(change.before);
     render();
+    const staged = stageLinksOf(change);
     const run = async (): Promise<void> => {
       await animatePlay(change);
-      banner(change);
-      if (hits || grew || gained || shellTaken) {
+      await animateDepartures(change);
+      if (!("cardId" in change.action && change.action.cardId)) banner(change);
+      if (hits || grew || gained || shellTaken || staged) {
+        // a chain of 2+ links resolves on the centre stage (lock 4.5): its cards leave the chain column for the stage
+        const single = staged?.length === 1;
+        const stage = staged
+          ? chainStage(
+              {
+                layer: stageLayer,
+                fx,
+                shake: [board, stageLayer],
+                centre: single ? { x: COL.right, y: LINK.top - 110 } : { x: SHOWCASE.x, y: SHOWCASE.y },
+                single,
+                onFocus: (uids) => {
+                  focus = uids;
+                  if (board.isValid) render();
+                },
+              },
+              staged,
+            )
+          : null;
+        staging = !!stage;
+        liftNode = stage?.lift ?? null;
+        focus = null;
         render();
-        await playChangeFx({ host, layer: fx, shown: shown as GameState, slot: slotOf, redraw: render }, change.events, after).catch((err) =>
+        await playChangeFx({ host, layer: fx, shown: shown as GameState, slot: slotOf, redraw: render, onLink: stage?.onLink }, change.events, after).catch((err) =>
           console.warn("[vfx] change failed", err),
         );
+        await stage?.onLink(null);
+        staging = false;
+        liftNode = null;
+        focus = null;
       }
       shown = null;
+      if (change.action.type !== "unequip") await animateDraws(change);
       render();
-      await animateDraws(change);
-      await pause(hits ? PAUSE_AFTER_EFFECTS_MS : PAUSE_AFTER_PLAY_MS);
+      await pause(hits ? PAUSE_AFTER_EFFECTS_MS : change.action.type === "pass" ? 40 : PAUSE_AFTER_PLAY_MS);
       if (after.winner && !resultReady) {
         await new Promise((resolve) => setTimeout(resolve, RESULT_DELAY_MS));
         resultReady = true;
         if (board.isValid) render();
       }
     };
-    match.hold(run().catch((err) => console.warn("[anim] change failed", err)));
+    match.hold(run().catch((err) => {
+      console.warn("[anim] change failed", err);
+      shown=null;staging=false;locked=false;focus=null;liftNode=null;
+      flying.clear();
+      if(board.isValid)render();
+    }));
   };
   match.onChange(onChange);
   // Test aid: `__matchState()` returns the shown state (the driver waits on phases with it).

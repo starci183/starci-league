@@ -1,0 +1,104 @@
+/* Single-screen inspection study, isolated from the original A–D comparison. */
+.info-review .hero-review[data-mode=d]{
+ width:min(94vw,167dvh,1350px);height:min(91dvh,66vw,790px);
+ --r:clamp(12px,min(1.29vw,2.15dvh),18px)
+}
+.info-review .hero-review[data-mode=d] .xr-layout{
+ grid-template-columns:minmax(0,46fr) minmax(0,54fr);
+ grid-template-rows:28fr 18fr 25fr 29fr;
+ padding:.32em 2em 1em 1.45em;gap:0 2em
+}
+.info-review .hero-review .xr-close{top:0;right:0;width:38px;height:38px;font-size:27px}
+.info-review .xr-stats{padding:1.45em max(0px,42px - 2em) .25em 0}
+.info-review .xr-lines{grid-template-columns:1fr 1fr;gap:0 1.3em}
+.info-review .xr-line{font-size:1em}
+.info-review .xr-line.with-source strong{order:2;margin-left:0}
+.info-review .hero-review button.xr-bonus{
+ margin-left:auto;font:1em/1.2 Body;color:#87e3d1;min-width:2.5em;min-height:24px;
+ border-radius:2px;border-bottom:1px dotted #7ec5b4
+}
+.info-review .hero-review button.xr-bonus[aria-pressed=true]{color:#ffe3ae;background:#f0bb5530;border-bottom:2px solid}
+.info-review .xr-abilities{justify-content:start;gap:1.8em}
+.info-review .xr-abilities .xr-tile{width:min(19%,9.2dvh,80px)}
+.info-review .xr-track{width:85%}
+.info-review .hero-review .xr-reading{
+ font-size:clamp(14px,1em,18px);line-height:1.38;justify-content:safe center;
+ gap:.22em;padding:.4em 0;scrollbar-width:thin
+}
+.info-review .xr-reading p{font-size:1em}
+.info-review .xr-reading small{font-size:.95em;color:#ead2a8}
+.info-review .xr-caption h4{font:500 1.7em/1.14 Ink;color:#f9e7c9}
+.info-review .xr-caption span{font:1em/1.2 Body;color:#c6cee8}
+.info-review .hero-review .xr-effects{padding-top:.5em;gap:0}
+.info-review .hero-review .xr-grid{height:100%;grid-template-rows:minmax(0,1fr);gap:0}
+.info-review .hero-review .xr-grid .xr-tile{height:100%;width:100%;aspect-ratio:auto;container-type:size}
+.info-review .hero-review .xr-grid .xr-tile:is(button):before,
+.info-review .hero-review .xr-grid .xr-tile:is(button):after,
+.info-review .hero-review .xr-grid .xr-tile img{
+ inset:0;margin:auto;width:min(88cqw,80cqh,52px);height:min(88cqw,80cqh,52px);box-sizing:border-box
+}
+.info-review .hero-review .xr-grid .xr-tile:is(button):after{
+ width:min(100cqw,96cqh,60px);height:min(100cqw,96cqh,60px)
+}
+.info-review .xr-stack{right:max(4%,50% - 40cqh,50% - 27px);bottom:6%;font-size:1em}
+.info-review .xr-lock{position:absolute;right:-4%;top:-3%;border:1px solid #ffcdb8;background:#531f24;
+ width:1em;height:.8em;border-radius:2px;box-shadow:0 0 0 2px #170f1b;pointer-events:none}
+.info-review .xr-lock:before{content:'';position:absolute;border:2px solid #ffcdb8;bottom:100%;left:13%;width:74%;height:78%;border-radius:1em 1em 0 0;box-sizing:border-box;border-bottom:0}
+.info-review .xr-grid .xr-lock{right:max(2%,50% - 42cqh,50% - 27px);top:16%;font-size:min(30cqw,29cqh,15px)}
+.info-review .hero-review .xr-bank .xr-tile:has(.xr-lock) img{filter:none}
+.info-review .hero-review .xr-tile.locked:not(:hover,[aria-pressed=true]) img{filter:saturate(.43) brightness(.85)}
+.info-review .hero-review .xr-flash{display:none}
+.info-review .hero-review[open] :is(.xr-picture img,.xr-bank,.xr-reading.changed){animation:none}
+@media(prefers-reduced-motion:no-preference){
+ .info-review .hero-review[open]::backdrop{animation:xr-dim 90ms ease-out both}
+ .info-review .hero-review[open]{animation:info-enter 160ms 30ms cubic-bezier(.2,.76,.25,1) both}
+ .info-review .hero-review[open] .xr-picture img{animation:info-glint 130ms 90ms ease-out}
+}
+@keyframes info-enter{from{opacity:0;transform:translate(var(--x),var(--y)) scale(.96)}to{opacity:1;transform:none}}
+@keyframes info-glint{50%{filter:brightness(1.11)}}
+@media(max-aspect-ratio:6/5){
+ .info-review .hero-review[data-mode=d]{width:min(96vw,76dvh);height:min(94dvh,214vw);--r:clamp(12px,min(3.4vw,1.86dvh),17px)}
+ .info-review .hero-review[data-mode=d] .xr-layout{
+  padding:0 1em .55em;gap:0;grid-template-columns:minmax(0,53fr) minmax(0,47fr);
+  grid-template-rows:19fr 9fr 16fr 12fr 23fr 21fr
+ }
+ .info-review .hero-review .xr-abilities{justify-content:space-around;gap:1em}
+ .info-review .hero-review .xr-stats{padding:.18em 0}
+ .info-review .xr-abilities .xr-tile{width:min(17%,6.9dvh)}
+ .info-review .xr-track{width:100%}
+ .info-review .xr-line{font-size:.96em}
+ .info-review .xr-lines{gap:0 .8em}
+ .info-review .hero-review .xr-bio h2{font-size:2.7em}
+ .info-review .hero-review .xr-reading{padding:.22em 0;line-height:1.3}
+ .info-review .xr-reading h4{font-size:1.44em}
+ .info-review .hero-review .xr-bank{grid-template-columns:12% 1fr}
+ .info-review .hero-review .xr-bank h3{font-size:1.08em}
+}
+@media(max-width:360px),(max-height:710px) and (max-aspect-ratio:6/5){
+ .info-review .hero-review[data-mode=d] .xr-layout{padding-inline:.55em;grid-template-rows:17fr 8fr 18fr 12fr 25fr 20fr}
+ .info-review .hero-review .xr-bio h2{font-size:2.1em}
+ .info-review .hero-review .xr-items .xr-tile{width:min(25%,5.9dvh)}
+ .info-review .xr-tags{font-size:.8em;gap:.28em}
+ .info-review .xr-line i{display:none}
+ .info-review .xr-track{margin:.15em 0}
+ .info-review .hero-review .xr-reading{line-height:1.2;font-size:13px}
+ .info-review .hero-review .xr-caption h4{font-size:1.31em}
+ .info-review .hero-review .xr-abilities .xr-tile{width:min(17%,6.5dvh)}
+ .info-review .xr-lines{gap:0 .46em}
+}
+@media(max-height:560px) and (min-aspect-ratio:6/5){
+ .info-review .hero-review[data-mode=d]{width:96vw;height:94dvh;--r:clamp(10px,2.82dvh,13px)}
+ .info-review .hero-review[data-mode=d] .xr-layout{
+  grid-template-columns:minmax(0,38fr) minmax(0,62fr);grid-template-rows:28fr 16fr 27fr 29fr;
+  padding:0 1.7em .5em .96em;gap:0 1em
+ }
+ .info-review .hero-review .xr-stats{padding:.4em 1.25em 0 0}
+ .info-review .hero-review .xr-abilities{padding:.45em 0 1.3em;gap:2em}
+ .info-review .hero-review .xr-abilities .xr-tile{width:min(15%,8.6dvh)}
+ .info-review .hero-review .xr-reading{font-size:12px;line-height:1.2;padding:.1em 0;gap:.1em}
+ .info-review .xr-reading h4{font-size:1.26em}
+ .info-review .hero-review .xr-close{font-size:22px;min-width:26px;width:28px;height:28px}
+ .info-review .hero-review button.xr-bonus{min-height:20px}
+ .info-review .xr-items .xr-tile{width:12dvh}
+ .info-review .xr-grid .xr-stack{font-size:11px}
+}

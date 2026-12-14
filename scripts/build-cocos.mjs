@@ -14,7 +14,9 @@ if (!existsSync(creator)) {
 }
 execFileSync(process.execPath, [join(ROOT, 'scripts/sync-cocos.mjs')], { stdio: 'inherit' });
 const debug = process.argv.includes('--debug');
-const run = spawnSync(creator, ['--project', join(ROOT, 'cocos'), '--build', `platform=web-desktop;debug=${debug}`], { stdio: process.env.CI ? 'inherit' : 'ignore' });
+// CDN clients may cache scripts across releases. Let Creator version the bundle,
+// settings and resources together so the page never selects an older scene.
+const run = spawnSync(creator, ['--project', join(ROOT, 'cocos'), '--build', `platform=web-desktop;md5Cache=true;debug=${debug}`], { stdio: process.env.CI ? 'inherit' : 'ignore' });
 if (run.status !== 36 && run.status !== 0) {
   console.error(`build-cocos: Cocos Creator exited with ${run.status}`);
   process.exit(1);
@@ -25,6 +27,6 @@ const html = readFileSync(page, 'utf8')
   .replace(/<h1 class="header">[^<]*<\/h1>/, '')
   .replace(/<p class="footer">[\s\S]*?<\/p>/, '')
   .replace(/<div id="GameDiv"[^>]*>/, '<div id="GameDiv" cc_exact_fit_screen="true" style="width: 100vw; height: 100vh;">')
-  .replace('</head>', '<style>html,body{margin:0;padding:0;background:#0e1220;overflow:hidden}</style></head>');
+  .replace('</head>', '<style>html,body{margin:0;padding:0;background:#0e1220;overflow:hidden}#GameDiv{border:0;border-radius:0;box-shadow:none}</style></head>');
 writeFileSync(page, html);
 console.log('build-cocos: cocos/build/web-desktop ready (serve it, e.g. npx http-server cocos/build/web-desktop -p 7457)');

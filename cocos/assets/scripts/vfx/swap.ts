@@ -63,6 +63,9 @@ export const boardCardAt = (layer: Node, at: Pt): Node | null => {
   const board = boardOf(layer);
   if (!board) return null;
   return (
+    // Match uses an aim point above the portrait centre. Resolve the actual hero
+    // node first so overlays and impact motion follow the card after each redraw.
+    board.children.find(n => n.name === "hero-card" && Math.abs(n.position.x - at.x) < 12 && Math.abs(n.position.y - at.y) < 40) ??
     board.children.find((n: Node) => {
       const t = n.getComponent(UITransform);
       return !!t && t.width > 60 && t.width < 200 && Math.abs(n.position.x - at.x) < 6 && Math.abs(n.position.y - at.y) < 6;

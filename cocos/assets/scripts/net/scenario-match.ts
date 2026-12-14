@@ -2,7 +2,7 @@
 // as the scenario says, then its plays are applied one by one through the shared engine, and every change goes to the screen
 // exactly like a change of a real match (card to the chain, chain ring and link numbers, effects, numbers, statuses, icons).
 // Nobody controls a side: the runner acts, and waits until the screen has finished playing each change.
-import { getHero, createGame, RULES, type Card, type Side, type Unit, type World } from "../shared/engine/index";
+import { getHero, createGame, drawHeroSkill, RULES, type Card, type Side, type Unit, type World } from "../shared/engine/index";
 import { STARTER_DECKS } from "../shared/content/starter-decks";
 import { applyAction, legalActions, type Action } from "../shared/bot/index";
 import type { Lane } from "../shared/index";
@@ -52,7 +52,7 @@ export const dressSides = (world: World, def: ScenarioDef): void => {
     let n = 0;
     const cid = (): string => `dress-${side}-${n++}`;
     const deck = (STARTER_DECKS[si * 3 % STARTER_DECKS.length] ?? STARTER_DECKS[0])?.cards ?? [];
-    const cards: Card[] = deck.map((c) => (c.kind === "spell" ? { cid: cid(), kind: "spell", spellId: c.spellId } : { cid: cid(), kind: "item", itemId: c.itemId }));
+    const cards: Card[] = deck.map((c): Card => (c.kind === "spell" ? { cid: cid(), kind: "spell", spellId: c.spellId } : { cid: cid(), kind: "item", itemId: c.itemId }));
     const take = (kind: "spell" | "item"): Card[] => {
       const i = cards.findIndex((c) => c.kind === kind && !p.hand.concat(p.grave).some((h) => h.kind === kind && JSON.stringify({ ...h, cid: 0 }) === JSON.stringify({ ...c, cid: 0 })));
       return i >= 0 ? cards.splice(i, 1) : [];
@@ -143,12 +143,21 @@ export const scenarioMatch = (def: ScenarioDef, dress = true): ScenarioMatch => 
   };
 
   const run = async (): Promise<void> => {
-    // an optional Draw Phase skill choice first (ScenarioDef.draw, Cinderclaw's Scrap Shell): the side's turn rests in "draw"
+    // an optional Draw Phase skill-pile card first (ScenarioDef.draw, Cinderclaw's Scrap Shell). The Draw Phase is automatic
+    // since 2026-12-10 (no draw action), so the scenario gives the hero's skill-pile card straight (`drawHeroSkill`) and
+    // reports it as a change of its own (labelled endStandby: the turn then rests in its Main Phase).
     if (def.draw && !stopped) {
-      state.turn = def.draw.side;
+      const side = def.draw.side;
+      state.turn = side;
       state.priority = null;
-      state.step = "draw";
-      await step(def.draw.side, { type: "chooseDraw", choice: { kind: "skill", heroId: def.draw.hero } });
+      state.step = "main";
+      const hero = state.units.find((u) => u.side === side && u.heroId === def.draw?.hero);
+      if (hero) {
+        const before = structuredClone(state);
+        const events = recordEvents(() => drawHeroSkill(world, side, hero));
+        listeners.forEach((fn) => fn({ side, action: { type: "endStandby" }, before, events }));
+        await busy;
+      }
     }
     for (const plays of def.chains) {
       for (const play of plays) {

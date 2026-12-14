@@ -2,15 +2,15 @@ import { createHash } from 'node:crypto';
 import type pg from 'pg';
 import { STARTER_DECKS } from '@starci-league/shared/src/content/starter-decks.ts';
 import type { DeckCard } from '@starci-league/shared/src/engine/deck.ts';
-import type { DeckSummary } from '@starci-league/shared/src/online.ts';
+import { DEFAULT_AVATAR, DEFAULT_BACK, type CardBack, type DeckSummary } from '@starci-league/shared/src/online.ts';
 
 /** A guest player and its decks. */
-export type PlayerRecord = { id: string; name: string; decks: DeckSummary[] };
+export type PlayerRecord = { id: string; name: string; cardBack: CardBack; avatar: string; decks: DeckSummary[] };
 
 /** Where players and their decks live: Postgres in production, memory without DATABASE_URL (local dev, tests). */
 export type PlayerStore = {
   /** The player of a guest token, created with its 10 starter decks the first time the token is seen. */
-  playerFor: (token: string) => Promise<PlayerRecord>;
+  playerFor: (token: string, selectBack?: CardBack, avatar?: string) => Promise<PlayerRecord>;
 };
 
 /** The hash a token is stored under: the token itself never reaches the database. */
@@ -26,13 +26,15 @@ const starterCopies = (): DeckSummary[] => STARTER_DECKS.map((d) => ({ id: d.id,
 export const memoryStore = (): PlayerStore => {
   const players = new Map<string, PlayerRecord>();
   return {
-    playerFor: async (token) => {
+    playerFor: async (token, selectBack, avatar) => {
       const hash = tokenHash(token);
       let player = players.get(hash);
       if (!player) {
-        player = { id: hash.slice(0, 32), name: guestName(hash), decks: starterCopies() };
+        player = { id: hash.slice(0, 32), name: guestName(hash), cardBack: DEFAULT_BACK, avatar: DEFAULT_AVATAR, decks: starterCopies() };
         players.set(hash, player);
       }
+      if (selectBack) player.cardBack = selectBack;
+      if (avatar) player.avatar = avatar;
       return player;
     },
   };
@@ -45,16 +47,16 @@ type DeckRow = { id: string; name: string; starter_id: string | null; cards: Dec
  * and only that request seeds the starter decks, in the same transaction, so two first requests at once seed once.
  */
 export const postgresStore = (pool: pg.Pool): PlayerStore => ({
-  playerFor: async (token) => {
+  playerFor: async (token, selectBack, avatar) => {
     const hash = tokenHash(token);
     const client = await pool.connect();
     try {
       await client.query('begin');
-      const upsert = await client.query<{ id: string; name: string; inserted: boolean }>(
-        `insert into players (name, token_hash) values ($1, $2)
-         on conflict (token_hash) do update set token_hash = excluded.token_hash
-         returning id, name, (xmax = 0) as inserted`,
-        [guestName(hash), hash],
+      const upsert = await client.query<{ id: string; name: string; card_back: CardBack; avatar: string; inserted: boolean }>(
+        `insert into players (name, token_hash, card_back, avatar) values ($1, $2, coalesce($3::text, $4), coalesce($5::text, $6))
+         on conflict (token_hash) do update set card_back = coalesce($3::text, players.card_back), avatar = coalesce($5::text, players.avatar)
+         returning id, name, card_back, avatar, (xmax = 0) as inserted`,
+        [guestName(hash), hash, selectBack ?? null, DEFAULT_BACK, avatar ?? null, DEFAULT_AVATAR],
       );
       const row = upsert.rows[0];
       if (!row) throw new Error('store: player upsert returned no row');
@@ -75,7 +77,7 @@ export const postgresStore = (pool: pg.Pool): PlayerStore => ({
           const starter = STARTER_DECKS.find((s) => s.id === d.starter_id);
           return { id: d.id, name: d.name, theme: starter?.theme ?? '', cards: starter ? starter.cards.map((c) => ({ ...c })) : d.cards };
         });
-      return { id: row.id, name: row.name, decks: list };
+      return { id: row.id, name: row.name, decks: list, cardBack: row.card_back, avatar: row.avatar };
     } catch (error) {
       await client.query('rollback').catch(() => undefined);
       throw error;

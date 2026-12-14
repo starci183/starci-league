@@ -1,0 +1,123 @@
+{
+ "frames/panel": {
+  "file": "frames/panel.png",
+  "w": 559,
+  "h": 891,
+  "insets": {
+   "left": 88,
+   "right": 76,
+   "top": 163,
+   "bottom": 102
+  }
+ },
+ "frames/hero-frame": {
+  "file": "frames/hero-frame.png",
+  "w": 645,
+  "h": 665,
+  "insets": {
+   "left": 98,
+   "right": 97,
+   "top": 147,
+   "bottom": 97
+  }
+ },
+ "controls/play": {
+  "file": "controls/play.png",
+  "w": 526,
+  "h": 160,
+  "insets": {
+   "left": 125,
+   "right": 129,
+   "top": 34,
+   "bottom": 38
+  }
+ },
+ "controls/tile": {
+  "file": "controls/tile.png",
+  "w": 378,
+  "h": 134,
+  "insets": {
+   "left": 79,
+   "right": 96,
+   "top": 30,
+   "bottom": 34
+  }
+ },
+ "controls/tile-on": {
+  "file": "controls/tile-on.png",
+  "w": 387,
+  "h": 141,
+  "insets": {
+   "left": 85,
+   "right": 93,
+   "top": 46,
+   "bottom": 42
+  }
+ },
+ "controls/chip": {
+  "file": "controls/chip.png",
+  "w": 201,
+  "h": 73,
+  "insets": {
+   "left": 50,
+   "right": 42,
+   "top": 24,
+   "bottom": 25
+  }
+ },
+ "controls/chip-on": {
+  "file": "controls/chip-on.png",
+  "w": 202,
+  "h": 74,
+  "insets": {
+   "left": 47,
+   "right": 52,
+   "top": 22,
+   "bottom": 26
+  }
+ },
+ "controls/arrow": {
+  "file": "controls/arrow.png",
+  "w": 154,
+  "h": 149,
+  "insets": {
+   "left": 48,
+   "right": 48,
+   "top": 43,
+   "bottom": 43
+  }
+ },
+ "controls/tag": {
+  "file": "controls/tag.png",
+  "w": 333,
+  "h": 82,
+  "insets": {
+   "left": 84,
+   "right": 80,
+   "top": 13,
+   "bottom": 12
+  }
+ },
+ "controls/top-bar": {
+  "file": "controls/top-bar.png",
+  "w": 1408,
+  "h": 102,
+  "insets": {
+   "left": 193,
+   "right": 88,
+   "top": 12,
+   "bottom": 26
+  }
+ },
+ "bar/bar-slim": {
+  "file": "bar/bar-slim.png",
+  "w": 1404,
+  "h": 75,
+  "insets": {
+   "left": 133,
+   "right": 114,
+   "top": 14,
+   "bottom": 12
+  }
+ }
+}

@@ -3,7 +3,7 @@ import { defineTypes, Schema } from '@colyseus/schema';
 import { allPlugins } from '@starci-league/shared/src/content/index.ts';
 import { createHost, loadPlugin, validateDeck, type Side } from '@starci-league/shared/src/engine/index.ts';
 import type { BotLevel } from '@starci-league/shared/src/bot/index.ts';
-import { isGuestToken, type DeckSummary, type JoinOptions } from '@starci-league/shared/src/online.ts';
+import { isGuestToken, type CardBack, type DeckSummary, type JoinOptions } from '@starci-league/shared/src/online.ts';
 import { createMatchFlow, type MatchFlow } from './match-flow.ts';
 import { memoryStore, type PlayerStore } from './store.ts';
 
@@ -30,7 +30,7 @@ export class MatchState extends Schema {
 defineTypes(MatchState, { round: 'number', turn: 'string', phase: 'string', winner: 'string' });
 
 /** What `onAuth` hands to `onJoin`: the player's name and the deck it plays. */
-type Seated = { name: string; deck: DeckSummary };
+type Seated = { name: string; cardBack: CardBack; deck: DeckSummary };
 
 const BOT_LEVELS: readonly BotLevel[] = ['easy', 'normal', 'hard'];
 
@@ -86,14 +86,14 @@ export class MatchRoom extends Room<MatchState> {
     if (!deck) throw new ServerError(400, 'Bạn chưa có bộ bài nào');
     const errors = validateDeck(deckHost, deck.cards);
     if (errors.length > 0) throw new ServerError(400, `Bộ bài ${deck.name} không hợp lệ: ${errors.join('; ')}`);
-    return { name: player.name, deck };
+    return { name: player.name, deck, cardBack: player.cardBack };
   }
 
   onJoin(client: Client, _options: JoinOptions, auth: Seated): void {
     const side = this.flow.freeSide();
     if (!side) throw new ServerError(409, 'Trận đã đủ người');
     this.sides.set(client.sessionId, side);
-    this.flow.seat(side, auth.name, auth.deck);
+    this.flow.seat(side, auth.name, auth.deck, auth.cardBack);
   }
 
   onLeave(client: Client): void {

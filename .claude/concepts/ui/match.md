@@ -67,3 +67,50 @@ tooltip (icon, name, effect, turns). Cell effects come from any hero. Stress-cas
 ROLE ICONS (owner 2026-12-07 "vẽ icon đỡ đòn, đấu sĩ"): role tag = painted icon + role word, art/ui/board/roles/role-*.png (tank shield, fighter axe+sword, assassin curved dagger, mage orb staff, marksman bow, support chalice). CORRECTED same day: "không cần nói đấu sĩ" = icon only, no role word on the card; the word lives in the hover/tap help.
 Blender for UI icons (tried 2026-12-07): raw Blender render looks plastic; a crude Blender guide makes imagegen copy broken shapes (axe, bow). Simple emblems (no hands/poses) paint best with imagegen alone; Blender only when the shape must be exact, and then model it properly first.
 Role icons v3 (owner 2026-12-07 "nhìn logo AI quá và lệch concept, cùng màu nền"): painted in the locked skill-icon concept (.claude/concepts/art/icon.md: sfumato, soft planar, no glossy medallion), ONE shared background (#0b1020 + warm gold haze) for all six, shapes from locked props (solenne_shield, valbrand_sword, ravessa_kunai, sylvaren_arrow, velvette_goblet). Script art/ui/board/roles/v3/run.sh.
+
+## Match v3 redesign (owner 2026-12-10 "ressign sảnh đấu, ux ui lúc chain, lúc rút bài ... vẽ visualize")
+DRAFT until the owner approves. Visualize: `art/ui/match-v3/match.html?s=main|answer|resolve|draw|pick` (`match.js`,
+`render.sh` → `out/<state>.jpg` with a numbered legend). Same look as the lobby: painted arena `match-v3/paint/arena.jpg`
+(Codex, enemy half crimson-violet, our half teal, gold centre line), lobby kit top bar, tiles, panel and play button,
+and the one-frame card family of `.claude/concepts/ui/deck.md` for every card in hand, chain and trays.
+Decisions: the chain is a right-column ladder (mini card in the real frame, number, who, target; newest on top;
+states chờ / đang giải / xong) plus numbered side-coloured arrows on the board; a one-line banner above the enemy row
+says what just happened and asks "Bạn trả lời?"; the log moves behind ☰; one action column (big painted button +
+small buttons, 10 s answer ring); Draw Phase (owner 2026-12-10: now automatic, 1 deck card + 1 skill-pile card, no choice, so the panels below are retired; the client shows no draw modal yet) = two lobby panels (Bộ bài 2 lá / Chiêu 1 chiêu + 1 Đánh thường, Q 40 E 40
+R 20) with the two piles glowing, then tap a hero and a tray shows that hero's real Q/E/R cards with odds + the sure
+basic attack. Not yet repainted in the family: the board hero frame (old `skin/board/frame-*`) and the card back.
+DRAW RULE (owner 2026-12-12, match-ux-lock.md §8): draw one card from the deck, generate the additional skill or attack
+directly. No second pile and no source picker. On a player's first turn neither action happens.
+The old `draw` / `pick` states (choose one source) are superseded.
+Card backs (`art/ui/deck/kit/back-one/`) have the card frame's silhouette and size; piles and draw panels use them.
+2026-12-10 pass: SHORT cards (art + name only, no rules text; owner "lá bài hơi dài, không cần mô tả"), interim frames in
+`art/ui/deck/kit/short/` sliced from the old ones; 3 repainted directions `short/design-{a,b,c}.png` (preview.jpg) wait for
+the owner's pick. Draw VFX pass 2 (`art/ui/match-v3/fx/NOTES.md`). New states `target` (aim on the board: red reticles on
+valid targets, HP preview, card rides with the cursor, no popup) and `chain` (link badges on units, numbered arrows, gold
+chain links between rows in the chain column). 5 board backgrounds `art/ui/match-v3/boards/board-{1..5}` (`?bg=n`).
+OWNER PICK 2026-12-10: card design A (`art/ui/deck/kit/short/design-a.png`: slim gold, winged crest, art + name plate only)
+and board 5 (Arcane Crystal Grove, `art/ui/match-v3/boards/board-5`). Owner then: "ý là ux ui của các element đặt trên bàn,
+sao cho đẹp": the job is the UI ELEMENTS on the board (hero slots, piles, mana, chain panel, buttons, banner, top bar),
+not only the background.
+OWNER PICK 2026-12-10: on-board UI = mockup 5 "Vàng & thạch anh tím" (`art/ui/match-v3/elements/mock-5.png`): ornate
+gold frames with winged crests matching card A, deep violet velvet, amethyst gems; gold-caged amethyst mana orb.
+Owner note on it: "thế mình còn bao nhiêu mạng đâu có?": OUR lives must show too (not only the Bot's in the top bar).
+Kit: `art/ui/match-v3/kit5/` (paint.sh, cut by scripts/art/ui_kit_split.py).
+
+## 2026-12-10 · chain 4 + interrupts, 5 UX directions (visualize `?s=c4&v=1..5`)
+Scenario (Bot turn): 1 Pyrra Q → Lirien · 2 Câm Lặng → Pyrra · 3 Noctua Q → Solenne · 4 Solenne Q stuns Noctua. Resolves 4→1: 3 and 1 fizzle.
+Fizzle rules shown (engine game.ts resolveLink): Choáng/chết → every link of that hero fizzles (not trigger links); Câm Lặng → non-attack links; Xích Chân → attack links; Mù → attack resolves, hits cancelled (miss).
+Directions: 1 vertical chain cracks + HỤT stamp · 2 predicted outcome while chain is open · 3 chains drawn on board, snap · 4 centre stage, card splits NGẮT · 5 horizontal resolution timeline with cause arcs + rule card. Owner pick pending.
+Mana liquid: fx/liquid-*.png painted (Codex), blue via hue-rotate (owner "mana màu xanh đi đừng xài màu tím"), code scrolls/tilts/bobs.
+OWNER PICK 2026-12-10: "tất cả đều 4" — every chain resolves on the centre stage (direction 4): board dims, cards fly from the chain column and fan left, each link flies to centre, resolves (side-colour ring) or splits with the NGẮT seal + flare + light shake, then rests in a done stack on the right; status icons pop on the hero when the causing link resolves. Visualize: ?s=c4&v=4&t=<s>, clip out/c4-stage.mp4 (c4clip.sh).
+
+## Hero board card frame B (owner pick 2026-12-10 "Chốt B")
+Owner: "thiết kế lại thẻ tướng đi". 3 directions painted (Codex, `art/ui/match-v3/hero-card/paint.sh a|b|c`, mockup `match.html?hc=a|b|c`,
+compare.jpg / closeup.jpg): A big portrait, **B arched shrine (PICKED)**, C shield crest. B = arched art window with gold pillars,
+winged crest gem (sapphire ours, ruby theirs), base plate with name + HP groove, two gem studs, role socket top-left.
+Cocos: `resources/skin/kit5/slots/hero-b-us|en.png` shown 193×290, art clipped by the sprite stencil `hero-b-win.png`
+(hero-card/cut.py measures window, HP groove, socket into layout.json). Empty item slots draw nothing (worn items only).
+Role icons v6 SIMPLE (owner 2026-12-10 "vẽ lại đơn giản", OWNER PICK **A**): one gold symbol on a dark navy disc with a
+thin gold rim (shield, crossed swords, dagger, staff with crescent, bow, goblet), `art/ui/board/roles/v6` (run.sh, cut.py,
+preview.jpg; mage redone as a staff, run-mage.sh -> a-mage-2.png). Installed as `cocos/assets/resources/skin/roles/<role>.png`,
+drawn as is at 38 px in the frame's socket (no extra disc or crop). Old sets stay in git history.

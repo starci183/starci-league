@@ -65,7 +65,7 @@ export type Unit = {
   stackSkills?: Record<string, string>;
   /** Round number in which a dead unit comes back; null while alive. */
   respawnRound: number | null;
-  /** Whether the fighter's cardless attack was used this turn. */
+  /** Whether this fighter has already had its opening roll this turn, including a miss. */
   cardlessUsed: boolean;
   /**
    * Whether this tank pulled an enemy skill this turn ("câu chiêu", owner 2026-12-02; see `playSkill`): set on the pull, cleared
@@ -80,6 +80,8 @@ export type Unit = {
   ownerUid?: string;
   /** Item ids the hero wears (at most RULES.itemSlots); they stay through death and respawn (see `equipItem`). */
   items?: string[];
+  /** Physical card ids, indexed by the same slots as items. */
+  itemCardIds?: string[];
 };
 
 /** A card in a deck, hand or graveyard. */
@@ -116,7 +118,7 @@ export type Card =
       tempUntil?: Side;
     }
   | { cid: string; kind: "spell"; spellId: string }
-  | { cid: string; kind: "item"; itemId: string };
+  | { cid: string; kind: "item"; itemId: string; passiveState?: Record<string, number> };
 
 /** Whether a card is temporary (a skill or an attack card with `temp`): it never counts for the hand limit and vanishes. */
 export const isTempCard = (card: Card): boolean => (card.kind === "skill" || card.kind === "attack") && !!card.temp;
@@ -252,10 +254,11 @@ export type SlotMark = {
 export type Phase = "summon" | "main" | "over";
 
 /**
- * The step of a side's turn while `phase` is "main" (docs/CARD_TEXT.md, Yu-Gi-Oh style): Draw Phase (the draw choice, mana,
- * mage cards), Standby Phase ("Trong Standby Phase của bạn" effects, Pyrra's gun), Main Phase (normal cards, attacks, items,
- * hero actions), End Phase (statuses count down, temporary cards vanish). A turn rests in "draw" (waiting for `chooseDraw`,
- * every turn but the side's first; owner, 2026-12-02), "standby" or "main" (and "end" while a discard is pending).
+ * The step of a side's turn while `phase` is "main" (docs/CARD_TEXT.md, Yu-Gi-Oh style): Draw Phase (the automatic draw,
+ * mana, mage cards), Standby Phase ("Trong Standby Phase của bạn" effects, Pyrra's gun), Main Phase (normal cards, attacks,
+ * items, hero actions), End Phase (statuses count down, temporary cards vanish). The Draw Phase never waits (owner,
+ * 2026-12-10: no draw choice any more); "draw" is only left standing when its deck draw lost the game. A turn rests in
+ * "standby" or "main" (and "end" while a discard is pending).
  */
 export type TurnStep = "draw" | "standby" | "main" | "end";
 

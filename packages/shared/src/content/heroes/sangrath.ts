@@ -1,5 +1,5 @@
 import { inFront } from "../../engine/cast.ts";
-import { hasStatus, healUnit, log, removeStatus } from "../../engine/combat.ts";
+import { emit, hasStatus, healUnit, log, removeStatus } from "../../engine/combat.ts";
 import type { HeroDef, Hit, StatusDef, World } from "../../engine/host.ts";
 import type { Unit } from "../../engine/types.ts";
 import { BALANCE } from "../balance.ts";
@@ -21,9 +21,10 @@ export const lifestealFrac = (unit: Unit): number => B.p3 + (B.p4 - B.p3) * miss
  * Pays `frac` of the unit's current HP as part of an effect (not damage: no shield, no damage event). Never below 1 HP.
  * Returns the HP paid.
  */
-export const payHp = (unit: Unit, frac: number): number => {
+export const payHp = (unit: Unit, frac: number, world?: World): number => {
   const paid = Math.max(0, Math.min(unit.hp - 1, Math.max(1, Math.round(unit.hp * frac))));
   unit.hp -= paid;
+  if (world && paid > 0) emit(world, { type: "hpPaid", unit, amount: paid, remaining: unit.hp });
   return paid;
 };
 
@@ -98,7 +99,7 @@ export const sangrath: HeroDef = {
         hit.cancelled = true;
         return;
       }
-      payHp(carrier, B.p2);
+      payHp(carrier, B.p2, world);
       if (!hasStatus(carrier, DEMON)) scaleBasic(carrier, hit);
     },
     onEvent: (world, carrier, event) => {
@@ -118,7 +119,7 @@ export const sangrath: HeroDef = {
       resolve: (ctx) => {
         const target = ctx.targets[0];
         if (!target || !ctx.inFront(target) || ctx.caster.hp <= 1) return;
-        const paid = payHp(ctx.caster, B.q1);
+        const paid = payHp(ctx.caster, B.q1, ctx.world);
         const amount = ctx.power({ base: B.q2, terms: [{ stat: "ad", ratio: B.q3 }] }) + B.q3 * bonusAd(ctx.caster) + B.q4 * paid;
         const lost = ctx.deal(target, amount, "physical");
         if (lost > 0) ctx.heal(ctx.caster, lost * lifestealFrac(ctx.caster));
@@ -133,7 +134,7 @@ export const sangrath: HeroDef = {
       target: { kind: "self" },
       resolve: (ctx) => {
         if (ctx.caster.hp <= 1) return;
-        const paid = payHp(ctx.caster, B.e1);
+        const paid = payHp(ctx.caster, B.e1, ctx.world);
         // The same linear missing-HP curve as Blood Price, evaluated AFTER the payment; no hit or lifesteal.
         const multiplier = B.e5 + (B.e6 - B.e5) * missingFrac(ctx.caster);
         ctx.shield(ctx.caster, paid * multiplier);
@@ -148,7 +149,7 @@ export const sangrath: HeroDef = {
       target: { kind: "self" },
       resolve: (ctx) => {
         if (ctx.caster.hp <= 1 || hasStatus(ctx.caster, DEMON)) return;
-        payHp(ctx.caster, B.r1);
+        payHp(ctx.caster, B.r1, ctx.world);
         // r3 of the AD right after paying (a borrowed cast reads adaptive power through ctx.power).
         const extra = ctx.power({ base: 0, terms: [{ stat: "ad", ratio: B.r3 }] }) + B.r3 * passiveAd(ctx.caster);
         ctx.caster.stacks[DEMON_AD] = extra;

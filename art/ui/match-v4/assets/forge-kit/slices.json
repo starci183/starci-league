@@ -1,0 +1,138 @@
+{
+  "panel": {
+    "file": "panel.png",
+    "width": 942,
+    "height": 480,
+    "source": {
+      "left": 24,
+      "top": 37
+    },
+    "mode": "sliced",
+    "insets": {
+      "top": 103,
+      "right": 114,
+      "bottom": 96,
+      "left": 116
+    }
+  },
+  "crest": {
+    "file": "crest.png",
+    "width": 545,
+    "height": 191,
+    "source": {
+      "left": 974,
+      "top": 123
+    },
+    "mode": "sprite"
+  },
+  "jewel": {
+    "file": "jewel.png",
+    "width": 408,
+    "height": 118,
+    "source": {
+      "left": 1040,
+      "top": 348
+    },
+    "mode": "sprite"
+  },
+  "gold": {
+    "file": "gold.png",
+    "width": 520,
+    "height": 113,
+    "source": {
+      "left": 25,
+      "top": 555
+    },
+    "mode": "sliced",
+    "insets": {
+      "top": 27,
+      "right": 109,
+      "bottom": 28,
+      "left": 110
+    }
+  },
+  "violet": {
+    "file": "violet.png",
+    "width": 380,
+    "height": 104,
+    "source": {
+      "left": 554,
+      "top": 558
+    },
+    "mode": "sliced",
+    "insets": {
+      "top": 24,
+      "right": 78,
+      "bottom": 24,
+      "left": 76
+    }
+  },
+  "heading": {
+    "file": "heading.png",
+    "width": 566,
+    "height": 84,
+    "source": {
+      "left": 949,
+      "top": 565
+    },
+    "mode": "sliced",
+    "insets": {
+      "top": 19,
+      "right": 123,
+      "bottom": 19,
+      "left": 124
+    }
+  },
+  "cell": {
+    "file": "cell.png",
+    "width": 204,
+    "height": 201,
+    "source": {
+      "left": 65,
+      "top": 747
+    },
+    "mode": "sliced",
+    "insets": {
+      "top": 35,
+      "right": 36,
+      "bottom": 35,
+      "left": 36
+    }
+  },
+  "selected": {
+    "file": "selected.png",
+    "width": 236,
+    "height": 228,
+    "source": {
+      "left": 333,
+      "top": 733
+    },
+    "mode": "sliced",
+    "insets": {
+      "top": 57,
+      "right": 57,
+      "bottom": 57,
+      "left": 57
+    }
+  },
+  "ring": {
+    "file": "ring.png",
+    "width": 235,
+    "height": 238,
+    "source": {
+      "left": 618,
+      "top": 725
+    },
+    "mode": "sprite"
+  },
+  "shine": {
+    "file": "shine.png",
+    "width": 639,
+    "height": 319,
+    "source": {
+      "left": 876,
+      "top": 685
+    },
+    "mode": "sprite"
+  }
+}

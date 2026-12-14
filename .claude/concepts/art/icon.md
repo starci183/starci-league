@@ -1,4 +1,31 @@
 # Skill icon concept (owner-approved 2026-12-02)
+
+## Sangrath, 2026-12-13
+
+Owner: "sao ác quỷ ma lại tay người" / "trò chốt bản nào đấy?" / "bản này ok mà"
+
+Blood Slash uses the first luminous sweep with the dark grip at bottom left.
+Keep the original composition in `art/sangrath/final/q-crimson-cleave.png`.
+The later study with the enlarged human hand is retired.
+
+Owner: "với cả các skills của sanggraph sao cảm giác nó nhỏ nhỉ??? so với moonbeam và crystal ward nó k bằng"
+
+Owner: "với vfx đạt rồi, còn 4 chiêu nhìn hơi nhỏ và hơi lệch tone so với chiêu khác, đọc kĩ .claude và vẽ lại"
+
+Keep the approved character and combat VFX. Check all four close-up icons
+against Moonbeam and Crystal Ward at the same hand size. Fill the square with
+the gesture and reflected light, keeping cool shadows between the red forms.
+
+Owner: "rồi h nè nghe thầy feedback
+vẽ lại sangrath và 4 chiêu, chứ icon chiêu nhìn hơi to, tham khảo các game khác vẽ icon chiêu, với blender sắn"
+
+Owner: "bám đúng concept trong .claude"
+
+Owner: "với con mắt ở kiếm ghê quá đổi concept đi"
+
+Owner: "với vẽ nền tương phản tí dc không? để tướng còn rõ, tương tự 4 chiêu"
+
+Keep cool contrast without a wide empty margin. Remove the eye motif from the blade and passive.
 > Locked by the owner (2026-12-02). Keep every word; for a hero change only the <...> parts. Map: `.claude/README.md`.
 
 

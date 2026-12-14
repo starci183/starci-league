@@ -1,0 +1,13 @@
+Use the built-in $imagegen tool to paint ONE image and save it as out.png in the current folder. Size 1536x1024 landscape (it is shown at 1920x1080).
+
+Subject: the MATCH ARENA background of the same original fantasy card-battle game as ref-lobby.png (its lobby): the duel floor inside the same Hall of Stars. Same world, palette and SOFT SFUMATO painterly finish as ref-lobby.png and ref-p.png: night-blue marble, warm gold trim, teal star-magic, colours melting softly into each other, luminous atmospheric glow, no hard lines, not grainy.
+
+Composition (strict, cards and UI go on top, keep it CALM and LOW DETAIL where cards sit):
+- Seen from a high front angle: a wide polished dark marble duel table/floor filling the middle of the frame, with a fine inlaid gold border.
+- ACROSS THE EXACT VERTICAL CENTRE (y about 50%) a thin luminous gold-and-teal dividing line with a small round four-point-star medallion at its centre (the line between the two sides).
+- UPPER HALF of the floor: a faint cool crimson-violet tint (the enemy side). LOWER HALF: a faint teal-blue tint (our side). Both halves plain and even, very subtle marble veining, NO zones, NO boxes, NO circles where cards go.
+- At the very TOP edge and the BOTTOM edge: darker shadow (bars and the hand go there).
+- Far background barely visible above the top edge: the gothic arches and soft lantern bokeh of ref-lobby.png, deep in shadow.
+- Light: soft warm gold glow along the border, soft teal glow along the centre line, gentle dust motes, depth fog at the edges.
+
+NO text, NO letters, NO logos, NO UI, NO people, NO creatures, NO weapons, NO cards. Save as out.png. Reply with the path only.

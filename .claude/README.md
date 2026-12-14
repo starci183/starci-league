@@ -2,6 +2,12 @@
 
 Read order for any task: this map -> the skill -> its concepts -> the refs and tools it names.
 
+Owner, 2026-12-13: "trò viết AGENTS.md bắt đọc kĩ .claude đi r vẽ chứ lệch concept quá, và chuyển context sang starci-league dc k"
+
+Begin at the starci-league Git root and read AGENTS.md. For VFX, read the dated
+overrides at the start of concepts/vfx/look.md before preparing a prompt or kit.
+The authoritative playable review is the Cocos Creator build.
+
 ## Decide, don't wait (owner 2026-12-05: "cứ làm hướng trò thấy ổn nhất rồi thầy cần sửa thầy dạy sau")
 When a choice is open (which variant, warm or dark, repaint or keep, which candidate), the lead or main picks the
 direction it judges best against the concepts and the approved mockup, builds it, and tells the owner in one line what

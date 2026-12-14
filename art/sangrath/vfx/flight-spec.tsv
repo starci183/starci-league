@@ -1,0 +1,7 @@
+event	source	target	trigger	time_s	shape	blend	reference
+Price	chest	chest	HP debit once	0–0.46	crimson split 1x1 and escaping sparks 1x1	add	Moon P, card breastplate
+Return	victim	chest	positive healed event only	0–0.55	two 1x1 trails and 1x1 comet cores stay on opposite sides until the chest	add	Sangrath P, painted p-kit
+Return contact	chest	chest	same positive heal beat	0.55–0.86	1x1 crown, talons and spark, shared core only at chest	add	Sangrath P and basic spark
+Rebirth	shoulder	shoulder	R activation after price	0–1.48	64 poses, 1x1 per wing, mirrored pair registered to shoulder	normal	Sangrath Moon R, sfumato wing on Blender rig
+Survival	chest	shoulder	R consumed	0–0.92	1x1 wing poses with single chest flare	add and normal	R icon
+Expiry	shoulder	shoulder	form ended	0–0.55	retract wing fingers into shoulders	normal	R icon

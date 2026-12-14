@@ -927,7 +927,7 @@ const foresight = async (ctx: VfxCtx): Promise<void> => {
   ensure();
   const L: Layer = ctx.layer;
   const dirY = bottomOf(ctx) ? 1 : -1;
-  const deck: Pt = { x: 560, y: bottomOf(ctx) ? -230 : 320 }; // screens/match.ts: PILE_X, our deck pile
+  const deck: Pt = { x: 694, y: bottomOf(ctx) ? -55 : 285 };
   const cards = [0, 1, 2].map(() => spr(L, "foresight", "card", 0, true));
   const cardsBody = [0, 1, 2].map(() => spr(L, "foresight", "card", 0));
   const orb = spr(L, "foresight", "orb", 0, true);
@@ -1017,17 +1017,14 @@ const switcheroo = async (ctx: VfxCtx): Promise<void> => {
   drop(...arrows, ...glows, ...ghosts.flat(), ...flares);
 };
 
-// ---- sacrifice: our token cracks and crumbles to violet sand, two gold cards rise from our deck (normal 0.8 s) ----
+// ---- sacrifice: the token crumbles to violet sand, then match.ts deals the engine's draws ----
 const sacrifice = async (ctx: VfxCtx): Promise<void> => {
   ensure();
   const L: Layer = ctx.layer;
   const T = targetsOf(ctx)[0];
-  const dirY = bottomOf(ctx) ? 1 : -1;
-  const deck: Pt = { x: 560, y: bottomOf(ctx) ? -230 : 320 };
   const token = spr(L, "sacrifice", "token", 0);
   const sand = spr(L, "sacrifice", "sand", 0, true);
   const flare = spr(L, "sacrifice", "flare", 0, true);
-  const cards = [0, 1].map(() => spr(L, "sacrifice", "card", 0, true));
   const total = 0.8 + 0.07;
   void bits(L, "sacrifice", T, 16, { item: "grain", cone: Math.PI * 2, speed: 150, life: 0.6, gravity: 160, delay: 0.1, radius: 24, size: 1.3 });
   let beat = false;
@@ -1038,18 +1035,13 @@ const sacrifice = async (ctx: VfxCtx): Promise<void> => {
     pose(token, shift(T, shake, -crumble * 18), 0.08 * shake, 1.5 * (1 - 0.5 * crumble), smooth(s, 0, 0.04) * (1 - crumble));
     pose(sand, shift(T, 0, -20 + 10 * crumble), 0, 0.6 + 0.8 * ease.out(at01(s, 0.28, 0.5)), bell(s, 0.28, 0.34, 0.42, 0.66) * 0.95, 0.7);
     pose(flare, shift(T, 0, 10), 0, 0.6 + 1.0 * bell(s, 0.26, 0.32, 0.32, 0.5), bell(s, 0.26, 0.3, 0.32, 0.5) * 0.9);
-    cards.forEach((c, i) => {
-      const k = ease.out(at01(s, 0.4 + i * 0.06, 0.78));
-      const side = i === 0 ? -1 : 1;
-      const pos: Pt = { x: deck.x + side * 40 * k - 20, y: deck.y + dirY * (30 + 150 * k) };
-      pose(c, pos, side * 0.15 * k, 0.5 + 0.25 * k, smooth(s, 0.4 + i * 0.06, 0.5) * (1 - smooth(s, 0.68, 0.8)) * 0.95);
-    });
+    // Actual draws are animated once, from the deck to the new hand slots.
     if (!beat && s > 0.3) {
       beat = true;
       ctx.onBeat?.(0);
     }
   });
-  drop(token, sand, flare, ...cards);
+  drop(token, sand, flare);
 };
 
 // ---- spike-trap: steel spikes burst up under the attacker card (quick 0.4 s) ----

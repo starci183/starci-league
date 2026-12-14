@@ -1,4 +1,11 @@
 {
+  "moon/rim.png": { "top": 44, "right": 44, "bottom": 44, "left": 44 },
+  "moon/panel.png": { "top": 44, "right": 44, "bottom": 44, "left": 44 },
+  "moon/label.png": { "top": 28, "right": 28, "bottom": 28, "left": 28 },
+  "moon/action.png": { "top": 34, "right": 34, "bottom": 34, "left": 34 },
+  "moon/card.png": { "top": 30, "right": 30, "bottom": 30, "left": 30 },
+  "moon/socket.png": { "top": 20, "right": 20, "bottom": 20, "left": 20 },
+  "moon/selection.png": { "top": 38, "right": 38, "bottom": 38, "left": 38 },
   "panel.png": { "top": 88, "right": 88, "bottom": 88, "left": 88 },
   "panel-soft.png": { "top": 72, "right": 72, "bottom": 72, "left": 72 },
   "slot-gold.png": { "top": 52, "right": 52, "bottom": 52, "left": 52 },

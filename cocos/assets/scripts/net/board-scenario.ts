@@ -9,7 +9,7 @@
 //     Sylvaren can only make three source groups (passive, Q, R) and the "+N" chip needs four;
 import { STARTER_DECKS } from "../shared/content/starter-decks";
 import { applyAction, legalActions, type Action } from "../shared/bot/index";
-import { placeSlotMark } from "../shared/engine/combat";
+import { applyStatus, placeSlotMark } from "../shared/engine/combat";
 import { getHero, RULES, type DeckCard, type Side, type Unit, type World } from "../shared/engine/index";
 import type { Lane } from "../shared/index";
 import { startLocalMatch, type LocalMatch } from "./local-match";
@@ -20,7 +20,13 @@ const STRESS = {
   B: ["ravessa", "pyrra", "sylvaren", "velvette", "clasp"],
 } as const;
 
-export const BOARD_SCENARIOS = ["stress", "chain"] as const;
+export const PRACTICE = {
+  duel: "Nối chuỗi", guard: "Đỡ chiêu", draw: "Rút và bỏ", grave: "Tay và Mộ", gear: "Trang bị",
+  chain8: "Chuỗi 8 lá",
+} as const;
+export type Drill = keyof typeof PRACTICE;
+export const drills = Object.keys(PRACTICE) as Drill[];
+export const BOARD_SCENARIOS = ["stress", "chain", "chain4", "chain1fizzle", "main", ...drills] as const;
 export type BoardScenario = (typeof BOARD_SCENARIOS)[number];
 
 const unitOf = (world: World, side: Side, heroId: string, lane: Lane): Unit => {
@@ -144,10 +150,10 @@ const stress = (world: World): void => {
   p.spell("B", "blood-moon");
   state.players.B.hand = [];
   applyAction(world, "B", { type: "endTurn" });
-  // ---- A's turn: Draw Phase (deck), Standby, then Main
+  // ---- A's turn: the Draw Phase drew on its own (owner, 2026-12-10), then Standby and Main
   for (let guard = 0; guard < 6 && (state.turn as Side) === "A" && (state.step as string) !== "main"; guard++) {
     const legal = legalActions(world, "A");
-    const act = legal.find((a) => a.type === "chooseDraw" && a.choice.kind === "deck") ?? legal.find((a) => a.type === "endStandby") ?? legal[0];
+    const act = legal.find((a) => a.type === "endStandby") ?? legal[0];
     if (!act) break;
     applyAction(world, "A", act);
   }
@@ -205,7 +211,206 @@ const chain = (world: World): void => {
   state.players.B.hand = state.players.B.hand.filter((c) => !c.cid.startsWith("chain-b-"));
 };
 
-const BUILD: Record<BoardScenario, (world: World) => void> = { stress, chain };
+/**
+ * The centre-stage check (match UX lock 4.5, owner 2026-12-10): an OPEN chain of four links waiting on the person, two of which
+ * will fizzle. 1 A: Aurelle Q on Velvette; 2 B: Câm Lặng (Quick spell) on Aurelle; 3 A: a Quick skill of another A hero;
+ * 4 B: Câm Lặng on that hero. Passing resolves 4 (silence) → 3 fizzles → 2 (silence) → 1 fizzles. Every link is a legal action.
+ */
+const chain4 = (world: World): void => {
+  stress(world);
+  const { state } = world;
+  const at = (side: Side, heroId: string): Unit | undefined => state.units.find((u) => u.side === side && u.heroId === heroId && !u.token);
+  const ready = (side: Side): void => {
+    state.players[side].mana = RULES.mana.max;
+    state.players[side].actsThisTurn = 0;
+  };
+  const silence = (target: Unit | undefined, cid: string): boolean => {
+    ready("B");
+    state.players.B.hand.push({ cid, kind: "spell", spellId: "silence" });
+    const act = legalActions(world, "B").find((a) => a.type === "spell" && a.cardId === cid && !!target && a.targetUids.includes(target.uid));
+    if (!act) return void console.info("[scenario] chain4: silence refused"), false;
+    applyAction(world, "B", act);
+    return true;
+  };
+  const velvette = at("B", "velvette");
+  const aurelle = at("A", "aurelle");
+  ready("A");
+  const qCard = { cid: "chain4-a1", kind: "skill" as const, skillId: getHero(world.host, "aurelle").skills.Q.id, heroId: "aurelle" };
+  state.players.A.hand.push(qCard);
+  const first = legalActions(world, "A").find((a) => a.type === "skill" && a.cardId === qCard.cid && (!velvette || a.targetUids.includes(velvette.uid)));
+  if (!first) return void console.info("[scenario] chain4: Aurelle Q refused");
+  applyAction(world, "A", first);
+  if (!silence(aurelle, "chain4-b2")) return;
+  ready("A");
+  for (const hero of ["valbrand", "zephyra", "malus", "orrund"]) {
+    for (const slot of ["E", "Q", "R"] as const) {
+      const skill = getHero(world.host, hero).skills[slot];
+      if (skill.speed === "quick") state.players.A.hand.push({ cid: `chain4-a-${hero}-${slot}`, kind: "skill", skillId: skill.id, heroId: hero });
+    }
+  }
+  const third = legalActions(world, "A").find((a) => a.type === "skill" && a.cardId.startsWith("chain4-a-"));
+  state.players.A.hand = state.players.A.hand.filter((c) => !c.cid.startsWith("chain4-a-") || (third?.type === "skill" && c.cid === third.cardId));
+  if (!third || third.type !== "skill") return void console.info("[scenario] chain4: A has no legal Quick skill");
+  applyAction(world, "A", third);
+  const caster3 = state.units.find((u) => u.uid === third.casterUid);
+  // Malus's apples would eat the Silence (setup state, like the units themselves): link 3 must break for the check
+  const malus = at("A", "malus");
+  if (malus) delete malus.stacks["malus.apples"];
+  silence(caster3, "chain4-b4");
+};
+
+/**
+ * A chain of ONE link that fizzles (owner 2026-12-10): A plays Aurelle Q on Velvette, then Aurelle is stunned (an engine call,
+ * as `placeSlotMark` above: no card of the starter decks stuns without a second link). Nobody answers (B's hand is emptied);
+ * when both pass the link breaks by the chain column, no stage.
+ */
+const chain1fizzle = (world: World): void => {
+  stress(world);
+  const { state } = world;
+  const at = (side: Side, heroId: string): Unit | undefined => state.units.find((u) => u.side === side && u.heroId === heroId && !u.token);
+  const velvette = at("B", "velvette");
+  const aurelle = at("A", "aurelle");
+  state.players.A.mana = RULES.mana.max;
+  state.players.A.actsThisTurn = 0;
+  const qCard = { cid: "chain1-a1", kind: "skill" as const, skillId: getHero(world.host, "aurelle").skills.Q.id, heroId: "aurelle" };
+  state.players.A.hand.push(qCard);
+  const first = legalActions(world, "A").find((a) => a.type === "skill" && a.cardId === qCard.cid && (!velvette || a.targetUids.includes(velvette.uid)));
+  if (!first || !aurelle) return void console.info("[scenario] chain1fizzle: Aurelle Q refused");
+  applyAction(world, "A", first);
+  // Malus's apples would eat the stun
+  const malus = at("A", "malus");
+  if (malus) delete malus.stacks["malus.apples"];
+  applyStatus(world, aurelle, "stun", 1);
+  state.players.B.hand = [];
+};
+
+/**
+ * A clean Main Phase close to the approved arena mockup (art/ui/match-v3/match.html?s=main): four heroes a side on lanes 1–4,
+ * lane 5 still sealed, some HP lost, a Shield on Borvik, no lasting effects, team mana 90 (Bot 120), the Bot one life down, a
+ * hand of six cards plus a Temporary one, five cards in the Bot's hand. Set up directly, like the stress board's units.
+ */
+const main = (world: World): void => {
+  const { state } = world;
+  const roster = { A: ["lirien", "solenne", "valbrand", "aurelle"], B: ["pyrra", "borvik", "noctua", "velvette"] } as const;
+  state.openLanes = [0, 1, 2, 3] as Lane[];
+  state.units = [
+    ...roster.A.map((h, i) => unitOf(world, "A", h, i as Lane)),
+    ...roster.B.map((h, i) => unitOf(world, "B", h, i as Lane)),
+  ];
+  const hurt: Record<string, number> = { "B-pyrra": 0.72, "B-noctua": 0.7, "A-solenne": 0.76, "A-valbrand": 0.47 };
+  for (const u of state.units) u.hp = Math.round(u.base.maxHp * (hurt[u.uid] ?? 1));
+  const borvik = state.units.find((u) => u.uid === "B-borvik");
+  if (borvik) borvik.shield = 60;
+  state.phase = "main";
+  state.step = "main";
+  state.pendingDiscard = null;
+  state.round = 6;
+  state.turn = "A";
+  state.priority = null;
+  state.chain = [];
+  for (const side of ["A", "B"] as const) {
+    const pl = state.players[side];
+    pl.pendingSummon = undefined;
+    pl.turnsTaken = 3;
+    pl.actsThisTurn = 0;
+  }
+  state.players.A.mana = 90;
+  state.players.B.mana = 120;
+  state.players.B.livesLost = 1;
+  const skill = (cid: string, hero: string, key: "Q" | "E" | "R", temp = false) => ({ cid, kind: "skill" as const, skillId: getHero(world.host, hero).skills[key].id, heroId: hero, ...(temp ? { temp: true } : {}) });
+  state.players.A.hand = [
+    { cid: "main-h1", kind: "attack" },
+    skill("main-h2", "lirien", "Q"),
+    { cid: "main-h3", kind: "spell", spellId: "barrier" },
+    skill("main-h4", "aurelle", "E"),
+    { cid: "main-h5", kind: "item", itemId: "long-sword" },
+    skill("main-h6", "solenne", "Q"),
+    skill("main-h7", "lirien", "E", true),
+  ];
+  state.players.B.hand = state.players.B.hand.slice(0, 5);
+  state.players.A.grave = [{ cid: "main-g1", kind: "spell", spellId: "ignite" }];
+  state.players.B.grave = [{ cid: "main-g2", kind: "spell", spellId: "blood-moon" }];
+};
+
+const BUILD = { stress, chain, chain4, chain1fizzle, main };
+
+// Offer the same opening each time. The player decides when (or if) to answer.
+// All bot moves still go through the normal legal action list and match driver.
+const practice = (name: Drill, decks: Record<Side, DeckCard[]>): LocalMatch => {
+  const A = name === "grave" ? ["mordrek","brannoch","sangrath","clasp","cinderclaw"]
+    : ["malus","seluna","sangrath","lirien","aurelle"];
+  const B = ["pyrra","zephyra","valbrand","noctua","mirri"];
+  const match = startLocalMatch({ kind:"bot",level:"normal" }, {A,B}, decks, SCENARIO_SEED, (world,side) => {
+    const s = world.state;
+    if (s.round !== 6 || side !== "B") return;
+    const moves = legalActions(world,side);
+    if (s.chain.length) {
+      const top = s.chain.at(-1);
+      if (name === "chain8" && top?.side === "A") {
+        // Respond to the actual play. A different choice or passing can shorten the chain.
+        const reply = (id: string, uid?: string) => moves.find(a =>
+          (a.type === "spell" || a.type === "skill") && a.cardId === "lesson-" + id &&
+          (!uid || a.targetUids.includes(uid))) ?? moves.find(a => a.type === "pass");
+        if (top.skillId === "sangrath.q") return reply("valbrandE");
+        if (top.skillId === "sangrath.e") return reply("silence", "A-sangrath");
+        if (top.skillId === "counterspell") return reply("exhaust", "A-sangrath");
+        if (top.skillId === "barrier") return reply("bot-counter");
+      }
+      if (name === "duel" && top?.side === "A" && top.skillId === "sangrath.q") {
+        const reply = moves.find(a=>a.type==="spell" && a.cardId==="lesson-silence" && a.targetUids.includes(top.casterUid));
+        if (reply) return reply;
+      }
+      return moves.find(a=>a.type==="pass");
+    }
+    if(name==="guard") return moves.find(a=>a.type==="skill" && a.cardId==="lesson-strike")
+      ?? moves.find(a=>a.type==="endTurn");
+    return moves.find(a=>a.type==="endTurn");
+  });
+  const {world} = match;
+  const s = world.state;
+  s.units = [...A.map((h,i)=>unitOf(world,"A",h,i as Lane)),...B.map((h,i)=>unitOf(world,"B",h,i as Lane))];
+  s.openLanes = [0,1,2,3,4];
+  s.round=6;
+  s.phase="main";
+  s.step="main";
+  s.turn=name==="guard" ? "B":"A";
+  for(const p of Object.values(s.players)){
+    p.pendingSummon=undefined;
+    p.turnsTaken=3;
+    p.mana=RULES.mana.max;
+    p.hand=[];
+  }
+  const skill = (heroId:string,slot:"Q"|"E"|"R") => ({
+    cid: "lesson-"+heroId+slot, kind:"skill" as const, heroId, skillId:getHero(world.host,heroId).skills[slot].id
+  });
+  const spell = (spellId:string) => ({cid:"lesson-"+spellId,kind:"spell" as const,spellId});
+  const item = (itemId:string) => ({cid:"lesson-"+itemId,kind:"item" as const,itemId});
+  const attack = {cid:"lesson-basic",kind:"attack" as const};
+  const {A:me,B:foe}=s.players;
+  foe.hand=[spell("ignite"),item("recurve-bow"),skill("zephyra","Q")];
+  if(name==="duel")foe.hand.push(spell("silence"));
+  if(name==="guard")foe.hand.push({...skill("valbrand","Q"),cid:"lesson-strike"});
+  if (name === "chain8") {
+    me.hand = [skill("sangrath","Q"), skill("sangrath","E"), spell("counterspell"), spell("barrier"), attack, skill("lirien","E")];
+    foe.hand = [skill("valbrand","E"), spell("silence"), spell("exhaust"), {...spell("counterspell"),cid:"lesson-bot-counter"}];
+  } else if(name==="grave"){
+    player(world).unit("B","zephyra").hp=12;
+    me.hand=[skill("clasp","Q"),skill("clasp","R"),skill("mordrek","Q"),skill("brannoch","R"),skill("cinderclaw","Q"),attack];
+  }else if(name==="draw"){
+    player(world).cast("A","malus","R");
+    me.actsThisTurn=0;
+    me.mana=RULES.mana.max;
+    me.grave=[];
+    me.hand=[spell("sacrifice"),spell("foresight"),spell("ignite"),item("long-sword"),skill("sangrath","Q"),skill("seluna","Q"),{...attack,temp:true}];
+  }else if(name==="gear"){
+    me.hand=[item("long-sword"),item("recurve-bow"),item("giants-belt"),item("chain-vest"),attack,skill("sangrath","Q")];
+    player(world).equip("A","sangrath","kiem_tu_than");
+  }else {
+    me.hand=[skill("seluna","Q"),skill("sangrath","Q"),skill("sangrath","E"),skill("sangrath","R"),skill("lirien","E"),
+      name==="guard" ? spell("barrier") : spell("counterspell")];
+  }
+  return match;
+};
 
 /** The seed of every board scenario's match. */
 const SCENARIO_SEED = 20261207;
@@ -215,7 +420,8 @@ export const startBoardScenario = (name: BoardScenario): LocalMatch => {
   const rosters = { A: [...STRESS.A], B: [...STRESS.B] };
   const decks: Record<Side, DeckCard[]> = { A: STARTER_DECKS[0]?.cards ?? [], B: STARTER_DECKS[1]?.cards ?? [] };
   // A fixed seed: the deck shuffles, crits and dodges of the setup are the same on every load (owner 2026-12-07: "deterministic").
+  if (drills.includes(name as Drill)) return practice(name as Drill,decks);
   const match = startLocalMatch({ kind: "bot", level: "normal" }, rosters, decks, SCENARIO_SEED);
-  BUILD[name](match.world);
+  BUILD[name as keyof typeof BUILD](match.world);
   return match;
 };

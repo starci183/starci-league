@@ -1,0 +1,121 @@
+{
+  "rim": {
+    "file": "rim.png",
+    "width": 192,
+    "height": 192,
+    "scale": 0.5,
+    "insets": [
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "panel": {
+    "file": "panel.png",
+    "width": 192,
+    "height": 192,
+    "scale": 0.5,
+    "insets": [
+      44,
+      44,
+      44,
+      44
+    ]
+  },
+  "label": {
+    "file": "label.png",
+    "width": 192,
+    "height": 192,
+    "scale": 0.5,
+    "insets": [
+      28,
+      28,
+      28,
+      28
+    ]
+  },
+  "action": {
+    "file": "action.png",
+    "width": 192,
+    "height": 192,
+    "scale": 0.5,
+    "insets": [
+      34,
+      34,
+      34,
+      34
+    ]
+  },
+  "card": {
+    "file": "card.png",
+    "width": 192,
+    "height": 192,
+    "scale": 0.5,
+    "insets": [
+      30,
+      30,
+      30,
+      30
+    ]
+  },
+  "socket": {
+    "file": "socket.png",
+    "width": 192,
+    "height": 192,
+    "scale": 0.5,
+    "insets": [
+      20,
+      20,
+      20,
+      20
+    ]
+  },
+  "selection": {
+    "file": "selection.png",
+    "width": 160,
+    "height": 160,
+    "scale": 0.5,
+    "insets": [
+      38,
+      38,
+      38,
+      38
+    ]
+  },
+  "medal": {
+    "file": "medal.png",
+    "width": 288,
+    "height": 288,
+    "scale": 0.5,
+    "insets": null
+  },
+  "mana": {
+    "file": "mana.png",
+    "width": 288,
+    "height": 288,
+    "scale": 0.5,
+    "insets": null
+  },
+  "seal": {
+    "file": "seal.png",
+    "width": 360,
+    "height": 504,
+    "scale": 0.5,
+    "insets": null
+  },
+  "spark": {
+    "file": "spark.png",
+    "width": 64,
+    "height": 64,
+    "scale": 0.5,
+    "insets": null
+  },
+  "quick": {
+    "file": "quick.png",
+    "width": 88,
+    "height": 88,
+    "scale": 0.5,
+    "insets": null
+  }
+}
